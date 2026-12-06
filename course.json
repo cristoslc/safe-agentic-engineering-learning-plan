@@ -63,7 +63,7 @@
       "id": "typescript",
       "title": "TypeScript Track",
       "kind": "language",
-      "status": "planned",
+      "status": "live",
       "summary": "Your requested starting point for test-writing: strict-mode TS as the highest guardrail-per-hour, types-as-tests, fast-check properties, StrykerJS mutation scores.",
       "scores": {
         "totality": 2,
