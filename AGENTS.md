@@ -25,6 +25,8 @@ Read README.md first. The invariants that keep this repo honest:
    at an inner `</div>` and left the TL book list rendered under "Build order".
 6. The page template is tracked at `shell/course-overview.html`; never gitignore
    it again — `docs/` cannot be regenerated without it.
+7. Text fields carry prose, never markup. `load_all()` fails on `**`, `](`, or an
+   HTML tag in overview/bridge/capability/dimension text; emphasis is `bridge.lead`.
 
 ## Module conventions
 

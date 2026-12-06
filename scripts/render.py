@@ -60,6 +60,27 @@ def load_all():
     orphan = set(modules) - manifest_ids
     if orphan:
         print(f"WARN: data files not in course.json manifest: {sorted(orphan)}")
+
+    # Text fields are prose: markup in data renders literally or gets escaped.
+    bad_markup = []
+    for mid, d in modules.items():
+        fields = [("overview", d.get("overview"))]
+        bridge = d.get("bridge") or {}
+        fields += [("bridge.lead", bridge.get("lead")), ("bridge.text", bridge.get("text"))]
+        for cap in d.get("capabilities", []):
+            for key in ("situation", "changes", "ready", "practice", "agentic"):
+                fields.append((f"capability {cap['id']}.{key}", cap.get(key)))
+        for dim in d.get("dimensions", []):
+            for key in ("name", "question", "responds_to"):
+                fields.append((f"dimension {dim.get('id', '?')}.{key}", dim.get(key)))
+            for s in dim.get("scale", []):
+                fields += [("scale.label", s["label"]), ("scale.example", s["example"])]
+        for where, text in fields:
+            if text and re.search(r"\*\*|\]\(|</?[a-zA-Z][^>]*>", text):
+                bad_markup.append(f"{mid}:{where}")
+    if bad_markup:
+        sys.exit(f"FAIL: markup in text fields (use structure, not markup): {bad_markup}")
+
     return course, modules
 
 
@@ -370,11 +391,13 @@ def render_module_page(course, mod):
         anchor = '<div class="filters-row">'
         shell = shell.replace(anchor, banner + "\n    " + anchor, 1)
 
-    # Bridge
+    # Bridge: `lead` is the emphasized sentence; text stays plain.
     bridge_html = ""
     if mod.get("bridge"):
+        lead = mod["bridge"].get("lead")
+        lead_html = f'<strong>{esc(lead)}</strong> ' if lead else ""
         bridge_html = (f'<div class="section-label">{esc(mod["bridge"]["label"])}</div>'
-                       f'<div class="bridge-box">{esc(mod["bridge"]["text"])}</div>')
+                       f'<div class="bridge-box">{lead_html}{esc(mod["bridge"]["text"])}</div>')
 
     # Dimensions (rubric scales or per-language table)
     dims_html = dimension_table(mod.get("dimensions", []))
