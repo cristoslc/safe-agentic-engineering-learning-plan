@@ -1502,20 +1502,31 @@ test("course-strip passes on the overview when no strip is present", () => {
 });
 
 // --- Glossary tooltips -------------------------------------------------------
+// The operator's correction scopes first-occurrence to each numbered capability
+// box, so the fixtures are boxes: a term is wrapped once per box it appears in,
+// never outside a box, and never twice inside one.
 
 const GLOSSARY_ACCENT = "rgb(0, 4, 158)";
 const GLOSSARY_DEFINITION =
   "Server-side request forgery: the server is tricked into requesting a destination the attacker chooses.";
 
-const glossaryExpected = [{ term: "SSRF", definition: GLOSSARY_DEFINITION }];
+const glossaryExpected = {
+  terms: [{ term: "SSRF", definition: GLOSSARY_DEFINITION }],
+  boxes: [
+    { id: "capability-1", capability: "evidence", terms: [] },
+    { id: "capability-2", capability: "unsafe-shape", terms: ["SSRF"] },
+  ],
+};
 
 const glossaryTerm = (overrides = {}) => ({
   text: "SSRF",
+  boxId: "capability-2",
+  inBox: true,
   tipFound: true,
-  tipId: "glossary-ssrf",
+  tipId: "glossary-ssrf-2",
   tipRole: "tooltip",
   tipText: `SSRF ${GLOSSARY_DEFINITION}`,
-  describedBy: "glossary-ssrf",
+  describedBy: "glossary-ssrf-2",
   tabindex: "0",
   inCode: false,
   inNavigation: false,
@@ -1532,39 +1543,119 @@ const glossaryTerm = (overrides = {}) => ({
 });
 
 const glossaryFacts = (terms, accent = GLOSSARY_ACCENT) => ({
-  glossary: { found: terms.length > 0, accent, terms },
+  glossary: { found: terms.length > 0, accent, terms, boxes: [] },
 });
 
-test("glossary-terms passes one wrapped, dotted, aria-wired term per declaration", () => {
+test("glossary-terms passes one wrapped, dotted, aria-wired term per box", () => {
   const result = checkGlossary(glossaryFacts([glossaryTerm()]), glossaryExpected);
   assert.equal(result.ok, true);
-  assert.match(result.actual, /1 term\(s\) wrapped once each/);
+  assert.match(result.actual, /1 wrap\(s\) across 1 box\(es\)/);
 });
 
-test("glossary-terms fails when a term is wrapped twice", () => {
+test("glossary-terms passes the same term wrapped once in each of two boxes", () => {
+  const expected = {
+    terms: [{ term: "SSRF", definition: GLOSSARY_DEFINITION }],
+    boxes: [
+      { id: "capability-2", capability: "unsafe-shape", terms: ["SSRF"] },
+      { id: "capability-5", capability: "score", terms: ["SSRF"] },
+    ],
+  };
+  const facts = glossaryFacts([
+    glossaryTerm(),
+    glossaryTerm({ boxId: "capability-5", tipId: "glossary-ssrf-5", describedBy: "glossary-ssrf-5" }),
+  ]);
+  const result = checkGlossary(facts, expected);
+  assert.equal(result.ok, true);
+  assert.match(result.actual, /2 wrap\(s\) across 2 box\(es\)/);
+});
+
+test("glossary-terms fails a term wrapped twice inside one box", () => {
   const result = checkGlossary(
-    glossaryFacts([glossaryTerm(), glossaryTerm()]),
+    glossaryFacts([glossaryTerm(), glossaryTerm({ tipId: "glossary-ssrf-2b", describedBy: "glossary-ssrf-2b" })]),
     glossaryExpected,
   );
   assert.equal(result.ok, false);
-  assert.match(result.actual, /wrapped 2 times, expected exactly once/);
-  assert.match(result.actual, /2 \.gl-term element\(s\) for 1 declared term\(s\)/);
+  assert.match(result.actual, /is wrapped 2 times in capability-2/);
 });
 
-test("glossary-terms fails when a declared term is never wrapped", () => {
+test("glossary-terms fails a term present in a box but not wrapped there", () => {
+  const expected = {
+    terms: [
+      { term: "SSRF", definition: GLOSSARY_DEFINITION },
+      { term: "SAST", definition: "Static application security testing." },
+    ],
+    boxes: [
+      { id: "capability-2", capability: "unsafe-shape", terms: ["SSRF"] },
+      { id: "capability-3", capability: "safe-definition", terms: ["SAST"] },
+    ],
+  };
+  const facts = glossaryFacts([
+    glossaryTerm({
+      text: "SAST",
+      boxId: "capability-3",
+      tipId: "glossary-sast-3",
+      describedBy: "glossary-sast-3",
+      tipText: "SAST Static application security testing.",
+    }),
+  ]);
+  const result = checkGlossary(facts, expected);
+  assert.equal(result.ok, false);
+  assert.match(result.actual, /capability-2 wraps no term; expected SSRF/);
+});
+
+test("glossary-terms fails a wrap outside a capability box", () => {
   const result = checkGlossary(
-    glossaryFacts([glossaryTerm({ text: "SAST" })]),
-    [...glossaryExpected, { term: "SAST", definition: "Static application security testing." }],
+    glossaryFacts([glossaryTerm({ boxId: null, inBox: false })]),
+    glossaryExpected,
   );
   assert.equal(result.ok, false);
-  assert.match(result.actual, /"SSRF" is declared but never wrapped/);
+  assert.match(result.actual, /wrapped outside a capability box/);
+  assert.match(result.actual, /is not a declared capability box/);
+});
+
+test("glossary-terms fails a wrap in a box whose prose lacks the term", () => {
+  const result = checkGlossary(
+    glossaryFacts([glossaryTerm({ boxId: "capability-1", tipId: "glossary-ssrf-1", describedBy: "glossary-ssrf-1" })]),
+    { terms: [{ term: "SSRF", definition: GLOSSARY_DEFINITION }], boxes: [
+      { id: "capability-1", capability: "evidence", terms: [] },
+    ] },
+  );
+  assert.equal(result.ok, false);
+  assert.match(result.actual, /does not appear in that box's prose/);
+});
+
+test("glossary-terms fails a declared term that appears in no box", () => {
+  const result = checkGlossary(glossaryFacts([]), {
+    terms: [{ term: "SSRF", definition: GLOSSARY_DEFINITION }],
+    boxes: [{ id: "capability-1", capability: "evidence", terms: [] }],
+  });
+  assert.equal(result.ok, false);
+  assert.match(result.actual, /wrapped in no capability box/);
+  assert.match(result.actual, /appears in no capability box's prose; swap it/);
 });
 
 test("glossary-terms fails when the module declares no glossary", () => {
-  const result = checkGlossary(glossaryFacts([]), []);
+  const result = checkGlossary(glossaryFacts([]), { terms: [], boxes: [] });
   assert.equal(result.ok, false);
   assert.match(result.actual, /declares no glossary/);
   assert.match(result.actual, /no \.gl-term element/);
+});
+
+test("glossary-terms fails two wraps sharing one tooltip id", () => {
+  const expected = {
+    terms: [{ term: "SSRF", definition: GLOSSARY_DEFINITION }],
+    boxes: [
+      { id: "capability-2", capability: "unsafe-shape", terms: ["SSRF"] },
+      { id: "capability-5", capability: "score", terms: ["SSRF"] },
+    ],
+  };
+  const facts = glossaryFacts([
+    glossaryTerm(),
+    glossaryTerm({ boxId: "capability-5" }),
+  ]);
+  const result = checkGlossary(facts, expected);
+  assert.equal(result.ok, false);
+  assert.match(result.actual, /tooltip id "glossary-ssrf-2" is used 2 times/);
 });
 
 test("glossary-terms fails an underline that is not dotted", () => {
@@ -1611,7 +1702,7 @@ test("glossary-terms fails when aria-describedby does not name the tooltip", () 
     glossaryExpected,
   );
   assert.equal(result.ok, false);
-  assert.match(result.actual, /its tooltip id is "glossary-ssrf"/);
+  assert.match(result.actual, /its tooltip id is "glossary-ssrf-2"/);
 });
 
 test("glossary-terms fails a tooltip missing the definition", () => {

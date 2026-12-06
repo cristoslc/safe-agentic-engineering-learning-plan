@@ -1339,28 +1339,40 @@ export function checkCourseStrip(facts, expected = null) {
 }
 
 // --- Glossary tooltips -------------------------------------------------------
-// A module page defines a few terms on the spot: the first occurrence of each
-// term is wrapped once, styled as a link with a dotted underline, and carries a
-// rich tooltip whose id its aria-describedby names. The two checks split the
-// static contract (checkGlossary) from the interaction (checkGlossaryTooltip,
-// which reads snapshots taken before, during, and after real hover and focus).
+// A module page defines a few terms on the spot. The operator's correction
+// scopes "first occurrence" to each numbered capability box: the first mention
+// of a term inside a box is wrapped, later mentions inside that box stay plain,
+// and a term that appears in several boxes is wrapped once in each. Text
+// outside the boxes (summary, overview, bridge, page chrome) is never wrapped.
+// The two checks split the static contract (checkGlossary) from the interaction
+// (checkGlossaryTooltip, which reads snapshots taken before, during, and after
+// real hover and focus).
 
 /**
- * Every declared term is wrapped exactly once, as the page's link color with a
- * dotted underline, outside code and navigation, and its tooltip carries the
- * declared definition. Wrapping a term twice breaks the "first occurrence only"
- * contract just as badly as wrapping none.
+ * The wrapped terms must equal, box by box, the terms discovery resolved from
+ * the module data: every (box, term) pair exactly once, nothing outside a box,
+ * every wrap dotted in the link color, focusable, and aria-wired to a tooltip
+ * card carrying the declared definition. A second wrap inside one box breaks
+ * first-occurrence-only just as badly as a missing one.
  */
-export function checkGlossary(facts, expected = []) {
-  const glossary = facts.glossary ?? { found: false, accent: null, terms: [] };
+export function checkGlossary(facts, expected = { terms: [], boxes: [] }) {
+  const glossary = facts.glossary ?? {
+    found: false,
+    accent: null,
+    terms: [],
+    boxes: [],
+  };
   const terms = glossary.terms ?? [];
   const declared = new Map(
-    (expected ?? []).map((entry) => [normalize(entry.term), entry]),
+    (expected.terms ?? []).map((entry) => [normalize(entry.term), entry]),
   );
+  const expectedBoxes = (expected.boxes ?? []).map((box) => ({
+    id: box.id,
+    capability: box.capability ?? null,
+    terms: (box.terms ?? []).map(normalize),
+  }));
+  const boxesById = new Map(expectedBoxes.map((box) => [box.id, box]));
   const problems = [];
-
-  const counts = new Map();
-  for (const term of terms) counts.set(term.text, (counts.get(term.text) ?? 0) + 1);
 
   if (declared.size === 0) {
     problems.push(
@@ -1368,35 +1380,73 @@ export function checkGlossary(facts, expected = []) {
     );
   }
   if (!glossary.found) problems.push("no .gl-term element on the page");
-  if (terms.length !== declared.size) {
-    problems.push(
-      `${terms.length} .gl-term element(s) for ${declared.size} declared term(s); only the first occurrence of each term is wrapped`,
-    );
+  if (expectedBoxes.length === 0) {
+    problems.push("the module declares no capability box to scope the glossary to");
   }
 
-  for (const [term, entry] of declared) {
-    const count = counts.get(term) ?? 0;
-    if (count === 0) {
-      problems.push(
-        `"${term}" is declared but never wrapped (its first occurrence is not in the rendered prose)`,
-      );
-    } else if (count > 1) {
-      problems.push(`"${term}" is wrapped ${count} times, expected exactly once`);
-    }
-    if (!normalize(entry.definition)) {
-      problems.push(`"${term}" declares an empty definition`);
-    }
-  }
-  for (const [term, count] of counts) {
-    if (!declared.has(term)) {
-      problems.push(
-        `"${term}" is wrapped ${count} time(s) but not declared in the module glossary`,
-      );
-    }
-  }
-
+  // What the page wrapped, grouped by the capability box each wrap sits in.
+  const wrappedByBox = new Map();
   for (const term of terms) {
-    const entry = declared.get(term.text) ?? null;
+    const key = term.inBox ? term.boxId : "(outside any capability box)";
+    const list = wrappedByBox.get(key) ?? [];
+    list.push(term.text);
+    wrappedByBox.set(key, list);
+  }
+
+  for (const [boxId, texts] of wrappedByBox) {
+    if (!boxesById.has(boxId)) {
+      problems.push(
+        `${texts.length} wrapped term(s) sit in ${boxId}, which is not a declared capability box`,
+      );
+      continue;
+    }
+    const expectedTerms = boxesById.get(boxId).terms;
+    const counts = new Map();
+    for (const text of texts) counts.set(text, (counts.get(text) ?? 0) + 1);
+    for (const [text, count] of counts) {
+      if (count > 1) {
+        problems.push(
+          `"${text}" is wrapped ${count} times in ${boxId}; only its first occurrence in that box is wrapped`,
+        );
+      }
+      if (!expectedTerms.includes(text)) {
+        problems.push(
+          `"${text}" is wrapped in ${boxId} but does not appear in that box's prose`,
+        );
+      }
+    }
+    for (const term of expectedTerms) {
+      if (!counts.has(term)) {
+        problems.push(`"${term}" appears in ${boxId} but is not wrapped there`);
+      }
+    }
+  }
+  for (const box of expectedBoxes) {
+    if (box.terms.length && !wrappedByBox.has(box.id)) {
+      problems.push(`${box.id} wraps no term; expected ${box.terms.join(", ")}`);
+    }
+  }
+
+  const wrappedAnywhere = new Set(terms.map((term) => term.text));
+  const declaredInABox = new Set(expectedBoxes.flatMap((box) => box.terms));
+  for (const term of declared.keys()) {
+    if (!wrappedAnywhere.has(term)) {
+      problems.push(`"${term}" is declared but wrapped in no capability box`);
+    }
+    if (!declaredInABox.has(term)) {
+      problems.push(
+        `"${term}" appears in no capability box's prose; swap it for a term the boxes carry`,
+      );
+    }
+  }
+
+  const idCounts = new Map();
+  for (const term of terms) {
+    if (!term.inBox) {
+      problems.push(
+        `"${term.text}" is wrapped outside a capability box; only box prose is wrapped`,
+      );
+    }
     if (term.inCode) problems.push(`"${term.text}" is wrapped inside a code span`);
     if (term.inNavigation) {
       problems.push(`"${term.text}" is wrapped inside generated navigation`);
@@ -1418,6 +1468,7 @@ export function checkGlossary(facts, expected = []) {
         `"${term.text}" color ${term.color} is not the page's link color ${glossary.accent}`,
       );
     }
+    if (term.tipId) idCounts.set(term.tipId, (idCounts.get(term.tipId) ?? 0) + 1);
     if (!term.describedBy) {
       problems.push(`"${term.text}" has no aria-describedby naming its tooltip`);
     } else if (!term.tipFound) {
@@ -1433,6 +1484,7 @@ export function checkGlossary(facts, expected = []) {
           `"${term.text}" tooltip role is ${JSON.stringify(term.tipRole)}, expected "tooltip"`,
         );
       }
+      const entry = declared.get(term.text) ?? null;
       const definition = normalize(entry?.definition);
       if (definition && !term.tipText.includes(definition)) {
         problems.push(
@@ -1441,33 +1493,43 @@ export function checkGlossary(facts, expected = []) {
       }
     }
   }
+  for (const [id, count] of idCounts) {
+    if (count > 1) {
+      problems.push(
+        `the tooltip id ${JSON.stringify(id)} is used ${count} times; ids must be unique per page`,
+      );
+    }
+  }
 
   const ok = problems.length === 0;
+  const boxSummary = expectedBoxes
+    .map((box) => `${box.id}:${box.terms.join("+") || "-"}`)
+    .join(" ");
   return {
     ok,
-    selector: "main.content-pane .gl-term, .gl-term .gl-tip",
+    selector: "main.content-pane .capability .gl-term, .gl-term .gl-tip",
     expected: declared.size
-      ? `one .gl-term per declared term (${[...declared.keys()].join(", ")}), link color ${glossary.accent ?? "accent"}, dotted underline, tabindex=0, aria-describedby naming a role=tooltip card that carries the definition`
+      ? `per capability box, the first occurrence of each declared term (${[...declared.keys()].join(", ")}) wrapped once, in the link color ${glossary.accent ?? "accent"} with a dotted underline, tabindex=0, and aria-describedby naming a role=tooltip card that carries the definition; nothing wrapped outside a box; boxes ${boxSummary}`
       : "a module glossary with at least one term",
     actual: ok
-      ? `${terms.length} term(s) wrapped once each, dotted, aria-wired, definitions present`
+      ? `${terms.length} wrap(s) across ${wrappedByBox.size} box(es), one per term per box; all dotted, aria-wired, definitions present`
       : problems.join("; "),
-    details: { glossary, expected: [...declared.values()], counts: [...counts], problems },
+    details: { glossary, expected, wrappedByBox: [...wrappedByBox], problems },
   };
 }
 
 /**
  * The tooltip is hidden until hovered or focused, appears on both, carries the
  * definition, and stays inside the viewport width. The snapshots come from real
- * Playwright hover and focus, so a CSS-only selector that never computes visible
- * (display: none, zero size, off-screen) still fails.
+ * Playwright hover and focus, so a card that never computes visible (display:
+ * none, zero size, off-screen) still fails.
  */
-export function checkGlossaryTooltip(facts, expected = []) {
+export function checkGlossaryTooltip(facts, expected = { terms: [] }) {
   const before = facts.before ?? null;
   const hover = facts.hover ?? null;
   const focus = facts.focus ?? null;
   const declared = new Map(
-    (expected ?? []).map((entry) => [normalize(entry.term), entry]),
+    (expected.terms ?? []).map((entry) => [normalize(entry.term), entry]),
   );
   const problems = [];
 
@@ -1489,7 +1551,9 @@ export function checkGlossaryTooltip(facts, expected = []) {
       return;
     }
     if (!snapshot.visible) {
-      problems.push(`the tooltip did not appear on ${name} (display ${snapshot.display})`);
+      problems.push(
+        `the tooltip did not appear on ${name} (display ${snapshot.display})`,
+      );
     }
     const entry = declared.get(snapshot.term) ?? null;
     const definition = normalize(entry?.definition);
@@ -1512,7 +1576,7 @@ export function checkGlossaryTooltip(facts, expected = []) {
   const ok = problems.length === 0;
   return {
     ok,
-    selector: `.gl-term:first-of-type, .gl-term .gl-tip`,
+    selector: ".gl-term:first-of-type, .gl-term .gl-tip",
     expected:
       "tooltip hidden at rest, visible on hover and on focus, carrying the declared definition and staying inside the viewport width",
     actual: ok

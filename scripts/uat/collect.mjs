@@ -753,7 +753,7 @@ export async function collectGlossary() {
     return value;
   };
 
-  const terms = [...document.querySelectorAll(".gl-term")].map((term) => {
+  const termFacts = (term) => {
     const tip = term.querySelector(".gl-tip");
     const clone = term.cloneNode(true);
     for (const inner of clone.querySelectorAll(".gl-tip")) inner.remove();
@@ -762,8 +762,11 @@ export async function collectGlossary() {
     const borderWidth = Number.parseFloat(style.borderBottomWidth) || 0;
     const decorationLine = style.textDecorationLine || "";
     const decorationStyle = style.textDecorationStyle || "";
+    const box = term.closest(".capability");
     return {
       text: normalize(clone.textContent),
+      boxId: box?.id ?? null,
+      inBox: Boolean(box),
       tipFound: Boolean(tip),
       tipId: tip?.getAttribute("id") ?? null,
       tipRole: tip?.getAttribute("role") ?? null,
@@ -784,13 +787,24 @@ export async function collectGlossary() {
         (decorationLine.includes("underline") && decorationStyle === "dotted"),
       color: style.color,
     };
-  });
+  };
+
+  const terms = [...document.querySelectorAll(".gl-term")].map(termFacts);
+  const boxes = [...document.querySelectorAll(".capability")].map((box) => ({
+    id: box.id,
+    termTexts: [...box.querySelectorAll(".gl-term")].map((term) => {
+      const clone = term.cloneNode(true);
+      for (const inner of clone.querySelectorAll(".gl-tip")) inner.remove();
+      return normalize(clone.textContent);
+    }),
+  }));
 
   return {
     glossary: {
       found: terms.length > 0,
       accent: resolveToken("--accent"),
       terms,
+      boxes,
     },
   };
 }
