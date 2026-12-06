@@ -25,6 +25,7 @@ import pathlib
 import re
 import subprocess
 import sys
+import time
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 MODULES_DIR = ROOT / "modules"
@@ -157,14 +158,20 @@ def check_urls(modules, use_net=True):
     for u, mid in urls.items():
         if u.startswith(SELF_SITE):
             continue  # self-references resolve once deployed; checked post-deploy
-        try:
-            r = subprocess.run(
-                ["curl", "-sS", "-o", "/dev/null", "-w", "%{http_code}", "-L", "--max-time", "20",
-                 "-A", "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/126 Safari/537.36", u],
-                capture_output=True, text=True, timeout=30)
-            code = r.stdout.strip()
-        except Exception as e:
-            code = f"ERR:{e}"
+        # A burst of GitHub blob checks earns 429s. 429 is "slow down", not
+        # "gone", so retry briefly; a URL that still answers 429 fails.
+        for attempt in range(3):
+            try:
+                r = subprocess.run(
+                    ["curl", "-sS", "-o", "/dev/null", "-w", "%{http_code}", "-L", "--max-time", "20",
+                     "-A", "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/126 Safari/537.36", u],
+                    capture_output=True, text=True, timeout=30)
+                code = r.stdout.strip()
+            except Exception as e:
+                code = f"ERR:{e}"
+            if code != "429":
+                break
+            time.sleep(2 * (attempt + 1))
         # 403 = bot-blocked but real (rubyevents-style). 200 = good. Anything else = fail.
         if code not in ("200", "403"):
             bad.append(f"{code} [{mid}] {u}")
