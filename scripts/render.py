@@ -119,6 +119,15 @@ def esc(s):
              .replace('"', "&quot;"))
 
 
+def score_label(key):
+    """Display label for a score key: blast_radius -> 'Blast radius'.
+
+    One helper for every renderer, so a new snake_case key reads as words
+    instead of leaking the schema name into the UI.
+    """
+    return key.replace("_", " ").capitalize()
+
+
 def module_status(course):
     return {m["id"]: m["status"] for m in course["modules"]}
 
@@ -206,7 +215,7 @@ def score_pills(scores):
     if not scores:
         return ""
     chips = "".join(
-        f'<span class="score-chip" title="{esc(k)}">{esc(k.title())} '
+        f'<span class="score-chip" title="{esc(score_label(k))}">{esc(score_label(k))} '
         f'<b>{v}/5</b></span>' for k, v in scores.items())
     return f'<div class="score-pills">{chips}</div>'
 
@@ -265,7 +274,7 @@ def render_course_overview(course, modules):
         badge = ('<span class="status-badge badge-live">Live</span>' if live
                  else '<span class="status-badge badge-planned">Planned</span>')
         st = ('<span class="score-pills">'
-              + "".join(f'<span class="score-chip">{esc(k.title())} <b>{v}/5</b></span>'
+              + "".join(f'<span class="score-chip">{esc(score_label(k))} <b>{v}/5</b></span>'
                         for k, v in m["scores"].items()) + "</span>") if m["scores"] else ""
         note = f'<div class="status-banner">{esc(m.get("status_note", ""))}</div>' if m.get("status_note") else ""
         cards.append(f'<article class="capability{" planned" if not live else ""}" id="module-{m["id"]}">'
