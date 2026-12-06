@@ -978,3 +978,160 @@ function truncate(text, max) {
   const value = String(text ?? "");
   return value.length <= max ? value : `${value.slice(0, max - 1)}…`;
 }
+
+function resolveHref(href, pagePath) {
+  if (!href) return null;
+  try {
+    const url = new URL(href, `https://uat.invalid${pagePath}`);
+    return { pathname: url.pathname, hash: url.hash };
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Issue #53: every module page carries a prev / home / next course strip in
+ * build_order reading order. Live neighbors link to their page; planned ones
+ * link to their overview card with a Planned badge; the first and last pages
+ * degrade to an empty placeholder on the missing side. The overview has none.
+ */
+export function checkCourseStrip(facts, expected = null) {
+  const strip = facts.strip ?? {
+    found: false,
+    count: 0,
+    children: [],
+    prev: null,
+    home: null,
+    next: null,
+  };
+  const problems = [];
+
+  if (!expected) {
+    if (strip.count > 0) {
+      problems.push(`expected no course strip, found ${strip.count}`);
+    }
+    const ok = problems.length === 0;
+    return {
+      ok,
+      selector: "nav.course-strip",
+      expected: "no course strip on the overview page",
+      actual: ok ? "no course strip" : problems.join("; "),
+      details: { strip, problems },
+    };
+  }
+
+  if (!strip.found) {
+    problems.push("no nav.course-strip on the page");
+  } else {
+    if (strip.count !== 1) problems.push(`expected one course strip, found ${strip.count}`);
+    if (!strip.inMain) problems.push("course strip is not inside main.content-pane");
+    if (normalize(strip.ariaLabel) !== "Course navigation") {
+      problems.push(
+        `course strip aria-label is ${JSON.stringify(strip.ariaLabel)}, expected "Course navigation"`,
+      );
+    }
+    if (strip.children.length !== 3) {
+      problems.push(
+        `course strip has ${strip.children.length} slot(s), expected three (prev, home, next)`,
+      );
+    }
+    if (strip.children[1] !== strip.home) {
+      problems.push("course strip's middle slot is not the course overview link");
+    }
+    const home = strip.home;
+    if (!home) {
+      problems.push("course strip has no home slot");
+    } else {
+      if (home.tag !== "a" || !home.href) {
+        problems.push("course overview slot is not a link");
+      }
+      if (normalize(home.label) !== "Course overview") {
+        problems.push(
+          `home slot reads ${JSON.stringify(home.label)}, expected "Course overview"`,
+        );
+      }
+      const homeUrl = resolveHref(home.href, expected.pagePath);
+      if (!homeUrl || homeUrl.pathname !== "/") {
+        problems.push(
+          `home slot links to ${JSON.stringify(home.href)}, expected the course overview`,
+        );
+      }
+    }
+
+    const checkNeighbor = (slot, name, neighbor) => {
+      if (!neighbor) {
+        if (!slot) {
+          problems.push(`course strip has no ${name} slot`);
+        } else if (!slot.empty) {
+          problems.push(
+            `${name} slot is ${JSON.stringify(slot.label)}, expected an empty placeholder at the end of build_order`,
+          );
+        } else if (slot.href) {
+          problems.push(`${name} placeholder links to ${JSON.stringify(slot.href)}, expected no link`);
+        }
+        return;
+      }
+      if (!slot) {
+        problems.push(`course strip has no ${name} slot`);
+        return;
+      }
+      if (slot.empty) {
+        problems.push(`${name} slot is empty, expected ${JSON.stringify(neighbor.title)}`);
+        return;
+      }
+      if (slot.tag !== "a" || !slot.href) {
+        problems.push(`${name} slot is not a link to ${JSON.stringify(neighbor.title)}`);
+        return;
+      }
+      if (normalize(slot.label) !== normalize(neighbor.title)) {
+        problems.push(
+          `${name} slot reads ${JSON.stringify(slot.label)}, expected ${JSON.stringify(neighbor.title)}`,
+        );
+      }
+      const url = resolveHref(slot.href, expected.pagePath);
+      if (!url) {
+        problems.push(`${name} slot href ${JSON.stringify(slot.href)} does not resolve`);
+        return;
+      }
+      if (neighbor.status === "live") {
+        if (url.pathname !== `/${neighbor.id}/`) {
+          problems.push(
+            `${name} slot links to ${JSON.stringify(slot.href)}, expected /${neighbor.id}/`,
+          );
+        }
+        if (slot.planned) {
+          problems.push(`${name} slot ${JSON.stringify(neighbor.title)} is live but carries a Planned badge`);
+        }
+      } else if (neighbor.status === "planned") {
+        if (url.pathname !== "/" || url.hash !== `#module-${neighbor.id}`) {
+          problems.push(
+            `${name} slot links to ${JSON.stringify(slot.href)}, expected the overview card #module-${neighbor.id}`,
+          );
+        }
+        if (!slot.planned) {
+          problems.push(`${name} slot ${JSON.stringify(neighbor.title)} is planned but carries no Planned badge`);
+        }
+      } else {
+        problems.push(
+          `${name} slot ${JSON.stringify(neighbor.title)} has unknown status ${JSON.stringify(neighbor.status)}`,
+        );
+      }
+    };
+
+    checkNeighbor(strip.prev, "prev", expected.prev);
+    checkNeighbor(strip.next, "next", expected.next);
+  }
+
+  const describe = (neighbor) =>
+    neighbor ? `${neighbor.id}${neighbor.status === "planned" ? " (planned)" : ""}` : "none";
+  const ok = problems.length === 0;
+  return {
+    ok,
+    selector: "nav.course-strip",
+    expected: `course strip in build_order order: prev=${describe(expected.prev)}, home=overview, next=${describe(expected.next)}`,
+    actual: ok
+      ? `prev=${describe(expected.prev)}; next=${describe(expected.next)}`
+      : problems.join("; "),
+    details: { strip, expected, problems },
+  };
+}

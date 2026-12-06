@@ -27,6 +27,7 @@ import { gitShortSha } from "./git.mjs";
 import { renderMarkdown, truncate } from "./report.mjs";
 import {
   checkAnchors,
+  checkCourseStrip,
   checkDiagram,
   checkFilters,
   checkGraphStatus,
@@ -291,6 +292,7 @@ async function main() {
               checkRailLabels(facts, pageDef.expectedRailLabels),
             ],
             ["filters-live", checkFilters(facts)],
+            ["course-strip", checkCourseStrip(facts, pageDef.courseStripExpectation)],
             [
               "diagram-rendered",
               checkDiagram(facts, { expectRendered: pageDef.expectDiagram !== false }),

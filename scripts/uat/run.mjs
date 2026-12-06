@@ -32,6 +32,7 @@ import { gitShortSha } from "./git.mjs";
 import { renderMarkdown, truncate } from "./report.mjs";
 import {
   checkAnchors,
+  checkCourseStrip,
   checkDiagram,
   checkFilters,
   checkGraphStatus,
@@ -252,7 +253,8 @@ async function main() {
             await addResult("no-empty-rubric-cells", checkNoEmptyRubricCells(rubricFacts));
           }
 
-          await addResult("no-literal-markup", checkLiteralMarkup(facts));          await addResult(
+          await addResult("no-literal-markup", checkLiteralMarkup(facts));
+          await addResult(
             "no-retired-site-links",
             checkRetiredSiteLinks(facts, RETIRED_SITE_PREFIX),
           );
@@ -268,6 +270,12 @@ async function main() {
           await addResult(
             "diagram-rendered",
             checkDiagram(facts, { expectRendered: pageDef.expectDiagram !== false }),
+          );
+          // Issue #53: every module page carries the build_order strip; the
+          // overview must not. The expectation is null on the overview.
+          await addResult(
+            "course-strip",
+            checkCourseStrip(facts, pageDef.courseStripExpectation),
           );
 
           if (pageDef.kind === "overview") {

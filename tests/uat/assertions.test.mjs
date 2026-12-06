@@ -12,6 +12,7 @@ import assert from "node:assert/strict";
 
 import {
   checkAnchors,
+  checkCourseStrip,
   checkDiagram,
   checkFilters,
   checkGraphStatus,
@@ -1128,4 +1129,173 @@ test("rubricTrackKey maps the header spellings to the five canonical tracks", ()
   assert.equal(rubricTrackKey("filemaker-adk"), "filemaker");
   assert.equal(rubricTrackKey("TypeScript"), "typescript");
   assert.equal(rubricTrackKey("Your system"), null);
+});
+
+// --- Course strip (issue #53) ----------------------------------------------
+
+const stripSlot = (overrides = {}) => ({
+  tag: "a",
+  className: "course-strip-link",
+  href: null,
+  label: "",
+  planned: false,
+  empty: false,
+  ...overrides,
+});
+const stripEmpty = () =>
+  stripSlot({ tag: "span", className: "course-strip-empty", empty: true });
+const stripHome = () =>
+  stripSlot({ className: "course-strip-home", href: "../", label: "Course overview" });
+
+const stripFacts = ({ prev, next, ...overrides }) => {
+  const home = stripHome();
+  const children = [prev, home, next];
+  return {
+    url: "/typescript/",
+    strip: {
+      found: true,
+      count: 1,
+      inMain: true,
+      ariaLabel: "Course navigation",
+      children,
+      prev,
+      home,
+      next,
+      ...overrides,
+    },
+  };
+};
+
+const stripExpected = {
+  pagePath: "/typescript/",
+  prev: { id: "csharp", title: "C# Track", status: "live" },
+  next: { id: "agentic-architecture", title: "Agentic Architecture", status: "planned" },
+};
+
+const stripLivePrev = () =>
+  stripSlot({ className: "course-strip-link prev", href: "../csharp/", label: "C# Track" });
+const stripPlannedNext = () =>
+  stripSlot({
+    className: "course-strip-link next",
+    href: "../#module-agentic-architecture",
+    label: "Agentic Architecture",
+    planned: true,
+  });
+
+test("course-strip passes live prev and planned next in build_order", () => {
+  const result = checkCourseStrip(
+    stripFacts({ prev: stripLivePrev(), next: stripPlannedNext() }),
+    stripExpected,
+  );
+  assert.equal(result.ok, true);
+  assert.match(result.actual, /prev=csharp/);
+  assert.match(result.actual, /next=agentic-architecture \(planned\)/);
+});
+
+test("course-strip passes an empty placeholder at the start of build_order", () => {
+  const next = stripSlot({
+    className: "course-strip-link next",
+    href: "../scoring-rubric/",
+    label: "The Scoring Rubric",
+  });
+  const facts = stripFacts({ prev: stripEmpty(), next });
+  const result = checkCourseStrip(facts, {
+    pagePath: "/safe-agentic-foundations/",
+    prev: null,
+    next: { id: "scoring-rubric", title: "The Scoring Rubric", status: "live" },
+  });
+  assert.equal(result.ok, true);
+});
+
+test("course-strip fails when the first page links to a previous module", () => {
+  const facts = stripFacts({ prev: stripLivePrev(), next: stripPlannedNext() });
+  const result = checkCourseStrip(facts, {
+    pagePath: "/safe-agentic-foundations/",
+    prev: null,
+    next: { id: "scoring-rubric", title: "The Scoring Rubric", status: "live" },
+  });
+  assert.equal(result.ok, false);
+  assert.match(result.actual, /prev slot is "C# Track", expected an empty placeholder/);
+});
+
+test("course-strip fails a neighbor label that drifts from build_order", () => {
+  const prev = stripLivePrev();
+  prev.label = "Csharp Track";
+  const result = checkCourseStrip(
+    stripFacts({ prev, next: stripPlannedNext() }),
+    stripExpected,
+  );
+  assert.equal(result.ok, false);
+  assert.match(result.actual, /prev slot reads "Csharp Track", expected "C# Track"/);
+});
+
+test("course-strip fails a planned neighbor that links to a page", () => {
+  const next = stripPlannedNext();
+  next.href = "../agentic-architecture/";
+  const result = checkCourseStrip(
+    stripFacts({ prev: stripLivePrev(), next }),
+    stripExpected,
+  );
+  assert.equal(result.ok, false);
+  assert.match(
+    result.actual,
+    /next slot links to "\.\.\/agentic-architecture\/", expected the overview card #module-agentic-architecture/,
+  );
+});
+
+test("course-strip fails a planned neighbor without its badge", () => {
+  const next = stripPlannedNext();
+  next.planned = false;
+  const result = checkCourseStrip(
+    stripFacts({ prev: stripLivePrev(), next }),
+    stripExpected,
+  );
+  assert.equal(result.ok, false);
+  assert.match(result.actual, /is planned but carries no Planned badge/);
+});
+
+test("course-strip fails a live neighbor with a planned badge", () => {
+  const prev = stripLivePrev();
+  prev.planned = true;
+  const result = checkCourseStrip(
+    stripFacts({ prev, next: stripPlannedNext() }),
+    stripExpected,
+  );
+  assert.equal(result.ok, false);
+  assert.match(result.actual, /is live but carries a Planned badge/);
+});
+
+test("course-strip fails a wrong live neighbor link", () => {
+  const prev = stripLivePrev();
+  prev.href = "../python/";
+  const result = checkCourseStrip(
+    stripFacts({ prev, next: stripPlannedNext() }),
+    stripExpected,
+  );
+  assert.equal(result.ok, false);
+  assert.match(result.actual, /prev slot links to "\.\.\/python\/", expected \/csharp\//);
+});
+
+test("course-strip fails a home slot that is not the overview", () => {
+  const facts = stripFacts({ prev: stripLivePrev(), next: stripPlannedNext() });
+  facts.strip.home = stripSlot({ className: "course-strip-home", href: "../csharp/", label: "Course overview" });
+  facts.strip.children[1] = facts.strip.home;
+  const result = checkCourseStrip(facts, stripExpected);
+  assert.equal(result.ok, false);
+  assert.match(result.actual, /home slot links to "\.\.\/csharp\/", expected the course overview/);
+});
+
+test("course-strip fails on the overview when a strip is present", () => {
+  const facts = stripFacts({ prev: stripLivePrev(), next: stripPlannedNext() });
+  const result = checkCourseStrip(facts, null);
+  assert.equal(result.ok, false);
+  assert.match(result.actual, /expected no course strip, found 1/);
+});
+
+test("course-strip passes on the overview when no strip is present", () => {
+  const result = checkCourseStrip(
+    { strip: { found: false, count: 0, children: [], prev: null, home: null, next: null } },
+    null,
+  );
+  assert.equal(result.ok, true);
 });
