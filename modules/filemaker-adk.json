@@ -1,0 +1,284 @@
+{
+  "$schema": "./module.schema.json",
+  "id": "filemaker-adk",
+  "version": "0.1.0",
+  "updated": "2026-12-05",
+  "kind": "language",
+  "scores": {
+    "totality": 1,
+    "locality": 1,
+    "testability": 1,
+    "readability": 1,
+    "blast_radius": 1
+  },
+  "status": {
+    "maturity": "draft",
+    "caveats": [
+      "ADK early access: macOS-only as of Dec 2, 2026 (DB Services); Developer Preview expires Feb 2027 (Claris).",
+      "The account model is preview-stage behavior: the filemaker command's Full Access sign-in and the session-account script runner are documented for the Developer Preview and may change before the expected general availability in early 2027."
+    ]
+  },
+  "title": "FileMaker ADK Track",
+  "summary": "The from-FileMaker course: the two-tool model (ADK writes, the MCP session observes), the privilege split (layout vs script vs data), and testing scripts the agent wrote — with every rubric score stated at 1 and the one climb the platform offers.",
+  "overview": "This module inside the course. It is the language track for the platform the course's operator runs on daily: Claris FileMaker, plus the Agentic Development Kit (ADK) Claris opened to early access on Dec 2, 2026. It measures FileMaker-plus-ADK against the five dimensions from the scoring rubric and makes the manifest's five 1s true on the page: no compiler, field-level validation that catches format errors at data entry only, a script runner but no mutation tool, intent in script names rather than a contract, and an agent that works under your live session by default. The module's content is the verification discipline that fills that gap, not a promise the gap will close itself.",
+  "role_in_course": {
+    "gateway": false,
+    "relates_to": [
+      "safe-agentic-foundations",
+      "scoring-rubric",
+      "agentic-architecture"
+    ],
+    "relationship_text": "The rubric's row of 1s for FileMaker is this module's subject: each score is argued from the platform's own controls, and the practice exercises turn the claims into measurements on your files."
+  },
+  "graph": {
+    "steps": [
+      {"kind": "capability", "id": "two-tool-model", "tone": "blue"},
+      {"kind": "capability", "id": "privilege-split", "tone": "teal"},
+      {"kind": "capability", "id": "totality-floor", "tone": "green"},
+      {"kind": "capability", "id": "agent-written-tests", "tone": "indigo"},
+      {"kind": "capability", "id": "score-the-floor", "tone": "plum"}
+    ]
+  },
+  "bridge": {
+    "label": "The floor, stated once",
+    "lead": "All five FileMaker scores on the rubric are 1, and that is the most useful sentence in this module.",
+    "text": "It is not an apology; it is the starting measurement. There is no compiler, so nothing rejects a whole class of bug. Field-level validation catches format errors at data entry, not logic errors. There is a script runner, but no mutation-testing tool. The promise a script makes lives in its name and its comments, and nothing machine-checks either. The agent signs in with whatever account you hand it, and by default that is your seat. What FileMaker with the ADK does have is two tools and two accounts, both new as of December 2026, and both structural: a write path and an observe path that can be separated. This module teaches what to verify through them, and practices it, instead of waiting for a compiler that is not coming."
+  },
+  "capabilities": [
+    {
+      "id": "two-tool-model",
+      "short_label": "Two-Tool Model",
+      "cls": "c1",
+      "title": "Know the Two-Tool Model: ADK Writes, MCP Observes",
+      "situation": "Before the ADK, an AI agent could not reach a FileMaker solution directly at all: no compiler artifact, no text file of source, nothing for Claude Code or Cursor to edit. Claris's Agentic Development Kit, in early access since Dec 2, 2026, gives the agent two doors, and they are different kinds of door. The filemaker command is the development door: it signs in with a Full Access account and can change schema, layouts, and scripts. The MCP connection to your open FileMaker Pro session is the runtime door: it reads records, creates sample records, and executes scripts, under whichever account you are signed in with, and it can verify behavior and watch privilege restrictions do their work.",
+      "changes": "You can route work to the right door: structural writes through the filemaker command, observation and behavior checks through the MCP session. You know what the project setup produces (an adk.json that records the target file and account names, an AGENTS.md for the agent, and git files for change tracking) and that passwords never go into adk.json. You know the tool setup that the ADK installs beside FileMaker Pro, not inside it.",
+      "ready": "Given a task such as 'add a validation rule' or 'check what this script does to the found set', you can name the tool, the account, and the blast radius before the agent starts. Given a fresh project folder, you can run the connectivity check and confirm which door is which.",
+      "practice": "On a copy of a real file, not the original, set up an ADK project and run the connectivity prompt Claris suggests: 'Check this ADK project and verify that my FileMaker file is ready.' Then write a two-column inventory on paper: for each of the two tools, the exact list of operations you can drive through it, and which account each runs under. Keep the list; the next capability refines it into a privilege map.",
+      "agentic": "The two-tool model is a trust boundary drawn twice, which is more structure than most agentic stacks you run get: one door that edits the world and one that watches it. The agentic failure to avoid is using the write door for everything because it is faster; the observe door is also the audit surface.",
+      "startResources": [
+        {
+          "title": "FileMaker Agentic Development (official page)",
+          "author": "Claris",
+          "url": "https://www.claris.com/filemaker/agentic-development/",
+          "format": "reference",
+          "time": "20 min",
+          "desc": "The official early-access page: Developer Preview installer (installs alongside your current FileMaker Pro), technical requirements, and the stated expiry of February 2027. Source for the preview's dates and the alongside-install model."
+        },
+        {
+          "title": "FileMaker Agentic Development Kit: How It Works",
+          "author": "Soliant Consulting",
+          "url": "https://www.soliantconsulting.com/blog/filemaker-agentic-development-kit/",
+          "format": "article",
+          "time": "25 min",
+          "desc": "A Claris partner's tour of the two tools and the account decision: the filemaker command's Full Access read-everything reach versus the adk command's session-account script execution. The clearest published account of the development/observe split."
+        }
+      ],
+      "deeperResources": [
+        {
+          "title": "Getting Started with the FileMaker Agentic Development Kit",
+          "author": "Soliant Consulting",
+          "url": "https://www.soliantconsulting.com/blog/filemaker-agentic-development-kit-getting-started/",
+          "format": "guide",
+          "time": "35 min",
+          "desc": "The 15-minute hands-on setup: what downloads automatically, when the Full Access account gets entered, and the first connectivity prompt. Use this as the practice walkthrough."
+        },
+        {
+          "title": "Claris FileMaker Agentic Development Kit",
+          "author": "DB Services",
+          "url": "https://dbservices.com/blog/claris-filemaker-agentic-development-kit",
+          "format": "article",
+          "time": "15 min",
+          "desc": "Another Claris partner's overview, and the source that pins the early-access shape to Dec 2026: macOS-only during preview, with broader access planned around late February 2027."
+        }
+      ]
+    },
+    {
+      "id": "privilege-split",
+      "short_label": "Privilege Split",
+      "cls": "c2",
+      "title": "Read the Privilege Split: Layout, Script, Data",
+      "situation": "FileMaker's enforcement system, where one exists, is the privilege set: FileMaker checks access to layouts, access to scripts (run-only versus editable), and access to data (records and fields) as separate controls. The ADK puts a binary choice on top of that three-way split. The filemaker command signs in with a Full Access account and crosses every boundary at once: schema, layouts, scripts, and all records. The MCP session signs in with whatever account you hand the open Pro window, so a limited account turns the agent's data edits into loud boundary errors instead of silent successes. Two tools, two sign-ins, and the agent's reach in each case is exactly the privilege set of the account you chose.",
+      "changes": "You can say, for each operation the agent attempts, which boundary governs it and which account the tool used. You know the blast-radius reality the manifest records as 1: by default a FileMaker agent runs under one live local account with no grants and no separate audit, which is full-trust execution, and the two-account setup is the platform's structural control — the documented climb from that 1.",
+      "ready": "Given an account name and a tool, you can name what that combination can and cannot do: layouts, scripts, and data, each answered separately. Given a task, you can predict which boundary it hits and what a refusal looks like.",
+      "practice": "Create a limited privilege set on your copy: data entry and script execution allowed, script editing denied, layouts restricted. Sign the Pro session in under it and ask the agent, through the MCP connection, to attempt a data write, a script edit, and a layout change. Record which attempts are refused and which the platform cannot refuse at all. That refusal map, not your intentions, is your actual enforcement system today.",
+      "agentic": "This is least-privilege thinking with the scaffolding removed: the platform gives you the boundary objects (privilege sets) and an agent that will happily work under either a scalpel account or an anvil account. The capability the agent cannot supply is the decision about which account it deserves.",
+      "startResources": [
+        {
+          "title": "Define privilege sets",
+          "author": "Claris FileMaker Security Guide",
+          "url": "https://help.claris.com/en/security-guide/content/define-privilege-sets.html",
+          "format": "reference",
+          "time": "25 min",
+          "desc": "The official statement that all clients and tools respect privilege sets, and that a denied field is denied through every access path. The platform-level document behind the privilege split."
+        },
+        {
+          "title": "Using the predefined privilege sets",
+          "author": "Claris FileMaker Pro Help",
+          "url": "https://help.claris.com/en/pro-help/content/predefined-privilege-sets.html",
+          "format": "reference",
+          "time": "15 min",
+          "desc": "The two poles the ADK account decision moves between: Full Access, which permits accessing and changing everything in the file, and the restricted presets such as Data Entry Only."
+        }
+      ],
+      "deeperResources": [
+        {
+          "title": "Creating and editing privilege sets",
+          "author": "Claris FileMaker Pro Help",
+          "url": "https://help.claris.com/en/pro-help/content/creating-editing-privilege-sets.html",
+          "format": "guide",
+          "time": "30 min",
+          "desc": "The procedure for the limited account this capability's practice builds: the privilege-set tab where layout, script, and data controls live and get configured separately."
+        },
+        {
+          "title": "FileMaker Agentic Development Kit: How It Works (account section)",
+          "author": "Soliant Consulting",
+          "url": "https://www.soliantconsulting.com/blog/filemaker-agentic-development-kit/",
+          "format": "article",
+          "time": "15 min",
+          "desc": "Re-read just the account material: the same session signed in with a different account changes what the agent's script runs can touch, which is the practice exercise in published form."
+        }
+      ]
+    },
+    {
+      "id": "totality-floor",
+      "short_label": "Totality Floor",
+      "cls": "c3",
+      "title": "Accept the Totality-1 Floor and Verify Around It",
+      "situation": "There is no compiler. The one automated check FileMaker applies to agent output is field-level validation, and it rejects format errors at data entry only: a bad date is stopped at the field; a calc that sums the wrong field, a script branch that reverses a found set, and a layout that behaves differently in Browse and Find modes are all unchecked until something executes them. The failure mode is not 'at the edit' — it is runtime, catchable, which is the rubric's locality-1 example, and often in front of the first user who needs the feature. That total absence of a static layer is what the manifest's totality 1 means, and it is the reason the 22.7 percent debt-survival finding from the foundations module bites hardest on this track.",
+      "changes": "You can state precisely what the one static check does and does not reject, and you stop describing FileMaker files as 'mostly fine' or 'hopeless'; both are wrong. You know the three verification targets that replace compilation: script logic exercised on a copy, calculation regressions recomputed on sample data, and layout behavior checked per mode. The ADK's script runner gives the agent a live loop to see failures after they exist; the floor means the loop starts later than it does on any compiled track.",
+      "ready": "Given a proposed change from the agent, you can classify every check the change passes through as entry-time, runtime, or attention-based, and name the failure class that reaches the user if only the first two exist. You can explain why an ADK file with strong field validation still scores totality 1.",
+      "practice": "Ask the agent, through the write door, to change one field's validation options on your copy. Before letting anything execute, write the three-column classification for every check the change touches: field validation, script error capture via Get(LastError), and your own review. Then state, in one sentence per column, which failure class survives if that column is the only check. The sentence you cannot write cleanly is your real gap.",
+      "agentic": "The trust trap's mechanics are purest here: nothing in the file's tooling will ever stop the agent mid-implementation, so whatever debt the agent creates survives until something you built — a behavior test, a copy-based run, a diff review — catches it. This is the foundations module's 22.7 percent with the enforcement layer removed entirely.",
+      "startResources": [
+        {
+          "title": "Automating tasks with scripts",
+          "author": "Claris FileMaker Pro Help",
+          "url": "https://help.claris.com/en/pro-help/content/scripts.html",
+          "format": "guide",
+          "time": "20 min",
+          "desc": "Official guidance that predates the ADK and still governs it: define and test scripts on a copy to preserve the original data, use the Script Debugger, and capture Get(LastError). The runtime discipline the floor's verification is built on."
+        },
+        {
+          "title": "Script steps reference",
+          "author": "Claris FileMaker Pro Help",
+          "url": "https://help.claris.com/en/pro-help/content/script-steps-reference.html",
+          "format": "reference",
+          "time": "varies",
+          "desc": "The complete step catalog. With no compiler and no static analysis, this reference plus a copy of the file is the whole semantic surface you and the agent can verify against."
+        }
+      ],
+      "deeperResources": [
+        {
+          "title": "Creating and editing scripts",
+          "author": "Claris FileMaker Pro Help",
+          "url": "https://help.claris.com/en/pro-help/content/creating-editing-scripts.html",
+          "format": "guide",
+          "time": "25 min",
+          "desc": "The Script Workspace's syntax coloring, which flags lines with problems such as missing options and deliberately notes that not every problem can be detected. The platform's own admission of where the static layer ends."
+        },
+        {
+          "title": "FileMaker Agentic Development (official page)",
+          "author": "Claris",
+          "url": "https://www.claris.com/filemaker/agentic-development/",
+          "format": "reference",
+          "time": "10 min",
+          "desc": "Re-read for what the kit claims it adds: agents that create or change components such as layouts and scripts. Note what is absent from the claims: no new static checking of the things they produce. The totality floor survives the ADK."
+        }
+      ]
+    },
+    {
+      "id": "agent-written-tests",
+      "short_label": "Agent's Own Tests",
+      "cls": "c4",
+      "title": "Test Scripts the Agent Wrote",
+      "situation": "The MCP session can execute any script with parameters, under the account signed into Pro, and observe the result. That makes automated behavior tests possible on a platform whose default verification is layout-driven click-through — the rubric's testability-1 example. The agent that wrote the script can also write and run the tests for it, which is the course's first real verification loop on this track. The honest limit stands next to it: there is no mutation-testing tool, no property-testing framework, and no static analysis, so a suite the agent wrote can be hollow — checks that pass whether or not the script does what you asked — and nothing in the platform will tell you.",
+      "changes": "You can build a behavior test from runtime observation alone: prepare sample records, execute the script through the MCP session, and assert on the found set, the field values, and Get(LastError). You know how to measure a suite's bite without a mutation score: seeded failure, deliberately introduced, one at a time, with the suite required to catch each.",
+      "ready": "Given a script the agent wrote, you can state its observable contract in one sentence and name the three observations any test of it must make. Given the test suite the agent proposes, you can tell whether it would notice a seeded bug before trusting it.",
+      "practice": "Have the agent write one script and its tests on your copy: something with a real branch, such as applying a discount only for orders under a threshold. Then, by hand, seed three bugs one at a time (flip the branch condition, rename a field, reverse the found-set sort), re-running the suite after each. Any seed that survives is a hollow test, and the count of caught seeds out of three is this platform's stand-in for the mutation score other tracks report.",
+      "agentic": "The testability-1 verdict is about the default, not the ceiling: behavior tests through the script runner move a FileMaker project above click-through, and the seeded-failure measurement keeps the agent's own tests honest against the classic agent failure of hollow tests passing. What you cannot get this track to report is a mutation score, so say that in your measurement notes instead of pretending.",
+      "startResources": [
+        {
+          "title": "Tools guide",
+          "author": "Claris MCP Help",
+          "url": "https://help.claris.com/en/claris-mcp-help/content/tools-guide.html",
+          "format": "reference",
+          "time": "25 min",
+          "desc": "The official tool surface the tests run through: one script-execution tool generated per script, plus table tools for find, create, update, and delete that a behavior test uses to stage and assert on sample records."
+        },
+        {
+          "title": "Getting Started with the FileMaker Agentic Development Kit",
+          "author": "Soliant Consulting",
+          "url": "https://www.soliantconsulting.com/blog/filemaker-agentic-development-kit-getting-started/",
+          "format": "guide",
+          "time": "20 min",
+          "desc": "Re-read the sections after setup: the connection to the open Pro session is the piece the practice loop runs over, and the getting-started tour shows where it lives."
+        }
+      ],
+      "deeperResources": [
+        {
+          "title": "Automating tasks with scripts",
+          "author": "Claris FileMaker Pro Help",
+          "url": "https://help.claris.com/en/pro-help/content/scripts.html",
+          "format": "guide",
+          "time": "15 min",
+          "desc": "The platform-native test hygiene the agent should follow and you should check: test on a copy, run the Script Debugger, handle empty found sets and other error conditions explicitly via Get(LastError)."
+        },
+        {
+          "title": "Script steps reference",
+          "author": "Claris FileMaker Pro Help",
+          "url": "https://help.claris.com/en/pro-help/content/script-steps-reference.html",
+          "format": "reference",
+          "time": "varies",
+          "desc": "Where each assertion comes from: the step catalog that defines what Set Field, Perform Find, Get(LastError), and friends actually promise, so the test's expected values are grounded in documented behavior."
+        }
+      ]
+    },
+    {
+      "id": "score-the-floor",
+      "short_label": "Score the Floor",
+      "cls": "c5",
+      "title": "State the Five Scores and the One Climb",
+      "situation": "The manifest scores this track 1 on all five dimensions, and each 1 names a specific missing control — no compiler (totality), runtime-only failure (locality), a script runner with no mutation tool (testability), intent in script names with nothing machine-checking it (readability), and one live account doing all the work (blast radius). The ADK adds a second tool and a second sign-in; it does not add any of the five missing controls. What it does add, hosted separately in the Claris MCP context model, is a lifecycle you climb by construction: Editing, Testing, Deployed, where the developer tools are removed from the context at the Testing transition. The floor and the climb are both real, and the honest posture is to state both.",
+      "changes": "You can defend each of the five scores with the specific control the platform lacks, in one sentence each, and you can name the two climbs the platform offers and what each is worth: the second account (the privilege-split discipline from earlier in this module) for the blast-radius score, and the hosted context lifecycle (developer tools drop out at Testing) as the emerging structural version of the same idea.",
+      "ready": "You can score a real FileMaker file on all five dimensions with the evidence in one line per score, and your weakest dimension is the same as the manifest's, with a climb named. You can explain to a colleague why the scores are 1 and the module is still worth completing.",
+      "practice": "Run the rubric exercise from the scoring-rubric module on your primary FileMaker file: one line of evidence per dimension, using the inventory, refusal map, test suite, and seeded-bug count you produced in this module's earlier practices. Then write the single change that moves one score off the floor — for most files, the second account, so the MCP session no longer runs under Full Access. Implement that one change on the copy before closing the module.",
+      "agentic": "The module closes the measurement loop the course runs on: these scores are claims until your practices turn them into measurements, and when the preview crosses into general availability with an expected change in account behavior (the caveat is stated at the top of this page), the scores get re-measured on evidence, not on release notes. The two-hosts pattern — one write path, one test path — is also the architecture module's trust-boundary problem in miniature.",
+      "startResources": [
+        {
+          "title": "Safe Agentic Engineering — The Scoring Rubric (this course)",
+          "author": "Safe Agentic Engineering, Scoring Rubric module",
+          "url": "https://cristoslc.github.io/safe-agentic-engineering-learning-plan/#module-scoring-rubric",
+          "format": "reference",
+          "time": "10 min",
+          "desc": "The five dimensions and their 0-5 scales, including the FileMaker examples the scores anchor to. The module's scores are measured against these definitions, not vibes."
+        },
+        {
+          "title": "FileMaker Agentic Development (official page)",
+          "author": "Claris",
+          "url": "https://www.claris.com/filemaker/agentic-development/",
+          "format": "reference",
+          "time": "10 min",
+          "desc": "The dates that govern re-measurement: Developer Preview expiring February 2027, with the ADK continuing on the current FileMaker release after it. Re-run this module's practices when that boundary moves."
+        }
+      ],
+      "deeperResources": [
+        {
+          "title": "Tools guide (context lifecycle)",
+          "author": "Claris MCP Help",
+          "url": "https://help.claris.com/en/claris-mcp-help/content/tools-guide.html",
+          "format": "reference",
+          "time": "15 min",
+          "desc": "Re-read the lifecycle table: developer tools removed at Testing, context locked at Deployed, generated tools only. A hosted version of the write/observe split this module builds by hand."
+        },
+        {
+          "title": "FileMaker Agentic Development Kit: How It Works",
+          "author": "Soliant Consulting",
+          "url": "https://www.soliantconsulting.com/blog/filemaker-agentic-development-kit/",
+          "format": "article",
+          "time": "15 min",
+          "desc": "The partner-level view of the same climb: what a team changes when it moves from testing under Full Access to running the agent under a limited session account. The blast-radius climb, described end to end."
+        }
+      ]
+    }
+  ]
+}
