@@ -174,6 +174,7 @@ DIM_TABLE_CSS = """
   .score-chip b { font-weight: 800; }
   .status-banner { background: var(--c7-light); color: var(--c7-on-light); border-left: 3px solid var(--c7); padding: 0.5rem 0.8rem; border-radius: 0 var(--radius) var(--radius) 0; font-size: 0.82rem; margin: 0.5rem 0; }
   .planned { opacity: 0.55; }
+  .overview .module-list { display: flex; flex-direction: column; }
 """
 
 
@@ -200,7 +201,7 @@ def render_course_overview(course, modules):
     j = shell.index("</pre>", i) + len("</pre>")
     shell = shell[:i] + '<pre class="mermaid">\n' + course["graph"]["mermaid"] + "</pre>" + shell[j:]
 
-    # Legend -> module cards
+    # Module cards are the page's main content, not the right rail's legend.
     cards = []
     for m in course["modules"]:
         live = m["status"] == "live"
@@ -216,8 +217,18 @@ def render_course_overview(course, modules):
                      f'<div class="cap-title-row"><h3 class="cap-title">{link}</h3></div>'
                      f'<p class="prose" style="margin:0.15rem 0 0.2rem">{esc(m["summary"])}</p>'
                      f'{st}{note}</div></div></article>')
+    caps_anchor = '<div id="capabilities" role="list" aria-label="Capabilities"></div>'
+    if caps_anchor not in shell:
+        sys.exit("FAIL: capabilities anchor missing from shell")
+    module_section = (f'<section id="module-list" class="module-list" role="list" '
+                      f'aria-label="Course modules">\n{chr(10).join(cards)}\n    </section>\n\n    {caps_anchor}')
+    shell = shell.replace(caps_anchor, module_section, 1)
+
+    # Right rail keeps the diagram and the build order; the legend is a status key.
     legend_old = re.search(r'<div class="map-legend">.*?</div>', shell, re.S).group(0)
-    shell = shell.replace(legend_old, '<div class="map-legend">\n' + "\n".join(cards) + '\n    </div>', 1)
+    legend_key = ('<div class="map-legend"><strong>Status key:</strong> '
+                  'Live module is available &middot; Planned module is in the build order</div>')
+    shell = shell.replace(legend_old, legend_key, 1)
 
     # Books section -> build order
     books_old = re.search(r'<div class="books-section">.*?</aside>', shell, re.S)
@@ -228,6 +239,8 @@ def render_course_overview(course, modules):
                      f'<p class="sidebar-note">{esc(course.get("build_order_note", ""))}</p>'
                      f'<ul class="book-list">{order_items}</ul></div></aside>')
         shell = shell[:books_old.start()] + new_books + shell[books_old.end():]
+
+    shell = shell.replace("<body>", '<body class="overview">', 1)
 
     # DATA block: course modules as cards data is not needed (cards are static above),
     # so drop the old DATA and stub with the overview module list for any JS that expects it.
