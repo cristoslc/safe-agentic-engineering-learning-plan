@@ -43,8 +43,8 @@
       "id": "agentic-architecture",
       "title": "Agentic Architecture",
       "kind": "architecture",
-      "status": "planned",
-      "summary": "The TL-plan branch: review gates that don't depend on attention, trust boundaries between agent and CI, provenance. Builds on the rubric.",
+      "status": "live",
+      "summary": "How to build the enforcement layer around AI coding agents: review gates that fail without anyone watching, a trust boundary between agent and CI, blast-radius containment for tools, provenance, and the measurement loop that closes back to the rubric.",
       "scores": {}
     },
     {
