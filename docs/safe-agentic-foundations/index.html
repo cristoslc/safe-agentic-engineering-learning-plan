@@ -805,10 +805,10 @@ const DATA =
     "cls": "c1",
     "title": "Know the Evidence and the Trust Trap",
     "situation": "You ask an agent for a function. It returns something that compiles, reads confidently, and passes every check you throw at it. Six weeks later the bug report arrives. You review more carefully next time, and the bug rate does not move. That is not a discipline problem. Three separate studies, with real code and real teams, found the same shape of result.",
-    "changes": "You stop treating 'the agent passed my checks' as evidence of anything beyond the agent having passed your checks. You internalize the two headline numbers: AI-assisted teams ship 3-4x the commits at roughly 10x the security findings, and per-line defect rates are comparable to human code, but review depth collapses because the output reads trustworthy. You know the third number, which changes the response: 22.7% of AI-introduced issues were still present in the latest repository revision. The failure is not bad snippets; it is durable debt that outlives review.<div class=\"section-label\" style=\"margin-top:0.55rem\">Agentic interaction</div><p class=\"prose\">The trust trap is the agentic failure mode in miniature: the agent's output passed your checks, so you stopped looking. The studies agree that per-line rates are fine; the deficit is review depth. Every later module exists to move verification from your attention to the compiler, the test suite, and the pipeline.</p>",
+    "changes": "You stop treating 'the agent passed my checks' as evidence of anything beyond the agent having passed your checks. You internalize the two headline numbers: AI-assisted teams ship 3-4x the commits at roughly 10x the security findings, and AI code is not equally safe but differently risky, simpler yet carrying more high-risk vulnerabilities, while review depth collapses because the output reads trustworthy. You know the third number, which changes the response: 22.7% of AI-introduced issues were still present in the latest repository revision. The failure is not bad snippets; it is durable debt that outlives review.<div class=\"section-label\" style=\"margin-top:0.55rem\">Agentic interaction</div><p class=\"prose\">The trust trap is the agentic failure mode in miniature: the agent's output passed your checks, so you stopped looking. The studies agree that review depth is the deficit; on per-line safety the peer-reviewed picture is differently risky, not equally safe: AI code is simpler but carries more high-risk vulnerabilities. Every later module exists to move verification from your attention to the compiler, the test suite, and the pipeline.</p>",
     "ready": "You can cite the three studies and what each measured, without notes. You can explain to a colleague why 'we just review harder' is measurably insufficient, and what class of control actually responds to the 22.7% number: mechanical enforcement that fails the build, not attention-based review.",
     "practice": "Find the most recent AI-authored PR in one of your repos (yours or an agent's, either counts). Print it and review it as carefully as you can for ten minutes. Write down everything you would have flagged. Then run mutation testing on the tests that shipped with it (Stryker.NET / cargo-mutants / StrykerJS, depending on repo language) and diff your list against the surviving mutants. Whatever survives that you missed and the tests didn't kill is the exact gap this course closes.",
-    "agentic": "The trust trap is the agentic failure mode in miniature: the agent's output passed your checks, so you stopped looking. The studies agree that per-line rates are fine; the deficit is review depth. Every later module exists to move verification from your attention to the compiler, the test suite, and the pipeline.",
+    "agentic": "The trust trap is the agentic failure mode in miniature: the agent's output passed your checks, so you stopped looking. The studies agree that review depth is the deficit; on per-line safety the peer-reviewed picture is differently risky, not equally safe: AI code is simpler but carries more high-risk vulnerabilities. Every later module exists to move verification from your attention to the compiler, the test suite, and the pipeline.",
     "startResources": [
       {
         "title": "4x Velocity, 10x Vulnerabilities",
@@ -845,12 +845,20 @@ const DATA =
         "desc": "DryRun Security's March 2026 test of Claude Code, Codex, and Gemini building two apps from scratch: 26 of 30 PRs carried at least one vulnerability. The breakdown (broken access control universal, business-logic flaws dominating) is why 'secure-by-default' languages only solve part of the problem."
       },
       {
-        "title": "Human-Written vs. AI-Generated Code: A Systematic Review",
-        "author": "arXiv 2510.05160",
-        "url": "https://arxiv.org/abs/2510.05160",
+        "title": "Do Users Write More Insecure Code with AI Assistants?",
+        "author": "Sandoval et al., CCS 2023",
+        "url": "https://dl.acm.org/doi/10.1145/3576915.3623157",
+        "format": "research",
+        "time": "45 min",
+        "desc": "The peer-reviewed user study behind the trust trap: participants with an AI assistant wrote significantly less secure code and were more likely to believe they had written secure code. The review-depth claim, carried by a controlled experiment rather than vendor telemetry."
+      },
+      {
+        "title": "Human-Written vs. AI-Generated Code: A Large-Scale Study of Defects, Vulnerabilities, and Complexity",
+        "author": "Cotroneo, Improta, Liguori (ISSRE 2025)",
+        "url": "https://arxiv.org/abs/2508.21634",
         "format": "research",
         "time": "60 min",
-        "desc": "The per-line comparison: defect rates comparable to human code, review depth collapsed for AI output. Both halves of the trust trap, in one paper."
+        "desc": "The per-line comparison, peer-reviewed at ISSRE 2025: 500k samples across Python and Java. AI code is simpler and more repetitive but carries more high-risk vulnerabilities and hardcoded debugging; human code concentrates maintainability issues. Complicates 'comparable per-line rates': AI output is not equally safe, it is differently risky."
       },
       {
         "title": "Measuring AI Impact on Experienced Developer Productivity (METR)",
@@ -858,7 +866,7 @@ const DATA =
         "url": "https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/",
         "format": "research",
         "time": "20 min",
-        "desc": "The productivity mirror of the trust trap: experienced devs were 19% slower with AI while believing they were 20% faster. Perceived quality and actual quality diverge in the same direction for code and for velocity."
+        "desc": "The productivity mirror of the trust trap: experienced devs were 19% slower with AI while believing they were 20% faster. Perceived quality and actual quality diverge in the same direction for code and for velocity. Read it as a snapshot: METR's own February 2026 update, linked from this page, reports early evidence that late-2025 models speed the same population up, so the 19% dates early-2025 models rather than AI assistance as a category."
       }
     ]
   },
@@ -867,10 +875,10 @@ const DATA =
     "short_label": "Unsafe's Shape",
     "cls": "c2",
     "title": "Know How Unsafe Code Actually Looks",
-    "situation": "The studies give you rates; they do not give you the eye. AI-generated code does not fail with obvious smells; it fails by omitting the unglamorous enforcement. The list from the research is remarkably concrete: SSRF (the single most frequent AI CWE), debug-info leaks, insecure deserialization, XSS, string-concatenated SQL, hardcoded credentials, missing canonicalization. And the DryRun test found every one of three agents building the same class of flaw: unauthenticated destructive endpoints, missing authorization checks, validation done only on the client.",
-    "changes": "You can read a diff and know where to look first: inputs that become requests, anything that serializes, anything that logs raw input, anything near credentials. You know why pattern-based SAST catches only 12% of these while contextual analysis catches 88%, and therefore why 'we have a scanner' is not a control. You know the 78% rule: most confirmed vulnerabilities were caught by only one scanning tool, so gates need multiple independent checkers, not a single one.<div class=\"section-label\" style=\"margin-top:0.55rem\">Agentic interaction</div><p class=\"prose\">The shapes themselves are the agent's fingerprint: they are what confident, fluent, unauthenticated-by-default code looks like. When you can recognize the shapes on sight, you are reading agent output the way a native speaker reads their own language, and you know which enforcement layer owns each one.</p>",
-    "ready": "Given an AI-generated PR, you can name the three places you look first and why. You can explain why a single SAST tool provides weak coverage (78% single-tool coverage), and why the scanner layer is necessary but not sufficient (12% vs 88%).",
-    "practice": "Take an AI-generated PR from your own history. Walk it against the CWE list from the research (SSRF, debug leaks, deserialization, XSS, concat-SQL, hardcoded creds, path traversal) and log which apply. Then run two different scanners on the same PR and note which findings each caught that the other missed. The diff between the scanners' findings is the 78% rule made visible.",
+    "situation": "The studies give you rates; they do not give you the eye. AI-generated code does not fail with obvious smells; it fails by omitting the unglamorous enforcement. The list from the measured landscape is remarkably concrete: in AppSec Santa's independent scan of 522 samples from six 2026-era models, SSRF led with 32 confirmed findings, then path traversal (30), debug-info leaks (18), insecure deserialization (14), with XSS, string-concatenated SQL, hardcoded credentials, and missing canonicalization behind them. And DryRun Security's agent red-team found every one of three agents building the same class of flaw: unauthenticated destructive endpoints, missing authorization checks, validation done only on the client.",
+    "changes": "You can read a diff and know where to look first: inputs that become requests, anything that serializes, anything that logs raw input, anything near credentials. You know why 'we have a scanner' is not a control, from two independent measurements: in AppSec Santa's scan, 59.5% of confirmed vulnerabilities were flagged by exactly one of five scanners, and the peer-reviewed ISSTA 2024 study of static analyzers found a single tool warns on about half of 815 real vulnerability-contributing commits, with each added tool catching what the others miss. So gates need multiple independent checkers, not a single one. And you know the layer's honest limit: the flaw classes that dominate agent output, broken access control and business logic, are the ones pattern SAST catches worst, so the scanner layer is necessary but not sufficient.<div class=\"section-label\" style=\"margin-top:0.55rem\">Agentic interaction</div><p class=\"prose\">The shapes themselves are the agent's fingerprint: they are what confident, fluent, unauthenticated-by-default code looks like. When you can recognize the shapes on sight, you are reading agent output the way a native speaker reads their own language, and you know which enforcement layer owns each one.</p>",
+    "ready": "Given an AI-generated PR, you can name the three places you look first and why. You can explain why a single SAST tool provides weak coverage (59.5% of confirmed vulnerabilities in the AppSec Santa scan were flagged by exactly one of five scanners), and why the scanner layer is necessary but not sufficient (broken access control and business logic are the dominant AI-code flaw classes and the ones pattern SAST catches worst).",
+    "practice": "Take an AI-generated PR from your own history. Walk it against the CWE list from the research (SSRF, debug leaks, deserialization, XSS, concat-SQL, hardcoded creds, path traversal) and log which apply. Then run two different scanners on the same PR and note which findings each caught that the other missed. The diff between the scanners' findings is the single-tool blind spot made visible.",
     "agentic": "The shapes themselves are the agent's fingerprint: they are what confident, fluent, unauthenticated-by-default code looks like. When you can recognize the shapes on sight, you are reading agent output the way a native speaker reads their own language, and you know which enforcement layer owns each one.",
     "startResources": [
       {
@@ -879,15 +887,15 @@ const DATA =
         "url": "https://github.com/OWASP/AISVS/blob/main/1.0/research/appendices/Appendix-C-AI-Secure-Coding.md",
         "format": "guide",
         "time": "90 min",
-        "desc": "The vulnerability landscape section is the course's canon: per-CWE frequencies in AI-generated code, the 12% vs 88% SAST gap, the 78% single-tool rule, and the framing of agents as supply-chain actors. 68 requirements across 14 sections, L1-L3 gated. Read the landscape section now; return for the requirements as modules mature."
+        "desc": "A research digest, not a neutral study. The 68 L1-L3 requirements are the course's canon; the landscape numbers above them are restatements of vendor and practitioner measurements (Veracode's own-SAST benchmark, Apiiro's telemetry, DryRun's red-team, AppSec Santa's scan), including a 78% single-tool figure that appears with no citation at all. Read the requirements as canon; read the numbers as claims and follow each to its primary source."
       },
       {
-        "title": "AI coding agents keep repeating decade-old security mistakes",
-        "author": "Help Net Security",
-        "url": "https://www.helpnetsecurity.com/2026/03/13/claude-code-openai-codex-google-gemini-ai-coding-agent-security/",
-        "format": "article",
-        "time": "10 min",
-        "desc": "The accessible version of the DryRun finding: 87% PR vulnerability rate, broken access control universal across agents, business logic dominating. Read alongside the grith write-up for the breakdown."
+        "title": "AI-Generated Code Security Study 2026",
+        "author": "AppSec Santa (Suphi Cankurt)",
+        "url": "https://appsecsanta.com/research/ai-code-security-study-2026",
+        "format": "research",
+        "time": "30 min",
+        "desc": "The primary source behind the CWE shape list: an independent practitioner gave six 2026-era models 87 security-neutral prompts, scanned the 522 samples with five scanners, and validated every finding by hand. 25.7% carried confirmed vulnerabilities, SSRF and path traversal led, and 59.5% of true positives were flagged by exactly one tool. Raw data MIT-licensed; limitations stated plainly. Replaces the OWASP-digested version of these numbers."
       }
     ],
     "deeperResources": [
@@ -898,6 +906,22 @@ const DATA =
         "format": "guide",
         "time": "30 min",
         "desc": "The review-tool comparison table (Copilot Code Review's OWASP Top 10 blind spots, CodeQL's cross-function data-flow strength, Semgrep Multimodal's 8x true-positive claim), read critically: these are vendor positions, not verdicts."
+      },
+      {
+        "title": "An Empirical Study of Static Analysis Tools for Secure Code Review",
+        "author": "Charoenwet et al., ISSTA 2024",
+        "url": "https://arxiv.org/abs/2407.12241",
+        "format": "research",
+        "time": "60 min",
+        "desc": "The peer-reviewed replacement for vendor scanner claims: static analyzers measured against 815 real vulnerability-contributing commits in 92 C and C++ projects. A single tool warns on about half; combining tools raises detection by roughly a quarter. Independent of any AI or scanner vendor."
+      },
+      {
+        "title": "Lost at C: A User Study on the Security Implications of Large Language Model Code Assistants",
+        "author": "Sandoval et al., USENIX Security 2023",
+        "url": "https://www.usenix.org/conference/usenixsecurity23/presentation/sandoval",
+        "format": "research",
+        "time": "45 min",
+        "desc": "The peer-reviewed counterweight: in low-level C with pointer and array manipulation, AI-assisted users produced critical security bugs at a rate no more than 10% above unassisted users. Security impact is setting-dependent: small in tight low-level tasks, larger in web and agentic builds, and the course keeps both halves."
       },
       {
         "title": "Agent Commander: Promptware-Powered Command and Control",
