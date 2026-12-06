@@ -27,6 +27,9 @@ Read README.md first. The invariants that keep this repo honest:
    it again — `docs/` cannot be regenerated without it.
 7. Text fields carry prose, never markup. `load_all()` fails on `**`, `](`, or an
    HTML tag in overview/bridge/capability/dimension text; emphasis is `bridge.lead`.
+8. Graph labels are derived, not hand-written. `graph.steps` references a
+   capability/dimension id and `mermaid_graph()` reads that entity's `short`; a
+   missing ref or missing `short` fails the build. Node ids stay `C1..Cn`.
 
 ## Module conventions
 

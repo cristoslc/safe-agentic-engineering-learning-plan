@@ -35,10 +35,25 @@
     },
     "graph": {
       "type": "object",
-      "required": ["mermaid"],
+      "required": ["steps"],
       "additionalProperties": false,
       "properties": {
-        "mermaid": {"type": "string", "description": "Full mermaid graph definition; node ids D1..Dn / R1..Rn render clickable."}
+        "direction": {"enum": ["TD", "LR"]},
+        "steps": {
+          "type": "array",
+          "minItems": 1,
+          "description": "Ordered graph nodes. Each label comes from the referenced entity's declared short label; the renderer generates the mermaid string.",
+          "items": {
+            "type": "object",
+            "required": ["kind", "id"],
+            "additionalProperties": false,
+            "properties": {
+              "kind": {"enum": ["capability", "dimension"]},
+              "id": {"type": "string"},
+              "tone": {"enum": ["blue", "teal", "green", "indigo", "plum", "amber"]}
+            }
+          }
+        }
       }
     },
     "bridge": {
@@ -66,6 +81,7 @@
         "properties": {
           "id": {"type": "string"},
           "name": {"type": "string"},
+          "short": {"type": "string", "description": "Declared graph label for this dimension. Required when a graph step references it."},
           "question": {"type": "string"},
           "responds_to": {"type": "string", "description": "The research finding this dimension answers."},
           "scale": {
@@ -100,6 +116,7 @@
           "id": {"type": "string"},
           "cls": {"enum": ["c0", "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9", "c10"]},
           "title": {"type": "string"},
+          "short": {"type": "string", "description": "Declared graph label for this capability. Required when a graph step references it."},
           "situation": {"type": "string"},
           "changes": {"type": "string"},
           "ready": {"type": "string"},
@@ -122,6 +139,7 @@
         "properties": {
           "id": {"type": "string"},
           "name": {"type": "string"},
+          "short": {"type": "string", "description": "Declared graph label for this dimension."},
           "question": {"type": "string"},
           "responds_to": {"type": "string"},
           "scale": {"$ref": "#/$defs/scaleList"},

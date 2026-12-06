@@ -28,11 +28,18 @@
     "relationship_text": "Foundations defines 'safe'; this module makes it scorable. Every language track reports its five scores with justification; the comparison table lives here."
   },
   "graph": {
-    "mermaid": "%%{init: {\n  'theme': 'base',\n  'themeVariables': {\n    'primaryColor': '#eef0fa',\n    'primaryBorderColor': '#00049E',\n    'primaryTextColor': '#00049E',\n    'lineColor': '#706F6F',\n    'fontSize': '13px',\n    'fontFamily': 'Arial, sans-serif',\n    'edgeLabelBackground': '#ffffff'\n  }\n}}%%\ngraph TD\n    C1[\"1. Score totality\"]\n    C2[\"2. Score failure locality\"]\n    C3[\"3. Score intent-testability\"]\n    C4[\"4. Score contract readability\"]\n    C5[\"5. Score blast radius\"]\n\n    C1 --> C2 --> C3 --> C4 --> C5\n\n    classDef default fill:#eef0fa,stroke:#00049E,stroke-width:2px,color:#00049E,font-weight:700,rx:20,ry:20\n    style C1 fill:#eef0fa,stroke:#00049E,color:#00049E\n    style C2 fill:#e6f7f7,stroke:#006b6b,color:#005555\n    style C3 fill:#edf7f1,stroke:#2d7a4a,color:#1f6338\n    style C4 fill:#ededfc,stroke:#1a1f99,color:#1a1f99\n    style C5 fill:#f8edf4,stroke:#7a2d5a,color:#5e1d45\n"
+    "steps": [
+      {"kind": "dimension", "id": "totality", "tone": "blue"},
+      {"kind": "dimension", "id": "locality", "tone": "teal"},
+      {"kind": "dimension", "id": "testability", "tone": "green"},
+      {"kind": "dimension", "id": "readability", "tone": "indigo"},
+      {"kind": "dimension", "id": "blast-radius", "tone": "plum"}
+    ]
   },
   "dimensions": [
     {
       "id": "totality",
+      "short": "Score totality",
       "name": "Totality",
       "question": "Does the enforcement system reject the whole class of bug, or only some instances?",
       "responds_to": "22.7% of AI-introduced issues survived to latest revision (Debt Behind the AI Boom) — partial enforcement leaves durable debt.",
@@ -71,6 +78,7 @@
     },
     {
       "id": "locality",
+      "short": "Score failure locality",
       "name": "Locality of failure",
       "question": "When the agent gets it wrong, does the build fail at the edit, or does the customer find it?",
       "responds_to": "87% of agent PRs shipped vulnerabilities that survived to review (DryRun) — failures must surface before human review, inside the agent's loop.",
@@ -109,6 +117,7 @@
     },
     {
       "id": "testability",
+      "short": "Score intent-testability",
       "name": "Testability of intent",
       "question": "Can a test distinguish 'implements what I asked' from 'passes the tests'?",
       "responds_to": "Hollow tests passing is the canonical agent failure; mutation testing is the only mechanical detector (Stryker/cargo-mutants evidence base).",
@@ -147,6 +156,7 @@
     },
     {
       "id": "readability",
+      "short": "Score contract readability",
       "name": "Contract readability",
       "question": "Can you verify the promise in under a minute, without executing anything?",
       "responds_to": "Kimi K3.1 Pro's Truss swap: valid proof of a narrower contract than requested. The compiler checked code-vs-contract; only a human checks contract-vs-intent.",
@@ -185,6 +195,7 @@
     },
     {
       "id": "blast-radius",
+      "short": "Score blast radius",
       "name": "Blast radius",
       "question": "How much damage can one agent action do before a human reviews it?",
       "responds_to": "AISVS frames agents as supply-chain actors with identity and authority. DepDec-Bench: agent dependency picks went net-negative (-98) where human picks went positive (+1,316).",
