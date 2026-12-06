@@ -1,0 +1,167 @@
+{
+  "$id": "module.schema.json",
+  "title": "Safe Agentic Engineering — module schema",
+  "description": "One schema for every module: concept, rubric, architecture, language track. Content is data; renderers are disposable. Designed to be portable to a future app (DevMaxx-class) without transformation.",
+  "type": "object",
+  "required": ["id", "version", "updated", "kind", "status", "title", "summary", "capabilities"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {"type": "string"},
+    "id": {"type": "string", "pattern": "^[a-z][a-z0-9-]*$"},
+    "version": {"type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$"},
+    "updated": {"type": "string", "format": "date"},
+    "kind": {"enum": ["concept", "rubric", "architecture", "language", "exercise"]},
+    "status": {
+      "type": "object",
+      "required": ["maturity"],
+      "additionalProperties": false,
+      "properties": {
+        "maturity": {"enum": ["stub", "draft", "stable"]},
+        "caveats": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "title": {"type": "string"},
+    "summary": {"type": "string"},
+    "overview": {"type": "string", "description": "Fractal layer: how this module fits the larger course; may contain markdown links to other module anchors."},
+    "role_in_course": {
+      "type": "object",
+      "required": ["relates_to"],
+      "additionalProperties": false,
+      "properties": {
+        "gateway": {"type": "boolean"},
+        "relates_to": {"type": "array", "items": {"type": "string"}},
+        "relationship_text": {"type": "string"}
+      }
+    },
+    "graph": {
+      "type": "object",
+      "required": ["mermaid"],
+      "additionalProperties": false,
+      "properties": {
+        "mermaid": {"type": "string", "description": "Full mermaid graph definition; node ids D1..Dn / R1..Rn render clickable."}
+      }
+    },
+    "bridge": {
+      "type": "object",
+      "required": ["label", "text"],
+      "additionalProperties": false,
+      "properties": {
+        "label": {"type": "string"},
+        "text": {"type": "string", "description": "May contain inline HTML (strong, em, code)."}
+      }
+    },
+    "scores": {
+      "type": "object",
+      "description": "Rubric dimension scores, 0-5. Required for kind=language; empty for concept/rubric modules.",
+      "additionalProperties": {"type": "integer", "minimum": 0, "maximum": 5}
+    },
+    "dimensions": {
+      "type": "array",
+      "description": "Rubric definitions (kind=rubric) or per-language dimension table (kind=concept). Each dimension may carry per-language exemplar text.",
+      "items": {
+        "type": "object",
+        "required": ["name", "question"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {"type": "string"},
+          "name": {"type": "string"},
+          "question": {"type": "string"},
+          "responds_to": {"type": "string", "description": "The research finding this dimension answers."},
+          "scale": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["score", "label", "example"],
+              "additionalProperties": false,
+              "properties": {
+                "score": {"type": "integer", "minimum": 0, "maximum": 5},
+                "label": {"type": "string"},
+                "example": {"type": "string"}
+              }
+            }
+          },
+          "rust": {"type": "string"},
+          "csharp": {"type": "string"},
+          "typescript": {"type": "string"},
+          "filemaker": {"type": "string"},
+          "truss": {"type": "string"}
+        }
+      }
+    },
+    "capabilities": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "cls", "title", "situation", "changes", "ready", "practice", "startResources"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {"type": "string"},
+          "cls": {"enum": ["c0", "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9", "c10"]},
+          "title": {"type": "string"},
+          "situation": {"type": "string"},
+          "changes": {"type": "string"},
+          "ready": {"type": "string"},
+          "practice": {"type": "string"},
+          "agentic": {"type": "string", "description": "How this capability interacts with agentic engineering — the woven thread. Required by policy for all modules after the foundations ones."},
+          "dimensions": {"$ref": "#/$defs/dimensionList"},
+          "startResources": {"$ref": "#/$defs/resourceList"},
+          "deeperResources": {"$ref": "#/$defs/resourceList"}
+        }
+      }
+    }
+  },
+  "$defs": {
+    "dimensionList": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "question"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {"type": "string"},
+          "name": {"type": "string"},
+          "question": {"type": "string"},
+          "responds_to": {"type": "string"},
+          "scale": {"$ref": "#/$defs/scaleList"},
+          "rust": {"type": "string"},
+          "csharp": {"type": "string"},
+          "typescript": {"type": "string"},
+          "filemaker": {"type": "string"},
+          "truss": {"type": "string"}
+        }
+      }
+    },
+    "scaleList": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["score", "label", "example"],
+        "additionalProperties": false,
+        "properties": {
+          "score": {"type": "integer", "minimum": 0, "maximum": 5},
+          "label": {"type": "string"},
+          "example": {"type": "string"}
+        }
+      }
+    },
+    "resourceList": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["title", "author", "url", "format", "time", "desc"],
+        "additionalProperties": false,
+        "properties": {
+          "title": {"type": "string"},
+          "author": {"type": "string"},
+          "url": {"type": "string", "format": "uri"},
+          "format": {"enum": ["article", "book", "video", "podcast", "guide", "research", "reference", "exercise"]},
+          "time": {"type": "string"},
+          "desc": {"type": "string"},
+          "summaryUrl": {"type": "string", "format": "uri"},
+          "via": {"type": "string", "description": "Where the link came from, for volatile references."}
+        }
+      }
+    }
+  }
+}

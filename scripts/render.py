@@ -1,0 +1,347 @@
+#!/usr/bin/env python3
+"""Safe Agentic Engineering — fractal course renderer.
+
+Reads course.json + modules/*.json (the ONLY content source; both validate
+against course.schema.json / module.schema.json) and emits:
+
+  docs/index.html                — course overview (module cards + graph + scores matrix)
+  docs/<module-id>/index.html    — one page per live module (own graph, own capabilities)
+
+One shell (shell/course-overview.html, vendored from tl-learning-plan), N datasets.
+The JSON is written to be portable: a future app (DevMaxx-class) should be able to
+consume modules/*.json unchanged.
+
+Hard rules enforced here (each exists because something broke without it):
+  - JSON Schema validation of every module + the manifest, before render.
+  - module ids in course.json must exactly match modules/*.json ids.
+  - the shell's localStorage key is replaced everywhere (2 hits) or the render fails.
+  - validate_css: a patch swallowed .resource-info once and shipped broken styles.
+  - every resource URL is curl-checked unless --no-net; 200/403-with-content is OK.
+  - anchors: course overview links #module-<id>; module pages link back to ../.
+"""
+
+import json
+import pathlib
+import re
+import subprocess
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+MODULES_DIR = ROOT / "modules"
+DOCS = ROOT / "docs"
+SHELL = ROOT / "shell" / "course-overview.html"
+PROGRESS_KEY = "sae-progress"
+
+try:
+    import jsonschema
+except ImportError:
+    sys.exit("need jsonschema: pip install jsonschema")
+
+
+def load_all():
+    course = json.loads((ROOT / "course.json").read_text(encoding="utf-8"))
+    course_schema = json.loads((ROOT / "course.schema.json").read_text(encoding="utf-8"))
+    module_schema = json.loads((ROOT / "module.schema.json").read_text(encoding="utf-8"))
+
+    jsonschema.validate(course, course_schema)
+
+    modules = {}
+    for f in sorted(MODULES_DIR.glob("*.json")):
+        d = json.loads(f.read_text(encoding="utf-8"))
+        jsonschema.validate(d, module_schema)
+        modules[d["id"]] = d
+
+    # Planned modules have no data file yet — allowed. Live ones must exist.
+    live_ids = [m["id"] for m in course["modules"] if m["status"] == "live"]
+    missing_live = [i for i in live_ids if i not in modules]
+    if missing_live:
+        sys.exit(f"FAIL: live modules missing data files: {missing_live}")
+    manifest_ids = {m["id"] for m in course["modules"]}
+    orphan = set(modules) - manifest_ids
+    if orphan:
+        print(f"WARN: data files not in course.json manifest: {sorted(orphan)}")
+    return course, modules
+
+
+def validate_css(shell):
+    """A patch once nested .format-badge.book inside .practice-box, swallowing
+    .resource-info and shipping a broken page. Never again."""
+    css = re.search(r"<style>(.*?)</style>", shell, re.S)
+    if not css:
+        sys.exit("FAIL: no <style> block in shell")
+    body = css.group(1)
+    if body.count("{") != body.count("}"):
+        sys.exit(f"FAIL: CSS braces unbalanced ({body.count('{')}/{body.count('}')})")
+    for sel in (".resource-info", ".resource-time", ".resource-title", ".resource-author",
+                ".resource-desc", ".format-badge.book", ".practice-box", ".subsection-body",
+                ".ready-box", ".cap-number", ".cap-title", ".cap-check"):
+        if not re.search(r"^\s*" + re.escape(sel) + r"\s*[^{]*\{", body, re.M):
+            sys.exit(f"FAIL: {sel} has no CSS rule (swallowed by a bad patch?)")
+    m = re.search(r"^\s*\.resource-info\s*\{([^}]*)\}", body, re.M)
+    if not m or "flex-grow" not in m.group(1):
+        sys.exit("FAIL: .resource-info lost its flex-grow declaration")
+
+
+def check_urls(modules, use_net=True):
+    if not use_net:
+        return
+    urls = {}
+    for mid, d in modules.items():
+        for cap in d.get("capabilities", []):
+            for r in cap.get("startResources", []) + cap.get("deeperResources", []):
+                urls.setdefault(r["url"], mid)
+    bad = []
+    self_site = "https://cristoslc.github.io/safe-agentic-engineering"
+    for u, mid in urls.items():
+        if u.startswith(self_site):
+            continue  # self-references resolve once deployed; checked post-deploy
+        try:
+            r = subprocess.run(
+                ["curl", "-sS", "-o", "/dev/null", "-w", "%{http_code}", "-L", "--max-time", "20",
+                 "-A", "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/126 Safari/537.36", u],
+                capture_output=True, text=True, timeout=30)
+            code = r.stdout.strip()
+        except Exception as e:
+            code = f"ERR:{e}"
+        # 403 = bot-blocked but real (rubyevents-style). 200 = good. Anything else = fail.
+        if code not in ("200", "403"):
+            bad.append(f"{code} [{mid}] {u}")
+    if bad:
+        print("URL CHECK FAILURES:")
+        for b in bad:
+            print("  " + b)
+        sys.exit(1)
+    print(f"URL check: {len(urls)} unique URLs OK")
+
+
+def esc(s):
+    return (s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+             .replace('"', "&quot;"))
+
+
+def resource_html(r):
+    s = (f'<div class="resource"><span class="format-badge {esc(r["format"])}">'
+         f'{esc(r["format"])}</span><div class="resource-info">'
+         f'<div class="resource-title"><a href="{esc(r["url"])}" target="_blank" rel="noopener">'
+         f'{esc(r["title"])}</a></div><div class="resource-author">{esc(r["author"])}</div>'
+         f'<div class="resource-desc">{esc(r["desc"])}</div></div>'
+         f'<span class="resource-time">{esc(r["time"])}</span></div>')
+    return s
+
+
+def cap_body(cap):
+    out = []
+    if cap.get("situation"):
+        out.append('<div class="section-label">The situation</div>')
+        out.append(f'<p class="prose">{esc(cap["situation"])}</p>')
+    out.append('<div class="section-label">What changes</div>')
+    out.append(f'<p class="prose">{esc(cap["changes"])}</p>')
+    out.append('<div class="section-label">You\'re ready when</div>')
+    out.append(f'<div class="ready-box">{esc(cap["ready"])}</div>')
+    return "\n".join(out)
+
+
+def dimension_table(dims):
+    if not dims:
+        return ""
+    langs = ["rust", "csharp", "typescript", "filemaker", "truss"]
+    rows = []
+    for d in dims:
+        cells = "".join(f"<td>{esc(d.get(l, '—'))}</td>" for l in langs)
+        rows.append(f"<tr><th>{esc(d['name'])}</th><td class='dim-q'>{esc(d['question'])}</td>{cells}</tr>")
+    head = "".join(f"<th>{l.title()}</th>" for l in langs)
+    return (f'<div style="overflow-x:auto;margin:0.6rem 0;"><table class="dim-table">'
+            f"<thead><tr><th>Dimension</th><th>Question</th>{head}</tr></thead>"
+            f"<tbody>{''.join(rows)}</tbody></table></div>")
+
+
+def score_pills(scores):
+    if not scores:
+        return ""
+    chips = "".join(
+        f'<span class="score-chip" title="{esc(k)}">{esc(k.title())} '
+        f'<b>{v}/5</b></span>' for k, v in scores.items())
+    return f'<div class="score-pills">{chips}</div>'
+
+
+DIM_TABLE_CSS = """
+  .dim-table { border-collapse: collapse; width: 100%; font-size: 0.78rem; }
+  .dim-table th, .dim-table td { border: 1px solid var(--border); padding: 0.35rem 0.5rem; text-align: left; vertical-align: top; }
+  .dim-table thead th { background: var(--accent-light); color: var(--accent-on-light); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; }
+  .dim-table .dim-q { font-style: italic; color: var(--text-secondary); min-width: 14rem; }
+  .score-pills { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.4rem 0 0.2rem; }
+  .score-chip { background: var(--accent-light); color: var(--accent-on-light); border-radius: 999px; padding: 0.12rem 0.55rem; font-size: 0.72rem; font-weight: 600; white-space: nowrap; }
+  .score-chip b { font-weight: 800; }
+  .status-banner { background: var(--c7-light); color: var(--c7-on-light); border-left: 3px solid var(--c7); padding: 0.5rem 0.8rem; border-radius: 0 var(--radius) var(--radius) 0; font-size: 0.82rem; margin: 0.5rem 0; }
+  .planned { opacity: 0.55; }
+"""
+
+
+def render_course_overview(course, modules):
+    shell = SHELL.read_text(encoding="utf-8")
+
+    shell = shell.replace("<title>TL Capability Map</title>", "<title>Safe Agentic Engineering</title>")
+    shell = shell.replace("<h1>TL Capability Map", "<h1>Safe Agentic Engineering")
+    shell = shell.replace('href="https://github.com/cristoslc/tl-learning-plan"', 'href="https://github.com/cristoslc/safe-agentic-engineering"')
+    header_old = re.search(r"<p>A capability-based program.*?</p>", shell, re.S).group(0)
+    header = ('<p>' + esc(course["overview_text"]) + '</p>')
+    shell = shell.replace(header_old, header, 1)
+    footer_old = re.search(r"<span>TL Development Program.*?</span>", shell, re.S).group(0)
+    shell = shell.replace(footer_old, '<span>Safe Agentic Engineering &mdash; December 2026 &middot; '
+                          f'<a href="https://github.com/cristoslc/safe-agentic-engineering" '
+                          'style="color: var(--accent);">Source on GitHub</a></span>', 1)
+    shell = shell.replace("'tl-cap-progress'", f"'{PROGRESS_KEY}'")
+    key_hits = shell.count(f"'{PROGRESS_KEY}'")
+    if key_hits != 2:
+        sys.exit(f"FAIL: expected 2 progress-key refs, found {key_hits}")
+
+    # Course graph
+    i = shell.index('<pre class="mermaid">')
+    j = shell.index("</pre>", i) + len("</pre>")
+    shell = shell[:i] + '<pre class="mermaid">\n' + course["graph"]["mermaid"] + "</pre>" + shell[j:]
+
+    # Legend -> module cards
+    cards = []
+    for m in course["modules"]:
+        live = m["status"] == "live"
+        href = f"{m['id']}/" if live else None
+        link = (f'<a href="{href}">{esc(m["title"])}</a>' if live else esc(m["title"]))
+        st = ('<span class="score-pills">'
+              + "".join(f'<span class="score-chip">{esc(k.title())} <b>{v}/5</b></span>'
+                        for k, v in m["scores"].items()) + "</span>") if m["scores"] else ""
+        note = f'<div class="status-banner">{esc(m.get("status_note", ""))}</div>' if m.get("status_note") else ""
+        cards.append(f'<article class="capability{" planned" if not live else ""}" id="module-{m["id"]}">'
+                     f'<div class="cap-header"><div class="cap-number c1" aria-hidden="true">'
+                     f'{"✓" if live else "…"}</div><div class="cap-header-content">'
+                     f'<div class="cap-title-row"><h3 class="cap-title">{link}</h3></div>'
+                     f'<p class="prose" style="margin:0.15rem 0 0.2rem">{esc(m["summary"])}</p>'
+                     f'{st}{note}</div></div></article>')
+    legend_old = re.search(r'<div class="map-legend">.*?</div>', shell, re.S).group(0)
+    shell = shell.replace(legend_old, '<div class="map-legend">\n' + "\n".join(cards) + '\n    </div>', 1)
+
+    # Books section -> build order
+    books_old = re.search(r'<div class="books-section">.*?</aside>', shell, re.S)
+    if books_old:
+        order_items = "".join(f"<li>{i+1}. {esc(mid)}</li>"
+                              for i, mid in enumerate(course.get("build_order", [])))
+        new_books = (f'<div class="books-section"><h2>Build order</h2>'
+                     f'<p class="sidebar-note">{esc(course.get("build_order_note", ""))}</p>'
+                     f'<ul class="book-list">{order_items}</ul></div></aside>')
+        shell = shell[:books_old.start()] + new_books + shell[books_old.end():]
+
+    # DATA block: course modules as cards data is not needed (cards are static above),
+    # so drop the old DATA and stub with the overview module list for any JS that expects it.
+    i = shell.index("const DATA = [")
+    j = shell.index("const CHEVRON_SVG")
+    caps_json = json.dumps([], ensure_ascii=False, indent=2)
+    shell = shell[:i] + "const DATA =\n" + caps_json + ";\n\n" + shell[j:]
+
+    # Extra CSS for our extensions
+    shell = shell.replace("</style>", DIM_TABLE_CSS + "\n</style>", 1)
+
+    validate_css(shell)
+
+    (DOCS / "index.html").write_text(shell, encoding="utf-8")
+
+
+def render_module_page(course, mod):
+    shell = SHELL.read_text(encoding="utf-8")
+    shell = shell.replace("<title>TL Capability Map</title>", f"<title>{esc(mod['title'])} — Safe Agentic Engineering</title>")
+    shell = shell.replace("<h1>TL Capability Map", f"<h1>{esc(mod['title'])}")
+    shell = shell.replace('href="https://github.com/cristoslc/tl-learning-plan"', 'href="https://github.com/cristoslc/safe-agentic-engineering"')
+    header_old = re.search(r"<p>A capability-based program.*?</p>", shell, re.S).group(0)
+    header = ('<p>' + esc(mod.get("overview") or mod["summary"]) + '</p>')
+    shell = shell.replace(header_old, header, 1)
+    footer_old = re.search(r"<span>TL Development Program.*?</span>", shell, re.S).group(0)
+    shell = shell.replace(footer_old, f'<span>{esc(mod["title"])} &mdash; Safe Agentic Engineering &middot; '
+                          '<a href="../" style="color: var(--accent);">← Course overview</a></span>', 1)
+    shell = shell.replace("'tl-cap-progress'", f"'{PROGRESS_KEY}-{mod['id']}'")
+    if shell.count(f"'{PROGRESS_KEY}-{mod['id']}'") != 2:
+        sys.exit(f"FAIL: progress key hits wrong in {mod['id']}")
+
+    # Mermaid graph
+    if mod.get("graph", {}).get("mermaid"):
+        i = shell.index('<pre class="mermaid">')
+        j = shell.index("</pre>", i) + len("</pre>")
+        shell = shell[:i] + '<pre class="mermaid">\n' + mod["graph"]["mermaid"] + "</pre>" + shell[j:]
+
+    # Status banner
+    banner = ""
+    for c in mod.get("status", {}).get("caveats", []):
+        banner += f'<div class="status-banner">{esc(c)}</div>'
+    if banner:
+        anchor = '<div class="filters-row">'
+        shell = shell.replace(anchor, banner + "\n    " + anchor, 1)
+
+    # Bridge
+    bridge_html = ""
+    if mod.get("bridge"):
+        bridge_html = (f'<div class="section-label">{esc(mod["bridge"]["label"])}</div>'
+                       f'<div class="bridge-box">{esc(mod["bridge"]["text"])}</div>')
+
+    # Dimensions (rubric scales or per-language table)
+    dims_html = dimension_table(mod.get("dimensions", []))
+    # Rubric scale tables: render each dimension with its scale
+    for d in mod.get("dimensions", []):
+        if d.get("scale"):
+            dims_html += f'<div style="margin-top:0.9rem"><div class="section-label">{esc(d["name"])} — {esc(d["question"])}</div>'
+            dims_html += f'<p class="prose" style="margin:0.2rem 0 0.3rem"><em>{esc(d.get("responds_to",""))}</em></p>'
+            dims_html += '<div class="resources">'
+            for s in d["scale"]:
+                dims_html += (f'<div class="resource"><span class="format-badge reference">'
+                              f'{s["score"]}</span><div class="resource-info">'
+                              f'<div class="resource-title">{esc(s["label"])}</div>'
+                              f'<div class="resource-desc">{esc(s["example"])}</div></div></div>')
+            dims_html += "</div></div>"
+
+    # Capabilities as DATA (the shell's own card renderer handles them)
+    caps = []
+    for cap in mod["capabilities"]:
+        c = dict(cap)
+        c.pop("dimensions", None)
+        # inject agentic text into changes
+        if cap.get("agentic"):
+            c["changes"] = cap["changes"] + (
+                '<div class="section-label" style="margin-top:0.55rem">Agentic interaction</div>'
+                f'<p class="prose">{esc(cap["agentic"])}</p>')
+        # move any inline dimensions into bridge-like block under situation
+        if cap.get("dimensions"):
+            tbl = dimension_table(cap["dimensions"])
+            c["situation"] = cap["situation"] + f'<div style="margin-top:0.5rem">{tbl}</div>'
+        caps.append(c)
+    data = json.dumps(caps, ensure_ascii=False, indent=2)
+
+    i = shell.index("const DATA = [")
+    j = shell.index("const CHEVRON_SVG")
+    shell = shell[:i] + "const DATA =\n" + data + ";\n\n" + shell[j:]
+
+    # Insert bridge + dims before the capabilities container
+    if bridge_html or dims_html:
+        anchor = '<div id="capabilities" role="list" aria-label="Capabilities"></div>'
+        inject = f'<div class="cap-body" style="border-bottom:1px solid var(--border); margin-bottom:0.9rem">{bridge_html}{dims_html}</div>'
+        shell = shell.replace(anchor, inject + "\n    " + anchor, 1)
+
+    shell = shell.replace("</style>", DIM_TABLE_CSS + "\n</style>", 1)
+    validate_css(shell)
+
+    out_dir = DOCS / mod["id"]
+    out_dir.mkdir(parents=True, exist_ok=True)
+    (out_dir / "index.html").write_text(shell, encoding="utf-8")
+
+
+def main():
+    use_net = "--no-net" not in sys.argv
+    course, modules = load_all()
+    DOCS.mkdir(parents=True, exist_ok=True)
+    if use_net:
+        check_urls(modules)
+    render_course_overview(course, modules)
+    for mid in [m["id"] for m in course["modules"] if m["status"] == "live"]:
+        render_module_page(course, modules[mid])
+    live = sum(1 for m in course["modules"] if m["status"] == "live")
+    print(f"OK: overview + {live} module pages -> docs/ ({', '.join(sorted(modules))})")
+    print("note: self-references (module links) skipped pre-deploy; re-check after Pages is live")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,114 @@
+{
+  "$schema": "./course.schema.json",
+  "id": "safe-agentic-engineering",
+  "version": "0.1.0",
+  "updated": "2026-12-06",
+  "title": "Safe Agentic Engineering",
+  "subtitle": "A fractal course: what 'safe' means, how to score it, and how each language's guardrails constrain AI coding agents differently.",
+  "author": "cristoslc",
+  "overview_text": "One course, fractal structure. This overview page relates the modules; each module is itself a capability map with its own components, graph, and role in the whole. Material lives as data (modules/*.json) — the rendering page swaps datasets, it is not a new static page per module. The schema is built to outlive this renderer: the same JSON should eventually feed an app like DevMaxx.",
+  "graph": {
+    "mermaid": "%%{init: {\n  'theme': 'base',\n  'themeVariables': {\n    'primaryColor': '#eef0fa',\n    'primaryBorderColor': '#00049E',\n    'primaryTextColor': '#00049E',\n    'lineColor': '#706F6F',\n    'fontSize': '13px',\n    'fontFamily': 'Arial, sans-serif',\n    'edgeLabelBackground': '#ffffff'\n  }\n}}%%\ngraph TD\n    F[\"Foundations: What 'Safe' Means\"]\n    R[\"The Scoring Rubric\"]\n    A[\"Agentic Architecture\"]\n    TS[\"TypeScript Track\"]\n    CS[\"C# Track\"]\n    RS[\"Rust Track\"]\n    FM[\"FileMaker ADK Track\"]\n    TR[\"Truss Track\"]\n\n    F --> R\n    R --> A\n    R --> TS\n    R --> CS\n    R --> RS\n    R --> FM\n    R --> TR\n    A -.-> TS\n    A -.-> CS\n    A -.-> RS\n    A -.-> FM\n    A -.-> TR\n\n    classDef default fill:#eef0fa,stroke:#00049E,stroke-width:2px,color:#00049E,font-weight:700,rx:20,ry:20\n    classDef planned fill:#fef3e6,stroke:#8a4500,stroke-width:2px,color:#6b3600,font-weight:700,rx:20,ry:20,stroke-dasharray:5 4\n    style F fill:#eef0fa,stroke:#00049E,color:#00049E\n    style R fill:#edf7f1,stroke:#2d7a4a,color:#1f6338\n    style A fill:#f8edf4,stroke:#7a2d5a,color:#5e1d45\n    style TS fill:#ededfc,stroke:#1a1f99,color:#1a1f99\n    class CS,RS,FM,TR planned\n"
+  },
+  "modules": [
+    {
+      "id": "safe-agentic-foundations",
+      "title": "What 'Safe' Actually Means",
+      "kind": "concept",
+      "status": "live",
+      "summary": "The research base and the three-part definition. Gateway module — read first.",
+      "scores": {}
+    },
+    {
+      "id": "scoring-rubric",
+      "title": "The Scoring Rubric",
+      "kind": "rubric",
+      "status": "live",
+      "summary": "Five dimensions, 0-5 per language, each anchored to a research finding. The course's central artifact.",
+      "scores": {}
+    },
+    {
+      "id": "agentic-architecture",
+      "title": "Agentic Architecture",
+      "kind": "architecture",
+      "status": "planned",
+      "summary": "The TL-plan branch: review gates that don't depend on attention, trust boundaries between agent and CI, provenance. Builds on the rubric.",
+      "scores": {}
+    },
+    {
+      "id": "csharp",
+      "title": "C# Track",
+      "kind": "language",
+      "status": "planned",
+      "summary": "NRT as enforced contract, Roslyn analyzers that fail the build, banned-API enforcement, architecture tests, Stryker.NET mutation testing.",
+      "scores": {
+        "totality": 3,
+        "locality": 3,
+        "testability": 3,
+        "readability": 4,
+        "blast_radius": 2
+      }
+    },
+    {
+      "id": "typescript",
+      "title": "TypeScript Track",
+      "kind": "language",
+      "status": "planned",
+      "summary": "Your requested starting point for test-writing: strict-mode TS as the highest guardrail-per-hour, types-as-tests, fast-check properties, StrykerJS mutation scores.",
+      "scores": {
+        "totality": 2,
+        "locality": 3,
+        "testability": 2,
+        "readability": 3,
+        "blast_radius": 2
+      }
+    },
+    {
+      "id": "rust",
+      "title": "Rust Track",
+      "kind": "language",
+      "status": "planned",
+      "status_note": "Content build order: spine, then C#, then TS, then Rust, FileMaker/ADK, Truss.",
+      "summary": "The compiler as the strongest current guardrail: ownership, exhaustive matching, Result propagation, cargo-mutants, trybuild.",
+      "scores": {
+        "totality": 5,
+        "locality": 5,
+        "testability": 4,
+        "readability": 2,
+        "blast_radius": 3
+      }
+    },
+    {
+      "id": "filemaker-adk",
+      "title": "FileMaker ADK Track",
+      "kind": "language",
+      "status": "planned",
+      "status_note": "ADK early access: macOS-only as of Dec 2, 2026 (DB Services); Developer Preview expires Feb 2027 (Claris).",
+      "summary": "The from-FileMaker course you asked for: the two-tool model, the privilege split, and testing scripts the agent just wrote.",
+      "scores": {
+        "totality": 1,
+        "locality": 1,
+        "testability": 1,
+        "readability": 1,
+        "blast_radius": 1
+      }
+    },
+    {
+      "id": "truss",
+      "title": "Truss Track",
+      "kind": "language",
+      "status": "planned",
+      "status_note": "Prototype-stage language (published Nov 2026 Thanksgiving weekend, Apache 2.0). All resources are its own docs plus one independent test; volatility banner required on every page.",
+      "summary": "Proof-carrying development: contracts, proofs, replay, and the narrower-contract lesson from the Kimi case.",
+      "scores": {
+        "totality": 4,
+        "locality": 4,
+        "testability": 5,
+        "readability": 5,
+        "blast_radius": 3
+      }
+    }
+  ],
+  "build_order": ["safe-agentic-foundations", "scoring-rubric", "csharp", "typescript", "agentic-architecture", "rust", "filemaker-adk", "truss"],
+  "build_order_note": "User-set sequence: spine + rubric first, then C# track, then TS track, then the rest as suggested. Architecture module follows the spine per fractal design (it branches from the TL learning plan)."
+}

@@ -1,0 +1,46 @@
+# AGENTS.md
+
+Read README.md first. The invariants that keep this repo honest:
+
+## Content is JSON, never pages
+
+- `modules/*.json` is the only content. Never hand-edit `docs/` — regenerate:
+  `python3 scripts/render.py --no-net` (or with net for URL checks).
+- Both schemas (`course.schema.json`, `module.schema.json`) have
+  `additionalProperties: false`. If you need a new field, add it to the schema FIRST,
+  then use it — the validator will stop you otherwise. This bit once already: the
+  foundations module's `dimensions` field was rejected until the schema learned it.
+
+## The renderer's hard rules (each exists because something broke)
+
+1. Live modules must have data files; planned ones must not need them.
+2. The shell's localStorage key must appear exactly twice after substitution —
+   a one-hit replacement silently collides with sibling maps' progress storage.
+3. `validate_css` runs before every write. A patch once nested
+   `.format-badge.book` inside `.practice-box`, swallowing `.resource-info`'s
+   `flex-grow` and shipping a broken page. Braces balanced; nothing complained.
+4. URL check treats 403 as pass (bot-blocked-but-real, rubyevents-style) and skips
+   self-references pre-deploy. Anything else fails the render.
+5. `books_old` regex must consume through `</aside>` — an earlier version stopped
+   at an inner `</div>` and left the TL book list rendered under "Build order".
+
+## Module conventions
+
+- Every capability after foundations carries an `agentic` field — the woven thread.
+  The renderer appends it to "What changes" as an "Agentic interaction" block.
+- Volatility caveats go in `status.caveats` (module) or `status_note` (manifest entry)
+  as data. ADK caveats ≠ Truss caveats — do not conflate: ADK's Developer Preview
+  expires Feb 2027 and is macOS-only (Dec 2026); Truss is a prototype (Apache 2.0,
+  Nov 2026) with no expiry. The manifest keeps them separate per module.
+- Scores in `course.json` are claims, not measurements. The rubric module's
+  Practice This exists to turn them into measurements.
+
+## Future app (DevMaxx-class)
+
+The JSON is the product; the renderer is disposable. When building the app:
+- Read `course.schema.json` for the module list; each `kind` implies a layout.
+- `$defs/dimensionList` per-language keys are fixed: rust, csharp, typescript,
+  filemaker, truss. Adding a language means extending the enum-like set there and in
+  the renderer's `dimension_table()` language list, in that order.
+- `role_in_course.relates_to` is the fractal edge list — render module-to-module
+  navigation from it, not from hardcoded links.

@@ -1,0 +1,1219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>What 'Safe' Actually Means — Safe Agentic Engineering</title>
+<script>
+// FOUC prevention: apply theme before paint
+(function() {
+  var pref = localStorage.getItem('theme-preference') || 'auto';
+  var theme = pref === 'night' ? 'dark' : pref === 'day' ? 'light' : window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  document.documentElement.setAttribute('data-theme', theme);
+  document.documentElement.setAttribute('data-theme-preference', pref);
+})();
+</script>
+<style>
+  :root {
+    /*
+     * Visual Identity — WCAG AAA adapted
+     * Reference blue: #00049E | Grey: #706F6F | Black: #000000
+     * Secondary: #2C32FF #00B0F0 #00B4C4 #82CA9C #9185BE #B9BAFF
+     * Typography: Arial
+     */
+    --bg: #f4f4f4;
+    --surface: #ffffff;
+    --border: #d0d0cf;
+    --text: #000000;           /* 21:1 on --surface */
+    --text-secondary: #4a4a49; /* 7.7:1 on --surface */
+    --accent: #00049E;         /* 14.5:1 on --surface */
+    --accent-light: #eef0fa;
+    --accent-on-light: #00049E;/* 13.2:1 on --accent-light */
+    --c1: #00049E;
+    --c1-light: #eef0fa;
+    --c1-on-light: #00049E;
+    --c2: #006b6b;             /* darkened teal for AAA — from #00B4C4 */
+    --c2-light: #e6f7f7;
+    --c2-on-light: #005555;
+    --c3: #1a1f99;             /* darkened vivid blue — from #2C32FF */
+    --c3-light: #ededfc;
+    --c3-on-light: #1a1f99;
+    --c4: #5a4a8a;             /* darkened purple — from #9185BE */
+    --c4-light: #f2f0f8;
+    --c4-on-light: #4a3d75;
+    --c5: #00698f;             /* darkened sky blue — from #00B0F0 */
+    --c5-light: #e6f4fa;
+    --c5-on-light: #005a7a;
+    --c6: #2d7a4a;             /* darkened green — from #82CA9C */
+    --c6-light: #edf7f1;
+    --c6-on-light: #1f6338;
+    --c7: #8a4500;             /* darkened amber — distinctive from other caps */
+    --c7-light: #fef3e6;
+    --c7-on-light: #6b3600;
+    --c8: #2d7a4a;             /* green — Design from Business */
+    --c8-light: #edf7f1;
+    --c8-on-light: #1f6338;
+    --c9: #7a2d5a;             /* plum — Write to Drive Decisions */
+    --c9-light: #f8edf4;
+    --c9-on-light: #5e1d45;
+    --c10: #8a4500;            /* amber — Lead the Conversation */
+    --c10-light: #fef3e6;
+    --c10-on-light: #6b3600;
+    --green: #1f6338;          /* check color */
+    --green-light: #edf7f1;
+    --green-on-light: #1f6338;
+    --focus: #00049E;
+    --bv-grey: #706F6F;
+    --radius: 6px;
+    --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
+  }
+
+  [data-theme="dark"] {
+    --bg: #161616;
+    --surface: #1e1e1e;
+    --border: #333333;
+    --text: #e0e0e0;
+    --text-secondary: #a0a0a0;
+    --accent: #6b9fff;
+    --accent-light: #1a2433;
+    --accent-on-light: #8bb5ff;
+    --c1: #6b9fff; --c1-light: #1a2433; --c1-on-light: #8bb5ff;
+    --c2: #4dc9c0; --c2-light: #122928; --c2-on-light: #6dd8d0;
+    --c3: #7b88f0; --c3-light: #1a1d33; --c3-on-light: #99a4f5;
+    --c4: #b0a0d8; --c4-light: #221e30; --c4-on-light: #c8bbe5;
+    --c5: #50b8d8; --c5-light: #122530; --c5-on-light: #70c8e5;
+    --c6: #6db88a; --c6-light: #152a1c; --c6-on-light: #8dcc9f;
+    --c7: #d89048; --c7-light: #2a1f12; --c7-on-light: #e5a868;
+    --c8: #6db88a; --c8-light: #152a1c; --c8-on-light: #8dcc9f;
+    --c9: #cc88b5; --c9-light: #2a1525; --c9-on-light: #dda0cc;
+    --c10: #d89048; --c10-light: #2a1f12; --c10-on-light: #e5a868;
+    --green: #6db88a; --green-light: #152a1c; --green-on-light: #8dcc9f;
+    --focus: #6b9fff;
+    --bv-grey: #909090;
+    --shadow: 0 1px 3px rgba(0,0,0,0.5);
+  }
+
+  [data-theme="dark"] .mermaid svg { filter: invert(0.88) hue-rotate(180deg) saturate(0.8); }
+
+  .transitions-enabled, .transitions-enabled * {
+    transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+  }
+
+  /* Theme toggle */
+  .theme-toggle {
+    display: inline-flex;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .theme-toggle button {
+    background: var(--surface);
+    color: var(--text-secondary);
+    border: none;
+    padding: 0.3rem 0.7rem;
+    font-size: 0.8rem;
+    font-family: inherit;
+    cursor: pointer;
+    border-right: 1px solid var(--border);
+  }
+  .theme-toggle button:last-child { border-right: none; }
+  .theme-toggle button[aria-pressed="true"] {
+    background: var(--accent);
+    color: #fff;
+  }
+  .theme-toggle button:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: -2px;
+  }
+
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  /* Skip link */
+  .skip-link {
+    position: absolute;
+    top: -100%;
+    left: 1rem;
+    background: var(--accent);
+    color: #fff;
+    padding: 0.5rem 1rem;
+    border-radius: var(--radius);
+    z-index: 1000;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .skip-link:focus { top: 1rem; }
+
+  body {
+    font-family: Arial, Helvetica, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* Focus visible for all interactive elements */
+  :focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+
+  /* --- Layout: header + two equal panes --- */
+  .layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto 1fr;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  .page-header {
+    grid-column: 1 / -1;
+    padding: 1.5rem 1.75rem 0;
+    margin-bottom: 0;
+  }
+
+  .content-pane {
+    overflow-y: auto;
+    padding: 1rem 1.75rem 1.5rem;
+    min-width: 0;
+  }
+
+  .map-pane {
+    background: var(--surface);
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    padding: 1.5rem 1.75rem;
+    box-shadow: -6px 0 16px rgba(0,0,0,0.04);
+  }
+  [data-theme="dark"] .map-pane {
+    box-shadow: -6px 0 16px rgba(0,0,0,0.2);
+  }
+
+  @media (max-width: 960px) {
+    .layout {
+      grid-template-columns: 1fr;
+      grid-template-rows: auto auto 1fr;
+      height: auto;
+    }
+    .page-header { order: 1; }
+    .map-pane {
+      order: 2;
+      max-height: none;
+      overflow-y: visible;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.04), 0 -4px 12px rgba(0,0,0,0.04);
+    }
+    [data-theme="dark"] .map-pane {
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2), 0 -4px 12px rgba(0,0,0,0.2);
+    }
+    .content-pane { order: 3; overflow-y: visible; }
+  }
+
+  /* --- Header --- */
+  .page-header p {
+    color: var(--text-secondary);
+    font-size: 0.85rem;
+    margin-top: 0.3rem;
+  }
+
+  .page-header h1 { font-size: 1.35rem; font-weight: 700; }
+
+  .page-header h1 { display: flex; align-items: center; gap: 0.4rem; }
+
+  .page-header {
+    border-bottom: 3px solid var(--accent);
+    padding-bottom: 1rem;
+    margin-bottom: 0;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+    z-index: 10;
+    position: relative;
+  }
+  [data-theme="dark"] .page-header {
+    box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+  }
+
+
+  /* --- Filters + theme toggle row --- */
+  .page-header .filters {
+    margin-bottom: 0;
+  }
+  .filters-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 0.75rem;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+  .filters {
+    display: flex;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .filters-label {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    font-weight: 600;
+    margin-right: 0.25rem;
+  }
+
+  .filter-btn {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 0.3rem 0.7rem;
+    font-size: 0.78rem;
+    cursor: pointer;
+    transition: all 0.15s;
+    color: var(--text-secondary);
+    font-weight: 500;
+  }
+
+  .filter-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .filter-btn[aria-pressed="true"] { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+  /* --- GitHub link --- */
+  .github-link {
+    color: var(--text-secondary);
+    transition: color 0.15s;
+    vertical-align: middle;
+    margin-left: 0.4rem;
+  }
+  .github-link:hover { color: var(--accent); }
+  .github-link svg { display: inline-block; vertical-align: middle; }
+
+  /* --- Map pane content --- */
+  .map-pane h2 {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-secondary);
+    margin-bottom: 0.75rem;
+    font-weight: 700;
+    padding-bottom: 0.5rem;
+    border-bottom: 3px solid var(--accent);
+    border-bottom-width: 3px;
+    display: inline-block;
+  }
+
+  .map-pane h2::after {
+    content: '';
+    display: block;
+  }
+
+  .map-graph {
+    flex: 0 0 auto;
+    min-height: 420px;
+  }
+
+  .map-graph .mermaid {
+    display: flex;
+    justify-content: center;
+  }
+
+  .map-graph .mermaid svg {
+    max-width: 100%;
+    height: auto;
+  }
+
+  .map-graph .mermaid .nodeLabel {
+    font-family: Arial, sans-serif !important;
+    font-weight: 700 !important;
+    font-size: 12px !important;
+  }
+
+  .map-legend {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    line-height: 1.55;
+    margin: 1rem 0;
+    padding: 0.75rem 1rem;
+    background: var(--bg);
+    border-radius: var(--radius);
+  }
+
+  .map-legend strong { color: var(--text); }
+
+  /* --- Books section in map pane --- */
+  .books-section {
+    border-top: 1px solid var(--border);
+    padding-top: 1rem;
+    margin-top: auto;
+  }
+
+  .book-list { list-style: none; font-size: 0.82rem; }
+
+  .book-list li {
+    padding: 0.35rem 0;
+    border-bottom: 1px solid var(--border);
+    line-height: 1.4;
+  }
+
+  .book-list li:last-child { border-bottom: none; }
+
+  .book-short { font-weight: 700; color: var(--text); }
+  .book-caps { font-size: 0.72rem; color: var(--text-secondary); }
+
+  /* --- Capability Cards --- */
+  .capability {
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 0.75rem;
+    box-shadow: var(--shadow);
+    scroll-margin-top: 1.15rem;
+    position: relative;
+  }
+
+  .capability.completed { border-color: var(--c6); }
+
+  @keyframes capability-target-glow {
+    0% {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 0 rgba(0, 4, 158, 0), 0 0 0 0 rgba(0, 4, 158, 0), var(--shadow);
+      background: var(--surface);
+    }
+    20% {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 4px rgba(0, 4, 158, 0.12), 0 0 28px rgba(0, 4, 158, 0.2), var(--shadow);
+      background: rgba(0, 4, 158, 0.03);
+    }
+    100% {
+      border-color: var(--border);
+      box-shadow: var(--shadow);
+      background: var(--surface);
+    }
+  }
+
+  .capability.completed.is-jump-target {
+    animation: capability-target-glow 3.2s ease-out;
+  }
+
+  .capability.is-jump-target {
+    animation: capability-target-glow 3.2s ease-out;
+  }
+
+  /* Card header — always visible */
+  .cap-header {
+    display: flex;
+    align-items: flex-start;
+    padding: 1rem 1.15rem;
+    gap: 0.75rem;
+  }
+
+  .cap-number {
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 0.85rem;
+    flex-shrink: 0;
+    margin-top: 0.1rem;
+  }
+
+  .cap-number.c1 { background: var(--c1-light); color: var(--c1-on-light); }
+  .cap-number.c2 { background: var(--c2-light); color: var(--c2-on-light); }
+  .cap-number.c3 { background: var(--c3-light); color: var(--c3-on-light); }
+  .cap-number.c4 { background: var(--c4-light); color: var(--c4-on-light); }
+  .cap-number.c5 { background: var(--c5-light); color: var(--c5-on-light); }
+  .cap-number.c6 { background: var(--c6-light); color: var(--c6-on-light); }
+  .cap-number.c7 { background: var(--c7-light); color: var(--c7-on-light); }
+  .cap-number.c8 { background: var(--c8-light); color: var(--c8-on-light); }
+  .cap-number.c9 { background: var(--c9-light); color: var(--c9-on-light); }
+  .cap-number.c10 { background: var(--c10-light); color: var(--c10-on-light); }
+  .cap-number.c0 { background: var(--bg); color: var(--text-secondary); border: 1.5px solid var(--border); }
+
+  .cap-header-content { flex-grow: 1; min-width: 0; }
+
+  .cap-title-row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .cap-title {
+    font-weight: 700;
+    font-size: 1.05rem;
+    flex-grow: 1;
+  }
+
+  /* Checkbox */
+  .cap-check {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 1.3rem;
+    height: 1.3rem;
+    border: 2px solid var(--border);
+    border-radius: 4px;
+    cursor: pointer;
+    flex-shrink: 0;
+    position: relative;
+    background: var(--surface);
+  }
+
+  .cap-check:hover { border-color: var(--c6); }
+
+  .cap-check:checked {
+    background: var(--c6);
+    border-color: var(--c6);
+  }
+
+  .cap-check:checked::after {
+    content: '';
+    position: absolute;
+    left: 4px;
+    top: 1px;
+    width: 5px;
+    height: 9px;
+    border: solid #fff;
+    border-width: 0 2.5px 2.5px 0;
+    transform: rotate(45deg);
+  }
+
+  /* Card body — situation, changes, ready — always visible */
+  .cap-body {
+    padding: 0 1.15rem 0.75rem;
+    padding-left: calc(1.15rem + 2rem + 0.75rem); /* align with text after number */
+  }
+
+  .section-label {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-secondary);
+    font-weight: 700;
+    margin: 0.75rem 0 0.3rem;
+  }
+
+  .section-label:first-child { margin-top: 0; }
+
+  .prose { font-size: 0.9rem; line-height: 1.6; }
+
+  .ready-box {
+    background: var(--green-light);
+    border-left: 3px solid var(--c6);
+    padding: 0.6rem 0.85rem;
+    border-radius: 0 var(--radius) var(--radius) 0;
+    font-size: 0.88rem;
+    color: var(--c6-on-light);
+    margin-top: 0.5rem;
+  }
+
+  /* --- Collapsible subsections --- */
+  .subsection { border-top: 1px solid var(--border); }
+
+  .subsection-toggle {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    padding: 0.65rem 1.15rem;
+    padding-left: calc(1.15rem + 2rem + 0.75rem);
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    gap: 0.4rem;
+    text-align: left;
+  }
+
+  .subsection-toggle:hover { color: var(--text); }
+
+  .subsection-chevron {
+    width: 1rem;
+    height: 1rem;
+    flex-shrink: 0;
+    transition: transform 0.15s;
+    fill: currentColor;
+  }
+
+  .subsection[aria-expanded="true"] .subsection-chevron { transform: rotate(90deg); }
+
+  .subsection-count {
+    font-weight: 500;
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    margin-left: auto;
+  }
+
+  .subsection-body {
+    display: none;
+    padding: 0 1.15rem 0.85rem;
+    padding-left: calc(1.15rem + 2rem + 0.75rem);
+  }
+
+  .subsection[aria-expanded="true"] .subsection-body { display: block; }
+
+  /* --- Resource Cards --- */
+  .resources { display: flex; flex-direction: column; gap: 0.4rem; }
+
+  .resource {
+    display: flex;
+    gap: 0.65rem;
+    padding: 0.65rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    align-items: flex-start;
+  }
+
+  .resource:hover { border-color: var(--accent); }
+  .resource.hidden { display: none; }
+
+  .format-badge {
+    font-size: 0.68rem;
+    font-weight: 700;
+    padding: 0.15rem 0.45rem;
+    border-radius: 999px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    flex-shrink: 0;
+    margin-top: 0.15rem;
+  }
+
+  .format-badge.video { background: var(--c1-light); color: var(--c1-on-light); }
+  .format-badge.article { background: var(--c6-light); color: var(--c6-on-light); }
+  .format-badge.podcast { background: var(--c4-light); color: var(--c4-on-light); }
+  .format-badge.guide { background: var(--c5-light); color: var(--c5-on-light); }
+  .format-badge.research { background: var(--c2-light); color: var(--c2-on-light); }
+  .format-badge.book { background: var(--c3-light); color: var(--c3-on-light); }
+
+  .resource-info { flex-grow: 1; min-width: 0; }
+
+  .resource-title { font-weight: 600; font-size: 0.88rem; }
+
+  .resource-title a { color: var(--text); text-decoration: underline; text-decoration-color: var(--border); text-underline-offset: 2px; }
+  .resource-title a:hover { text-decoration-color: var(--accent); color: var(--accent); }
+
+  .resource-author { font-size: 0.78rem; color: var(--text-secondary); }
+  .resource-desc { font-size: 0.82rem; color: var(--text-secondary); margin-top: 0.2rem; }
+  .resource-time { font-size: 0.75rem; color: var(--text-secondary); flex-shrink: 0; white-space: nowrap; margin-top: 0.15rem; }
+
+  /* --- Practice box --- */
+  .practice-box {
+    background: var(--accent-light);
+    border-left: 3px solid var(--accent);
+    padding: 0.6rem 0.85rem;
+    border-radius: 0 var(--radius) var(--radius) 0;
+    font-size: 0.88rem;
+    color: var(--accent-on-light);
+  }
+
+  /* --- Footer --- */
+  footer {
+    margin-top: 1.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.78rem;
+    color: var(--text-secondary);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .reset-btn {
+    background: none;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 0.3rem 0.7rem;
+    font-size: 0.72rem;
+    cursor: pointer;
+    color: var(--text-secondary);
+    font-weight: 500;
+  }
+
+  .reset-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  @media (max-width: 640px) {
+    .content-pane { padding: 0.75rem; }
+    .map-pane { padding: 1rem; }
+    .cap-body, .subsection-toggle, .subsection-body { padding-left: 0.75rem; }
+    .resource { flex-wrap: wrap; }
+    .resource-time { width: 100%; margin-top: 0.2rem; }
+    .page-header h1 { font-size: 1.15rem; }
+    .page-header p { font-size: 0.8rem; }
+    .page-header { padding: 0.75rem 0.75rem 0; }
+    .filters { gap: 0.3rem; }
+    .filter-btn { padding: 0.25rem 0.55rem; font-size: 0.72rem; }
+    .theme-toggle button { padding: 0.25rem 0.55rem; font-size: 0.72rem; }
+    .cap-header { gap: 0.5rem; }
+    .cap-number { width: 32px; height: 32px; font-size: 0.85rem; }
+    .cap-title { font-size: 0.95rem; }
+    .section-label { font-size: 0.65rem; }
+    .prose { font-size: 0.85rem; }
+    .subsection-toggle { font-size: 0.8rem; }
+    footer { font-size: 0.7rem; flex-wrap: wrap; gap: 0.5rem; }
+    .github-link svg { width: 18px; height: 18px; }
+  }
+
+  .dim-table { border-collapse: collapse; width: 100%; font-size: 0.78rem; }
+  .dim-table th, .dim-table td { border: 1px solid var(--border); padding: 0.35rem 0.5rem; text-align: left; vertical-align: top; }
+  .dim-table thead th { background: var(--accent-light); color: var(--accent-on-light); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; }
+  .dim-table .dim-q { font-style: italic; color: var(--text-secondary); min-width: 14rem; }
+  .score-pills { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.4rem 0 0.2rem; }
+  .score-chip { background: var(--accent-light); color: var(--accent-on-light); border-radius: 999px; padding: 0.12rem 0.55rem; font-size: 0.72rem; font-weight: 600; white-space: nowrap; }
+  .score-chip b { font-weight: 800; }
+  .status-banner { background: var(--c7-light); color: var(--c7-on-light); border-left: 3px solid var(--c7); padding: 0.5rem 0.8rem; border-radius: 0 var(--radius) var(--radius) 0; font-size: 0.82rem; margin: 0.5rem 0; }
+  .planned { opacity: 0.55; }
+
+</style>
+</head>
+<body>
+
+<a href="#main-content" class="skip-link">Skip to main content</a>
+
+<div class="layout">
+  <header class="page-header" id="main-content">
+    <h1>What 'Safe' Actually Means <a href="https://github.com/cristoslc/safe-agentic-engineering" class="github-link" aria-label="View source on GitHub" title="View source on GitHub"><svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a></h1>
+    <p>**This module inside the course.** Safe Agentic Engineering is one course with fractal structure: this overview page relates the modules, and every module is itself a capability map with its own graph and components. This module is the gateway — it fixes the definition of 'safe' and the scoring dimensions every other module measures against. The [rubric](#module-scoring-rubric) operationalizes it; the language tracks ([TypeScript](#module-typescript), [C#](#module-csharp), [Rust](#module-rust), [FileMaker/ADK](#module-filemaker-adk), [Truss](#module-truss)) instantiate it; the [architecture module](#module-agentic-architecture) applies it to pipelines and review gates. Read this one first or the rest is folklore.</p>
+    <div class="status-banner">Adopts OWASP AISVS 1.0 L1-L3 as the scoring ladder; when AISVS revises, this module's levels must be re-anchored.</div>
+    <div class="filters-row">
+      <nav class="filters" aria-label="Filter resources by format">
+        <span class="filters-label" id="filter-label">Show:</span>
+        <button class="filter-btn" aria-pressed="true" data-filter="all" aria-describedby="filter-label">All</button>
+        <button class="filter-btn" aria-pressed="false" data-filter="video" aria-describedby="filter-label">Video</button>
+        <button class="filter-btn" aria-pressed="false" data-filter="article" aria-describedby="filter-label">Article</button>
+        <button class="filter-btn" aria-pressed="false" data-filter="podcast" aria-describedby="filter-label">Podcast</button>
+        <button class="filter-btn" aria-pressed="false" data-filter="book" aria-describedby="filter-label">Book</button>
+      </nav>
+      <div class="theme-toggle" role="group" aria-label="Theme preference">
+        <button data-theme-btn="day" aria-pressed="false">Day</button>
+        <button data-theme-btn="night" aria-pressed="false">Night</button>
+        <button data-theme-btn="auto" aria-pressed="true">Auto</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="content-pane" role="main">
+
+    <div class="cap-body" style="border-bottom:1px solid var(--border); margin-bottom:0.9rem"><div class="section-label">Why this is the gateway</div><div class="bridge-box">Before any language, one fact has to land: &lt;strong&gt;AI-generated code does not fail randomly.&lt;/strong&gt; It fails in specific, statistically stable, and mechanically catchable ways — but catching them is the job of the language's enforcement systems, not the reviewer's attention. The research is unambiguous on the second half: humans cannot review their way out of this volume. The course exists to build the mechanical half.</div></div>
+    <div id="capabilities" role="list" aria-label="Capabilities"></div>
+
+    <footer>
+      <span>What 'Safe' Actually Means &mdash; Safe Agentic Engineering &middot; <a href="../" style="color: var(--accent);">← Course overview</a></span>
+      <button class="reset-btn" onclick="resetProgress()" aria-label="Reset all progress">Reset progress</button>
+    </footer>
+  </main>
+
+  <aside class="map-pane" aria-label="Capability map and reference">
+    <h2>How they connect</h2>
+    <div class="map-graph" id="capability-graph">
+<pre class="mermaid">
+%%{init: {
+  'theme': 'base',
+  'themeVariables': {
+    'primaryColor': '#eef0fa',
+    'primaryBorderColor': '#00049E',
+    'primaryTextColor': '#00049E',
+    'lineColor': '#706F6F',
+    'fontSize': '13px',
+    'fontFamily': 'Arial, sans-serif',
+    'edgeLabelBackground': '#ffffff'
+  }
+}}%%
+graph TD
+    D1["1. Evidence & The Trap"]
+    D2["2. Unsafe's Shape"]
+    D3["3. Safety, Defined"]
+    D4["4. AISVS L1-L3 Ladder"]
+
+    D1 --> D2
+    D2 --> D3
+    D3 --> D4
+
+    classDef default fill:#eef0fa,stroke:#00049E,stroke-width:2px,color:#00049E,font-weight:700,rx:20,ry:20
+    style D1 fill:#eef0fa,stroke:#00049E,color:#00049E
+    style D2 fill:#e6f7f7,stroke:#006b6b,color:#005555
+    style D3 fill:#edf7f1,stroke:#2d7a4a,color:#1f6338
+    style D4 fill:#f8edf4,stroke:#7a2d5a,color:#5e1d45
+</pre>
+<!-- old SVG nodes removed - Mermaid handles rendering now -->
+</svg>
+    </div>
+
+    <div class="map-legend">
+<strong>1. Smell-Test Claims</strong> is the gateway, and together with <strong>2. Scope the Problem</strong> it feeds <strong>3. Find Boundaries</strong>: clarifying the claim and scoping the problem set up boundary finding. <strong>4. Pressure-Test</strong> and <strong>5. Think in Production</strong> are the design-stress pair. <strong>6. Data Product Thinking</strong> builds on 3 &mdash; once you have boundaries, design what crosses them. <strong>2. Scope the Problem</strong> and <strong>7. Strategic Map</strong> feed <strong>8. Design from the Business</strong>, with <strong>7. Strategic Map</strong> also feeding <strong>9. Lead the Conversation</strong>. <strong>10. Write to Drive Decisions</strong> and <strong>11. AI Partner</strong> are force multipliers you use alongside everything.
+    </div>
+
+    <div class="books-section">
+      <h2>Books (O'Reilly Learning)</h2>
+      <p class="sidebar-note" style="margin-bottom:0.5rem;">Specific chapters are linked in each capability&rsquo;s Go Deeper section.</p>
+      <ul class="book-list">
+        <li><em>Software Architecture: The Hard Parts</em> &mdash; Ford, Richards, Sadalage, Dehghani</li>
+        <li><em>Building Evolutionary Architectures</em> 2nd ed &mdash; Ford, Parsons, Kua, Sadalage</li>
+        <li><em>Data Mesh</em> &mdash; Dehghani</li>
+        <li><em>Designing Data-Intensive Applications</em> 2nd ed &mdash; Kleppmann & Riccomini</li>
+        <li><em>Fundamentals of Software Architecture</em> &mdash; Richards & Ford</li>
+        <li><em>The Software Architect Elevator</em> &mdash; Hohpe</li>
+        <li><em>An Elegant Puzzle</em> &mdash; Larson</li>
+      </ul>
+    </div>
+  </aside>
+</div>
+
+<script>
+const DATA =
+[
+  {
+    "id": "evidence",
+    "cls": "c1",
+    "title": "Know the Evidence and the Trust Trap",
+    "situation": "You ask an agent for a function. It returns something that compiles, reads confidently, and passes every check you throw at it. Six weeks later the bug report arrives. You review more carefully next time — and the bug rate does not move. That is not a discipline problem. Three separate studies, with real code and real teams, found the same shape of result.",
+    "changes": "You stop treating 'the agent passed my checks' as evidence of anything beyond the agent having passed your checks. You internalize the two headline numbers: AI-assisted teams ship 3-4x the commits at roughly 10x the security findings, and per-line defect rates are comparable to human code — but review depth collapses because the output <em>reads</em> trustworthy. You know the third number, which changes the response: 22.7% of AI-introduced issues were still present in the latest repository revision. The failure is not bad snippets; it is durable debt that outlives review.<div class=\"section-label\" style=\"margin-top:0.55rem\">Agentic interaction</div><p class=\"prose\">The trust trap is the agentic failure mode in miniature: the agent's output passed your checks, so you stopped looking. The studies agree that per-line rates are fine; the deficit is review depth. Every later module exists to move verification from your attention to the compiler, the test suite, and the pipeline.</p>",
+    "ready": "You can cite the three studies and what each measured — without notes. You can explain to a colleague why 'we just review harder' is measurably insufficient, and what class of control actually responds to the 22.7% number: mechanical enforcement that fails the build, not attention-based review.",
+    "practice": "Find the most recent AI-authored PR in one of your repos — yours or an agent's, either counts. Print it and review it as carefully as you can for ten minutes. Write down everything you would have flagged. Then run mutation testing on the tests that shipped with it (Stryker.NET / cargo-mutants / StrykerJS, depending on repo language) and diff your list against the surviving mutants. Whatever survives that you missed <em>and</em> the tests didn't kill is the exact gap this course closes.",
+    "agentic": "The trust trap is the agentic failure mode in miniature: the agent's output passed your checks, so you stopped looking. The studies agree that per-line rates are fine; the deficit is review depth. Every later module exists to move verification from your attention to the compiler, the test suite, and the pipeline.",
+    "startResources": [
+      {
+        "title": "4x Velocity, 10x Vulnerabilities",
+        "author": "Apiiro",
+        "url": "https://apiiro.com/blog/4x-velocity-10x-vulnerabilities-ai-coding-assistants-are-shipping-more-risks/",
+        "format": "article",
+        "time": "15 min",
+        "desc": "Fortune 50 study. The 3-4x commit velocity at ~10x findings, with privilege-escalation paths +322% and architectural design flaws +153%. The source of the velocity/vulnerability asymmetry cited throughout this course."
+      },
+      {
+        "title": "Debt Behind the AI Boom",
+        "author": "arXiv 2603.28592",
+        "url": "https://arxiv.org/abs/2603.28592",
+        "format": "research",
+        "time": "45 min",
+        "desc": "302.6k verified AI-authored commits across 6,299 repositories: 484,366 distinct introduced issues, 22.7% still present at latest revision. The evidence that the failure mode is durable debt, not one-off bad snippets."
+      },
+      {
+        "title": "Spring 2026 GenAI Code Security Update",
+        "author": "Veracode",
+        "url": "https://www.veracode.com/blog/spring-2026-genai-code-security/",
+        "format": "research",
+        "time": "20 min",
+        "desc": "150+ models, two years: security pass rate flat at ~55% while syntax correctness climbed ~50% to ~95%. Models got fluent; they did not get safe. Also the per-language split — Java worst at 29% pass, Python best at 62% — that motivates the cross-language spine."
+      }
+    ],
+    "deeperResources": [
+      {
+        "title": "87% of AI-Generated Pull Requests Ship Security Vulnerabilities",
+        "author": "grith",
+        "url": "https://grith.ai/blog/87-percent-of-ai-pull-requests-ship-vulnerabilities",
+        "format": "research",
+        "time": "15 min",
+        "desc": "DryRun Security's March 2026 test of Claude Code, Codex, and Gemini building two apps from scratch: 26 of 30 PRs carried at least one vulnerability. The breakdown — broken access control universal, business-logic flaws dominating — is why 'secure-by-default' languages only solve part of the problem."
+      },
+      {
+        "title": "Human-Written vs. AI-Generated Code: A Systematic Review",
+        "author": "arXiv 2510.05160",
+        "url": "https://arxiv.org/abs/2510.05160",
+        "format": "research",
+        "time": "60 min",
+        "desc": "The per-line comparison: defect rates comparable to human code, review depth collapsed for AI output. Both halves of the trust trap, in one paper."
+      },
+      {
+        "title": "Measuring AI Impact on Experienced Developer Productivity (METR)",
+        "author": "METR",
+        "url": "https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/",
+        "format": "research",
+        "time": "20 min",
+        "desc": "The productivity mirror of the trust trap: experienced devs were 19% slower with AI while believing they were 20% faster. Perceived quality and actual quality diverge in the same direction for code and for velocity."
+      }
+    ]
+  },
+  {
+    "id": "unsafe-shape",
+    "cls": "c2",
+    "title": "Know How Unsafe Code Actually Looks",
+    "situation": "The studies give you rates; they do not give you the eye. AI-generated code does not fail with obvious smells — it fails by omitting the unglamorous enforcement. The list from the research is remarkably concrete: SSRF (the single most frequent AI CWE), debug-info leaks, insecure deserialization, XSS, string-concatenated SQL, hardcoded credentials, missing canonicalization. And the DryRun test found every one of three agents building the same class of flaw: unauthenticated destructive endpoints, missing authorization checks, validation done only on the client.",
+    "changes": "You can read a diff and know where to look first: inputs that become requests, anything that serializes, anything that logs raw input, anything near credentials. You know why pattern-based SAST catches only 12% of these while contextual analysis catches 88% — and therefore why 'we have a scanner' is not a control. You know the 78% rule: most confirmed vulnerabilities were caught by only one scanning tool, so gates need multiple independent checkers, not a single one.<div class=\"section-label\" style=\"margin-top:0.55rem\">Agentic interaction</div><p class=\"prose\">The shapes themselves are the agent's fingerprint: they are what confident, fluent, unauthenticated-by-default code looks like. When you can recognize the shapes on sight, you are reading agent output the way a native speaker reads their own language — and you know which enforcement layer owns each one.</p>",
+    "ready": "Given an AI-generated PR, you can name the three places you look first and why. You can explain why a single SAST tool provides weak coverage (78% single-tool coverage), and why the scanner layer is necessary but not sufficient (12% vs 88%).",
+    "practice": "Take an AI-generated PR from your own history. Walk it against the CWE list from the research — SSRF, debug leaks, deserialization, XSS, concat-SQL, hardcoded creds, path traversal — and log which apply. Then run two different scanners on the same PR and note which findings each caught that the other missed. The diff between the scanners' findings is the 78% rule made visible.",
+    "agentic": "The shapes themselves are the agent's fingerprint: they are what confident, fluent, unauthenticated-by-default code looks like. When you can recognize the shapes on sight, you are reading agent output the way a native speaker reads their own language — and you know which enforcement layer owns each one.",
+    "startResources": [
+      {
+        "title": "AISVS Appendix C: AI-Assisted Secure Coding",
+        "author": "OWASP AISVS 1.0",
+        "url": "https://github.com/OWASP/AISVS/blob/main/1.0/research/appendices/Appendix-C-AI-Secure-Coding.md",
+        "format": "guide",
+        "time": "90 min",
+        "desc": "The vulnerability landscape section is the course's canon: per-CWE frequencies in AI-generated code, the 12% vs 88% SAST gap, the 78% single-tool rule, and the framing of agents as supply-chain actors. 68 requirements across 14 sections, L1-L3 gated. Read the landscape section now; return for the requirements as modules mature."
+      },
+      {
+        "title": "AI coding agents keep repeating decade-old security mistakes",
+        "author": "Help Net Security",
+        "url": "https://www.helpnetsecurity.com/2026/03/13/claude-code-openai-codex-google-gemini-ai-coding-agent-security/",
+        "format": "article",
+        "time": "10 min",
+        "desc": "The accessible version of the DryRun finding: 87% PR vulnerability rate, broken access control universal across agents, business logic dominating. Read alongside the grith write-up for the breakdown."
+      }
+    ],
+    "deeperResources": [
+      {
+        "title": "SAST tools for AI code: capabilities and limits",
+        "author": "AISVS Appendix C, tool table",
+        "url": "https://github.com/OWASP/AISVS/blob/main/1.0/research/appendices/Appendix-C-AI-Secure-Coding.md",
+        "format": "guide",
+        "time": "30 min",
+        "desc": "The review-tool comparison table — Copilot Code Review's OWASP Top 10 blind spots, CodeQL's cross-function data-flow strength, Semgrep Multimodal's 8x true-positive claim — read critically: these are vendor positions, not verdicts."
+      },
+      {
+        "title": "Agent Commander: Promptware-Powered Command and Control",
+        "author": "Embrace The Red (Agent Commander)",
+        "url": "https://embracethered.com/blog/posts/2026/agent-commander-your-agent-works-for-me-now/",
+        "format": "article",
+        "time": "20 min",
+        "desc": "The far end of the spectrum: not buggy output but agent-as-attack-vector, via prompt injection through repo content. Frames why the architecture module treats repo text as hostile input."
+      }
+    ]
+  },
+  {
+    "id": "safe-definition",
+    "cls": "c3",
+    "title": "Define Safe Agentic Engineering",
+    "situation": "'Safe' has no shared definition in this space, which is why advice about it is mostly vibes. This course fixes a definition and scores everything against it. Safe agentic engineering is the practice where all three of these hold: (1) the enforcement systems — types, tests, pipeline gates — constrain the agent's output; (2) you can verify the result in minutes, including the contract the code claims to satisfy; (3) the blast radius of the agent's tools matches the trust you actually place in it.<div style=\"margin-top:0.5rem\"><div style=\"overflow-x:auto;margin:0.6rem 0;\"><table class=\"dim-table\"><thead><tr><th>Dimension</th><th>Question</th><th>Rust</th><th>Csharp</th><th>Typescript</th><th>Filemaker</th><th>Truss</th></tr></thead><tbody><tr><th>Totality</th><td class='dim-q'>Does the enforcement system reject the whole class of bug, or only some instances?</td><td>Whole class. Ownership + exhaustive matching + Result make memory/state/propagation errors unrepresentable.</td><td>Most of the class. NRT + analyzers catch null-path bugs; unsafe code and reflection are the known gaps.</td><td>Most-but-escapable. strict + noUncheckedIndexedAccess catch most; any, casts, and runtime edges leak.</td><td>Almost none. No compiler; schema constraints exist but calculation logic is unchecked until runtime.</td><td>The entire class, by construction. requires/ensures/effects are machine-checked at compile time.</td></tr><tr><th>Locality of failure</th><td class='dim-q'>When the agent gets it wrong, does the build fail at the edit, or does the customer find it?</td><td>At the edit. Errors stop the agent mid-implementation; iteration happens against the compiler.</td><td>At the edit for null-path and banned-API classes; runtime for the rest.</td><td>At the edit for type-checked classes (if tsc runs in the loop); runtime otherwise.</td><td>Runtime, in front of users. ADK adds an execution loop, not a static one.</td><td>At the edit. A wrong postcondition is a source verification error before the program runs.</td></tr><tr><th>Testability of intent</th><td class='dim-q'>Can a test distinguish 'implements what I asked' from 'passes the tests'?</td><td>Strong. #[should_panic], trybuild compile-fail tests, cargo-mutants score the suite's bite.</td><td>Strong. FluentAssertions behavioral specs + Stryker.NET mutation score reveal hollow tests.</td><td>Strong where types-as-tests and fast-check property tests are used; weak if only snapshot tests.</td><td>Weak. Behavior tests via the adk script runner exist but there is no mutation-testing tool.</td><td>Strongest in principle — proofs are literal intent-checks — but contract review is still human.</td></tr><tr><th>Contract readability</th><td class='dim-q'>Can you verify the promise in under a minute, without executing anything?</td><td>Moderate. Signatures + doc comments; no machine-checked contract on a fn.</td><td>Moderate-to-strong. XML docs + NRT annotations + records make intent inspectable.</td><td>Strong for types. Signatures are the contract; zod extends it to runtime boundaries.</td><td>Weak. Intent lives in script names and comments; nothing machine-checks it.</td><td>The entire point. The contract is the artifact: requires/ensures/effects in plain sight.</td></tr><tr><th>Blast radius</th><td class='dim-q'>How much damage can one agent action do before a human reviews it?</td><td>Small. Unsafe code is explicit and isolated; the rest is memory-safe by construction.</td><td>Small-to-moderate. Reflection and dynamic are the unbounded surfaces.</td><td>Moderate. Sandbox escapes exist (SOCKS5 bypass class); npm supply chain is wide.</td><td>Largest of the five. The filemaker command signs in with Full Access; MCP runs scripts under your live session. ADK's dual-account model is the live lesson.</td><td>Small, but provable only in-so-far as the checker itself and host are trusted (per its own docs).</td></tr></tbody></table></div></div>",
+    "changes": "You have a definition with teeth. You can score any tool, language, or workflow on the five dimensions and say which of the three criteria is at risk. The definition deliberately excludes 'AI wrote it' as a risk factor and includes 'AI wrote it and nothing mechanically checked it' as one.<div class=\"section-label\" style=\"margin-top:0.55rem\">Agentic interaction</div><p class=\"prose\">The three criteria and five dimensions exist because each responds to a specific evidence failure: totality and locality respond to the 22.7% debt survival; testability of intent responds to hollow tests passing; contract readability responds to the Kimi narrower-contract case; blast radius responds to the agent-as-supply-chain-actor framing.</p>",
+    "ready": "You can apply the definition to a real workflow in your life and name which criterion is weakest. You can defend the exclusion of 'AI wrote it' as a per-se risk factor and the inclusion of the mechanical-verification criterion as one.",
+    "practice": "Score your current development workflow — any language, any repo — against the five dimensions below. For each, note the tool that enforces it and whether the enforcement is compile-time (automatic), test-time (on commit), or attention-based (on you). Anything in the third column is where your agents are currently unsupervised.",
+    "agentic": "The three criteria and five dimensions exist because each responds to a specific evidence failure: totality and locality respond to the 22.7% debt survival; testability of intent responds to hollow tests passing; contract readability responds to the Kimi narrower-contract case; blast radius responds to the agent-as-supply-chain-actor framing.",
+    "startResources": [
+      {
+        "title": "Safe Agentic Engineering — definition and dimensions (this course)",
+        "author": "Safe Agentic Engineering, Module: What 'Safe' Actually Means",
+        "url": "https://cristoslc.github.io/safe-agentic-engineering/#module-safe-agentic-foundations",
+        "format": "reference",
+        "time": "10 min",
+        "desc": "The definition and five dimensions, stated once. Every language track scores against these; the scorecard is the course's central artifact."
+      }
+    ],
+    "deeperResources": [
+      {
+        "title": "OWASP AISVS 1.0 main standard",
+        "author": "OWASP",
+        "url": "https://github.com/OWASP/AISVS",
+        "format": "reference",
+        "time": "varies",
+        "desc": "The full standard this course anchors to, for when you need the requirement-level detail behind a dimension's score."
+      }
+    ]
+  },
+  {
+    "id": "aisvs-ladder",
+    "cls": "c4",
+    "title": "Use the AISVS L1-L3 Ladder",
+    "situation": "A definition without a maturity scale produces advice like 'be more careful,' which is what got us here. The scoring ladder this course adopts is OWASP AISVS 1.0's: Level 1 is baseline controls every project needs; Level 2 covers standard commercial practice; Level 3 is the highest bar, for the systems whose failure would be catastrophic. Each requirement carries its own verification method — the difference between a rubric and a checklist.",
+    "changes": "You can place any project — including your agent workflows — on the ladder and say what separates it from the next level. You know the ladder's honest limitation: it scores an organization's security practice, not a language's agent-constraining power. That is why this course adds the five dimensions on top, and why the two ladders are always reported together.<div class=\"section-label\" style=\"margin-top:0.55rem\">Agentic interaction</div><p class=\"prose\">The ladder is how the course stays honest as models change: scores are re-anchored to an external standard rather than to vibes about the newest model release. When AISVS revises, these scores get re-anchored — the module's status block exists so that obligation is visible.</p>",
+    "ready": "Given a project, you can assign it an AISVS level with justification for at least three requirements, and you can say which of the five dimensions the project is strongest and weakest on. You can explain why both ladders are needed: one scores practice, the other scores the language's enforcement power.",
+    "practice": "Take the project you scored in the previous capability. Assign it an AISVS level for the three requirements most relevant to agent work: AC.1.1 (a written workflow naming approved tools and prohibited uses), AC.4.x (code validation gates), and AC.11.x (review-bot hardening / self-approval prevention). For each gap, write the one-line fix that moves it up a level. If you cannot name the fix, that is the finding.",
+    "agentic": "The ladder is how the course stays honest as models change: scores are re-anchored to an external standard rather than to vibes about the newest model release. When AISVS revises, these scores get re-anchored — the module's status block exists so that obligation is visible.",
+    "startResources": [
+      {
+        "title": "AISVS 1.0",
+        "author": "OWASP",
+        "url": "https://github.com/OWASP/AISVS",
+        "format": "reference",
+        "time": "varies",
+        "desc": "The standard this course scores against. Level definitions in the main body; the AI-assisted coding requirements in Appendix C. This reference repeats from the previous capability on purpose — it is the load-bearing external anchor of the whole course."
+      }
+    ],
+    "deeperResources": [
+      {
+        "title": "SLSA Source Track: two-party review with trusted-robot exceptions",
+        "author": "SLSA",
+        "url": "https://slsa.dev/blog/2025/11/announce-slsa-v1.2",
+        "format": "article",
+        "time": "25 min",
+        "via": "AISVS Appendix C references",
+        "desc": "The provenance layer above AISVS: signed attestations that a human reviewed what the agent produced. Where L3 workflows are heading."
+      }
+    ]
+  }
+];
+
+const CHEVRON_SVG = '<svg class="subsection-chevron" viewBox="0 0 20 20" aria-hidden="true"><path fill-rule="evenodd" d="M7.21 14.77a.75.75 0 01.02-1.06L11.168 10 7.23 6.29a.75.75 0 111.04-1.08l4.5 4.25a.75.75 0 010 1.08l-4.5 4.25a.75.75 0 01-1.06-.02z"/></svg>';
+
+let progress = JSON.parse(localStorage.getItem('sae-progress-safe-agentic-foundations') || '{}');
+let formatFilter = 'all';
+
+function saveProgress() { localStorage.setItem('sae-progress-safe-agentic-foundations', JSON.stringify(progress)); }
+
+function resetProgress() {
+  if (confirm('Reset all progress?')) {
+    progress = {};
+    saveProgress();
+    render();
+  }
+}
+
+function resourceHTML(r) {
+  const hidden = formatFilter !== 'all' && r.format !== formatFilter;
+  return `<div class="resource${hidden ? ' hidden' : ''}" data-format="${r.format}">
+    <span class="format-badge ${r.format}">${r.format}</span>
+    <div class="resource-info">
+      <div class="resource-title"><a href="${r.url}" target="_blank" rel="noopener">${r.title}</a>${r.summaryUrl ? ` (<a href="${r.summaryUrl}" target="_blank" rel="noopener">summary</a>)` : ''}</div>
+      <div class="resource-author">${r.author}</div>
+      <div class="resource-desc">${r.desc}</div>
+    </div>
+    <span class="resource-time">${r.time}</span>
+  </div>`;
+}
+
+function subsection(id, label, count, content) {
+  return `<div class="subsection" aria-expanded="false" id="${id}">
+    <button class="subsection-toggle" aria-controls="${id}-body" aria-expanded="false" onclick="toggleSub('${id}')">
+      ${CHEVRON_SVG}
+      ${label}
+      <span class="subsection-count">${count}</span>
+    </button>
+    <div class="subsection-body" id="${id}-body" role="region" aria-labelledby="${id}">
+      ${content}
+    </div>
+  </div>`;
+}
+
+function getCapabilityCard(id) {
+  return document.getElementById(`capability-${id}`);
+}
+
+const capabilityGlowTimers = new WeakMap();
+const capabilityJumpOffset = 20;
+
+function highlightCapabilityCard(card) {
+  const priorTimer = capabilityGlowTimers.get(card);
+  if (priorTimer) window.clearTimeout(priorTimer);
+
+  card.classList.remove('is-jump-target');
+  void card.offsetWidth;
+  card.classList.add('is-jump-target');
+
+  const timer = window.setTimeout(function() {
+    card.classList.remove('is-jump-target');
+    capabilityGlowTimers.delete(card);
+  }, 3400);
+
+  capabilityGlowTimers.set(card, timer);
+}
+
+function scrollCapabilityCardIntoView(card) {
+  const container = document.querySelector('.content-pane');
+
+  if (!container || !container.contains(card)) {
+    card.scrollIntoView({ behavior: 'smooth', block: 'start', inline: 'nearest' });
+    return;
+  }
+
+  const containerRect = container.getBoundingClientRect();
+  const cardRect = card.getBoundingClientRect();
+  const targetTop = container.scrollTop + (cardRect.top - containerRect.top) - capabilityJumpOffset;
+
+  container.scrollTo({
+    top: Math.max(targetTop, 0),
+    behavior: 'smooth'
+  });
+}
+
+function jumpToCapability(id) {
+  const card = getCapabilityCard(id);
+  if (!card) return false;
+
+  scrollCapabilityCardIntoView(card);
+  card.setAttribute('tabindex', '-1');
+  card.focus({ preventScroll: true });
+  highlightCapabilityCard(card);
+
+  if (window.history && window.history.replaceState) {
+    window.history.replaceState(null, '', `#capability-${id}`);
+  }
+
+  return true;
+}
+
+function bindMermaidNodeJumps() {
+  const nodes = document.querySelectorAll('#capability-graph svg g.node[id*="flowchart-C"]');
+  if (!nodes.length) return false;
+
+  nodes.forEach(node => {
+    if (node.dataset.jumpBound === 'true') return;
+
+    const match = node.id.match(/flowchart-C(\d+)-/);
+    if (!match) return;
+
+    const capabilityId = Number(match[1]);
+    if (!getCapabilityCard(capabilityId)) return;
+
+    node.dataset.jumpBound = 'true';
+    node.classList.add('clickable');
+    node.setAttribute('role', 'link');
+    node.setAttribute('tabindex', '0');
+    node.setAttribute('aria-label', `Jump to Capability ${capabilityId}`);
+
+    node.addEventListener('click', function() {
+      jumpToCapability(capabilityId);
+    });
+
+    node.addEventListener('keydown', function(event) {
+      if (event.key !== 'Enter' && event.key !== ' ') return;
+      event.preventDefault();
+      jumpToCapability(capabilityId);
+    });
+  });
+
+  return true;
+}
+
+function watchMermaidNodeJumps() {
+  const graph = document.getElementById('capability-graph');
+  if (!graph) return;
+
+  const tryBind = function() {
+    return bindMermaidNodeJumps();
+  };
+
+  if (tryBind()) return;
+
+  const observer = new MutationObserver(function() {
+    if (!tryBind()) return;
+    observer.disconnect();
+  });
+
+  observer.observe(graph, { childList: true, subtree: true });
+}
+
+function render() {
+  const container = document.getElementById('capabilities');
+  container.innerHTML = DATA.slice().sort((a, b) => a.id - b.id).map(cap => {
+    const isDone = progress[cap.id];
+    const startCount = cap.startResources.filter(r => formatFilter === 'all' || r.format === formatFilter).length;
+    const deeperCount = cap.deeperResources.filter(r => formatFilter === 'all' || r.format === formatFilter).length;
+
+    const startHTML = `<div class="resources">${cap.startResources.map(resourceHTML).join('')}</div>`;
+    const deeperHTML = `<div class="resources">${cap.deeperResources.map(resourceHTML).join('')}</div>`;
+    const practiceHTML = `<div class="practice-box">${cap.practice}</div>`;
+
+    const capLabel = `Capability ${cap.id}`;
+    const capNum = cap.id;
+
+    return `<article id="capability-${cap.id}" class="capability${isDone ? ' completed' : ''}" role="listitem" aria-label="${capLabel}: ${cap.title}" data-capability-id="${cap.id}">
+      <div class="cap-header">
+        <div class="cap-number ${cap.cls}" aria-hidden="true">${capNum}</div>
+        <div class="cap-header-content">
+          <div class="cap-title-row">
+            <h3 class="cap-title">${cap.title}</h3>
+            <input type="checkbox" class="cap-check" aria-label="Mark ${capLabel} as complete" ${isDone ? 'checked' : ''} onchange="toggleCheck(${cap.id}, this.checked)">
+          </div>
+        </div>
+      </div>
+      <div class="cap-body">
+        <div class="section-label">The situation</div>
+        <p class="prose">${cap.situation}</p>
+        <div class="section-label">What changes</div>
+        <p class="prose">${cap.changes}</p>
+        <div class="section-label">You're ready when</div>
+        <div class="ready-box">${cap.ready}</div>
+      </div>
+      ${subsection(`cap${cap.id}-start`, 'Start here', startCount + ' resource' + (startCount !== 1 ? 's' : ''), startHTML)}
+      ${subsection(`cap${cap.id}-deeper`, 'Go deeper', deeperCount + ' resource' + (deeperCount !== 1 ? 's' : ''), deeperHTML)}
+      ${subsection(`cap${cap.id}-practice`, 'Practice This', '', practiceHTML)}
+    </article>`;
+  }).join('');
+}
+
+function toggleSub(id) {
+  const el = document.getElementById(id);
+  const expanded = el.getAttribute('aria-expanded') === 'true';
+  el.setAttribute('aria-expanded', !expanded);
+  el.querySelector('.subsection-toggle').setAttribute('aria-expanded', !expanded);
+}
+
+function toggleCheck(id, checked) {
+  progress[id] = checked;
+  saveProgress();
+  // Update border without full re-render
+  const capLabel = `Capability ${id}`;
+  const card = document.querySelector(`[aria-label="${capLabel}: ${DATA.find(c=>c.id===id).title}"]`);
+  if (card) card.classList.toggle('completed', checked);
+}
+
+// --- Filters ---
+document.querySelectorAll('.filter-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    formatFilter = btn.dataset.filter;
+    document.querySelectorAll('.filter-btn').forEach(b => b.setAttribute('aria-pressed', 'false'));
+    btn.setAttribute('aria-pressed', 'true');
+    render();
+  });
+});
+
+render();
+
+// --- Theme toggle ---
+(function() {
+  var pref = localStorage.getItem('theme-preference') || 'auto';
+  var mq = window.matchMedia('(prefers-color-scheme: dark)');
+
+  function applyTheme(p) {
+    pref = p;
+    var theme = p === 'night' ? 'dark' : p === 'day' ? 'light' : mq.matches ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', theme);
+    document.documentElement.setAttribute('data-theme-preference', p);
+    localStorage.setItem('theme-preference', p);
+    document.querySelectorAll('[data-theme-btn]').forEach(function(b) {
+      var val = b.getAttribute('data-theme-btn');
+      b.setAttribute('aria-pressed', val === (p === 'day' ? 'day' : p === 'night' ? 'night' : 'auto') ? 'true' : 'false');
+    });
+  }
+
+  applyTheme(pref);
+
+  document.querySelectorAll('[data-theme-btn]').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      applyTheme(btn.getAttribute('data-theme-btn'));
+    });
+  });
+
+  mq.addEventListener('change', function() {
+    if (pref === 'auto') applyTheme('auto');
+  });
+
+  requestAnimationFrame(function() {
+    requestAnimationFrame(function() {
+      document.documentElement.classList.add('transitions-enabled');
+    });
+  });
+})();
+</script>
+<script type="module">
+import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+mermaid.initialize({
+  startOnLoad: false,
+  securityLevel: 'loose',
+  flowchart: {
+    curve: 'basis',
+    padding: 18,
+    htmlLabels: false,
+    nodeSpacing: 24,
+    rankSpacing: 36,
+    useMaxWidth: true
+  }
+});
+
+await mermaid.run({
+  querySelector: '#capability-graph .mermaid'
+});
+
+watchMermaidNodeJumps();
+</script>
+</body>
+</html>
