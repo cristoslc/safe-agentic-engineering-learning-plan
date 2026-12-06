@@ -22,11 +22,12 @@ npm run test:uat   # unit tests for the assertion functions (good fixture / bad 
 ```
 
 `npm run uat` exits non-zero on any assertion or pixel-mismatch failure and
-writes `reports/uat-report.md` / `.json`. A pixel change is accepted only with
-`npm run uat -- --update-baseline`, which rewrites `reports/baselines/`. Reports
-and baselines are committed; per-run artifacts under `reports/artifacts/` are
-gitignored (the red-run evidence for the harness pull request is force-added
-once).
+writes `reports/runs/<sha>/uat-report.md` / `.json` plus per-assertion evidence.
+`reports/runs/` is gitignored, so a passing run leaves the tree clean. A pixel
+change is accepted only with `npm run uat -- --update-baseline`, which rewrites
+the tracked `reports/baselines/`; that is the only command that dirties the
+tree. `reports/evidence/` holds the committed historical reports, and runs never
+rewrite it.
 
 ## The renderer's hard rules (each exists because something broke)
 

@@ -29,6 +29,7 @@ import { PNG } from "pngjs";
 import { startStaticServer } from "./server.mjs";
 import { discoverSite } from "./discover.mjs";
 import { collectFacts } from "./collect.mjs";
+import { renderMarkdown, truncate } from "./report.mjs";
 import {
   checkAnchors,
   checkDiagram,
@@ -87,18 +88,13 @@ function gitShortSha() {
 const shortError = (error) =>
   String(error?.message ?? error).split("\n")[0].slice(0, 240);
 
-const truncate = (value, max) => {
-  const text = String(value ?? "");
-  return text.length <= max ? text : `${text.slice(0, max - 1)}…`;
-};
-
-const mdCell = (value) =>
-  truncate(value, 400).replace(/\|/g, "\\|").replace(/\r?\n/g, " ");
-
 async function main() {
   const sha = gitShortSha();
   const generatedAt = new Date().toISOString();
-  const runDir = join(REPORTS, "artifacts", sha);
+  // Every run artifact lives under reports/runs/<sha>/, which is gitignored.
+  // A passing run must leave the working tree clean; only --update-baseline
+  // writes a tracked file (reports/baselines/).
+  const runDir = join(REPORTS, "runs", sha);
   await mkdir(runDir, { recursive: true });
 
   const site = await discoverSite(ROOT);
@@ -336,13 +332,10 @@ async function main() {
     assertions,
   };
 
-  await mkdir(REPORTS, { recursive: true });
   const markdown = renderMarkdown(report);
   const json = `${JSON.stringify(report, null, 2)}\n`;
-  await writeFile(join(REPORTS, "uat-report.md"), markdown);
-  await writeFile(join(REPORTS, "uat-report.json"), json);
-  await writeFile(join(REPORTS, `uat-report-${sha}.md`), markdown);
-  await writeFile(join(REPORTS, `uat-report-${sha}.json`), json);
+  await writeFile(join(runDir, "uat-report.md"), markdown);
+  await writeFile(join(runDir, "uat-report.json"), json);
 
   for (const failure of failures) {
     console.log(
@@ -352,10 +345,11 @@ async function main() {
       )}`,
     );
   }
+  const reportRel = relative(ROOT, runDir);
   console.log(
     `\n${report.summary.assertions} assertions · ${report.summary.passed} passed · ${report.summary.failed} failed`,
   );
-  console.log(`reports: reports/uat-report.md, reports/uat-report.json, reports/uat-report-${sha}.md`);
+  console.log(`reports: ${reportRel}/uat-report.md, ${reportRel}/uat-report.json`);
   if (failures.length > 0) process.exitCode = 1;
 }
 
@@ -455,46 +449,6 @@ async function compareBaseline({
       maxDiffRatio: MAX_DIFF_RATIO,
     },
   };
-}
-
-function renderMarkdown(report) {
-  const lines = [
-    "# UAT report",
-    "",
-    `_Generated ${report.generatedAt} by \`${report.command}\` against commit \`${report.commit}\`._`,
-    "",
-    `Pages: ${report.pages.length} (${report.pages
-      .map((page) => `\`${page.id}\``)
-      .join(", ")}) · viewports: ${report.viewports
-      .map((viewport) => `\`${viewport}\``)
-      .join(", ")} · assertions: ${report.summary.assertions} · failed: ${report.summary.failed}`,
-    "",
-    "Evidence paths are relative to the repository root. Each assertion's JSON file carries the",
-    "full selector, expected value, actual value, and collected details.",
-    "",
-  ];
-
-  const header = [
-    "| assertion | page | viewport | selector | expected | actual | evidence |",
-    "| --- | --- | --- | --- | --- | --- | --- |",
-  ];
-  const row = (assertion) =>
-    `| \`${assertion.id}\` | ${mdCell(assertion.page)} | ${mdCell(
-      assertion.viewport,
-    )} | \`${mdCell(assertion.selector)}\` | ${mdCell(assertion.expected)} | ${mdCell(
-      assertion.actual,
-    )} | \`${assertion.evidence}\` |`;
-
-  const failures = report.assertions.filter((assertion) => !assertion.ok);
-  lines.push("## Failures", "");
-  if (failures.length === 0) {
-    lines.push("None.", "");
-  } else {
-    lines.push(...header, ...failures.map(row), "");
-  }
-
-  lines.push("## Every assertion", "", ...header, ...report.assertions.map(row), "");
-  return `${lines.join("\n")}\n`;
 }
 
 await main();

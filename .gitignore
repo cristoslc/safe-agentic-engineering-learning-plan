@@ -2,4 +2,6 @@
 __pycache__/
 .venv/
 node_modules/
+# Run output is per-commit and never committed; baselines and evidence are.
+reports/runs/
 reports/artifacts/
