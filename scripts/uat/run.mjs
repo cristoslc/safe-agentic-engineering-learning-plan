@@ -32,6 +32,7 @@ import { gitShortSha } from "./git.mjs";
 import { renderMarkdown, truncate } from "./report.mjs";
 import {
   checkAnchors,
+  checkCourseStrip,
   checkDiagram,
   checkDimensionChart,
   checkFilters,
@@ -270,6 +271,12 @@ async function main() {
           await addResult(
             "diagram-rendered",
             checkDiagram(facts, { expectRendered: pageDef.expectDiagram !== false }),
+          );
+          // Issue #53: every module page carries the build_order strip; the
+          // overview must not. The expectation is null on the overview.
+          await addResult(
+            "course-strip",
+            checkCourseStrip(facts, pageDef.courseStripExpectation),
           );
           // Issue #56: only pages carrying the per-language chart declare it.
           if (pageDef.chartExpectation) {

@@ -57,6 +57,40 @@ export async function collectFacts({ moduleIds = [], sitePrefix = "" } = {}) {
     };
   });
 
+  // --- Course strip (module pages) -----------------------------------------
+  // Issue #53: reading order from course.json build_order, rendered as a
+  // three-slot row (previous | course overview | next). A missing neighbor is
+  // an empty placeholder; a planned neighbor is an anchor to its overview card
+  // carrying a Planned badge. Read the slots by position so the assertion can
+  // compare them to build_order without trusting a class rename.
+  const stripEls = [...document.querySelectorAll("nav.course-strip")];
+  const stripEl = stripEls[0] ?? null;
+  const stripChild = (el) => {
+    if (!el) return null;
+    const clone = el.cloneNode(true);
+    for (const badge of clone.querySelectorAll(".planned-badge")) badge.remove();
+    const anchor = el.matches("a[href]") ? el : null;
+    return {
+      tag: el.tagName.toLowerCase(),
+      className: typeof el.className === "string" ? el.className : "",
+      href: anchor?.getAttribute("href") ?? null,
+      label: normalize(clone.textContent).replace(/[←→]/g, "").trim(),
+      planned: Boolean(el.querySelector(".planned-badge")),
+      empty: el.classList.contains("course-strip-empty"),
+    };
+  };
+  const stripChildren = [...(stripEl?.children ?? [])].map(stripChild);
+  const strip = {
+    found: stripEls.length > 0,
+    count: stripEls.length,
+    inMain: Boolean(stripEl && main && main.contains(stripEl)),
+    ariaLabel: stripEl?.getAttribute("aria-label") ?? null,
+    children: stripChildren,
+    prev: stripChildren[0] ?? null,
+    home: stripChildren[1] ?? null,
+    next: stripChildren[stripChildren.length - 1] ?? null,
+  };
+
   // --- Graph ---------------------------------------------------------------
   const graphNodes = svg
     ? [...svg.querySelectorAll("g.node")].map((nodeEl) => ({
@@ -408,6 +442,7 @@ export async function collectFacts({ moduleIds = [], sitePrefix = "" } = {}) {
     diagram,
     chart,
     scoreboard,
+    strip,
     graphNodes,
     anchors,
     links,
