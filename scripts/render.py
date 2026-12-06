@@ -31,6 +31,10 @@ MODULES_DIR = ROOT / "modules"
 DOCS = ROOT / "docs"
 SHELL = ROOT / "shell" / "course-overview.html"
 PROGRESS_KEY = "sae-progress"
+# Mermaid is vendored: the pinned 11.17.2 UMD build ships in vendor/ and the
+# renderer copies it into docs/assets/, so captures never fetch from a CDN.
+MERMAID_VENDOR = ROOT / "vendor" / "mermaid-11.17.2.min.js"
+MERMAID_ASSET = DOCS / "assets" / "mermaid.min.js"
 RUBRIC_KEY = "scoring-rubric-v1"
 # The rubric's comparison columns are claims from course.json, in the same order
 # as dimension_table's per-language columns. The middle value is the key the
@@ -1013,6 +1017,10 @@ def render_course_overview(course, modules):
 
     validate_css(shell)
 
+    shell = shell.replace("__MERMAID_SRC__", "assets/mermaid.min.js")
+    if "__MERMAID_SRC__" in shell:
+        sys.exit("FAIL: overview still carries an unresolved mermaid source")
+
     (DOCS / "index.html").write_text(shell, encoding="utf-8")
 
 
@@ -1149,13 +1157,16 @@ def render_module_page(course, mod, modules):
     if problems:
         sys.exit(f"FAIL: {mod['id']} graph nodes have no target: {problems}")
 
+    shell = shell.replace("__MERMAID_SRC__", "../assets/mermaid.min.js")
+    if "__MERMAID_SRC__" in shell:
+        sys.exit(f"FAIL: {mod['id']} still carries an unresolved mermaid source")
     shell = shell.replace("</style>", DIM_TABLE_CSS + "\n</style>", 1)
     if track_claims:
         shell = shell.replace("</style>", TRACK_CLAIM_CSS + "\n</style>", 1)
     if interactive:
         shell = shell.replace("</style>", RUBRIC_CSS + "\n</style>", 1)
         rubric_js = RUBRIC_JS.replace("__RUBRIC_KEY__", RUBRIC_KEY)
-        module_marker = '<script type="module">'
+        module_marker = '<!-- mermaid -->'
         if module_marker not in shell:
             sys.exit(f"FAIL: {mod['id']}: no module script marker for the rubric script")
         shell = shell.replace(module_marker, f"<script>{rubric_js}</script>\n{module_marker}", 1)
@@ -1163,8 +1174,8 @@ def render_module_page(course, mod, modules):
         if key_hits != 2:
             sys.exit(f"FAIL: {mod['id']}: expected 2 rubric-key refs, found {key_hits}")
     if rubric_page:
-        # No diagram on this page, so no mermaid CDN load and no node handlers.
-        mermaid_script = re.search(r'<script type="module">.*?</script>', shell, re.S)
+        # No diagram on this page, so no mermaid asset load and no node handlers.
+        mermaid_script = re.search(r'<!-- mermaid -->.*?<!-- /mermaid -->', shell, re.S)
         if not mermaid_script:
             sys.exit(f"FAIL: {mod['id']}: no mermaid script block to drop")
         shell = shell[:mermaid_script.start()] + shell[mermaid_script.end():]
@@ -1179,6 +1190,10 @@ def main():
     use_net = "--no-net" not in sys.argv
     course, modules = load_all()
     DOCS.mkdir(parents=True, exist_ok=True)
+    if not MERMAID_VENDOR.exists() or MERMAID_VENDOR.stat().st_size < 1_000_000:
+        sys.exit(f"FAIL: vendored mermaid missing or truncated: {MERMAID_VENDOR}")
+    MERMAID_ASSET.parent.mkdir(parents=True, exist_ok=True)
+    MERMAID_ASSET.write_bytes(MERMAID_VENDOR.read_bytes())
     if use_net:
         check_urls(modules)
     render_course_overview(course, modules)

@@ -1006,8 +1006,9 @@ render();
   });
 })();
 </script>
-<script type="module">
-import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11.17.2/dist/mermaid.esm.min.mjs';
+<!-- mermaid -->
+<script src="__MERMAID_SRC__"></script>
+<script>
 mermaid.initialize({
   startOnLoad: false,
   securityLevel: 'loose',
@@ -1021,11 +1022,10 @@ mermaid.initialize({
   }
 });
 
-await mermaid.run({
+mermaid.run({
   querySelector: '#capability-graph .mermaid'
-});
-
-watchMermaidNodeJumps();
+}).then(watchMermaidNodeJumps);
 </script>
+<!-- /mermaid -->
 </body>
 </html>
