@@ -692,27 +692,6 @@
   .related-modules .planned-ref { opacity: 0.65; }
   .bridge-box strong { font-weight: 700; }
 
-
-  /* Interactive rubric (rubric page only) */
-  .rubric { margin: 0.2rem 0 0.6rem; }
-  .rubric-hint { font-size: 0.82rem; color: var(--text-secondary); margin: 0.1rem 0 0.6rem; }
-  .rubric-dimension { border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); padding: 0.7rem 0.85rem; margin: 0.55rem 0; }
-  .rubric-question { font-size: 0.9rem; font-weight: 700; margin: 0 0 0.15rem; }
-  .rubric-responds { font-size: 0.76rem; color: var(--text-secondary); font-style: italic; margin: 0 0 0.45rem; }
-  .rubric-options { display: flex; flex-direction: column; gap: 0.2rem; }
-  .rubric-option { display: grid; grid-template-columns: auto 1fr; column-gap: 0.55rem; row-gap: 0.1rem; align-items: start; padding: 0.35rem 0.45rem; border: 1px solid transparent; border-radius: var(--radius); cursor: pointer; }
-  .rubric-option:hover { background: var(--accent-light); }
-  .rubric-option:has(.rubric-option-input:checked) { background: var(--accent-light); border-color: var(--accent); }
-  .rubric-option-input { grid-row: 1 / span 2; margin: 0.2rem 0 0; accent-color: var(--accent); }
-  .rubric-option-text { font-size: 0.84rem; font-weight: 600; color: var(--text); }
-  .rubric-option-example { font-size: 0.76rem; color: var(--text-secondary); }
-  .rubric-yours-table { margin-top: 0.3rem; }
-  .rubric-yours-table th { text-align: left; font-weight: 600; white-space: nowrap; }
-  .rubric-yours-cell[data-state="unanswered"], .rubric-compare-yours[data-state="unanswered"] { color: var(--text-secondary); font-style: italic; }
-  .rubric-total { font-size: 0.9rem; font-weight: 700; margin: 0.5rem 0 0.6rem; }
-  #rubric-compare { margin: 0.1rem 0 0.55rem; }
-  table[hidden] { display: none; }
-
 </style>
 </head>
 <body>
@@ -737,7 +716,7 @@
 
   <main class="content-pane" role="main">
 
-    <div class="cap-body" style="border-bottom:1px solid var(--border); margin-bottom:0.9rem"><div class="section-label">Why this track is the requested starting point</div><div class="bridge-box"><strong>TypeScript buys the most enforcement per hour of setup this rubric scores — and leaks it through the widest-open escape surface.</strong> Strict mode makes the type system catch most null and mismatch bugs while the agent works, which is why this track is the requested starting point for test-writing. The manifest scores it totality 2, locality 3, testability 2, readability 3, blast radius 2, and the middle three scores share one condition: the checker only protects agents that are wired into the loop. The escape surface that holds totality at 2 is the same surface that holds blast radius at 2: any silences a check in one token, an untyped runtime boundary passes unverified data, a JavaScript-layer sandbox loses parser differentials, and npm dependency picks by agents have gone net-negative in study data.</div><div class="rubric" id="rubric"><div class="section-label">Score your system</div><p class="rubric-hint">Pick the rung that matches your stack for each dimension. Nothing leaves this browser; answers are stored locally.</p><section class="rubric-dimension" data-dimension="totality" id="dimension-totality"><h3 class="rubric-question">Does the enforcement system reject the whole class of bug, or only some instances?</h3><p class="rubric-responds">22.7% of AI-introduced issues survived to the latest revision (Debt Behind the AI Boom) — a checker with one-token escapes leaves durable debt behind review.</p><div class="rubric-options" role="radiogroup" aria-label="Totality"><label class="rubric-option"><input type="radio" name="rubric-totality" value="3" class="rubric-option-input"><span class="rubric-option-text">3 &mdash; Most of class, explicit escapes</span><span class="rubric-option-example">C# NRT: null-path bugs caught; unsafe and reflection are explicit opt-outs.</span></label><label class="rubric-option"><input type="radio" name="rubric-totality" value="2" class="rubric-option-input"><span class="rubric-option-text">2 &mdash; TypeScript is here: most of class, easy escapes</span><span class="rubric-option-example">strict flags catch most; any, unchecked casts, and untyped runtime boundaries leak.</span></label><label class="rubric-option"><input type="radio" name="rubric-totality" value="1" class="rubric-option-input"><span class="rubric-option-text">1 &mdash; Some instances, runtime only</span><span class="rubric-option-example">FileMaker field validation: catches format errors at data entry, not logic errors.</span></label></div></section><section class="rubric-dimension" data-dimension="locality" id="dimension-locality"><h3 class="rubric-question">When the agent gets it wrong, does the build fail at the edit, or does the customer find it?</h3><p class="rubric-responds">87% of agent PRs shipped vulnerabilities that survived to review (DryRun) — a failure only review sees is a failure review misses.</p><div class="rubric-options" role="radiogroup" aria-label="Locality of failure"><label class="rubric-option"><input type="radio" name="rubric-locality" value="4" class="rubric-option-input"><span class="rubric-option-text">4 &mdash; Fails at proof-check</span><span class="rubric-option-example">Truss: a wrong postcondition is a verification error before run.</span></label><label class="rubric-option"><input type="radio" name="rubric-locality" value="3" class="rubric-option-input"><span class="rubric-option-text">3 &mdash; TypeScript is here: fails at build/CI, if wired</span><span class="rubric-option-example">tsc in the agent's loop catches type errors at the edit; otherwise at CI; otherwise not.</span></label><label class="rubric-option"><input type="radio" name="rubric-locality" value="2" class="rubric-option-input"><span class="rubric-option-text">2 &mdash; Fails at test time, if tested</span><span class="rubric-option-example">C# NRT without analyzers-as-errors: warnings visible, build passes anyway.</span></label></div></section><section class="rubric-dimension" data-dimension="testability" id="dimension-testability"><h3 class="rubric-question">Can a test distinguish 'implements what I asked' from 'passes the tests'?</h3><p class="rubric-responds">Hollow tests pass is the canonical agent failure; when the agent writes the tests too, only mutation scores or machine-checked claims detect it.</p><div class="rubric-options" role="radiogroup" aria-label="Testability of intent"><label class="rubric-option"><input type="radio" name="rubric-testability" value="3" class="rubric-option-input"><span class="rubric-option-text">3 &mdash; Behavioral + property tests available</span><span class="rubric-option-example">C#: FluentAssertions specs + Stryker.NET; available and standard, not universal.</span></label><label class="rubric-option"><input type="radio" name="rubric-testability" value="2" class="rubric-option-input"><span class="rubric-option-text">2 &mdash; TypeScript is here: unit tests, unmeasured</span><span class="rubric-option-example">vitest suites run fast; without a StrykerJS score the suite's bite is unverified.</span></label><label class="rubric-option"><input type="radio" name="rubric-testability" value="1" class="rubric-option-input"><span class="rubric-option-text">1 &mdash; Manual click-through</span><span class="rubric-option-example">Traditional FileMaker: layout-driven verification, no automation.</span></label></div></section><section class="rubric-dimension" data-dimension="readability" id="dimension-readability"><h3 class="rubric-question">Can you verify the promise in under a minute, without executing anything?</h3><p class="rubric-responds">The Kimi narrower-contract case: the compiler checks code-against-contract; only a human checks the contract says what you meant.</p><div class="rubric-options" role="radiogroup" aria-label="Contract readability"><label class="rubric-option"><input type="radio" name="rubric-readability" value="4" class="rubric-option-input"><span class="rubric-option-text">4 &mdash; Signatures + enforced annotations</span><span class="rubric-option-example">C# records + NRT annotations: the promise is inspectable at the type level.</span></label><label class="rubric-option"><input type="radio" name="rubric-readability" value="3" class="rubric-option-input"><span class="rubric-option-text">3 &mdash; TypeScript is here: signatures are the contract</span><span class="rubric-option-example">The type is the promise; zod extends it to the runtime boundary.</span></label><label class="rubric-option"><input type="radio" name="rubric-readability" value="2" class="rubric-option-input"><span class="rubric-option-text">2 &mdash; Docs must be read</span><span class="rubric-option-example">Rust fn signature + doc comment: strong, but nothing machine-checks the doc's claims.</span></label></div></section><section class="rubric-dimension" data-dimension="blast-radius" id="dimension-blast-radius"><h3 class="rubric-question">How much damage can one agent action do before a human reviews it?</h3><p class="rubric-responds">AISVS frames agents as supply-chain actors; DepDec-Bench found agent dependency picks went net-negative (-98) where human picks went positive (+1,316).</p><div class="rubric-options" role="radiogroup" aria-label="Blast radius"><label class="rubric-option"><input type="radio" name="rubric-blast-radius" value="3" class="rubric-option-input"><span class="rubric-option-text">3 &mdash; Memory-safe, explicit unsafe</span><span class="rubric-option-example">Rust: unsafe is opt-in and visible; safe code cannot corrupt memory.</span></label><label class="rubric-option"><input type="radio" name="rubric-blast-radius" value="2" class="rubric-option-input"><span class="rubric-option-text">2 &mdash; TypeScript is here: VM/sandbox gaps exist</span><span class="rubric-option-example">JS-layer egress allowlists lose parser differentials; the npm supply chain is wide open.</span></label><label class="rubric-option"><input type="radio" name="rubric-blast-radius" value="1" class="rubric-option-input"><span class="rubric-option-text">1 &mdash; Full-trust local execution</span><span class="rubric-option-example">IDE agents with auto-approved tool calls on your host.</span></label></div></section><div class="section-label">Your system</div><table class="dim-table rubric-yours-table" id="rubric-yours-table"><tbody><tr data-dimension="totality"><th scope="row">Totality</th><td class="rubric-yours-cell" data-state="unanswered">Not scored</td></tr><tr data-dimension="locality"><th scope="row">Locality of failure</th><td class="rubric-yours-cell" data-state="unanswered">Not scored</td></tr><tr data-dimension="testability"><th scope="row">Testability of intent</th><td class="rubric-yours-cell" data-state="unanswered">Not scored</td></tr><tr data-dimension="readability"><th scope="row">Contract readability</th><td class="rubric-yours-cell" data-state="unanswered">Not scored</td></tr><tr data-dimension="blast-radius"><th scope="row">Blast radius</th><td class="rubric-yours-cell" data-state="unanswered">Not scored</td></tr></tbody></table><p class="rubric-total" id="rubric-total" aria-live="polite">Your system: 0 of 17</p><button class="filter-btn" id="rubric-compare" aria-pressed="false" aria-controls="rubric-compare-table">Compare with target languages</button><div style="overflow-x:auto;margin:0.6rem 0;"><table class="dim-table" id="rubric-compare-table" hidden><thead><tr><th>Dimension</th><th>Your system</th><th>Rust</th><th>Csharp</th><th>Typescript</th><th>FileMaker</th><th>Truss</th></tr></thead><tbody><tr data-dimension="totality"><th scope="row">Totality</th><td class="rubric-compare-yours" data-state="unanswered">Not scored</td><td>5</td><td>3</td><td>2</td><td>1</td><td>4</td></tr><tr data-dimension="locality"><th scope="row">Locality of failure</th><td class="rubric-compare-yours" data-state="unanswered">Not scored</td><td>5</td><td>3</td><td>3</td><td>1</td><td>4</td></tr><tr data-dimension="testability"><th scope="row">Testability of intent</th><td class="rubric-compare-yours" data-state="unanswered">Not scored</td><td>4</td><td>3</td><td>2</td><td>1</td><td>5</td></tr><tr data-dimension="readability"><th scope="row">Contract readability</th><td class="rubric-compare-yours" data-state="unanswered">Not scored</td><td>2</td><td>4</td><td>3</td><td>1</td><td>5</td></tr><tr data-dimension="blast-radius"><th scope="row">Blast radius</th><td class="rubric-compare-yours" data-state="unanswered">Not scored</td><td>3</td><td>2</td><td>2</td><td>1</td><td>3</td></tr></tbody></table></div></div></div>
+    <div class="cap-body" style="border-bottom:1px solid var(--border); margin-bottom:0.9rem"><div class="section-label">Why this track is the requested starting point</div><div class="bridge-box"><strong>TypeScript buys the most enforcement per hour of setup this rubric scores — and leaks it through the widest-open escape surface.</strong> Strict mode makes the type system catch most null and mismatch bugs while the agent works, which is why this track is the requested starting point for test-writing. The manifest scores it totality 2, locality 3, testability 2, readability 3, blast radius 2, and the middle three scores share one condition: the checker only protects agents that are wired into the loop. The escape surface that holds totality at 2 is the same surface that holds blast radius at 2: any silences a check in one token, an untyped runtime boundary passes unverified data, a JavaScript-layer sandbox loses parser differentials, and npm dependency picks by agents have gone net-negative in study data.</div><div id="dimension-totality" style="margin-top:0.9rem"><div class="section-label">Totality — Does the enforcement system reject the whole class of bug, or only some instances?</div><p class="prose" style="margin:0.2rem 0 0.3rem"><em>22.7% of AI-introduced issues survived to the latest revision (Debt Behind the AI Boom) — a checker with one-token escapes leaves durable debt behind review.</em></p><div class="resources"><div class="resource"><span class="format-badge reference">3</span><div class="resource-info"><div class="resource-title">Most of class, explicit escapes</div><div class="resource-desc">C# NRT: null-path bugs caught; unsafe and reflection are explicit opt-outs.</div></div></div><div class="resource"><span class="format-badge reference">2</span><div class="resource-info"><div class="resource-title">TypeScript is here: most of class, easy escapes</div><div class="resource-desc">strict flags catch most; any, unchecked casts, and untyped runtime boundaries leak.</div></div></div><div class="resource"><span class="format-badge reference">1</span><div class="resource-info"><div class="resource-title">Some instances, runtime only</div><div class="resource-desc">FileMaker field validation: catches format errors at data entry, not logic errors.</div></div></div></div></div><div id="dimension-locality" style="margin-top:0.9rem"><div class="section-label">Locality of failure — When the agent gets it wrong, does the build fail at the edit, or does the customer find it?</div><p class="prose" style="margin:0.2rem 0 0.3rem"><em>87% of agent PRs shipped vulnerabilities that survived to review (DryRun) — a failure only review sees is a failure review misses.</em></p><div class="resources"><div class="resource"><span class="format-badge reference">4</span><div class="resource-info"><div class="resource-title">Fails at proof-check</div><div class="resource-desc">Truss: a wrong postcondition is a verification error before run.</div></div></div><div class="resource"><span class="format-badge reference">3</span><div class="resource-info"><div class="resource-title">TypeScript is here: fails at build/CI, if wired</div><div class="resource-desc">tsc in the agent's loop catches type errors at the edit; otherwise at CI; otherwise not.</div></div></div><div class="resource"><span class="format-badge reference">2</span><div class="resource-info"><div class="resource-title">Fails at test time, if tested</div><div class="resource-desc">C# NRT without analyzers-as-errors: warnings visible, build passes anyway.</div></div></div></div></div><div id="dimension-testability" style="margin-top:0.9rem"><div class="section-label">Testability of intent — Can a test distinguish 'implements what I asked' from 'passes the tests'?</div><p class="prose" style="margin:0.2rem 0 0.3rem"><em>Hollow tests pass is the canonical agent failure; when the agent writes the tests too, only mutation scores or machine-checked claims detect it.</em></p><div class="resources"><div class="resource"><span class="format-badge reference">3</span><div class="resource-info"><div class="resource-title">Behavioral + property tests available</div><div class="resource-desc">C#: FluentAssertions specs + Stryker.NET; available and standard, not universal.</div></div></div><div class="resource"><span class="format-badge reference">2</span><div class="resource-info"><div class="resource-title">TypeScript is here: unit tests, unmeasured</div><div class="resource-desc">vitest suites run fast; without a StrykerJS score the suite's bite is unverified.</div></div></div><div class="resource"><span class="format-badge reference">1</span><div class="resource-info"><div class="resource-title">Manual click-through</div><div class="resource-desc">Traditional FileMaker: layout-driven verification, no automation.</div></div></div></div></div><div id="dimension-readability" style="margin-top:0.9rem"><div class="section-label">Contract readability — Can you verify the promise in under a minute, without executing anything?</div><p class="prose" style="margin:0.2rem 0 0.3rem"><em>The Kimi narrower-contract case: the compiler checks code-against-contract; only a human checks the contract says what you meant.</em></p><div class="resources"><div class="resource"><span class="format-badge reference">4</span><div class="resource-info"><div class="resource-title">Signatures + enforced annotations</div><div class="resource-desc">C# records + NRT annotations: the promise is inspectable at the type level.</div></div></div><div class="resource"><span class="format-badge reference">3</span><div class="resource-info"><div class="resource-title">TypeScript is here: signatures are the contract</div><div class="resource-desc">The type is the promise; zod extends it to the runtime boundary.</div></div></div><div class="resource"><span class="format-badge reference">2</span><div class="resource-info"><div class="resource-title">Docs must be read</div><div class="resource-desc">Rust fn signature + doc comment: strong, but nothing machine-checks the doc's claims.</div></div></div></div></div><div id="dimension-blast-radius" style="margin-top:0.9rem"><div class="section-label">Blast radius — How much damage can one agent action do before a human reviews it?</div><p class="prose" style="margin:0.2rem 0 0.3rem"><em>AISVS frames agents as supply-chain actors; DepDec-Bench found agent dependency picks went net-negative (-98) where human picks went positive (+1,316).</em></p><div class="resources"><div class="resource"><span class="format-badge reference">3</span><div class="resource-info"><div class="resource-title">Memory-safe, explicit unsafe</div><div class="resource-desc">Rust: unsafe is opt-in and visible; safe code cannot corrupt memory.</div></div></div><div class="resource"><span class="format-badge reference">2</span><div class="resource-info"><div class="resource-title">TypeScript is here: VM/sandbox gaps exist</div><div class="resource-desc">JS-layer egress allowlists lose parser differentials; the npm supply chain is wide open.</div></div></div><div class="resource"><span class="format-badge reference">1</span><div class="resource-info"><div class="resource-title">Full-trust local execution</div><div class="resource-desc">IDE agents with auto-approved tool calls on your host.</div></div></div></div></div></div>
     <div id="capabilities" role="list" aria-label="Capabilities"></div>
 
     <footer>
@@ -1296,123 +1275,6 @@ render();
       document.documentElement.classList.add('transitions-enabled');
     });
   });
-})();
-</script>
-<script>
-(function () {
-  var root = document.getElementById('rubric');
-  if (!root) return;
-
-  var answers = {};
-  try {
-    answers = JSON.parse(localStorage.getItem('scoring-rubric-v1') || '{}') || {};
-  } catch (err) {
-    answers = {};
-  }
-
-  function saveRubric() {
-    var key = 'scoring-rubric-v1';
-    if (Object.keys(answers).length) {
-      localStorage.setItem(key, JSON.stringify(answers));
-    } else {
-      localStorage.removeItem(key);
-    }
-  }
-
-  var totalEl = document.getElementById('rubric-total');
-  var compareBtn = document.getElementById('rubric-compare');
-  var compareTable = document.getElementById('rubric-compare-table');
-  var totalMax = 0;
-
-  function sections() {
-    return Array.prototype.slice.call(root.querySelectorAll('.rubric-dimension'));
-  }
-
-  function optionText(dim, score) {
-    var input = root.querySelector('.rubric-dimension[data-dimension="' + dim + '"] .rubric-option-input[value="' + score + '"]');
-    var text = input && input.parentElement.querySelector('.rubric-option-text');
-    return text ? text.textContent.replace(/\s+/g, ' ').trim() : String(score);
-  }
-
-  function cellsFor(dim) {
-    var out = [];
-    var own = root.querySelector('#rubric-yours-table tr[data-dimension="' + dim + '"] .rubric-yours-cell');
-    if (own) out.push(own);
-    var compare = root.querySelector('#rubric-compare-table tr[data-dimension="' + dim + '"] .rubric-compare-yours');
-    if (compare) out.push(compare);
-    return out;
-  }
-
-  function paint(dim) {
-    var score = answers[dim];
-    var answered = score !== undefined && score !== null && score !== '';
-    var text = answered ? optionText(dim, score) : 'Not scored';
-    cellsFor(dim).forEach(function (cell) {
-      cell.dataset.state = answered ? 'answered' : 'unanswered';
-      cell.textContent = text;
-    });
-  }
-
-  function paintTotal() {
-    var sum = 0;
-    Object.keys(answers).forEach(function (dim) { sum += Number(answers[dim]) || 0; });
-    if (totalEl) totalEl.textContent = 'Your system: ' + sum + ' of ' + totalMax;
-  }
-
-  // The max is each dimension's top rung, summed — not a hard-coded 25.
-  sections().forEach(function (section) {
-    var values = Array.prototype.map.call(
-      section.querySelectorAll('.rubric-option-input'),
-      function (input) { return Number(input.value); }
-    );
-    totalMax += values.length ? Math.max.apply(null, values) : 0;
-  });
-
-  sections().forEach(function (section) { paint(section.dataset.dimension); });
-  root.querySelectorAll('.rubric-option-input').forEach(function (input) {
-    var dim = input.closest('.rubric-dimension').dataset.dimension;
-    if (String(answers[dim]) === input.value) input.checked = true;
-  });
-  paintTotal();
-
-  root.addEventListener('change', function (event) {
-    var target = event.target;
-    if (!target.classList || !target.classList.contains('rubric-option-input')) return;
-    var dim = target.closest('.rubric-dimension').dataset.dimension;
-    answers[dim] = Number(target.value);
-    saveRubric();
-    paint(dim);
-    paintTotal();
-  });
-
-  if (compareBtn && compareTable) {
-    compareBtn.addEventListener('click', function () {
-      var open = compareBtn.getAttribute('aria-pressed') !== 'true';
-      compareBtn.setAttribute('aria-pressed', open ? 'true' : 'false');
-      compareTable.hidden = !open;
-    });
-  }
-
-  // Reset progress clears rubric answers too. The original confirms before it
-  // resets, so ask once here and let the original proceed silently.
-  if (typeof window.resetProgress === 'function') {
-    var baseReset = window.resetProgress;
-    window.resetProgress = function () {
-      if (!window.confirm('Reset all progress?')) return;
-      var realConfirm = window.confirm;
-      window.confirm = function () { return true; };
-      try {
-        baseReset();
-      } finally {
-        window.confirm = realConfirm;
-      }
-      answers = {};
-      saveRubric();
-      root.querySelectorAll('.rubric-option-input').forEach(function (input) { input.checked = false; });
-      sections().forEach(function (section) { paint(section.dataset.dimension); });
-      paintTotal();
-    };
-  }
 })();
 </script>
 <script type="module">

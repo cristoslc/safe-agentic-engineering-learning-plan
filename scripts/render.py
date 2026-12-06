@@ -340,6 +340,23 @@ def track_scores(course, dims):
     return scores
 
 
+def scale_list_html(d):
+    """A static rung list for scale-bearing dimensions on non-rubric modules.
+    Language tracks carry abridged scales (the rungs that language occupies),
+    so they stay reference material, not a scoring surface."""
+    anchor = f' id="dimension-{esc(d["id"])}"' if d.get("id") else ""
+    out = [f'<div{anchor} style="margin-top:0.9rem">'
+           f'<div class="section-label">{esc(d["name"])} — {esc(d["question"])}</div>',
+           f'<p class="prose" style="margin:0.2rem 0 0.3rem"><em>{esc(d.get("responds_to", ""))}</em></p>',
+           '<div class="resources">']
+    for s in d["scale"]:
+        out.append(f'<div class="resource"><span class="format-badge reference">{s["score"]}</span>'
+                   f'<div class="resource-info"><div class="resource-title">{esc(s["label"])}</div>'
+                   f'<div class="resource-desc">{esc(s["example"])}</div></div></div>')
+    out.append("</div></div>")
+    return "".join(out)
+
+
 def rubric_html(course, dims):
     """The interactive self-assessment: one radio group per scale-bearing
     dimension, a live summary table, and the language comparison on demand.
@@ -849,13 +866,18 @@ def render_module_page(course, mod):
         bridge_html = (f'<div class="section-label">{esc(mod["bridge"]["label"])}</div>'
                        f'<div class="bridge-box">{lead_html}{esc(mod["bridge"]["text"])}</div>')
 
-    # Dimensions: scale-bearing dims become the interactive self-assessment;
-    # the rest keep the per-language comparison table.
+    # Dimensions: a rubric-kind module turns its scale dimensions into the
+    # interactive self-assessment; other modules keep the static rung list
+    # (language tracks carry abridged scales), and anything without a scale
+    # keeps the per-language comparison table.
     all_dims = mod.get("dimensions", [])
     scaled_dims = [d for d in all_dims if d.get("scale")]
+    interactive = bool(scaled_dims) and mod.get("kind") == "rubric"
     dims_html = dimension_table([d for d in all_dims if not d.get("scale")])
-    if scaled_dims:
+    if interactive:
         dims_html += rubric_html(course, scaled_dims)
+    else:
+        dims_html += "".join(scale_list_html(d) for d in scaled_dims)
 
     # Capabilities as DATA (the shell's own card renderer handles them)
     caps = []
@@ -903,7 +925,7 @@ def render_module_page(course, mod):
         sys.exit(f"FAIL: {mod['id']} graph nodes have no target: {problems}")
 
     shell = shell.replace("</style>", DIM_TABLE_CSS + "\n</style>", 1)
-    if scaled_dims:
+    if interactive:
         shell = shell.replace("</style>", RUBRIC_CSS + "\n</style>", 1)
         rubric_js = RUBRIC_JS.replace("__RUBRIC_KEY__", RUBRIC_KEY)
         module_marker = '<script type="module">'
