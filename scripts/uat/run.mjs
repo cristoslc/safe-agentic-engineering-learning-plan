@@ -39,13 +39,17 @@ import {
   checkModuleInMain,
   checkPages,
   checkRailLabels,
+  checkRetiredSiteLinks,
   checkUnderscoreLabels,
 } from "./assertions.mjs";
 
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
 const DOCS = join(ROOT, "docs");
 const REPORTS = join(ROOT, "reports");
-const SITE_PREFIX = "https://cristoslc.github.io/safe-agentic-engineering";
+const SITE_PREFIX =
+  "https://cristoslc.github.io/safe-agentic-engineering-learning-plan";
+// The deployed path before the rename. Issue #21: any link still on it 404s.
+const RETIRED_SITE_PREFIX = "https://cristoslc.github.io/safe-agentic-engineering";
 
 const VIEWPORTS = [
   { name: "desktop", width: 1440, height: 900 },
@@ -219,6 +223,10 @@ async function main() {
           });
 
           await addResult("no-literal-markup", checkLiteralMarkup(facts));
+          await addResult(
+            "no-retired-site-links",
+            checkRetiredSiteLinks(facts, RETIRED_SITE_PREFIX),
+          );
           await addResult("anchors-resolve", checkAnchors(facts));
           await addResult("no-underscore-labels", checkUnderscoreLabels(facts));
           await addResult("main-column-height", checkMainColumn(facts));

@@ -42,7 +42,41 @@ export function declaredLabel(entry, { shortLabelDeclared }) {
   if (shortLabelDeclared && typeof entry?.short_label === "string" && entry.short_label) {
     return entry.short_label;
   }
-  return entry.title;
+  // Capabilities declare `title`; dimensions declare `name`.
+  return entry?.title ?? entry?.name;
+}
+
+/**
+ * The rail on a module page is generated from `graph.steps`. Each step names a
+ * capability or a dimension, and the renderer prints that entity's declared
+ * `short_label`. Resolve the same way the renderer does so a renamed entity or
+ * a drifted step fails the harness instead of silently changing expectations.
+ */
+export function moduleRailLabels(module, { shortLabelDeclared }) {
+  const capabilities = new Map((module.capabilities ?? []).map((c) => [c.id, c]));
+  const dimensions = new Map(
+    (module.dimensions ?? []).filter((d) => d.id).map((d) => [d.id, d]),
+  );
+  const steps = module.graph?.steps;
+  if (!Array.isArray(steps) || steps.length === 0) {
+    throw new Error(`module ${module.id}: graph.steps is missing or empty`);
+  }
+  return steps.map((step) => {
+    const byKind = step.kind === "dimension" ? dimensions : capabilities;
+    const entity = byKind.get(step.id);
+    if (!entity) {
+      throw new Error(
+        `module ${module.id}: graph step ${step.kind}:${step.id} resolves to no declared entity`,
+      );
+    }
+    const label = declaredLabel(entity, { shortLabelDeclared });
+    if (!label) {
+      throw new Error(
+        `module ${module.id}: graph step ${step.kind}:${step.id} has no short_label or title`,
+      );
+    }
+    return label;
+  });
 }
 
 export async function discoverSite(root) {
@@ -96,9 +130,9 @@ export async function discoverSite(root) {
         url: `/${entry.id}/`,
         file: join(docsDir, entry.id, "index.html"),
         title: module.title,
-        expectedRailLabels: module.capabilities.map((capability) =>
-          declaredLabel(capability, { shortLabelDeclared: moduleShortLabelDeclared }),
-        ),
+        expectedRailLabels: moduleRailLabels(module, {
+          shortLabelDeclared: moduleShortLabelDeclared,
+        }),
         graphStatus: [],
         moduleIds: [],
       };

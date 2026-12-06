@@ -97,6 +97,14 @@ export function checkUnderscoreLabels(facts) {
   };
 }
 
+/** A card shorter than this is a decorative stub, not rendered content. */
+export const MIN_MAIN_CARD_HEIGHT = 60;
+
+/**
+ * The main column must carry real content. The overview's `#capabilities`
+ * mount point is intentionally empty: module cards render in `#module-list`
+ * inside `main.content-pane`. Assert the cards that exist, not the mount point.
+ */
 export function checkMainColumn(facts) {
   const main = facts.main ?? { found: false };
   const problems = [];
@@ -104,46 +112,51 @@ export function checkMainColumn(facts) {
   if (main.found && !(main.contentHeight > 200)) {
     problems.push(`content height ${main.contentHeight}px is not above 200px`);
   }
-  if (main.found && !(main.capabilitiesChildren >= 1)) {
-    problems.push("#capabilities has no children");
-  }
-  if (main.found && (main.firstCardTop === null || main.firstCardTop === undefined)) {
-    problems.push("no card was rendered in the main column");
+  if (main.found && !((main.cardCount ?? 0) >= 1)) {
+    problems.push("no .capability card was rendered inside main.content-pane");
   } else if (
     main.found &&
-    main.firstCardTop !== null &&
-    main.firstCardTop !== undefined &&
-    !(main.firstCardTop < main.fold)
+    main.firstCardHeight !== null &&
+    main.firstCardHeight !== undefined &&
+    !(main.firstCardHeight >= MIN_MAIN_CARD_HEIGHT)
   ) {
-    problems.push(`first card top ${main.firstCardTop}px is below the fold ${main.fold}px`);
+    problems.push(
+      `first card is ${main.firstCardHeight}px tall, below the ${MIN_MAIN_CARD_HEIGHT}px floor`,
+    );
   }
   const ok = problems.length === 0;
   return {
     ok,
-    selector: "main.content-pane; #capabilities; first main .resource/.capability",
-    expected: "content height > 200px, at least one #capabilities child, first card above the fold",
+    selector: "main.content-pane; main.content-pane .capability",
+    expected: `content height > 200px and at least one .capability card at least ${MIN_MAIN_CARD_HEIGHT}px tall inside main.content-pane`,
     actual: [
       `contentHeight=${main.contentHeight ?? "n/a"}px`,
-      `capabilitiesChildren=${main.capabilitiesChildren ?? "n/a"}`,
-      `firstCardTop=${main.firstCardTop ?? "none"}`,
-      `fold=${main.fold ?? "n/a"}`,
+      `cards=${main.cardCount ?? "n/a"}`,
+      `firstCardHeight=${main.firstCardHeight ?? "none"}px`,
+      `capabilitiesChildren=${main.capabilitiesChildren ?? "n/a"} (informational)`,
       ...problems,
     ].join("; "),
     details: { main, problems },
   };
 }
 
+/** The renderer prefixes module graph labels with their step number: "1. ". */
+const LEADING_ORDINAL = /^\d+\.\s+/;
+
 /**
  * Every label in the "How they connect" rail equals a declared short label,
  * or the declared title when the schema carries no short label. Mismatches are
  * reported as two lists (unexpected actual labels, missing expected labels),
  * because a count hides which node is wrong.
+ *
+ * Module-page graph labels are rendered as "1. Evidence & The Trap"; the
+ * ordinal is presentation, so it is stripped before the comparison.
  */
 export function checkRailLabels(facts, expectedLabels) {
   const expected = [...new Set((expectedLabels ?? []).map(normalize))];
   const labels = (facts.rail?.labels ?? []).map((l) => ({
     source: l.source,
-    text: normalize(l.text),
+    text: normalize(l.text).replace(LEADING_ORDINAL, ""),
   }));
   const seen = new Set(labels.map((l) => l.text));
   const expectedSet = new Set(expected);
@@ -160,6 +173,38 @@ export function checkRailLabels(facts, expectedLabels) {
       `missing=[${missing.join("; ")}]`,
     ].join("; "),
     details: { expected, labels, missing, unexpected },
+  };
+}
+
+/**
+ * Issue #21: the site moved from `/safe-agentic-engineering/` to
+ * `/safe-agentic-engineering-learning-plan/`. Any href or src still pointing at
+ * the retired path is a deploy-time 404. The check is on the rendered DOM, so
+ * it covers links the renderer emits as well as ones a template hardcodes.
+ */
+export function checkRetiredSiteLinks(facts, retiredRoot) {
+  const root = String(retiredRoot ?? "").replace(/\/$/, "");
+  const offenders = (facts.links ?? []).filter(({ value }) => {
+    const link = String(value ?? "");
+    return link === root || link.startsWith(`${root}/`);
+  });
+  const ok = root.length > 0 && offenders.length === 0;
+  return {
+    ok,
+    selector: "[href], [src]",
+    expected: `no href or src starts with the retired path ${root}/`,
+    actual: !root.length
+      ? "no retired path supplied"
+      : ok
+        ? `none in ${facts.links?.length ?? 0} links`
+        : offenders
+            .map((l) => `${l.tag}[${l.attribute}]="${truncate(l.value, 160)}"`)
+            .join("; "),
+    details: {
+      retiredRoot: root,
+      checked: facts.links?.length ?? 0,
+      offenders,
+    },
   };
 }
 

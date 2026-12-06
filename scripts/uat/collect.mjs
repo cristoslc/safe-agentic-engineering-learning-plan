@@ -18,10 +18,16 @@ export async function collectFacts({ moduleIds = [], sitePrefix = "" } = {}) {
   const svg = graph ? graph.querySelector("svg") : null;
 
   // --- Main column geometry -------------------------------------------------
+  // The overview's #capabilities mount point is intentionally empty now: the
+  // module cards moved into #module-list inside main.content-pane. Measure the
+  // cards that actually render in main, not a mount point that may be a shell
+  // for a future app.
   let contentHeight = null;
   let firstCardTop = null;
+  let firstCardHeight = null;
   let firstCardText = null;
   let fold = null;
+  let cardCount = 0;
   if (main) {
     const rect = main.getBoundingClientRect();
     const children = [...main.children];
@@ -30,9 +36,13 @@ export async function collectFacts({ moduleIds = [], sitePrefix = "" } = {}) {
       : rect.top;
     contentHeight = Math.round(bottom - rect.top);
     fold = Math.round(rect.top + window.innerHeight);
-    const firstCard = main.querySelector(".resource, .capability");
+    const cards = [...main.querySelectorAll(".capability")];
+    cardCount = cards.length;
+    const firstCard = cards[0] ?? null;
     if (firstCard) {
-      firstCardTop = Math.round(firstCard.getBoundingClientRect().top);
+      const cardRect = firstCard.getBoundingClientRect();
+      firstCardTop = Math.round(cardRect.top);
+      firstCardHeight = Math.round(cardRect.height);
       firstCardText = normalize(firstCard.textContent).slice(0, 120);
     }
   }
@@ -61,11 +71,14 @@ export async function collectFacts({ moduleIds = [], sitePrefix = "" } = {}) {
     error: null,
   };
 
-  // --- Rail labels: graph nodes, the legend's bold labels, legend titles ----
+  // --- Rail labels: graph nodes and any declared legend titles --------------
+  // A legend's "Status key:" heading is prose, not a rail entity, so it is not
+  // collected. `.cap-title` entries are, because a leaked module rail renders
+  // them there.
   const railLabels = [
     ...graphLabels.map((text) => ({ source: "graph", text })),
     ...(aside
-      ? [...aside.querySelectorAll(".map-legend strong, .map-legend .cap-title")].map((el) => ({
+      ? [...aside.querySelectorAll(".map-legend .cap-title")].map((el) => ({
           source: "legend",
           text: normalize(el.textContent),
         }))
@@ -165,6 +178,13 @@ export async function collectFacts({ moduleIds = [], sitePrefix = "" } = {}) {
     }
   }
 
+  // --- Every href/src the page emits (retired-site reference check) ---------
+  const links = [...document.querySelectorAll("[href], [src]")].map((el) => ({
+    tag: el.tagName.toLowerCase(),
+    attribute: el.hasAttribute("href") ? "href" : "src",
+    value: el.getAttribute(el.hasAttribute("href") ? "href" : "src") ?? "",
+  }));
+
   return {
     url: window.location.pathname,
     title: document.title,
@@ -173,7 +193,9 @@ export async function collectFacts({ moduleIds = [], sitePrefix = "" } = {}) {
       found: Boolean(main),
       contentHeight,
       capabilitiesChildren: capabilities ? capabilities.children.length : 0,
+      cardCount,
       firstCardTop,
+      firstCardHeight,
       firstCardText,
       fold,
     },
@@ -184,5 +206,6 @@ export async function collectFacts({ moduleIds = [], sitePrefix = "" } = {}) {
     diagram,
     graphNodes,
     anchors,
+    links,
   };
 }
