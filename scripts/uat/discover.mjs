@@ -125,12 +125,14 @@ export async function discoverSite(root) {
     },
     ...live.map((entry) => {
       const module = modules[entry.id];
-      // The interactive rubric is data-driven: a page is the rubric page when
-      // its module declares at least one scale-bearing dimension. Nothing here
-      // hardcodes the module id.
+      // Only the rubric-kind module renders the interactive self-assessment.
+      // Language tracks carry abridged scales (the rungs that language
+      // occupies), so a scale-bearing language page is not a quiz and must not
+      // be asserted as one.
       const scaledDimensions = (module.dimensions ?? []).filter(
         (dimension) => Array.isArray(dimension.scale) && dimension.scale.length > 0,
       );
+      const isRubric = module.kind === "rubric" && scaledDimensions.length > 0;
       return {
         id: entry.id,
         slug: entry.id,
@@ -143,7 +145,7 @@ export async function discoverSite(root) {
         }),
         graphStatus: [],
         moduleIds: [],
-        rubric: scaledDimensions.length > 0,
+        rubric: isRubric,
         rubricExpectation: scaledDimensions.map((dimension) => ({
           id: dimension.id,
           name: dimension.name,
