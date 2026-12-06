@@ -383,6 +383,14 @@ def render_module_page(course, mod):
         j = shell.index("</pre>", i) + len("</pre>")
         shell = shell[:i] + '<pre class="mermaid">\n' + mod["graph"]["mermaid"] + "</pre>" + shell[j:]
 
+    # Right rail: this module's own relationship, not the vendored sister legend.
+    legend_old = re.search(r'<div class="map-legend">.*?</div>', shell, re.S).group(0)
+    rel_text = mod.get("role_in_course", {}).get("relationship_text", "")
+    shell = shell.replace(legend_old, f'<div class="map-legend">{esc(rel_text)}</div>', 1)
+    books_old = re.search(r'<div class="books-section">.*?</aside>', shell, re.S)
+    if books_old:
+        shell = shell[:books_old.start()] + "</aside>" + shell[books_old.end():]
+
     # Status banner
     banner = ""
     for c in mod.get("status", {}).get("caveats", []):
