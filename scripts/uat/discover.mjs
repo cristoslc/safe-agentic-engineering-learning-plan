@@ -120,9 +120,17 @@ export async function discoverSite(root) {
         status: entry.status,
       })),
       moduleIds: course.modules.map((entry) => entry.id),
+      rubric: false,
+      rubricExpectation: [],
     },
     ...live.map((entry) => {
       const module = modules[entry.id];
+      // The interactive rubric is data-driven: a page is the rubric page when
+      // its module declares at least one scale-bearing dimension. Nothing here
+      // hardcodes the module id.
+      const scaledDimensions = (module.dimensions ?? []).filter(
+        (dimension) => Array.isArray(dimension.scale) && dimension.scale.length > 0,
+      );
       return {
         id: entry.id,
         slug: entry.id,
@@ -135,6 +143,15 @@ export async function discoverSite(root) {
         }),
         graphStatus: [],
         moduleIds: [],
+        rubric: scaledDimensions.length > 0,
+        rubricExpectation: scaledDimensions.map((dimension) => ({
+          id: dimension.id,
+          name: dimension.name,
+          rungs: dimension.scale.map((rung) => String(rung.score)),
+          labels: Object.fromEntries(
+            dimension.scale.map((rung) => [String(rung.score), rung.label]),
+          ),
+        })),
       };
     }),
   ];

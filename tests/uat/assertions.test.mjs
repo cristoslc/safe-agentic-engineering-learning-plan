@@ -20,12 +20,16 @@ import {
   checkLiveModuleResponses,
   checkMainColumn,
   checkModuleInMain,
+  checkNoEmptyRubricCells,
   checkPages,
   checkRailLabels,
   checkRetiredSiteLinks,
+  checkRubricCompare,
+  checkRubricInteractive,
   checkServesCurrentBuild,
   checkUnderscoreLabels,
   literalMarkupMatches,
+  rubricTrackKey,
 } from "../../scripts/uat/assertions.mjs";
 
 test("no-literal-markup passes clean rendered text", () => {
@@ -735,4 +739,213 @@ test("every-live-module-has-a-page does not call a planned module's page an orph
     manifestModuleIds: ["rust", "typescript"],
   });
   assert.equal(result.ok, true);
+});
+
+// --- Interactive rubric (issue #36) -----------------------------------------
+
+const rubricDimension = (id, overrides) => ({
+  id,
+  name: id,
+  declaredId: id,
+  expectedRungs: ["5", "4", "3", "2", "1", "0"],
+  optionCount: 6,
+  optionValues: ["5", "4", "3", "2", "1", "0"],
+  groupNames: [`rubric-${id}`],
+  cell: { found: true, text: "Not answered", state: "unanswered" },
+  ...overrides,
+});
+
+const rubricCompareFixture = (overrides) => ({
+  foundButton: true,
+  foundTable: true,
+  before: { pressed: "false", hidden: true, visible: false },
+  after: { pressed: "true", hidden: false, visible: true },
+  restored: { pressed: "false", hidden: true, visible: false },
+  headerLabels: ["Dimension", "Your system", "Rust", "C#", "TypeScript", "FileMaker", "Truss"],
+  dataTracks: ["rust", "csharp", "typescript", "filemaker", "truss"],
+  rowCount: 5,
+  ...overrides,
+});
+
+const rubricFactsFixture = (overrides) => ({
+  present: true,
+  sectionCount: 2,
+  expectedCount: 2,
+  dimensions: [
+    rubricDimension("totality", {
+      cell: { found: true, text: "3 — Most of class, explicit escapes", state: "answered" },
+    }),
+    rubricDimension("locality"),
+  ],
+  probe: {
+    dimensionId: "totality",
+    value: "3",
+    checked: true,
+    optionText: "3 Most of class, explicit escapes",
+    labelText: "Most of class, explicit escapes",
+    cellBefore: { found: true, text: "Not answered", state: "unanswered" },
+    cellAfter: { found: true, text: "3 — Most of class, explicit escapes", state: "answered" },
+    totalBefore: { found: true, text: "0 / 30", value: 0 },
+    totalAfter: { found: true, text: "3 / 30", value: 3 },
+  },
+  persisted: {
+    cellFound: true,
+    cellText: "3 — Most of class, explicit escapes",
+    cellState: "answered",
+    totalText: "3 / 30",
+    totalValue: 3,
+  },
+  compare: rubricCompareFixture(),
+  empty: {
+    marker: "—",
+    cellCount: 5,
+    emptyCells: [],
+    dashCells: [],
+    pageDashCount: 1,
+    residualDashCount: 0,
+    residualSample: "",
+  },
+  ...overrides,
+});
+
+test("rubric-interactive passes an answered fixture with persistence", () => {
+  const result = checkRubricInteractive(rubricFactsFixture());
+  assert.equal(result.ok, true);
+  assert.match(result.actual, /picked totality=3/);
+  assert.match(result.actual, /persisted after reload/);
+});
+
+test("rubric-interactive fails an unanswered, missing-cell fixture", () => {
+  const facts = rubricFactsFixture();
+  facts.dimensions[1] = rubricDimension("locality", {
+    cell: { found: false, text: null, state: null },
+  });
+  const result = checkRubricInteractive(facts);
+  assert.equal(result.ok, false);
+  assert.match(result.actual, /locality: no td\.rubric-yours-cell/);
+});
+
+test("rubric-interactive fails a dimension with a missing rung option", () => {
+  const facts = rubricFactsFixture();
+  facts.dimensions[0] = rubricDimension("totality", {
+    optionCount: 5,
+    optionValues: ["5", "4", "3", "2", "0"],
+  });
+  const result = checkRubricInteractive(facts);
+  assert.equal(result.ok, false);
+  assert.match(result.actual, /totality: 5 options/);
+});
+
+test("rubric-interactive fails when #rubric-total does not move", () => {
+  const facts = rubricFactsFixture();
+  facts.probe.totalAfter = { found: true, text: "0 / 30", value: 0 };
+  const result = checkRubricInteractive(facts);
+  assert.equal(result.ok, false);
+  assert.match(result.actual, /#rubric-total went 0 -> 0, expected 3/);
+});
+
+test("rubric-interactive fails when the answer does not survive a reload", () => {
+  const facts = rubricFactsFixture();
+  facts.persisted = {
+    cellFound: true,
+    cellText: "Not answered",
+    cellState: "unanswered",
+    totalText: "0 / 30",
+    totalValue: 0,
+  };
+  const result = checkRubricInteractive(facts);
+  assert.equal(result.ok, false);
+  assert.match(result.actual, /after reload data-state="unanswered"/);
+});
+
+test("rubric-interactive fails the current static build (no rubric sections)", () => {
+  const result = checkRubricInteractive({
+    present: false,
+    sectionCount: 0,
+    expectedCount: 5,
+    dimensions: [],
+    probe: null,
+    persisted: null,
+    compare: { foundButton: false, foundTable: false },
+    empty: { cellCount: 0, emptyCells: [], dashCells: [], residualDashCount: 0 },
+  });
+  assert.equal(result.ok, false);
+  assert.match(result.actual, /no section\.rubric-dimension/);
+});
+
+test("rubric-compare passes a hidden-by-default toggle that reveals five tracks", () => {
+  const result = checkRubricCompare(rubricFactsFixture());
+  assert.equal(result.ok, true);
+  assert.match(result.actual, /hidden by default/);
+  assert.match(result.actual, /rust,csharp,typescript,filemaker,truss/);
+});
+
+test("rubric-compare fails when the table is not hidden by default", () => {
+  const facts = rubricFactsFixture();
+  facts.compare = rubricCompareFixture({
+    before: { pressed: "false", hidden: false, visible: true },
+  });
+  const result = checkRubricCompare(facts);
+  assert.equal(result.ok, false);
+  assert.match(result.actual, /not hidden by default/);
+});
+
+test("rubric-compare fails when a track column is missing", () => {
+  const facts = rubricFactsFixture();
+  facts.compare = rubricCompareFixture({
+    headerLabels: ["Dimension", "Your system", "Rust", "C#", "TypeScript", "Truss"],
+    dataTracks: ["rust", "csharp", "typescript", "truss"],
+  });
+  const result = checkRubricCompare(facts);
+  assert.equal(result.ok, false);
+  assert.match(result.actual, /compare columns missing filemaker/);
+});
+
+test("no-empty-rubric-cells passes answered cells whose text carries an em dash", () => {
+  const result = checkNoEmptyRubricCells(rubricFactsFixture());
+  assert.equal(result.ok, true);
+  assert.match(result.actual, /0 empty markers/);
+});
+
+test("no-empty-rubric-cells fails an unanswered em-dash cell", () => {
+  const facts = rubricFactsFixture();
+  facts.empty = {
+    marker: "—",
+    cellCount: 5,
+    emptyCells: [{ index: 2, found: true, text: "—", state: "unanswered" }],
+    dashCells: [{ tag: "td", className: "rubric-yours-cell", text: "—" }],
+    pageDashCount: 6,
+    residualDashCount: 6,
+    residualSample: "Dimension Question Rust Csharp Typescript Filemaker Truss —",
+  };
+  const result = checkNoEmptyRubricCells(facts);
+  assert.equal(result.ok, false);
+  assert.match(result.actual, /1 \.rubric-yours-cell\(s\) render the empty marker/);
+  assert.match(result.actual, /6 em-dash outside answered cells|6 — outside answered cells/);
+});
+
+test("no-empty-rubric-cells fails a leftover dash after the answered cell is excluded", () => {
+  const facts = rubricFactsFixture();
+  facts.empty = {
+    marker: "—",
+    cellCount: 5,
+    emptyCells: [],
+    dashCells: [{ tag: "td", className: "", text: "—" }],
+    pageDashCount: 2,
+    residualDashCount: 1,
+    residualSample: "Rust — Csharp 3",
+  };
+  const result = checkNoEmptyRubricCells(facts);
+  assert.equal(result.ok, false);
+  assert.match(result.actual, /1 element\(s\) still render/);
+  assert.match(result.actual, /1 — outside answered cells/);
+});
+
+test("rubricTrackKey maps the header spellings to the five canonical tracks", () => {
+  assert.equal(rubricTrackKey("C#"), "csharp");
+  assert.equal(rubricTrackKey("Csharp"), "csharp");
+  assert.equal(rubricTrackKey("FileMaker ADK"), "filemaker");
+  assert.equal(rubricTrackKey("filemaker-adk"), "filemaker");
+  assert.equal(rubricTrackKey("TypeScript"), "typescript");
+  assert.equal(rubricTrackKey("Your system"), null);
 });

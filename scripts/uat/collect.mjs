@@ -334,3 +334,241 @@ export async function collectFacts({ moduleIds = [], sitePrefix = "" } = {}) {
     themeTokens,
   };
 }
+
+// --- Interactive rubric -----------------------------------------------------
+// Issue #36 turns the scoring-rubric page into a single-column self-assessment.
+// These two collectors drive it: `collectRubric` clicks a rung and the compare
+// toggle and records before/after facts; `readRubricPersisted` runs after a
+// reload to prove the answer survived. Both are passed to page.evaluate(), so
+// they must stay self-contained.
+
+export async function collectRubric({ expected = [] } = {}) {
+  const emptyMarker = "—";
+  const normalizeText = (value) => String(value ?? "").replace(/\s+/g, " ").trim();
+  const nextFrame = () =>
+    new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  const rubricCellFor = (allCells, allSections, id, index) => {
+    const byAttribute = allCells.find(
+      (cell) =>
+        cell.getAttribute("data-dimension") === id ||
+        cell.getAttribute("data-rubric-dimension") === id,
+    );
+    if (byAttribute) return byAttribute;
+    const byId = document.getElementById(`rubric-yours-${id}`);
+    if (byId) return byId;
+    if (allSections[index]) {
+      const withinSection = allSections[index].querySelector("td.rubric-yours-cell");
+      if (withinSection) return withinSection;
+    }
+    return allCells[index] ?? null;
+  };
+  const cellSnapshot = (cell) => ({
+    found: Boolean(cell),
+    text: cell ? normalizeText(cell.innerText || cell.textContent) : null,
+    state: cell ? cell.getAttribute("data-state") : null,
+  });
+  const sections = [...document.querySelectorAll("section.rubric-dimension")];
+  const cells = [...document.querySelectorAll("td.rubric-yours-cell")];
+  const totalEl = document.getElementById("rubric-total");
+
+  const readTotal = () => {
+    const text = totalEl ? normalizeText(totalEl.innerText || totalEl.textContent) : null;
+    const match = text ? text.match(/-?\d+(?:\.\d+)?/) : null;
+    return { found: Boolean(totalEl), text, value: match ? Number(match[0]) : null };
+  };
+
+  const dimensions = sections.map((section, index) => {
+    const id =
+      section.getAttribute("data-dimension") ||
+      section.getAttribute("data-rubric-dimension") ||
+      (section.id || "").replace(/^dimension-/, "") ||
+      `index-${index}`;
+    const radios = [...section.querySelectorAll('input[type="radio"]')];
+    const declared = expected.find((entry) => entry.id === id) ?? expected[index] ?? null;
+    const heading = section.querySelector("legend, h2, h3, .section-label");
+    return {
+      id,
+      name:
+        section.getAttribute("data-name") ||
+        declared?.name ||
+        normalizeText(heading?.textContent ?? id),
+      declaredId: declared?.id ?? null,
+      expectedRungs: declared?.rungs ?? [],
+      optionCount: radios.length,
+      optionValues: radios.map((radio) => radio.value),
+      groupNames: [...new Set(radios.map((radio) => radio.name).filter(Boolean))],
+      cell: cellSnapshot(rubricCellFor(cells, sections, id, index)),
+    };
+  });
+
+  let probe = null;
+  const targetIndex = dimensions.findIndex((dimension) => dimension.optionCount > 0);
+  if (targetIndex !== -1) {
+    const target = dimensions[targetIndex];
+    const section = sections[targetIndex];
+    const radios = [...section.querySelectorAll('input[type="radio"]')];
+    const preferred = target.expectedRungs.includes("3")
+      ? "3"
+      : radios[Math.floor(radios.length / 2)].value;
+    const radio = radios.find((candidate) => candidate.value === preferred) ?? radios[0];
+    const labelEl = radio.id ? document.querySelector(`label[for="${radio.id}"]`) : null;
+    const optionText = normalizeText(
+      (labelEl ?? radio.closest("label") ?? radio.closest(".rubric-option") ?? radio.parentElement)
+        ?.innerText || "",
+    );
+    const scorePrefix = new RegExp(
+      `^\\s*${String(radio.value).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*[—–-]?\\s*`,
+    );
+    const cellBefore = cellSnapshot(rubricCellFor(cells, sections, target.id, targetIndex));
+    const totalBefore = readTotal();
+    radio.click();
+    await nextFrame();
+    probe = {
+      dimensionId: target.id,
+      value: radio.value,
+      checked: radio.checked,
+      optionText,
+      labelText: normalizeText(optionText.replace(scorePrefix, "")),
+      cellBefore,
+      cellAfter: cellSnapshot(rubricCellFor(cells, sections, target.id, targetIndex)),
+      totalBefore,
+      totalAfter: readTotal(),
+    };
+  }
+
+  const compareButton = document.getElementById("rubric-compare");
+  const compareTable = document.getElementById("rubric-compare-table");
+  const snapshotCompare = () => ({
+    pressed: compareButton ? compareButton.getAttribute("aria-pressed") : null,
+    hidden: compareTable ? compareTable.hasAttribute("hidden") : null,
+    visible: compareTable
+      ? compareTable.getClientRects().length > 0 &&
+        getComputedStyle(compareTable).display !== "none" &&
+        getComputedStyle(compareTable).visibility !== "hidden"
+      : null,
+  });
+  const compare = {
+    foundButton: Boolean(compareButton),
+    foundTable: Boolean(compareTable),
+    before: snapshotCompare(),
+    after: null,
+    restored: null,
+    headerLabels: [],
+    dataTracks: [],
+    rowCount: 0,
+  };
+  if (compareButton && compareTable) {
+    compareButton.click();
+    await nextFrame();
+    compare.after = snapshotCompare();
+    const headerCells = [
+      ...compareTable.querySelectorAll("thead th"),
+      ...(!compareTable.querySelector("thead")
+        ? [...compareTable.querySelectorAll("tr:first-child th, tr:first-child td")]
+        : []),
+    ];
+    compare.headerLabels = headerCells.map((cell) => normalizeText(cell.textContent));
+    compare.dataTracks = [
+      ...new Set(
+        [...compareTable.querySelectorAll("[data-track]")].map((cell) =>
+          String(cell.getAttribute("data-track")).toLowerCase(),
+        ),
+      ),
+    ];
+    compare.rowCount = compareTable.querySelectorAll("tbody tr").length;
+    compareButton.click();
+    await nextFrame();
+    compare.restored = snapshotCompare();
+  }
+
+  // The page must not leave `—` anywhere. Answered cells carry "score — label",
+  // so their text is removed before the residual scan; anything left over is a
+  // leftover placeholder (the old per-language table, an unanswered cell, or a
+  // static dash in prose).
+  const answeredCells = cells.filter(
+    (cell) => cell.getAttribute("data-state") === "answered",
+  );
+  const bodyText = normalizeText(document.body.innerText || "");
+  let residualText = bodyText;
+  for (const cell of answeredCells) {
+    const text = normalizeText(cell.innerText || cell.textContent);
+    if (text) residualText = residualText.split(text).join(" ");
+  }
+  const dashPattern = new RegExp(emptyMarker, "g");
+  const residualDashes = residualText.match(dashPattern) ?? [];
+  const dashCells = [...document.querySelectorAll("main.content-pane *")]
+    .filter(
+      (element) =>
+        element.children.length === 0 &&
+        normalizeText(element.textContent) === emptyMarker,
+    )
+    .slice(0, 25)
+    .map((element) => ({
+      tag: element.tagName.toLowerCase(),
+      className: typeof element.className === "string" ? element.className : "",
+      text: emptyMarker,
+    }));
+
+  return {
+    present: sections.length > 0,
+    sectionCount: sections.length,
+    expectedCount: expected.length,
+    dimensions,
+    probe,
+    compare,
+    empty: {
+      marker: emptyMarker,
+      cellCount: cells.length,
+      emptyCells: cells
+        .map((cell, index) => ({ index, ...cellSnapshot(cell) }))
+        .filter(
+          (cell) => cell.text === "" || cell.text === emptyMarker,
+        ),
+      dashCells,
+      pageDashCount: (bodyText.match(dashPattern) ?? []).length,
+      residualDashCount: residualDashes.length,
+      residualSample: normalizeText(
+        residualDashes.length
+          ? residualText.slice(
+              Math.max(0, residualText.indexOf(emptyMarker) - 60),
+              residualText.indexOf(emptyMarker) + 60,
+            )
+          : "",
+      ),
+    },
+    storageKeys: Object.keys(localStorage),
+  };
+}
+
+/** Read the answered cell and running total after a reload. */
+export async function readRubricPersisted({ dimensionId } = {}) {
+  const normalizeText = (value) => String(value ?? "").replace(/\s+/g, " ").trim();
+  const sections = [...document.querySelectorAll("section.rubric-dimension")];
+  const cells = [...document.querySelectorAll("td.rubric-yours-cell")];
+  const index = sections.findIndex(
+    (section) =>
+      section.getAttribute("data-dimension") === dimensionId ||
+      section.getAttribute("data-rubric-dimension") === dimensionId ||
+      (section.id || "") === `dimension-${dimensionId}`,
+  );
+  const cell =
+    cells.find(
+      (candidate) =>
+        candidate.getAttribute("data-dimension") === dimensionId ||
+        candidate.getAttribute("data-rubric-dimension") === dimensionId,
+    ) ??
+    document.getElementById(`rubric-yours-${dimensionId}`) ??
+    (sections[index] ? sections[index].querySelector("td.rubric-yours-cell") : null) ??
+    cells[index] ??
+    null;
+  const totalEl = document.getElementById("rubric-total");
+  const totalText = totalEl ? normalizeText(totalEl.innerText || totalEl.textContent) : null;
+  const match = totalText ? totalText.match(/-?\d+(?:\.\d+)?/) : null;
+  return {
+    cellFound: Boolean(cell),
+    cellText: cell ? normalizeText(cell.innerText || cell.textContent) : null,
+    cellState: cell ? cell.getAttribute("data-state") : null,
+    totalText,
+    totalValue: match ? Number(match[0]) : null,
+  };
+}
