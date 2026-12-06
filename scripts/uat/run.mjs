@@ -37,6 +37,7 @@ import {
   checkDimensionChart,
   checkFilters,
   checkGlossary,
+  checkGlossarySection,
   checkGlossaryTooltip,
   checkGraphStatus,
   checkLinkColor,
@@ -303,6 +304,10 @@ async function main() {
             await addResult(
               "glossary-terms",
               checkGlossary(glossaryFacts, pageDef.glossaryExpectation),
+            );
+            await addResult(
+              "glossary-section",
+              checkGlossarySection(glossaryFacts, pageDef.glossaryExpectation),
             );
 
             const before = await page.evaluate(readGlossaryTip);

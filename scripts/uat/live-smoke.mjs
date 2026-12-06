@@ -32,6 +32,7 @@ import {
   checkDimensionChart,
   checkFilters,
   checkGlossary,
+  checkGlossarySection,
   checkGraphStatus,
   checkLiteralMarkup,
   checkLiveModuleResponses,
@@ -315,13 +316,17 @@ async function main() {
           }
           // Glossary: content-only here (the terms, their styling and their
           // tooltip text are in the DOM); the local harness also drives hover
-          // and focus. Live-smoke records the count and the definitions.
+          // and focus. Live-smoke records the count, the definitions, and the
+          // readable glossary section.
           if (pageDef.glossaryExpectation) {
             const glossaryFacts = await page.evaluate(collectGlossary);
-            contentChecks.push([
-              "glossary-terms",
-              checkGlossary(glossaryFacts, pageDef.glossaryExpectation),
-            ]);
+            contentChecks.push(
+              ["glossary-terms", checkGlossary(glossaryFacts, pageDef.glossaryExpectation)],
+              [
+                "glossary-section",
+                checkGlossarySection(glossaryFacts, pageDef.glossaryExpectation),
+              ],
+            );
           }
           if (pageDef.kind === "overview") {
             contentChecks.push(
