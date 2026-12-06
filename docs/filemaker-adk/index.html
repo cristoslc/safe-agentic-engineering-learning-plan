@@ -725,6 +725,18 @@
   .rail-score.planned { color: var(--text-secondary); }
   .rail-scores .planned-badge { background: var(--c7-light); color: var(--c7-on-light); font-size: 0.58rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; padding: 0.08rem 0.35rem; border-radius: 999px; white-space: nowrap; }
 
+
+  /* Glossary: the first occurrence of a declared term, defined on the spot.
+     The card opens on :hover / :focus with CSS alone; the script only places
+     it, because an inline term that breaks across lines gives an absolute
+     child the first fragment as its containing block. */
+  .gl-term { position: relative; color: var(--accent); border-bottom: 1px dotted var(--accent); cursor: help; }
+  .gl-term:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 2px; }
+  .gl-tip { display: none; position: absolute; left: 0; top: calc(100% + 0.4rem); z-index: 40; width: max-content; max-width: min(20rem, calc(100vw - 2rem)); padding: 0.55rem 0.7rem; background: var(--surface); color: var(--text); border: 1px solid var(--accent); border-left-width: 3px; border-radius: var(--radius); box-shadow: 0 6px 22px rgba(0, 0, 0, 0.18); font-size: 0.82rem; line-height: 1.45; font-weight: 400; text-align: left; white-space: normal; }
+  .gl-term:hover .gl-tip, .gl-term:focus .gl-tip, .gl-term.is-open .gl-tip { display: block; }
+  .gl-tip-term { display: block; font-weight: 700; color: var(--accent); margin-bottom: 0.2rem; }
+  .gl-tip-def { display: block; }
+
 </style>
 </head>
 <body>
@@ -807,7 +819,7 @@ const DATA =
     "short_label": "Two-Tool Model",
     "cls": "c1",
     "title": "Know the Two-Tool Model: ADK Writes, MCP Observes",
-    "situation": "Before the ADK, an AI agent could not reach a FileMaker solution directly at all: there was no compiler artifact or text file of source for Claude Code or Cursor to edit. Claris's Agentic Development Kit, in early access since Dec 2, 2026, gives the agent two doors, and they are different kinds of door. The filemaker command is the development door: it signs in with a Full Access account and can change schema, layouts, and scripts. The MCP connection to your open FileMaker Pro session is the runtime door: it reads records, creates sample records, and executes scripts, under whichever account you are signed in with, and it can verify behavior and watch privilege restrictions do their work.",
+    "situation": "Before the ADK, an AI agent could not reach a FileMaker solution directly at all: there was no compiler artifact or text file of source for Claude Code or Cursor to edit. Claris's Agentic Development Kit, in early access since Dec 2, 2026, gives the agent two doors, and they are different kinds of door. The filemaker command is the development door: it signs in with a Full Access account and can change schema, layouts, and scripts. The <span class=\"gl-term\" tabindex=\"0\" aria-describedby=\"glossary-mcp\">MCP<span class=\"gl-tip\" id=\"glossary-mcp\" role=\"tooltip\"><span class=\"gl-tip-term\">MCP</span><span class=\"gl-tip-def\">Model Context Protocol: here, the connection that lets an agent read records and run scripts inside your open FileMaker Pro session, under the account you are signed in with.</span></span></span> connection to your open FileMaker Pro session is the runtime door: it reads records, creates sample records, and executes scripts, under whichever account you are signed in with, and it can verify behavior and watch privilege restrictions do their work.",
     "changes": "You can route work to the right door: structural writes through the filemaker command, observation and behavior checks through the MCP session. You know what the project setup produces (an adk.json that records the target file and account names, an AGENTS.md for the agent, and git files for change tracking) and that passwords never go into adk.json. You know the tool setup that the ADK installs beside FileMaker Pro, not inside it.<div class=\"section-label\" style=\"margin-top:0.55rem\">Agentic interaction</div><p class=\"prose\">The two-tool model is a trust boundary drawn twice, which is more structure than most agentic stacks you run get: one door that edits the world and one that watches it. The agentic failure to avoid is using the write door for everything because it is faster; the observe door is also the audit surface.</p>",
     "ready": "Given a task such as 'add a validation rule' or 'check what this script does to the found set', you can name the tool, the account, and the blast radius before the agent starts. Given a fresh project folder, you can run the connectivity check and confirm which door is which.",
     "practice": "On a copy of a real file, not the original, set up an ADK project and run the connectivity prompt Claris suggests: 'Check this ADK project and verify that my FileMaker file is ready.' Then write a two-column inventory on paper: for each of the two tools, the exact list of operations you can drive through it, and which account each runs under. Keep the list; the next capability refines it into a privilege map.",
@@ -854,7 +866,7 @@ const DATA =
     "short_label": "Privilege Split",
     "cls": "c2",
     "title": "Read the Privilege Split: Layout, Script, Data",
-    "situation": "FileMaker's enforcement system, where one exists, is the privilege set: FileMaker checks access to layouts, access to scripts (run-only versus editable), and access to data (records and fields) as separate controls. The ADK puts a binary choice on top of that three-way split. The filemaker command signs in with a Full Access account and crosses every boundary at once: schema, layouts, scripts, and all records. The MCP session signs in with whatever account you hand the open Pro window, so a limited account turns the agent's data edits into loud boundary errors instead of silent successes. Two tools, two sign-ins, and the agent's reach in each case is exactly the privilege set of the account you chose.",
+    "situation": "FileMaker's enforcement system, where one exists, is the <span class=\"gl-term\" tabindex=\"0\" aria-describedby=\"glossary-privilege-set\">privilege set<span class=\"gl-tip\" id=\"glossary-privilege-set\" role=\"tooltip\"><span class=\"gl-tip-term\">privilege set</span><span class=\"gl-tip-def\">FileMaker's access-control record: layout, script, and data access granted per account, each checked separately.</span></span></span>: FileMaker checks access to layouts, access to scripts (run-only versus editable), and access to data (records and fields) as separate controls. The ADK puts a binary choice on top of that three-way split. The filemaker command signs in with a Full Access account and crosses every boundary at once: schema, layouts, scripts, and all records. The MCP session signs in with whatever account you hand the open Pro window, so a limited account turns the agent's data edits into loud boundary errors instead of silent successes. Two tools, two sign-ins, and the agent's reach in each case is exactly the privilege set of the account you chose.",
     "changes": "You can say, for each operation the agent attempts, which boundary governs it and which account the tool used. You know the blast-radius reality the manifest records as 1: by default a FileMaker agent runs under one live local account with no grants and no separate audit, which is full-trust execution, and the two-account setup is the platform's structural control, the documented climb from that 1.<div class=\"section-label\" style=\"margin-top:0.55rem\">Agentic interaction</div><p class=\"prose\">This is least-privilege thinking with the scaffolding removed: the platform gives you the boundary objects (privilege sets) and an agent that will happily work under either a scalpel account or an anvil account. The capability the agent cannot supply is the decision about which account it deserves.</p>",
     "ready": "Given an account name and a tool, you can name what that combination can and cannot do: layouts, scripts, and data, each answered separately. Given a task, you can predict which boundary it hits and what a refusal looks like.",
     "practice": "Create a limited privilege set on your copy: data entry and script execution allowed, script editing denied, layouts restricted. Sign the Pro session in under it and ask the agent, through the MCP connection, to attempt a data write, a script edit, and a layout change. Record which attempts are refused and which the platform cannot refuse at all. That refusal map, not your intentions, is your actual enforcement system today.",
@@ -949,7 +961,7 @@ const DATA =
     "cls": "c4",
     "title": "Test Scripts the Agent Wrote",
     "situation": "The MCP session can execute any script with parameters, under the account signed into Pro, and observe the result. That makes automated behavior tests possible on a platform whose default verification is layout-driven click-through, the rubric's testability-1 example. The agent that wrote the script can also write and run the tests for it, which is the course's first real verification loop on this track. The honest limit stands next to it: there is no mutation-testing tool, property-testing framework, or static analysis, so a suite the agent wrote can be hollow (checks that pass whether or not the script does what you asked) and nothing in the platform will tell you.",
-    "changes": "You can build a behavior test from runtime observation alone: prepare sample records, execute the script through the MCP session, and assert on the found set, the field values, and Get(LastError). You know how to measure a suite's bite without a mutation score: seeded failure, deliberately introduced, one at a time, with the suite required to catch each.<div class=\"section-label\" style=\"margin-top:0.55rem\">Agentic interaction</div><p class=\"prose\">The testability-1 verdict is about the default, not the ceiling: behavior tests through the script runner move a FileMaker project above click-through, and the seeded-failure measurement keeps the agent's own tests honest against the classic agent failure of hollow tests passing. What you cannot get this track to report is a mutation score, so say that in your measurement notes instead of pretending.</p>",
+    "changes": "You can build a behavior test from runtime observation alone: prepare sample records, execute the script through the MCP session, and assert on the found set, the field values, and Get(LastError). You know how to measure a suite's bite without a mutation score: <span class=\"gl-term\" tabindex=\"0\" aria-describedby=\"glossary-seeded-failure\">seeded failure<span class=\"gl-tip\" id=\"glossary-seeded-failure\" role=\"tooltip\"><span class=\"gl-tip-term\">seeded failure</span><span class=\"gl-tip-def\">A bug planted on purpose to see whether the test suite catches it; with no mutation tool on the platform, the caught-seed count is the stand-in for a mutation score.</span></span></span>, deliberately introduced, one at a time, with the suite required to catch each.<div class=\"section-label\" style=\"margin-top:0.55rem\">Agentic interaction</div><p class=\"prose\">The testability-1 verdict is about the default, not the ceiling: behavior tests through the script runner move a FileMaker project above click-through, and the seeded-failure measurement keeps the agent's own tests honest against the classic agent failure of hollow tests passing. What you cannot get this track to report is a mutation score, so say that in your measurement notes instead of pretending.</p>",
     "ready": "Given a script the agent wrote, you can state its observable contract in one sentence and name the three observations any test of it must make. Given the test suite the agent proposes, you can tell whether it would notice a seeded bug before trusting it.",
     "practice": "Have the agent write one script and its tests on your copy: something with a real branch, such as applying a discount only for orders under a threshold. Then, by hand, seed three bugs one at a time (flip the branch condition, rename a field, reverse the found-set sort), re-running the suite after each. Any seed that survives is a hollow test, and the count of caught seeds out of three is this platform's stand-in for the mutation score other tracks report.",
     "agentic": "The testability-1 verdict is about the default, not the ceiling: behavior tests through the script runner move a FileMaker project above click-through, and the seeded-failure measurement keeps the agent's own tests honest against the classic agent failure of hollow tests passing. What you cannot get this track to report is a mutation score, so say that in your measurement notes instead of pretending.",
@@ -1302,6 +1314,70 @@ render();
       document.documentElement.classList.add('transitions-enabled');
     });
   });
+})();
+</script>
+<script>
+(function () {
+  var terms = document.querySelectorAll('.gl-term');
+  if (!terms.length) return;
+  var MARGIN = 12;
+
+  function tipOf(term) {
+    return term.querySelector('.gl-tip');
+  }
+
+  function place(term) {
+    var tip = tipOf(term);
+    if (!tip) return;
+    tip.style.position = 'fixed';
+    tip.style.left = '0px';
+    tip.style.top = '0px';
+    var rect = tip.getBoundingClientRect();
+    if (!rect.width) return;
+    var box = term.getBoundingClientRect();
+    var maxLeft = Math.max(MARGIN, window.innerWidth - MARGIN - rect.width);
+    var left = Math.min(Math.max(box.left, MARGIN), maxLeft);
+    var top = box.bottom + 8;
+    if (top + rect.height > window.innerHeight - MARGIN) {
+      top = Math.max(MARGIN, box.top - rect.height - 8);
+    }
+    tip.style.left = Math.round(left) + 'px';
+    tip.style.top = Math.round(top) + 'px';
+  }
+
+  function release(term) {
+    var tip = tipOf(term);
+    if (!tip) return;
+    tip.style.position = '';
+    tip.style.left = '';
+    tip.style.top = '';
+  }
+
+  terms.forEach(function (term) {
+    term.addEventListener('mouseenter', function () {
+      term.classList.add('is-open');
+      place(term);
+    });
+    term.addEventListener('mouseleave', function () {
+      term.classList.remove('is-open');
+      release(term);
+    });
+    term.addEventListener('focus', function () {
+      term.classList.add('is-open');
+      place(term);
+    });
+    term.addEventListener('blur', function () {
+      term.classList.remove('is-open');
+      release(term);
+    });
+  });
+
+  // A fixed card does not travel with the text it belongs to, so re-place it
+  // while the page scrolls instead of closing it out from under the pointer.
+  document.addEventListener('scroll', function () {
+    var open = document.querySelector('.gl-term.is-open');
+    if (open) place(open);
+  }, true);
 })();
 </script>
 <!-- mermaid -->

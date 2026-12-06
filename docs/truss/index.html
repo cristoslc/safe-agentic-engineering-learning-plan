@@ -725,6 +725,18 @@
   .rail-score.planned { color: var(--text-secondary); }
   .rail-scores .planned-badge { background: var(--c7-light); color: var(--c7-on-light); font-size: 0.58rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; padding: 0.08rem 0.35rem; border-radius: 999px; white-space: nowrap; }
 
+
+  /* Glossary: the first occurrence of a declared term, defined on the spot.
+     The card opens on :hover / :focus with CSS alone; the script only places
+     it, because an inline term that breaks across lines gives an absolute
+     child the first fragment as its containing block. */
+  .gl-term { position: relative; color: var(--accent); border-bottom: 1px dotted var(--accent); cursor: help; }
+  .gl-term:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 2px; }
+  .gl-tip { display: none; position: absolute; left: 0; top: calc(100% + 0.4rem); z-index: 40; width: max-content; max-width: min(20rem, calc(100vw - 2rem)); padding: 0.55rem 0.7rem; background: var(--surface); color: var(--text); border: 1px solid var(--accent); border-left-width: 3px; border-radius: var(--radius); box-shadow: 0 6px 22px rgba(0, 0, 0, 0.18); font-size: 0.82rem; line-height: 1.45; font-weight: 400; text-align: left; white-space: normal; }
+  .gl-term:hover .gl-tip, .gl-term:focus .gl-tip, .gl-term.is-open .gl-tip { display: block; }
+  .gl-tip-term { display: block; font-weight: 700; color: var(--accent); margin-bottom: 0.2rem; }
+  .gl-tip-def { display: block; }
+
 </style>
 </head>
 <body>
@@ -807,7 +819,7 @@ const DATA =
     "short_label": "Contracts First",
     "cls": "c1",
     "title": "Read the Contract, Not the Code",
-    "situation": "Truss inverts the review problem. The atomic unit of a package is a contract: it specifies data structures and functions along with their formally verified behaviors (what they return, what memory they can access, what state they can change). Four clause types carry the promise. The caller's obligation clause states facts the caller must establish on entry. The result clause states facts true on every return, with an old() form for entry values. Termination states the call returns in finitely many steps. Effects declare every read and write. Each provider must provably satisfy all of it and ships a package.proof file beside its source as evidence the checker replayed.",
+    "situation": "Truss inverts the review problem. The atomic unit of a package is a contract: it specifies data structures and functions along with their formally verified behaviors (what they return, what memory they can access, what state they can change). Four clause types carry the promise. The caller's obligation clause states facts the caller must establish on entry. The result clause states facts true on every return, with an old() form for entry values. Termination states the call returns in finitely many steps. Effects declare every read and write. Each provider must provably satisfy all of it and ships a <span class=\"gl-term\" tabindex=\"0\" aria-describedby=\"glossary-package-proof\">package.proof<span class=\"gl-tip\" id=\"glossary-package-proof\" role=\"tooltip\"><span class=\"gl-tip-term\">package.proof</span><span class=\"gl-tip-def\">The evidence file a Truss provider ships beside its source, replayed by the checker to prove the implementation satisfies its contract.</span></span></span> file beside its source as evidence the checker replayed.",
     "changes": "You can read a Truss contract and state, without reading the provider's body, what any caller of it may rely on. You know the contract-provider split is the scaling story: the compiler generates a caller's proof from the contract's claims, and checks a provider's package.proof an order of magnitude faster than constructing it, which is why the Map contract can have an InlineMap provider and a SortedMap provider, each independently proven. This is contract readability score 5 from the rubric: the contract is the artifact, in plain sight, and verifying the promise takes under a minute.<div class=\"section-label\" style=\"margin-top:0.55rem\">Agentic interaction</div><p class=\"prose\">The contract block is the review surface: instead of diffing three hundred lines of agent-written code, the human reads a handful of short clause lines and the checker guarantees the implementation matches them. This is the README's own ask: human verification of the contract, machine verification of the code against it.</p>",
     "ready": "Given any contract from Truss's standard library, you can name the caller's obligation, the returned facts, the declared effects, and what the termination claim adds. You can explain why effects are checkable promises rather than documentation: an implementation that reads or writes outside its declared effects fails the check.",
     "practice": "Open the ReplaceElement worked example in the Truss README. Cover the provider with your hand and read only the contract: predict what the caller must establish, what the function guarantees on return, and what it may touch. Then compare that to a real documentation promise in your own stack (a JSDoc comment, a docstring) and mark which parts of the promise nothing enforces. Those marked parts are the gaps that the other tracks in this course score below the ceiling.",
@@ -862,7 +874,7 @@ const DATA =
     "short_label": "Proof In The Loop",
     "cls": "c2",
     "title": "Put the Proof-Checker in the Agent's Loop",
-    "situation": "Everything in this course's research says review depth cannot scale; enforcement has to run inside the agent's loop. Truss is built so it does. The checker validates types, contracts, and proofs at the source level before anything runs. Break a caller: the build names the call and the obligation clause it failed to meet. Break an implementation: the diagnostic is the failed postcondition at the function exit where the checker needed it, distinguishing early returns from loop exits. Loop proofs get separate diagnostics for invariant entry, invariant preservation, and the strictly-decreasing measure.",
+    "situation": "Everything in this course's research says review depth cannot scale; enforcement has to run inside the agent's loop. Truss is built so it does. The checker validates types, contracts, and proofs at the source level before anything runs. Break a caller: the build names the call and the obligation clause it failed to meet. Break an implementation: the diagnostic is the failed <span class=\"gl-term\" tabindex=\"0\" aria-describedby=\"glossary-postcondition\">postcondition<span class=\"gl-tip\" id=\"glossary-postcondition\" role=\"tooltip\"><span class=\"gl-tip-term\">postcondition</span><span class=\"gl-tip-def\">What must hold every time a function returns; the checker proves it at the function exit, so a wrong return is a source verification error.</span></span></span> at the function exit where the checker needed it, distinguishing early returns from loop exits. Loop proofs get separate diagnostics for invariant entry, invariant preservation, and the strictly-decreasing measure.",
     "changes": "You know what failure at proof-check instead of failure at runtime means for an agent loop: a wrong postcondition is a source verification error before the program ever executes, which is the rubric's locality score 4: one step behind the agent's edit, ahead of any test or human. The independent reviewer tested this directly: five models writing checked code, and the compiler refused every wrong function. You also know the loop economics the language is built around: package authors spend as many tokens generating proofs as writing code at publish time, and every downstream build replays evidence instead of spending that again.<div class=\"section-label\" style=\"margin-top:0.55rem\">Agentic interaction</div><p class=\"prose\">This is the mechanism behind the course's locality claim for this track: when the enforcement system's failure lands in the same edit cycle the agent already runs, no human attention is spent on the class of bug the clause covers. The agent iterates against the checker the way a Rust agent iterates against its compiler, except over behavior, not just memory.</p>",
     "ready": "You can describe the three diagnostic families the checker produces (caller obligation, implementation postcondition, loop invariant or measure) and say which edit each one points at. You can explain why proof-check failure is a better locality story than type-check failure: the postcondition pins the semantic promise, not just the shape.",
     "practice": "Follow chapter 9's break-it drills on the spend-budget example: spend past the remaining balance and read the caller-obligation diagnostic; restore the call, set the balance to zero inside the function, and read the postcondition diagnostic. Then hand both versions to an agent and watch what the corrected error message changes in its next iteration. The contrast with a runtime failure (the rubric's score 1 end, where FileMaker's loop sees the error only after it fires) is the point of this exercise.",
@@ -958,7 +970,7 @@ const DATA =
     "title": "Catch the Valid Proof of the Wrong Promise",
     "situation": "The Kimi K3.1 Pro case, from the same independent review: asked to swap two slice elements with both indexes guaranteed in range, the model produced code verified correct against its own contract, which required only the first index in bounds. The proof is valid. The call outside the promise fails to satisfy the caller's obligation, which is the checker working exactly as designed. The implementation matches what the contract says, the contract says less than the task asked. A machine checked code-against-contract; only a human can check contract-against-intent, and in this case the human had to, because everything mechanical was green.",
     "changes": "You gain the review move this course's contract-readability dimension exists to reward: read the requires clause first and attack it. You can name the two distinct verification questions (does the code meet the contract, and does the contract say what was meant) and know that Truss mechanizes only the first by construction. You can also size the finding honestly: the review's smoke test ran two small tasks, one attempt per model, and four of the five models wrote and verified a correct swap from the repository's own docs in under three minutes: it demonstrates the failure mode, not its rate on large programs.<div class=\"section-label\" style=\"margin-top:0.55rem\">Agentic interaction</div><p class=\"prose\">This is the course's contract-readability dimension made concrete: valid proofs of narrower promises are the new hollow test. The defense is the same structure the rubric already scores: the contract is short enough that a human reads all of it in under a minute, and the review habit that makes that reading load-bearing is practiced here.</p>",
-    "ready": "Given any of your specifications, you can write the contract as you intend it and then name the most plausible narrower contract a model might prove instead: the missing case in the requires clause, the weaker ensures, the wider effects. You can articulate why a narrower contract is invisible to the language and its toolchain, and why that puts contract reading on the human verification path the README itself asks for.",
+    "ready": "Given any of your specifications, you can write the contract as you intend it and then name the most plausible <span class=\"gl-term\" tabindex=\"0\" aria-describedby=\"glossary-narrower-contract\">narrower contract<span class=\"gl-tip\" id=\"glossary-narrower-contract\" role=\"tooltip\"><span class=\"gl-tip-term\">narrower contract</span><span class=\"gl-tip-def\">A contract that is provable and weaker than the task asked for: the code meets the contract, and the contract promises less than the intent.</span></span></span> a model might prove instead: the missing case in the requires clause, the weaker ensures, the wider effects. You can articulate why a narrower contract is invisible to the language and its toolchain, and why that puts contract reading on the human verification path the README itself asks for.",
     "practice": "Run the narrowing round on your own spec: write the intended contract, then ask a model to implement and prove it, then diff the model's requires and ensures clauses against your intent: same drill, different author. Deliberately call the implementation outside its promises and confirm the checker catches what it can. What the checker cannot catch is the diff in the clauses; that diff is the artifact of this exercise, and one candidate fix must be committed to your spec's copy of the contract.",
     "agentic": "This is the course's contract-readability dimension made concrete: valid proofs of narrower promises are the new hollow test. The defense is the same structure the rubric already scores: the contract is short enough that a human reads all of it in under a minute, and the review habit that makes that reading load-bearing is practiced here.",
     "startResources": [
@@ -1310,6 +1322,70 @@ render();
       document.documentElement.classList.add('transitions-enabled');
     });
   });
+})();
+</script>
+<script>
+(function () {
+  var terms = document.querySelectorAll('.gl-term');
+  if (!terms.length) return;
+  var MARGIN = 12;
+
+  function tipOf(term) {
+    return term.querySelector('.gl-tip');
+  }
+
+  function place(term) {
+    var tip = tipOf(term);
+    if (!tip) return;
+    tip.style.position = 'fixed';
+    tip.style.left = '0px';
+    tip.style.top = '0px';
+    var rect = tip.getBoundingClientRect();
+    if (!rect.width) return;
+    var box = term.getBoundingClientRect();
+    var maxLeft = Math.max(MARGIN, window.innerWidth - MARGIN - rect.width);
+    var left = Math.min(Math.max(box.left, MARGIN), maxLeft);
+    var top = box.bottom + 8;
+    if (top + rect.height > window.innerHeight - MARGIN) {
+      top = Math.max(MARGIN, box.top - rect.height - 8);
+    }
+    tip.style.left = Math.round(left) + 'px';
+    tip.style.top = Math.round(top) + 'px';
+  }
+
+  function release(term) {
+    var tip = tipOf(term);
+    if (!tip) return;
+    tip.style.position = '';
+    tip.style.left = '';
+    tip.style.top = '';
+  }
+
+  terms.forEach(function (term) {
+    term.addEventListener('mouseenter', function () {
+      term.classList.add('is-open');
+      place(term);
+    });
+    term.addEventListener('mouseleave', function () {
+      term.classList.remove('is-open');
+      release(term);
+    });
+    term.addEventListener('focus', function () {
+      term.classList.add('is-open');
+      place(term);
+    });
+    term.addEventListener('blur', function () {
+      term.classList.remove('is-open');
+      release(term);
+    });
+  });
+
+  // A fixed card does not travel with the text it belongs to, so re-place it
+  // while the page scrolls instead of closing it out from under the pointer.
+  document.addEventListener('scroll', function () {
+    var open = document.querySelector('.gl-term.is-open');
+    if (open) place(open);
+  }, true);
 })();
 </script>
 <!-- mermaid -->

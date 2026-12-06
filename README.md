@@ -56,8 +56,11 @@ underscores, an empty main column, inert filters, unresolved anchors, graph
 labels that match no declared `short_label`, graph status that disagrees with
 the manifest, links still pointing at the retired Pages path). Module-page rail
 labels are resolved from `graph.steps`, and the renderer's leading `N. ` step
-ordinal is stripped before comparison. Each page also gets a full-page
-screenshot compared with a committed baseline through `pixelmatch`.
+ordinal is stripped before comparison. Glossary terms are checked per module
+page: one wrapped occurrence per declared term, dotted underline and link color
+from computed style, `aria-describedby` naming the tooltip, and the card's
+visibility and definition driven by real hover and focus. Each page also gets a
+full-page screenshot compared with a committed baseline through `pixelmatch`.
 
 ```bash
 npm install

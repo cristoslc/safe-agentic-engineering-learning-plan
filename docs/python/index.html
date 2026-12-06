@@ -725,6 +725,18 @@
   .rail-score.planned { color: var(--text-secondary); }
   .rail-scores .planned-badge { background: var(--c7-light); color: var(--c7-on-light); font-size: 0.58rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; padding: 0.08rem 0.35rem; border-radius: 999px; white-space: nowrap; }
 
+
+  /* Glossary: the first occurrence of a declared term, defined on the spot.
+     The card opens on :hover / :focus with CSS alone; the script only places
+     it, because an inline term that breaks across lines gives an absolute
+     child the first fragment as its containing block. */
+  .gl-term { position: relative; color: var(--accent); border-bottom: 1px dotted var(--accent); cursor: help; }
+  .gl-term:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 2px; }
+  .gl-tip { display: none; position: absolute; left: 0; top: calc(100% + 0.4rem); z-index: 40; width: max-content; max-width: min(20rem, calc(100vw - 2rem)); padding: 0.55rem 0.7rem; background: var(--surface); color: var(--text); border: 1px solid var(--accent); border-left-width: 3px; border-radius: var(--radius); box-shadow: 0 6px 22px rgba(0, 0, 0, 0.18); font-size: 0.82rem; line-height: 1.45; font-weight: 400; text-align: left; white-space: normal; }
+  .gl-term:hover .gl-tip, .gl-term:focus .gl-tip, .gl-term.is-open .gl-tip { display: block; }
+  .gl-tip-term { display: block; font-weight: 700; color: var(--accent); margin-bottom: 0.2rem; }
+  .gl-tip-def { display: block; }
+
 </style>
 </head>
 <body>
@@ -750,7 +762,7 @@
   <main class="content-pane" role="main">
 <nav class="course-strip" aria-label="Course navigation"><a class="course-strip-link prev" href="../truss/">&larr; Truss Track</a><a class="course-strip-home" href="../">Course overview</a><a class="course-strip-link next" href="../ruby/">Ruby on Rails Track &rarr;</a></nav>
 
-    <div class="cap-body" style="border-bottom:1px solid var(--border); margin-bottom:0.9rem"><div class="section-label">Why Python's scores read differently from TypeScript's</div><div class="bridge-box"><strong>Python's guardrails are all real and none of them are on by default: the language's totality story is a configuration story.</strong> Gradual typing (PEP 484) made hints part of the language in 2015, but made the checker nobody. Nothing in the default pipeline rejects a class of bug: there is no compile step, hints are checked by nothing, and runtime validation exists only where a library installs it. That is why the manifest scores it totality 1, the FileMaker rung of partial runtime-only enforcement, one rung below TypeScript, whose checker ships in every modern template. The three levers this module teaches are the ones that pull the same stack up without a language change: wire mypy or Pyright into CI, upgrade boundary hints to Pydantic contracts, and gate dependency picks with pip-audit. The blast-radius surface that keeps Python at 2 is the same wide-open package channel Node has, minus the sandbox layer Node keeps trying to grow.</div></div>
+    <div class="cap-body" style="border-bottom:1px solid var(--border); margin-bottom:0.9rem"><div class="section-label">Why Python's scores read differently from TypeScript's</div><div class="bridge-box"><strong>Python's guardrails are all real and none of them are on by default: the language's totality story is a configuration story.</strong> Gradual typing (PEP 484) made hints part of the language in 2015, but made the checker nobody. Nothing in the default pipeline rejects a class of bug: there is no compile step, hints are checked by nothing, and runtime validation exists only where a library installs it. That is why the manifest scores it totality 1, the FileMaker rung of partial runtime-only enforcement, one rung below TypeScript, whose checker ships in every modern template. The three levers this module teaches are the ones that pull the same stack up without a language change: wire mypy or Pyright into CI, upgrade boundary hints to <span class="gl-term" tabindex="0" aria-describedby="glossary-pydantic">Pydantic<span class="gl-tip" id="glossary-pydantic" role="tooltip"><span class="gl-tip-term">Pydantic</span><span class="gl-tip-def">A validation library that turns hints into runtime checks at the boundary: parse the input and reject what does not fit, instead of trusting it.</span></span></span> contracts, and gate dependency picks with pip-audit. The blast-radius surface that keeps Python at 2 is the same wide-open package channel Node has, minus the sandbox layer Node keeps trying to grow.</div></div>
     <div id="capabilities" role="list" aria-label="Capabilities"></div>
 
     <footer>
@@ -807,7 +819,7 @@ const DATA =
     "cls": "c1",
     "short_label": "Optional Checks",
     "title": "Know What Runs by Default: Nothing",
-    "situation": "Python's rubric story starts with the zero: in the default pipeline nothing is checked. There is no compile step, so there is no build to fail; hints are stored in __annotations__ and ignored by the interpreter at run time; and every checker is a project decision made before an agent writes a line. PEP 484 introduced gradual typing deliberately as optional annotations, so two repos can differ by orders of magnitude in enforcement while running the same interpreter. The checker options are mature: mypy and Pyright both expose a strictness ladder (Pyright's typeCheckingMode plus its rule overrides, mypy's strict flag family), and both are configuration, not language. Even fully wired, the escape surface caps any optimistic reading: Any silences a check, cast() converts a check into an unverified claim, a # type: ignore comment suppresses locally. Gradual typing also makes one escape structural: every untyped function is an implicit Any at its boundary, so callers stay unchecked through every hop a hint never crossed.",
+    "situation": "Python's rubric story starts with the zero: in the default pipeline nothing is checked. There is no compile step, so there is no build to fail; hints are stored in __annotations__ and ignored by the interpreter at run time; and every checker is a project decision made before an agent writes a line. PEP 484 introduced <span class=\"gl-term\" tabindex=\"0\" aria-describedby=\"glossary-gradual-typing\">gradual typing<span class=\"gl-tip\" id=\"glossary-gradual-typing\" role=\"tooltip\"><span class=\"gl-tip-term\">gradual typing</span><span class=\"gl-tip-def\">Annotating code with types the checker reads and the interpreter ignores, which makes enforcement a project decision rather than a language guarantee.</span></span></span> deliberately as optional annotations, so two repos can differ by orders of magnitude in enforcement while running the same interpreter. The checker options are mature: mypy and Pyright both expose a strictness ladder (Pyright's typeCheckingMode plus its rule overrides, mypy's strict flag family), and both are configuration, not language. Even fully wired, the escape surface caps any optimistic reading: Any silences a check, cast() converts a check into an unverified claim, a # type: ignore comment suppresses locally. Gradual typing also makes one escape structural: every untyped function is an <span class=\"gl-term\" tabindex=\"0\" aria-describedby=\"glossary-implicit-any\">implicit Any<span class=\"gl-tip\" id=\"glossary-implicit-any\" role=\"tooltip\"><span class=\"gl-tip-term\">implicit Any</span><span class=\"gl-tip-def\">What an unannotated function's parameters and return value become: the checker treats them as any type, so calls through that boundary go unchecked.</span></span></span> at its boundary, so callers stay unchecked through every hop a hint never crossed.",
     "changes": "You can name the two production checkers and the ladder each one climbs, from basic to strict, and you know which of Python's checks come from the interpreter (AttributeError, TypeError at run time) and which come from the tool you chose. You understand why the score is 1 and not 2: the rung above means most of the class is caught with easy escapes, which requires a checker in the default path, and Python's default path has none. You can state the three escape tokens and the structural one, implicit Any through untyped boundaries, and know which of them the strict ladders surface.<div class=\"section-label\" style=\"margin-top:0.55rem\">Agentic interaction</div><p class=\"prose\">Agents inherit the repo's configuration, because that is the only checking a Python project has. A repo that wired strict mode catches most annotated-slice null and mismatch bugs while the agent works; a repo that did not catches them in production. This is the module's foundational lever: every later practice depends on a checker existing to be wired.</p>",
     "ready": "You can explain in one sentence what runs on a stock Python repo and why that means totality 1. You can list the strictness ladders of mypy and Pyright and name the escape surface each one reports. You can explain to a TypeScript colleague why 'just run strict' is a project decision in Python and a template default in theirs.",
     "practice": "Run mypy in strict mode against your primary repo with no configuration beyond the command. Record three counts: total errors, errors that vanish when you drop the flags one by one, and occurrences of type: ignore plus Any plus cast in your own source. Those counts are your distance from the totality-1 anchor, measured, and the third count is the escape surface you already live on.",
@@ -1318,6 +1330,70 @@ render();
       document.documentElement.classList.add('transitions-enabled');
     });
   });
+})();
+</script>
+<script>
+(function () {
+  var terms = document.querySelectorAll('.gl-term');
+  if (!terms.length) return;
+  var MARGIN = 12;
+
+  function tipOf(term) {
+    return term.querySelector('.gl-tip');
+  }
+
+  function place(term) {
+    var tip = tipOf(term);
+    if (!tip) return;
+    tip.style.position = 'fixed';
+    tip.style.left = '0px';
+    tip.style.top = '0px';
+    var rect = tip.getBoundingClientRect();
+    if (!rect.width) return;
+    var box = term.getBoundingClientRect();
+    var maxLeft = Math.max(MARGIN, window.innerWidth - MARGIN - rect.width);
+    var left = Math.min(Math.max(box.left, MARGIN), maxLeft);
+    var top = box.bottom + 8;
+    if (top + rect.height > window.innerHeight - MARGIN) {
+      top = Math.max(MARGIN, box.top - rect.height - 8);
+    }
+    tip.style.left = Math.round(left) + 'px';
+    tip.style.top = Math.round(top) + 'px';
+  }
+
+  function release(term) {
+    var tip = tipOf(term);
+    if (!tip) return;
+    tip.style.position = '';
+    tip.style.left = '';
+    tip.style.top = '';
+  }
+
+  terms.forEach(function (term) {
+    term.addEventListener('mouseenter', function () {
+      term.classList.add('is-open');
+      place(term);
+    });
+    term.addEventListener('mouseleave', function () {
+      term.classList.remove('is-open');
+      release(term);
+    });
+    term.addEventListener('focus', function () {
+      term.classList.add('is-open');
+      place(term);
+    });
+    term.addEventListener('blur', function () {
+      term.classList.remove('is-open');
+      release(term);
+    });
+  });
+
+  // A fixed card does not travel with the text it belongs to, so re-place it
+  // while the page scrolls instead of closing it out from under the pointer.
+  document.addEventListener('scroll', function () {
+    var open = document.querySelector('.gl-term.is-open');
+    if (open) place(open);
+  }, true);
 })();
 </script>
 <!-- mermaid -->
