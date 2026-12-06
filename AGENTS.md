@@ -18,8 +18,15 @@ bootstrap); the rendered-output UAT harness is Node and read-only against `docs/
 
 ```bash
 npm run uat        # serve docs/, assert every page at 1440x900 and 390x844, diff screenshots
+npm run live-smoke # content checks against the deployed Pages site
 npm run test:uat   # unit tests for the assertion functions (good fixture / bad fixture)
 ```
+
+`npm run live-smoke` reuses the same assertions against the deployed site,
+requires each page's SHA-256 to match `docs/` (`serves-current-build`), checks
+every live module path returns 200, and writes
+`reports/runs/<sha>/live-smoke-report.{md,json}`. It skips pixels because remote
+rendering is CDN-dependent.
 
 `npm run uat` exits non-zero on any assertion or pixel-mismatch failure and
 writes `reports/runs/<sha>/uat-report.md` / `.json` plus per-assertion evidence.

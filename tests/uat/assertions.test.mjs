@@ -16,11 +16,13 @@ import {
   checkFilters,
   checkGraphStatus,
   checkLiteralMarkup,
+  checkLiveModuleResponses,
   checkMainColumn,
   checkModuleInMain,
   checkPages,
   checkRailLabels,
   checkRetiredSiteLinks,
+  checkServesCurrentBuild,
   checkUnderscoreLabels,
   literalMarkupMatches,
 } from "../../scripts/uat/assertions.mjs";
@@ -311,6 +313,48 @@ test("graph-status-matches-manifest catches the TypeScript node drawn live", () 
   );
   assert.equal(result.ok, false);
   assert.match(result.actual, /TypeScript Track: drawn live, manifest planned/);
+});
+
+test("serves-current-build passes when the live and local hashes match", () => {
+  const result = checkServesCurrentBuild({
+    page: "/overview/",
+    localSha256: "a".repeat(64),
+    liveSha256: "a".repeat(64),
+    url: "https://example.test/",
+  });
+  assert.equal(result.ok, true);
+  assert.match(result.actual, new RegExp(`live ${"a".repeat(64)}`));
+});
+
+test("serves-current-build fails drift and keeps both hashes", () => {
+  const result = checkServesCurrentBuild({
+    page: "/overview/",
+    localSha256: "a".repeat(64),
+    liveSha256: "b".repeat(64),
+    url: "https://example.test/",
+  });
+  assert.equal(result.ok, false);
+  assert.equal(result.details.localSha256, "a".repeat(64));
+  assert.equal(result.details.liveSha256, "b".repeat(64));
+  assert.match(result.actual, /live b{64} != local a{64}/);
+});
+
+test("live-modules-respond-200 passes when every module answers 200", () => {
+  const result = checkLiveModuleResponses([
+    { id: "safe-agentic-foundations", status: 200 },
+    { id: "scoring-rubric", status: 200 },
+  ]);
+  assert.equal(result.ok, true);
+});
+
+test("live-modules-respond-200 reports every non-200 module", () => {
+  const result = checkLiveModuleResponses([
+    { id: "safe-agentic-foundations", status: 200 },
+    { id: "scoring-rubric", status: 404 },
+  ]);
+  assert.equal(result.ok, false);
+  assert.match(result.actual, /scoring-rubric: 404/);
+  assert.equal(result.details.offenders.length, 1);
 });
 
 test("every-live-module-has-a-page passes a complete build", () => {
