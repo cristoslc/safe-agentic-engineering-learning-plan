@@ -167,7 +167,8 @@
           "csharp": "Most of the class. NRT + analyzers catch null-path bugs; unsafe code and reflection are the known gaps.",
           "typescript": "Most-but-escapable. strict + noUncheckedIndexedAccess catch most; any, casts, and runtime edges leak.",
           "filemaker": "Almost none. No compiler; schema constraints exist but calculation logic is unchecked until runtime.",
-          "truss": "The entire class, by construction. requires/ensures/effects are machine-checked at compile time."
+          "truss": "The entire class, by construction. requires/ensures/effects are machine-checked at compile time.",
+          "python": "Thin. The default pipeline checks nothing: no compile step, hints ignored at run time, every checker a project decision."
         },
         {
           "name": "Locality of failure",
@@ -176,7 +177,8 @@
           "csharp": "At the edit for null-path and banned-API classes; runtime for the rest.",
           "typescript": "At the edit for type-checked classes (if tsc runs in the loop); runtime otherwise.",
           "filemaker": "Runtime, in front of users. ADK adds an execution loop, not a static one.",
-          "truss": "At the edit. A wrong postcondition is a source verification error before the program runs."
+          "truss": "At the edit. A wrong postcondition is a source verification error before the program runs.",
+          "python": "Late. Without a build stage the failure timeline is CI when mypy or pytest runs, then production."
         },
         {
           "name": "Testability of intent",
@@ -185,7 +187,8 @@
           "csharp": "Strong. FluentAssertions behavioral specs + Stryker.NET mutation score reveal hollow tests.",
           "typescript": "Strong where types-as-tests and fast-check property tests are used; weak if only snapshot tests.",
           "filemaker": "Weak. Behavior tests via the adk script runner exist but there is no mutation-testing tool.",
-          "truss": "Strongest in principle — proofs are literal intent-checks — but contract review is still human."
+          "truss": "Strongest in principle — proofs are literal intent-checks — but contract review is still human.",
+          "python": "Good. pytest plus Hypothesis property tests are standard; without mutants the suite's bite is assumed."
         },
         {
           "name": "Contract readability",
@@ -194,7 +197,8 @@
           "csharp": "Moderate-to-strong. XML docs + NRT annotations + records make intent inspectable.",
           "typescript": "Strong for types. Signatures are the contract; zod extends it to runtime boundaries.",
           "filemaker": "Weak. Intent lives in script names and comments; nothing machine-checks it.",
-          "truss": "The entire point. The contract is the artifact: requires/ensures/effects in plain sight."
+          "truss": "The entire point. The contract is the artifact: requires/ensures/effects in plain sight.",
+          "python": "Moderate. Hints state the promise and Pydantic checks the boundary, but the interpreter ignores hints at run time."
         },
         {
           "name": "Blast radius",
@@ -203,7 +207,8 @@
           "csharp": "Small-to-moderate. Reflection and dynamic are the unbounded surfaces.",
           "typescript": "Moderate. Sandbox escapes exist (SOCKS5 bypass class); npm supply chain is wide.",
           "filemaker": "Largest of the five. The filemaker command signs in with Full Access; MCP runs scripts under your live session. ADK's dual-account model is the live lesson.",
-          "truss": "Small, but provable only in-so-far as the checker itself and host are trusted (per its own docs)."
+          "truss": "Small, but provable only in-so-far as the checker itself and host are trusted (per its own docs).",
+          "python": "Wide. pip invokes each package's build backend at install; the PyPI supply chain is the reach."
         }
       ],
       "agentic": "The three criteria and five dimensions exist because each responds to a specific evidence failure: totality and locality respond to the 22.7% debt survival; testability of intent responds to hollow tests passing; contract readability responds to the Kimi narrower-contract case; blast radius responds to the agent-as-supply-chain-actor framing.",

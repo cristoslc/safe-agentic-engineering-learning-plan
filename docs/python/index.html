@@ -675,6 +675,9 @@
   .dim-table th, .dim-table td { border: 1px solid var(--border); padding: 0.35rem 0.5rem; text-align: left; vertical-align: top; }
   .dim-table thead th { background: var(--accent-light); color: var(--accent-on-light); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; }
   .dim-table .dim-q { font-style: italic; color: var(--text-secondary); min-width: 14rem; }
+  .dim-table.dim-transposed { table-layout: fixed; min-width: 880px; }
+  .dim-table.dim-transposed th:first-child { width: 6.5rem; }
+  .dim-table.dim-transposed th .dim-q { display: block; min-width: 0; margin-top: 0.25rem; font-size: 0.7rem; font-weight: 400; font-style: italic; text-transform: none; letter-spacing: 0; }
   .score-pills { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.4rem 0 0.2rem; }
   .score-chip { background: var(--accent-light); color: var(--accent-on-light); border-radius: 999px; padding: 0.12rem 0.55rem; font-size: 0.72rem; font-weight: 600; white-space: nowrap; }
   .score-chip b { font-weight: 800; }

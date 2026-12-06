@@ -78,10 +78,10 @@ rewrite it.
     the render. `#rubric-compare-table` is the tbody holding the track rows
     inside the grid, hidden by default; `td.rubric-yours-cell`,
     `#rubric-total`, and `#rubric-compare` keep their names. Dimensions
-    without a scale keep the per-language table, and `dimension_table()` fails
-    when every cell would be `—` (an unfilled column is dropped only when a
-    language is added to its langs list, which python has not been: the note
-    tables stay five columns). The format-filter listener is scoped to
+    without a scale keep the per-language note table, transposed like the
+    rubric grid (dimensions as columns, one row per language with notes); a
+    language with no notes renders no row and `dimension_table()` fails when
+    no language has notes at all. The format-filter listener is scoped to
     `.filters` so the compare toggle shares `.filter-btn` styling without
     driving `formatFilter`.
 
