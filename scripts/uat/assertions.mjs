@@ -229,11 +229,20 @@ export function checkRailLabels(facts, expectedLabels) {
   const expectedSet = new Set(expected);
   const missing = expected.filter((label) => !seen.has(label));
   const unexpected = labels.filter((label) => !expectedSet.has(label.text));
-  const ok = labels.length > 0 && missing.length === 0 && unexpected.length === 0;
+  // An empty declaration is a deliberate "this page has no rail" (rubric-kind
+  // pages after issue #52), so zero labels is correct there; a page that
+  // declares labels must still render them.
+  const ok =
+    (labels.length > 0 || expected.length === 0) &&
+    missing.length === 0 &&
+    unexpected.length === 0;
   return {
     ok,
     selector: "#capability-graph svg g.node, .map-legend strong, .map-legend .cap-title",
-    expected: expected.length === 0 ? "no declaration" : expected.join(" | "),
+    expected:
+      expected.length === 0
+        ? "no rail on this page (expected zero labels)"
+        : expected.join(" | "),
     actual: [
       `labels=${labels.length}`,
       `unexpected=[${unexpected.map((l) => `${l.source}: ${l.text}`).join("; ")}]`,
@@ -478,8 +487,22 @@ export function checkFilters(facts) {
   };
 }
 
-export function checkDiagram(facts) {
+export function checkDiagram(facts, { expectRendered = true } = {}) {
   const diagram = facts.diagram ?? { rendered: false, nodeCount: 0, error: "not collected" };
+  if (!expectRendered) {
+    // Issue #52: a rubric-kind page drops the map pane, so a rendered diagram
+    // there is the defect. Absence is the expected state, not a missing render.
+    const ok = diagram.rendered !== true;
+    return {
+      ok,
+      selector: "#capability-graph svg g.node",
+      expected: "no capability graph on a rubric-kind page (map pane removed)",
+      actual: ok
+        ? "no diagram or map pane, as expected"
+        : `unexpected diagram rendered; nodeCount=${diagram.nodeCount}`,
+      details: { diagram, expectRendered },
+    };
+  }
   const ok = diagram.rendered === true && diagram.nodeCount > 0;
   return {
     ok,
@@ -488,7 +511,7 @@ export function checkDiagram(facts) {
     actual: diagram.rendered
       ? `svg rendered; nodeCount=${diagram.nodeCount}`
       : `svg missing; error=${diagram.error ?? "unknown"}`,
-    details: { diagram },
+    details: { diagram, expectRendered },
   };
 }
 
