@@ -108,7 +108,7 @@
       "id": "truss",
       "title": "Truss Track",
       "kind": "language",
-      "status": "planned",
+      "status": "live",
       "status_note": "Prototype-stage language (published Nov 2026 Thanksgiving weekend, Apache 2.0). All resources are its own docs plus one independent test; volatility banner required on every page.",
       "summary": "Proof-carrying development: contracts, proofs, replay, and the narrower-contract lesson from the Kimi case.",
       "scores": {

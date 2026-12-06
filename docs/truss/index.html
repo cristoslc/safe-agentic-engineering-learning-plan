@@ -1,0 +1,1302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Truss Track — Safe Agentic Engineering</title>
+<script>
+// FOUC prevention: apply theme before paint
+(function() {
+  var pref = localStorage.getItem('theme-preference') || 'auto';
+  var theme = pref === 'night' ? 'dark' : pref === 'day' ? 'light' : window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  document.documentElement.setAttribute('data-theme', theme);
+  document.documentElement.setAttribute('data-theme-preference', pref);
+})();
+</script>
+<style>
+  :root {
+    /*
+     * Visual Identity — WCAG AAA adapted
+     * Reference blue: #00049E | Grey: #706F6F | Black: #000000
+     * Secondary: #2C32FF #00B0F0 #00B4C4 #82CA9C #9185BE #B9BAFF
+     * Typography: Arial
+     */
+    --bg: #f4f4f4;
+    --surface: #ffffff;
+    --border: #d0d0cf;
+    --text: #000000;           /* 21:1 on --surface */
+    --text-secondary: #4a4a49; /* 7.7:1 on --surface */
+    --accent: #00049E;         /* 14.5:1 on --surface */
+    --on-accent: #fff;         /* 13.9:1 on --accent */
+    --accent-light: #eef0fa;
+    --accent-on-light: #00049E;/* 13.2:1 on --accent-light */
+    --c1: #00049E;
+    --c1-light: #eef0fa;
+    --c1-on-light: #00049E;
+    --c2: #006b6b;             /* darkened teal for AAA — from #00B4C4 */
+    --c2-light: #e6f7f7;
+    --c2-on-light: #005555;
+    --c3: #1a1f99;             /* darkened vivid blue — from #2C32FF */
+    --c3-light: #ededfc;
+    --c3-on-light: #1a1f99;
+    --c4: #5a4a8a;             /* darkened purple — from #9185BE */
+    --c4-light: #f2f0f8;
+    --c4-on-light: #4a3d75;
+    --c5: #00698f;             /* darkened sky blue — from #00B0F0 */
+    --c5-light: #e6f4fa;
+    --c5-on-light: #005a7a;
+    --c6: #2d7a4a;             /* darkened green — from #82CA9C */
+    --c6-light: #edf7f1;
+    --c6-on-light: #1f6338;
+    --c7: #8a4500;             /* darkened amber — distinctive from other caps */
+    --c7-light: #fef3e6;
+    --c7-on-light: #6b3600;
+    --c8: #2d7a4a;             /* green — Design from Business */
+    --c8-light: #edf7f1;
+    --c8-on-light: #1f6338;
+    --c9: #7a2d5a;             /* plum — Write to Drive Decisions */
+    --c9-light: #f8edf4;
+    --c9-on-light: #5e1d45;
+    --c10: #8a4500;            /* amber — Lead the Conversation */
+    --c10-light: #fef3e6;
+    --c10-on-light: #6b3600;
+    --green: #1f6338;          /* check color */
+    --green-light: #edf7f1;
+    --green-on-light: #1f6338;
+    --focus: #00049E;
+    --bv-grey: #706F6F;
+    --radius: 6px;
+    --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
+  }
+
+  [data-theme="dark"] {
+    --bg: #161616;
+    --surface: #1e1e1e;
+    --border: #333333;
+    --text: #e0e0e0;
+    --text-secondary: #a0a0a0;
+    --accent: #6b9fff;
+    --on-accent: #161616;      /* 6.92:1 on --accent */
+    --accent-light: #1a2433;
+    --accent-on-light: #8bb5ff;
+    --c1: #6b9fff; --c1-light: #1a2433; --c1-on-light: #8bb5ff;
+    --c2: #4dc9c0; --c2-light: #122928; --c2-on-light: #6dd8d0;
+    --c3: #7b88f0; --c3-light: #1a1d33; --c3-on-light: #99a4f5;
+    --c4: #b0a0d8; --c4-light: #221e30; --c4-on-light: #c8bbe5;
+    --c5: #50b8d8; --c5-light: #122530; --c5-on-light: #70c8e5;
+    --c6: #6db88a; --c6-light: #152a1c; --c6-on-light: #8dcc9f;
+    --c7: #d89048; --c7-light: #2a1f12; --c7-on-light: #e5a868;
+    --c8: #6db88a; --c8-light: #152a1c; --c8-on-light: #8dcc9f;
+    --c9: #cc88b5; --c9-light: #2a1525; --c9-on-light: #dda0cc;
+    --c10: #d89048; --c10-light: #2a1f12; --c10-on-light: #e5a868;
+    --green: #6db88a; --green-light: #152a1c; --green-on-light: #8dcc9f;
+    --focus: #6b9fff;
+    --bv-grey: #909090;
+    --shadow: 0 1px 3px rgba(0,0,0,0.5);
+  }
+
+  [data-theme="dark"] .mermaid svg { filter: invert(0.88) hue-rotate(180deg) saturate(0.8); }
+
+  .transitions-enabled, .transitions-enabled * {
+    transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+  }
+
+  /* Theme toggle */
+  .theme-toggle {
+    display: inline-flex;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .theme-toggle button {
+    background: var(--surface);
+    color: var(--text-secondary);
+    border: none;
+    padding: 0.3rem 0.7rem;
+    font-size: 0.8rem;
+    font-family: inherit;
+    cursor: pointer;
+    border-right: 1px solid var(--border);
+  }
+  .theme-toggle button:last-child { border-right: none; }
+  .theme-toggle button[aria-pressed="true"] {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+  .theme-toggle button:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: -2px;
+  }
+
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  /* Skip link */
+  .skip-link {
+    position: absolute;
+    top: -100%;
+    left: 1rem;
+    background: var(--accent);
+    color: var(--on-accent);
+    padding: 0.5rem 1rem;
+    border-radius: var(--radius);
+    z-index: 1000;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .skip-link:focus { top: 1rem; }
+
+  body {
+    font-family: Arial, Helvetica, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* Base anchor color. UA blue/purple fails contrast in both themes; the
+     class-scoped rules below (.resource-title a, .github-link, etc.) still
+     win on specificity. */
+  a { color: var(--accent); }
+  a:visited { color: var(--accent); }
+
+  /* Focus visible for all interactive elements */
+  :focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+
+  /* --- Layout: header + two equal panes --- */
+  .layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto 1fr;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  .page-header {
+    grid-column: 1 / -1;
+    padding: 1.5rem 1.75rem 0;
+    margin-bottom: 0;
+  }
+
+  .content-pane {
+    overflow-y: auto;
+    padding: 1rem 1.75rem 1.5rem;
+    min-width: 0;
+  }
+
+  .map-pane {
+    background: var(--surface);
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    padding: 1.5rem 1.75rem;
+    box-shadow: -6px 0 16px rgba(0,0,0,0.04);
+  }
+  [data-theme="dark"] .map-pane {
+    box-shadow: -6px 0 16px rgba(0,0,0,0.2);
+  }
+
+  @media (max-width: 960px) {
+    .layout {
+      grid-template-columns: 1fr;
+      grid-template-rows: auto auto 1fr;
+      height: auto;
+    }
+    .page-header { order: 1; }
+    .map-pane {
+      order: 2;
+      max-height: none;
+      overflow-y: visible;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.04), 0 -4px 12px rgba(0,0,0,0.04);
+    }
+    [data-theme="dark"] .map-pane {
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2), 0 -4px 12px rgba(0,0,0,0.2);
+    }
+    .content-pane { order: 3; overflow-y: visible; }
+  }
+
+  /* --- Header --- */
+  .page-header p {
+    color: var(--text-secondary);
+    font-size: 0.85rem;
+    margin-top: 0.3rem;
+  }
+
+  .page-header h1 { font-size: 1.35rem; font-weight: 700; }
+
+  .page-header h1 { display: flex; align-items: center; gap: 0.4rem; }
+
+  .page-header {
+    border-bottom: 3px solid var(--accent);
+    padding-bottom: 1rem;
+    margin-bottom: 0;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+    z-index: 10;
+    position: relative;
+  }
+  [data-theme="dark"] .page-header {
+    box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+  }
+
+
+  /* --- Filters + theme toggle row --- */
+  .page-header .filters {
+    margin-bottom: 0;
+  }
+  .filters-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 0.75rem;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+  .filters {
+    display: flex;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .filters-label {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    font-weight: 600;
+    margin-right: 0.25rem;
+  }
+
+  .filter-btn {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 0.3rem 0.7rem;
+    font-size: 0.78rem;
+    cursor: pointer;
+    transition: all 0.15s;
+    color: var(--text-secondary);
+    font-weight: 500;
+  }
+
+  .filter-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .filter-btn[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+
+  /* --- GitHub link --- */
+  .github-link {
+    color: var(--text-secondary);
+    transition: color 0.15s;
+    vertical-align: middle;
+    margin-left: 0.4rem;
+  }
+  .github-link:hover { color: var(--accent); }
+  .github-link svg { display: inline-block; vertical-align: middle; }
+
+  /* --- Map pane content --- */
+  .map-pane h2 {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-secondary);
+    margin-bottom: 0.75rem;
+    font-weight: 700;
+    padding-bottom: 0.5rem;
+    border-bottom: 3px solid var(--accent);
+    border-bottom-width: 3px;
+    display: inline-block;
+  }
+
+  .map-pane h2::after {
+    content: '';
+    display: block;
+  }
+
+  .map-graph {
+    flex: 0 0 auto;
+    min-height: 420px;
+  }
+
+  .map-graph .mermaid {
+    display: flex;
+    justify-content: center;
+  }
+
+  .map-graph .mermaid svg {
+    max-width: 100%;
+    height: auto;
+  }
+
+  .map-graph .mermaid .nodeLabel {
+    font-family: Arial, sans-serif !important;
+    font-weight: 700 !important;
+    font-size: 12px !important;
+  }
+
+  .map-legend {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    line-height: 1.55;
+    margin: 1rem 0;
+    padding: 0.75rem 1rem;
+    background: var(--bg);
+    border-radius: var(--radius);
+  }
+
+  .map-legend strong { color: var(--text); }
+
+  /* --- Books section in map pane --- */
+  .books-section {
+    border-top: 1px solid var(--border);
+    padding-top: 1rem;
+    margin-top: auto;
+  }
+
+  .book-list { list-style: none; font-size: 0.82rem; }
+
+  .book-list li {
+    padding: 0.35rem 0;
+    border-bottom: 1px solid var(--border);
+    line-height: 1.4;
+  }
+
+  .book-list li:last-child { border-bottom: none; }
+
+  .book-short { font-weight: 700; color: var(--text); }
+  .book-caps { font-size: 0.72rem; color: var(--text-secondary); }
+
+  /* --- Capability Cards --- */
+  .capability {
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 0.75rem;
+    box-shadow: var(--shadow);
+    scroll-margin-top: 1.15rem;
+    position: relative;
+  }
+
+  .capability.completed { border-color: var(--c6); }
+
+  @keyframes capability-target-glow {
+    0% {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 0 rgba(0, 4, 158, 0), 0 0 0 0 rgba(0, 4, 158, 0), var(--shadow);
+      background: var(--surface);
+    }
+    20% {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 4px rgba(0, 4, 158, 0.12), 0 0 28px rgba(0, 4, 158, 0.2), var(--shadow);
+      background: rgba(0, 4, 158, 0.03);
+    }
+    100% {
+      border-color: var(--border);
+      box-shadow: var(--shadow);
+      background: var(--surface);
+    }
+  }
+
+  .capability.completed.is-jump-target {
+    animation: capability-target-glow 3.2s ease-out;
+  }
+
+  .capability.is-jump-target {
+    animation: capability-target-glow 3.2s ease-out;
+  }
+
+  /* Card header — always visible */
+  .cap-header {
+    display: flex;
+    align-items: flex-start;
+    padding: 1rem 1.15rem;
+    gap: 0.75rem;
+  }
+
+  .cap-number {
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 0.85rem;
+    flex-shrink: 0;
+    margin-top: 0.1rem;
+  }
+
+  .cap-number.c1 { background: var(--c1-light); color: var(--c1-on-light); }
+  .cap-number.c2 { background: var(--c2-light); color: var(--c2-on-light); }
+  .cap-number.c3 { background: var(--c3-light); color: var(--c3-on-light); }
+  .cap-number.c4 { background: var(--c4-light); color: var(--c4-on-light); }
+  .cap-number.c5 { background: var(--c5-light); color: var(--c5-on-light); }
+  .cap-number.c6 { background: var(--c6-light); color: var(--c6-on-light); }
+  .cap-number.c7 { background: var(--c7-light); color: var(--c7-on-light); }
+  .cap-number.c8 { background: var(--c8-light); color: var(--c8-on-light); }
+  .cap-number.c9 { background: var(--c9-light); color: var(--c9-on-light); }
+  .cap-number.c10 { background: var(--c10-light); color: var(--c10-on-light); }
+  .cap-number.c0 { background: var(--bg); color: var(--text-secondary); border: 1.5px solid var(--border); }
+
+  .cap-header-content { flex-grow: 1; min-width: 0; }
+
+  .cap-title-row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .cap-title {
+    font-weight: 700;
+    font-size: 1.05rem;
+    flex-grow: 1;
+  }
+
+  /* Checkbox */
+  .cap-check {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 1.3rem;
+    height: 1.3rem;
+    border: 2px solid var(--border);
+    border-radius: 4px;
+    cursor: pointer;
+    flex-shrink: 0;
+    position: relative;
+    background: var(--surface);
+  }
+
+  .cap-check:hover { border-color: var(--c6); }
+
+  .cap-check:checked {
+    background: var(--c6);
+    border-color: var(--c6);
+  }
+
+  .cap-check:checked::after {
+    content: '';
+    position: absolute;
+    left: 4px;
+    top: 1px;
+    width: 5px;
+    height: 9px;
+    border: solid #fff;
+    border-width: 0 2.5px 2.5px 0;
+    transform: rotate(45deg);
+  }
+
+  /* Card body — situation, changes, ready — always visible */
+  .cap-body {
+    padding: 0 1.15rem 0.75rem;
+    padding-left: calc(1.15rem + 2rem + 0.75rem); /* align with text after number */
+  }
+
+  .section-label {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-secondary);
+    font-weight: 700;
+    margin: 0.75rem 0 0.3rem;
+  }
+
+  .section-label:first-child { margin-top: 0; }
+
+  .prose { font-size: 0.9rem; line-height: 1.6; }
+
+  .ready-box {
+    background: var(--green-light);
+    border-left: 3px solid var(--c6);
+    padding: 0.6rem 0.85rem;
+    border-radius: 0 var(--radius) var(--radius) 0;
+    font-size: 0.88rem;
+    color: var(--c6-on-light);
+    margin-top: 0.5rem;
+  }
+
+  /* --- Collapsible subsections --- */
+  .subsection { border-top: 1px solid var(--border); }
+
+  .subsection-toggle {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    padding: 0.65rem 1.15rem;
+    padding-left: calc(1.15rem + 2rem + 0.75rem);
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    gap: 0.4rem;
+    text-align: left;
+  }
+
+  .subsection-toggle:hover { color: var(--text); }
+
+  .subsection-chevron {
+    width: 1rem;
+    height: 1rem;
+    flex-shrink: 0;
+    transition: transform 0.15s;
+    fill: currentColor;
+  }
+
+  .subsection[aria-expanded="true"] .subsection-chevron { transform: rotate(90deg); }
+
+  .subsection-count {
+    font-weight: 500;
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    margin-left: auto;
+  }
+
+  .subsection-body {
+    display: none;
+    padding: 0 1.15rem 0.85rem;
+    padding-left: calc(1.15rem + 2rem + 0.75rem);
+  }
+
+  .subsection[aria-expanded="true"] .subsection-body { display: block; }
+
+  /* --- Resource Cards --- */
+  .resources { display: flex; flex-direction: column; gap: 0.4rem; }
+
+  .resource {
+    display: flex;
+    gap: 0.65rem;
+    padding: 0.65rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    align-items: flex-start;
+  }
+
+  .resource:hover { border-color: var(--accent); }
+  .resource.hidden { display: none; }
+
+  .format-badge {
+    font-size: 0.68rem;
+    font-weight: 700;
+    padding: 0.15rem 0.45rem;
+    border-radius: 999px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    flex-shrink: 0;
+    margin-top: 0.15rem;
+  }
+
+  .format-badge.video { background: var(--c1-light); color: var(--c1-on-light); }
+  .format-badge.article { background: var(--c6-light); color: var(--c6-on-light); }
+  .format-badge.podcast { background: var(--c4-light); color: var(--c4-on-light); }
+  .format-badge.guide { background: var(--c5-light); color: var(--c5-on-light); }
+  .format-badge.research { background: var(--c2-light); color: var(--c2-on-light); }
+  .format-badge.book { background: var(--c3-light); color: var(--c3-on-light); }
+
+  .resource-info { flex-grow: 1; min-width: 0; }
+
+  .resource-title { font-weight: 600; font-size: 0.88rem; }
+
+  .resource-title a { color: var(--text); text-decoration: underline; text-decoration-color: var(--border); text-underline-offset: 2px; }
+  .resource-title a:hover { text-decoration-color: var(--accent); color: var(--accent); }
+
+  .resource-author { font-size: 0.78rem; color: var(--text-secondary); }
+  .resource-desc { font-size: 0.82rem; color: var(--text-secondary); margin-top: 0.2rem; }
+  .resource-time { font-size: 0.75rem; color: var(--text-secondary); flex-shrink: 0; white-space: nowrap; margin-top: 0.15rem; }
+
+  /* --- Practice box --- */
+  .practice-box {
+    background: var(--accent-light);
+    border-left: 3px solid var(--accent);
+    padding: 0.6rem 0.85rem;
+    border-radius: 0 var(--radius) var(--radius) 0;
+    font-size: 0.88rem;
+    color: var(--accent-on-light);
+  }
+
+  /* --- Footer --- */
+  footer {
+    margin-top: 1.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.78rem;
+    color: var(--text-secondary);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .reset-btn {
+    background: none;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 0.3rem 0.7rem;
+    font-size: 0.72rem;
+    cursor: pointer;
+    color: var(--text-secondary);
+    font-weight: 500;
+  }
+
+  .reset-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  @media (max-width: 640px) {
+    .content-pane { padding: 0.75rem; }
+    .map-pane { padding: 1rem; }
+    .cap-body, .subsection-toggle, .subsection-body { padding-left: 0.75rem; }
+    .resource { flex-wrap: wrap; }
+    .resource-time { width: 100%; margin-top: 0.2rem; }
+    .page-header h1 { font-size: 1.15rem; }
+    .page-header p { font-size: 0.8rem; }
+    .page-header { padding: 0.75rem 0.75rem 0; }
+    .filters { gap: 0.3rem; }
+    .filter-btn { padding: 0.25rem 0.55rem; font-size: 0.72rem; }
+    .theme-toggle button { padding: 0.25rem 0.55rem; font-size: 0.72rem; }
+    .cap-header { gap: 0.5rem; }
+    .cap-number { width: 32px; height: 32px; font-size: 0.85rem; }
+    .cap-title { font-size: 0.95rem; }
+    .section-label { font-size: 0.65rem; }
+    .prose { font-size: 0.85rem; }
+    .subsection-toggle { font-size: 0.8rem; }
+    footer { font-size: 0.7rem; flex-wrap: wrap; gap: 0.5rem; }
+    .github-link svg { width: 18px; height: 18px; }
+  }
+
+  .dim-table { border-collapse: collapse; width: 100%; font-size: 0.78rem; }
+  .dim-table th, .dim-table td { border: 1px solid var(--border); padding: 0.35rem 0.5rem; text-align: left; vertical-align: top; }
+  .dim-table thead th { background: var(--accent-light); color: var(--accent-on-light); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; }
+  .dim-table .dim-q { font-style: italic; color: var(--text-secondary); min-width: 14rem; }
+  .score-pills { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.4rem 0 0.2rem; }
+  .score-chip { background: var(--accent-light); color: var(--accent-on-light); border-radius: 999px; padding: 0.12rem 0.55rem; font-size: 0.72rem; font-weight: 600; white-space: nowrap; }
+  .score-chip b { font-weight: 800; }
+  .status-banner { background: var(--c7-light); color: var(--c7-on-light); border-left: 3px solid var(--c7); padding: 0.5rem 0.8rem; border-radius: 0 var(--radius) var(--radius) 0; font-size: 0.82rem; margin: 0.5rem 0; }
+  .planned { opacity: 0.55; }
+  .overview .module-list { display: flex; flex-direction: column; }
+  .overview .cap-title a { color: var(--accent); text-decoration: none; }
+  .overview .cap-title a:hover { text-decoration: underline; }
+  .overview .status-badge { display: inline-block; font-size: 0.66rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; padding: 0.12rem 0.5rem; border-radius: 999px; white-space: nowrap; }
+  .overview .status-badge.badge-live { background: var(--c6-light); color: var(--c6-on-light); }
+  .overview .status-badge.badge-planned { background: var(--c7-light); color: var(--c7-on-light); }
+  .overview .filters-row { justify-content: flex-end; }
+  .related-modules { font-size: 0.78rem; color: var(--text-secondary); margin: 0.15rem 0 0; }
+  .related-modules .related-label { font-weight: 600; color: var(--text); }
+  .related-modules .planned-ref { opacity: 0.65; }
+  .bridge-box strong { font-weight: 700; }
+
+</style>
+</head>
+<body>
+
+<a href="#main-content" class="skip-link">Skip to main content</a>
+
+<div class="layout">
+  <header class="page-header" id="main-content">
+    <h1>Truss Track <a href="https://github.com/cristoslc/safe-agentic-engineering" class="github-link" aria-label="View source on GitHub" title="View source on GitHub"><svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a></h1>
+    <p>This module inside the course. Safe Agentic Engineering is one course with fractal structure: this overview page relates the modules, and every module is itself a capability map with its own graph and components. This track covers Truss, published November 30, 2026, designed on the assumption that AI agents, not people, write the code. It is the strongest enforcement story the rubric scores: contracts, machine-checked postconditions, replayable proofs, and a test runner whose rejection cases prove the toolchain itself bites. Read it after the foundations and rubric modules; the language tracks from TypeScript through FileMaker sit along the enforcement axis this module marks near the top of.</p>
+    <p class="related-modules"><span class="related-label">Related modules:</span> <a href="../safe-agentic-foundations/">What 'Safe' Actually Means</a> &middot; <a href="../scoring-rubric/">The Scoring Rubric</a> &middot; <a href="../typescript/">TypeScript Track</a> &middot; <a href="../csharp/">C# Track</a> &middot; <span class="planned-ref">Rust Track (planned)</span> &middot; <a href="../filemaker-adk/">FileMaker ADK Track</a> &middot; <span class="planned-ref">Agentic Architecture (planned)</span></p>
+    <div class="status-banner">Prototype-stage language (published Nov 2026 Thanksgiving weekend, Apache 2.0). All resources are its own docs plus one independent test; volatility banner required on every page.</div><div class="status-banner">Truss installs from source and its verified-image checking covers a narrower scope than source proofs: the report names host, OS, and lowering premises rather than proving them (per its own compiler docs).</div>
+    <div class="filters-row">
+      <nav class="filters" aria-label="Filter resources by format"><span class="filters-label" id="filter-label">Show:</span><button class="filter-btn" aria-pressed="true" data-filter="all" aria-describedby="filter-label">All</button><button class="filter-btn" aria-pressed="false" data-filter="article" aria-describedby="filter-label">Article</button><button class="filter-btn" aria-pressed="false" data-filter="guide" aria-describedby="filter-label">Guide</button><button class="filter-btn" aria-pressed="false" data-filter="reference" aria-describedby="filter-label">Reference</button></nav>
+      <div class="theme-toggle" role="group" aria-label="Theme preference">
+        <button data-theme-btn="day" aria-pressed="false">Day</button>
+        <button data-theme-btn="night" aria-pressed="false">Night</button>
+        <button data-theme-btn="auto" aria-pressed="true">Auto</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="content-pane" role="main">
+
+    <div class="cap-body" style="border-bottom:1px solid var(--border); margin-bottom:0.9rem"><div class="section-label">Why this track sits at the top of the rubric</div><div class="bridge-box"><strong>Truss is the first language designed for the review problem this course describes: agents write the code, and the interesting question is what a human can verify in a minute.</strong> The design bet is explicit in its README: optimize for human verification instead of human editing, and spend tokens at authoring time to buy enduring correctness. A provider ships its implementation and a machine-checked proof that it satisfies the contract. The compiler refused every wrong function in the independent reviewer's five-model test. The ceiling has a floor-shaped gap — the checker and host are trusted — and this module teaches both halves.</div></div>
+    <div id="capabilities" role="list" aria-label="Capabilities"></div>
+
+    <footer>
+      <span>Truss Track &mdash; Safe Agentic Engineering &middot; <a href="../" style="color: var(--accent);">← Course overview</a></span>
+      <button class="reset-btn" onclick="resetProgress()" aria-label="Reset all progress">Reset progress</button>
+    </footer>
+  </main>
+
+  <aside class="map-pane" aria-label="Capability map and reference">
+    <h2>How they connect</h2>
+    <div class="map-graph" id="capability-graph">
+<pre class="mermaid">
+%%{init: {
+  'theme': 'base',
+  'themeVariables': {
+    'primaryColor': '#eef0fa',
+    'primaryBorderColor': '#00049E',
+    'primaryTextColor': '#00049E',
+    'lineColor': '#706F6F',
+    'fontSize': '13px',
+    'fontFamily': 'Arial, sans-serif',
+    'edgeLabelBackground': '#ffffff'
+  }
+}}%%
+graph TD
+    C_capability_1["1. Contracts First"]
+    C_capability_2["2. Proof In The Loop"]
+    C_capability_3["3. Proof As The Intent Check"]
+    C_capability_4["4. The Narrower Contract"]
+    C_capability_5["5. The Trust Gap"]
+    C_capability_1 --> C_capability_2 --> C_capability_3 --> C_capability_4 --> C_capability_5
+    classDef default fill:#eef0fa,stroke:#00049E,stroke-width:2px,color:#00049E,font-weight:700,rx:20,ry:20
+    style C_capability_1 fill:#eef0fa,stroke:#00049E,color:#00049E
+    style C_capability_2 fill:#e6f7f7,stroke:#006b6b,color:#005555
+    style C_capability_3 fill:#edf7f1,stroke:#2d7a4a,color:#1f6338
+    style C_capability_4 fill:#ededfc,stroke:#1a1f99,color:#1a1f99
+    style C_capability_5 fill:#f8edf4,stroke:#7a2d5a,color:#5e1d45
+</pre>
+<!-- old SVG nodes removed - Mermaid handles rendering now -->
+</svg>
+    </div>
+
+    <div class="map-legend">Foundations defines safe, the rubric makes it scorable, and this track is the enforcement ceiling the other languages are ranked against — with the caveat on what even the ceiling does not cover: the proof checker, the compiler's lowering, and the host are trusted, not proven.</div>
+
+    </aside>
+</div>
+
+<script>
+const DATA =
+[
+  {
+    "id": 1,
+    "short_label": "Contracts First",
+    "cls": "c1",
+    "title": "Read the Contract, Not the Code",
+    "situation": "Truss inverts the review problem. The atomic unit of a package is a contract: it specifies data structures and functions along with their formally verified behaviors — what they return, what memory they can access, what state they can change. Four clause types carry the promise. The caller's obligation clause states facts the caller must establish on entry. The result clause states facts true on every return, with an old() form for entry values. Termination states the call returns in finitely many steps. Effects declare every read and write. Each provider must provably satisfy all of it and ships a package.proof file beside its source as evidence the checker replayed.",
+    "changes": "You can read a Truss contract and state, without reading the provider's body, what any caller of it may rely on. You know the contract-provider split is the scaling story: the compiler generates a caller's proof from the contract's claims, and checks a provider's package.proof an order of magnitude faster than constructing it — which is why the Map contract can have an InlineMap provider and a SortedMap provider, each independently proven. This is contract readability score 5 from the rubric: the contract is the artifact, in plain sight, and verifying the promise takes under a minute.<div class=\"section-label\" style=\"margin-top:0.55rem\">Agentic interaction</div><p class=\"prose\">The contract block is the review surface: instead of diffing three hundred lines of agent-written code, the human reads a handful of short clause lines and the checker guarantees the implementation matches them. This is the README's own ask — human verification of the contract, machine verification of the code against it.</p>",
+    "ready": "Given any contract from Truss's standard library, you can name the caller's obligation, the returned facts, the declared effects, and what the termination claim adds. You can explain why effects are checkable promises rather than documentation: an implementation that reads or writes outside its declared effects fails the check.",
+    "practice": "Open the ReplaceElement worked example in the Truss README. Cover the provider with your hand and read only the contract: predict what the caller must establish, what the function guarantees on return, and what it may touch. Then compare that to a real documentation promise in your own stack — a JSDoc comment, a docstring — and mark which parts of the promise nothing enforces. Those marked parts are the gaps that the other tracks in this course score below the ceiling.",
+    "agentic": "The contract block is the review surface: instead of diffing three hundred lines of agent-written code, the human reads a handful of short clause lines and the checker guarantees the implementation matches them. This is the README's own ask — human verification of the contract, machine verification of the code against it.",
+    "startResources": [
+      {
+        "title": "Truss — repository and announcement README",
+        "author": "Bret Taylor",
+        "url": "https://github.com/finiteloop/truss",
+        "format": "reference",
+        "time": "25 min",
+        "desc": "The language's own home: the design bet, the ReplaceElement contract that requires an in-range index, ensures the old value back and the slice updated, terminates, and effects read and write — plus the standard library's proven contracts for SHA-256, HTTP framing, ZIP, JSON, and socket readiness."
+      },
+      {
+        "title": "Writing contracts (chapter 9)",
+        "author": "Truss Language Manual",
+        "url": "https://github.com/finiteloop/truss/blob/main/docs/language/09-writing-contracts.md",
+        "format": "guide",
+        "time": "30 min",
+        "desc": "The official walkthrough of each clause type on a spend-budget example, including what the checker says when you break the caller and when you break the implementation. This is where the clause semantics in this capability come from."
+      },
+      {
+        "title": "Standard library of proven contracts",
+        "author": "Truss",
+        "url": "https://github.com/finiteloop/truss/blob/main/library/README.md",
+        "format": "reference",
+        "time": "20 min",
+        "desc": "Machine-checkable invariants on messy I/O boundaries: HTTP header framing split across reads, ZIP prefix-confirmed extraction counts, socket-reuse races. Official-first evidence that contracts survive contact with real systems."
+      },
+      {
+        "title": "Map contract with two proven providers",
+        "author": "Truss",
+        "url": "https://github.com/finiteloop/truss/blob/main/library/collections/map/README.md",
+        "format": "reference",
+        "time": "10 min",
+        "desc": "One contract, an InlineMap and a SortedMap provider, each carrying its own package.proof. The concrete instance of the contract-provider scaling story."
+      }
+    ],
+    "deeperResources": [
+      {
+        "title": "The Truss Language Manual",
+        "author": "Truss",
+        "url": "https://github.com/finiteloop/truss/blob/main/docs/language/README.md",
+        "format": "guide",
+        "time": "varies",
+        "desc": "Seventeen chapters from a first runnable program to an HTTP service capstone, with the toolchain, effects and host interfaces, and proof-reuse chapters between. The full official path this module distills."
+      }
+    ]
+  },
+  {
+    "id": 2,
+    "short_label": "Proof In The Loop",
+    "cls": "c2",
+    "title": "Put the Proof-Checker in the Agent's Loop",
+    "situation": "Everything in this course's research says review depth cannot scale; enforcement has to run inside the agent's loop. Truss is built so it does. The checker validates types, contracts, and proofs at the source level before anything runs. Break a caller: the build names the call and the obligation clause it failed to meet. Break an implementation: the diagnostic is the failed postcondition at the function exit where the checker needed it, distinguishing early returns from loop exits. Loop proofs get separate diagnostics for invariant entry, invariant preservation, and the strictly-decreasing measure.",
+    "changes": "You know what failure at proof-check instead of failure at runtime means for an agent loop: a wrong postcondition is a source verification error before the program ever executes, which is the rubric's locality score 4 — one step behind the agent's edit, ahead of any test or human. The independent reviewer tested this directly: five models writing checked code, and the compiler refused every wrong function. You also know the loop economics the language is built around: package authors spend as many tokens generating proofs as writing code at publish time, and every downstream build replays evidence instead of spending that again.<div class=\"section-label\" style=\"margin-top:0.55rem\">Agentic interaction</div><p class=\"prose\">This is the mechanism behind the course's locality claim for this track: when the enforcement system's failure lands in the same edit cycle the agent already runs, no human attention is spent on the class of bug the clause covers. The agent iterates against the checker the way a Rust agent iterates against its compiler — but over behavior, not just memory.</p>",
+    "ready": "You can describe the three diagnostic families the checker produces — caller obligation, implementation postcondition, loop invariant or measure — and say which edit each one points at. You can explain why proof-check failure is a better locality story than type-check failure: the postcondition pins the semantic promise, not just the shape.",
+    "practice": "Follow chapter 9's break-it drills on the spend-budget example: spend past the remaining balance and read the caller-obligation diagnostic; restore the call, set the balance to zero inside the function, and read the postcondition diagnostic. Then hand both versions to an agent and watch what the corrected error message changes in its next iteration. The contrast with a runtime failure — the rubric's score 1 end, where FileMaker's loop sees the error only after it fires — is the point of this exercise.",
+    "agentic": "This is the mechanism behind the course's locality claim for this track: when the enforcement system's failure lands in the same edit cycle the agent already runs, no human attention is spent on the class of bug the clause covers. The agent iterates against the checker the way a Rust agent iterates against its compiler — but over behavior, not just memory.",
+    "startResources": [
+      {
+        "title": "Proving a contract (chapter 10)",
+        "author": "Truss Language Manual",
+        "url": "https://github.com/finiteloop/truss/blob/main/docs/language/10-proving-a-contract.md",
+        "format": "guide",
+        "time": "45 min",
+        "desc": "Loop invariants, decreasing measures, bounded-forall and exists claims, and how a failed obligation reads. The authoritative source for what the checker reports and which edit it names."
+      },
+      {
+        "title": "Writing contracts (chapter 9)",
+        "author": "Truss Language Manual",
+        "url": "https://github.com/finiteloop/truss/blob/main/docs/language/09-writing-contracts.md",
+        "format": "guide",
+        "time": "30 min",
+        "desc": "The break-the-caller and break-the-implementation drills with their exact diagnostics. Repeats from the previous capability on purpose — the diagnostics are the locality story."
+      },
+      {
+        "title": "Bret Taylor's Truss, a programming language for AI agents",
+        "author": "JP Caparas, Sulat News",
+        "url": "https://news.sulat.com/2026/12/03/truss-language/",
+        "format": "article",
+        "time": "20 min",
+        "desc": "The one independent test: five models, two small tasks, one attempt each, the compiler refusing every wrong function. Independent confirmation that the loop is real, not a README claim."
+      }
+    ],
+    "deeperResources": [
+      {
+        "title": "Getting started (chapter 1)",
+        "author": "Truss Language Manual",
+        "url": "https://github.com/finiteloop/truss/blob/main/docs/language/01-getting-started.md",
+        "format": "guide",
+        "time": "30 min",
+        "desc": "Install from source, a first proof you can check. The loop only exists if the toolchain builds, and this chapter is the official install path."
+      }
+    ]
+  },
+  {
+    "id": 3,
+    "short_label": "Proof As The Intent Check",
+    "cls": "c3",
+    "title": "The Proof Is the Intent Check",
+    "situation": "The rubric's hollow-test finding says a test suite may pass while implementing nothing you asked: sampling misses the untested input, and mutation testing is the only mechanical detector elsewhere. Truss closes the sampling gap by construction. A source proof establishes its statement for every input covered by the checked preconditions — not a representative slice of them. A postcondition that the digest covers exactly the bytes accepted, in order, however you split them across calls, holds for all splits, enforced at build time. The test runner layers concrete behavior on top: tracked deterministic cases, a replay mode that re-checks a retained proof receipt, and rejection cases that pass only when the compiler refuses a forged assertion.",
+    "changes": "You can state why this is the rubric's testability score 5 — intent is machine-checked and nothing ships without it. There is no mutation-testing step because there is nothing hollow to detect: the postcondition is checked per definition, the suite's bite is proven by a rejection case, and the replay receipts make evidence re-checkable independently of the authoring toolchain. You also learn where tests still earn their keep: exercising concrete values, byte-exact formats, and host behavior the proofs deliberately abstract behind named premises.<div class=\"section-label\" style=\"margin-top:0.55rem\">Agentic interaction</div><p class=\"prose\">For agent-written software this is the strongest testability story that exists: the agent cannot ship code that passes a hollow suite, because a postcondition it fails is a proof-check failure and an assertion it cannot discharge is rejected at the source. The suite's bite is no longer a measurement to run — it is a rejection case in the build.</p>",
+    "ready": "You can explain the division of labor: proofs establish claims over every admitted input, tests observe representative values and the host. You can name each package.tests entry type — build-and-run, tracked determinism, bounds check, proof replay, forged-assertion rejection — and what passing means for each.",
+    "practice": "Chapter 12's Deque drill: copy the three-case suite, run it, then change a returned value from 50 to 51 in the observed case. Truss check still passes — the source respects the contract — and the test fails, which shows the two layers check different things. Finish by reading the forged-count rejection case in the same suite and writing one sentence on why its passing outcome is a failure of the code it tests.",
+    "agentic": "For agent-written software this is the strongest testability story that exists: the agent cannot ship code that passes a hollow suite, because a postcondition it fails is a proof-check failure and an assertion it cannot discharge is rejected at the source. The suite's bite is no longer a measurement to run — it is a rejection case in the build.",
+    "startResources": [
+      {
+        "title": "Testing Truss programs (chapter 12)",
+        "author": "Truss Language Manual",
+        "url": "https://github.com/finiteloop/truss/blob/main/docs/language/12-testing.md",
+        "format": "guide",
+        "time": "30 min",
+        "desc": "The package.tests manifest, tracked and replay case types, the forged-count rejection drill on the Deque suite, and the Reader fixture that binds a deterministic provider. Source for both layers of the intent check."
+      },
+      {
+        "title": "Proving a contract (chapter 10)",
+        "author": "Truss Language Manual",
+        "url": "https://github.com/finiteloop/truss/blob/main/docs/language/10-proving-a-contract.md",
+        "format": "guide",
+        "time": "45 min",
+        "desc": "Bounded for-all and exists claims, model predicates, and witness instantiation — the machinery that makes a proof cover every admitted input, the claim this capability's score 5 rests on."
+      },
+      {
+        "title": "Reusing proofs and checking executables (chapter 13)",
+        "author": "Truss Language Manual",
+        "url": "https://github.com/finiteloop/truss/blob/main/docs/language/13-reusing-proofs.md",
+        "format": "guide",
+        "time": "30 min",
+        "desc": "Published package evidence, strict replay, and truss verify against a built image. How checked intent survives into the artifact without re-verification cost."
+      }
+    ],
+    "deeperResources": [
+      {
+        "title": "Proof checker (compiler design)",
+        "author": "Truss Compiler Design",
+        "url": "https://github.com/finiteloop/truss/blob/main/docs/compiler/proof-checker.md",
+        "format": "reference",
+        "time": "40 min",
+        "desc": "Logical replay, the portable proof interchange both compilers and a Lean model read, receipt caches with strict digest order. Where a reader skeptical of the testability claim audits the checker itself."
+      }
+    ]
+  },
+  {
+    "id": 4,
+    "short_label": "The Narrower Contract",
+    "cls": "c4",
+    "title": "Catch the Valid Proof of the Wrong Promise",
+    "situation": "The Kimi K3.1 Pro case, from the same independent review: asked to swap two slice elements with both indexes guaranteed in range, the model produced code verified correct against its own contract — which required only the first index in bounds. The proof is valid. The call outside the promise fails to satisfy the caller's obligation, which is the checker working exactly as designed. The implementation matches what the contract says, the contract says less than the task asked. A machine checked code-against-contract; only a human can check contract-against-intent, and in this case the human had to, because everything mechanical was green.",
+    "changes": "You gain the review move this course's contract-readability dimension exists to reward: read the requires clause first and attack it. You can name the two distinct verification questions — does the code meet the contract, and does the contract say what was meant — and know that Truss mechanizes only the first by construction. You can also size the finding honestly: the review's smoke test ran two small tasks, one attempt per model, and four of the five models wrote and verified a correct swap from the repository's own docs in under three minutes — it demonstrates the failure mode, not its rate on large programs.<div class=\"section-label\" style=\"margin-top:0.55rem\">Agentic interaction</div><p class=\"prose\">This is the course's contract-readability dimension made concrete: valid proofs of narrower promises are the new hollow test. The defense is the same structure the rubric already scores — the contract is short enough that a human reads all of it in under a minute, and the review habit that makes that reading load-bearing is practiced here.</p>",
+    "ready": "Given any of your specifications, you can write the contract as you intend it and then name the most plausible narrower contract a model might prove instead — the missing case in the requires clause, the weaker ensures, the wider effects. You can articulate why a narrower contract is invisible to the language and its toolchain, and why that puts contract reading on the human verification path the README itself asks for.",
+    "practice": "Run the narrowing round on your own spec: write the intended contract, then ask a model to implement and prove it, then diff the model's requires and ensures clauses against your intent — same drill, different author. Deliberately call the implementation outside its promises and confirm the checker catches what it can. What the checker cannot catch is the diff in the clauses; that diff is the artifact of this exercise, and one candidate fix must be committed to your spec's copy of the contract.",
+    "agentic": "This is the course's contract-readability dimension made concrete: valid proofs of narrower promises are the new hollow test. The defense is the same structure the rubric already scores — the contract is short enough that a human reads all of it in under a minute, and the review habit that makes that reading load-bearing is practiced here.",
+    "startResources": [
+      {
+        "title": "Bret Taylor's Truss, a programming language for AI agents",
+        "author": "JP Caparas, Sulat News",
+        "url": "https://news.sulat.com/2026/12/03/truss-language/",
+        "format": "article",
+        "time": "20 min",
+        "desc": "The primary account of the swap case: the contract required only the first index in bounds, the proof was valid, and it proved a smaller promise than the one asked. Also the five-model smoke test and its stated limits. The one independent source in this module, kept deliberately narrow by this module's caveat."
+      },
+      {
+        "title": "Truss — repository and announcement README",
+        "author": "Bret Taylor",
+        "url": "https://github.com/finiteloop/truss",
+        "format": "reference",
+        "time": "25 min",
+        "desc": "The README's own framing that the compiler guarantees code meets the contract and that a reviewer must read the requires and ensures lines — the human verification the design asks for, which this capability exercises."
+      }
+    ],
+    "deeperResources": [
+      {
+        "title": "The Scoring Rubric — contract readability",
+        "author": "Safe Agentic Engineering",
+        "url": "https://cristoslc.github.io/safe-agentic-engineering-learning-plan/#module-scoring-rubric",
+        "format": "reference",
+        "time": "10 min",
+        "desc": "The dimension this case anchors: Kimi K3.1 Pro's valid proof of a narrower contract than requested, scored from the compiler's reach. Where the claim and its citation live in this course."
+      }
+    ]
+  },
+  {
+    "id": 5,
+    "short_label": "The Trust Gap",
+    "cls": "c5",
+    "title": "Know What the Proof Does Not Cover",
+    "situation": "Totality 4 in the rubric is a ceiling with an asterisk, and the asterisk is worth the read. Truss's own compiler documentation states the scope plainly: the proof argument starts from the approved typed representation and relies on faithful parsing, typing, and extraction; the compiler's translation of source to native code is assumed to preserve observable behavior, with a separate-compilation rule covering linking. The host — the OS, its syscalls, the backend — appears in named premises, not proven ones. What machine-checks the machine's own machinery, past this point, only an independent verifier can: the toolchain ships one that checks a linked executable's actual instructions and host bindings against the pinned package.",
+    "changes": "You can state exactly where the mechanical chain is assumed rather than proven: parser and extractor, the lowering of checked source to machine code, and the host's kernel and concurrency premises the reports name but do not prove. You know the compensating mechanisms and their narrower scope — truss proof check replays published evidence independently, and truss verify compares a built Mach-O or ELF against approved source and locks. This is also the blast-radius answer the rubric scores 3: every read and write is a declared, checkable effect, so agent code cannot exceed its contract, yet the guarantee holds only insofar as the checker, the lowering, and the host are trusted — a prototype-stage trust story, said plainly in the module's caveats.<div class=\"section-label\" style=\"margin-top:0.55rem\">Agentic interaction</div><p class=\"prose\">Blast radius for an agent in this language is bounded by its effects clause: an undeclared write is a proof failure, and the effects are in the artifact the reviewer reads. The residual risk is not in the agent's code — it is in the stack underneath the checker. The architecture module's rule holds here as everywhere: trust that crosses a boundary needs evidence, and this language is the first to make most of that evidence replayable.</p>",
+    "ready": "You can draw the trust boundary from the bottom up: contract clauses machine-checked, provider conformance in replayed evidence, the image checked by the verifier against pinned inputs, and the host plus lowering trusted under named assumptions. You can say which claims you would still want independently verified before betting a production system on this track, and why the module's totality score is 4 and not 5.",
+    "practice": "Read the native-verification chapter and list every premise the verifier names — mapping, page zero-fill, alignment, the OS's acquire and release visibility, the admitted step counts. For each, classify: proven by replay, checked against the linked image, or trusted. The trusted column is the gap between this language's totality score 4 and Rust's 5 on a different axis — and it is the checklist you would hand whoever audits the toolchain you would build on.",
+    "agentic": "Blast radius for an agent in this language is bounded by its effects clause: an undeclared write is a proof failure, and the effects are in the artifact the reviewer reads. The residual risk is not in the agent's code — it is in the stack underneath the checker. The architecture module's rule holds here as everywhere: trust that crosses a boundary needs evidence, and this language is the first to make most of that evidence replayable.",
+    "startResources": [
+      {
+        "title": "Native verification (compiler design)",
+        "author": "Truss Compiler Design",
+        "url": "https://github.com/finiteloop/truss/blob/main/docs/compiler/native-verification.md",
+        "format": "reference",
+        "time": "40 min",
+        "desc": "The image checker's closed-entry, named-function, host, mutex, heap, and probe modes, and the named kernel premises. The authoritative statement of what the verifier checks and what it assumes."
+      },
+      {
+        "title": "Proof checker (compiler design)",
+        "author": "Truss Compiler Design",
+        "url": "https://github.com/finiteloop/truss/blob/main/docs/compiler/proof-checker.md",
+        "format": "reference",
+        "time": "40 min",
+        "desc": "The scope sentence this capability turns on: the argument starts from the approved typed representation and relies on faithful parsing, typing, and extraction. Where the totality-4 gap is stated in the project's own words."
+      },
+      {
+        "title": "Reusing proofs and checking executables (chapter 13)",
+        "author": "Truss Language Manual",
+        "url": "https://github.com/finiteloop/truss/blob/main/docs/language/13-reusing-proofs.md",
+        "format": "guide",
+        "time": "30 min",
+        "desc": "The compensating mechanism at the language user's level: replay published evidence, and truss verify checks selected linked code and host bindings against the pinned package."
+      }
+    ],
+    "deeperResources": [
+      {
+        "title": "Packages and evidence (compiler design)",
+        "author": "Truss Compiler Design",
+        "url": "https://github.com/finiteloop/truss/blob/main/docs/compiler/packages-and-evidence.md",
+        "format": "reference",
+        "time": "40 min",
+        "desc": "What package.proof contains, how publication locks pin evidence, and what a change to evidence means for dependents. The supply-chain surface of the proof-carrying model."
+      },
+      {
+        "title": "The Scoring Rubric — blast radius",
+        "author": "Safe Agentic Engineering",
+        "url": "https://cristoslc.github.io/safe-agentic-engineering-learning-plan/#module-scoring-rubric",
+        "format": "reference",
+        "time": "10 min",
+        "desc": "The scale this module's blast radius 3 is justified against, and where the trust-in-checker caveat is written as data rather than prose."
+      }
+    ]
+  }
+];
+
+const CHEVRON_SVG = '<svg class="subsection-chevron" viewBox="0 0 20 20" aria-hidden="true"><path fill-rule="evenodd" d="M7.21 14.77a.75.75 0 01.02-1.06L11.168 10 7.23 6.29a.75.75 0 111.04-1.08l4.5 4.25a.75.75 0 010 1.08l-4.5 4.25a.75.75 0 01-1.06-.02z"/></svg>';
+
+let progress = JSON.parse(localStorage.getItem('sae-progress-truss') || '{}');
+let formatFilter = 'all';
+
+function saveProgress() { localStorage.setItem('sae-progress-truss', JSON.stringify(progress)); }
+
+function resetProgress() {
+  if (confirm('Reset all progress?')) {
+    progress = {};
+    saveProgress();
+    render();
+  }
+}
+
+function resourceHTML(r) {
+  const hidden = formatFilter !== 'all' && r.format !== formatFilter;
+  return `<div class="resource${hidden ? ' hidden' : ''}" data-format="${r.format}">
+    <span class="format-badge ${r.format}">${r.format}</span>
+    <div class="resource-info">
+      <div class="resource-title"><a href="${r.url}" target="_blank" rel="noopener">${r.title}</a>${r.summaryUrl ? ` (<a href="${r.summaryUrl}" target="_blank" rel="noopener">summary</a>)` : ''}</div>
+      <div class="resource-author">${r.author}</div>
+      <div class="resource-desc">${r.desc}</div>
+    </div>
+    <span class="resource-time">${r.time}</span>
+  </div>`;
+}
+
+function subsection(id, label, count, content) {
+  return `<div class="subsection" aria-expanded="false" id="${id}">
+    <button class="subsection-toggle" aria-controls="${id}-body" aria-expanded="false" onclick="toggleSub('${id}')">
+      ${CHEVRON_SVG}
+      ${label}
+      <span class="subsection-count">${count}</span>
+    </button>
+    <div class="subsection-body" id="${id}-body" role="region" aria-labelledby="${id}">
+      ${content}
+    </div>
+  </div>`;
+}
+
+function getCapabilityCard(id) {
+  return document.getElementById(`capability-${id}`);
+}
+
+const capabilityGlowTimers = new WeakMap();
+const capabilityJumpOffset = 20;
+
+function highlightCapabilityCard(card) {
+  const priorTimer = capabilityGlowTimers.get(card);
+  if (priorTimer) window.clearTimeout(priorTimer);
+
+  card.classList.remove('is-jump-target');
+  void card.offsetWidth;
+  card.classList.add('is-jump-target');
+
+  const timer = window.setTimeout(function() {
+    card.classList.remove('is-jump-target');
+    capabilityGlowTimers.delete(card);
+  }, 3400);
+
+  capabilityGlowTimers.set(card, timer);
+}
+
+function scrollCapabilityCardIntoView(card) {
+  const container = document.querySelector('.content-pane');
+
+  if (!container || !container.contains(card)) {
+    card.scrollIntoView({ behavior: 'smooth', block: 'start', inline: 'nearest' });
+    return;
+  }
+
+  const containerRect = container.getBoundingClientRect();
+  const cardRect = card.getBoundingClientRect();
+  const targetTop = container.scrollTop + (cardRect.top - containerRect.top) - capabilityJumpOffset;
+
+  container.scrollTo({
+    top: Math.max(targetTop, 0),
+    behavior: 'smooth'
+  });
+}
+
+function jumpToTarget(target) {
+  const el = document.getElementById(target);
+  if (!el) return false;
+
+  scrollCapabilityCardIntoView(el);
+  el.setAttribute('tabindex', '-1');
+  el.focus({ preventScroll: true });
+  if (el.classList.contains('capability')) highlightCapabilityCard(el);
+
+  if (window.history && window.history.replaceState) {
+    window.history.replaceState(null, '', `#${target}`);
+  }
+
+  return true;
+}
+
+function jumpToCapability(id) {
+  return jumpToTarget(`capability-${id}`);
+}
+
+function graphNodeTarget(node) {
+  // Node ids encode their target: C_capability_1 / D_dimension_blast_radius.
+  // Mermaid appends -<index> to the DOM id.
+  const match = node.id.match(/flowchart-[CD]_([A-Za-z0-9_]+)-\d+$/);
+  return match ? match[1].replace(/_/g, '-') : null;
+}
+
+function bindMermaidNodeJumps() {
+  const nodes = document.querySelectorAll('#capability-graph svg g.node[id*="flowchart-"]');
+  if (!nodes.length) return false;
+
+  nodes.forEach(node => {
+    if (node.dataset.jumpBound === 'true') return;
+
+    const target = graphNodeTarget(node);
+    if (!target) return;
+
+    // A node without a destination is never presented as a link.
+    if (!document.getElementById(target)) return;
+
+    node.dataset.jumpBound = 'true';
+    node.classList.add('clickable');
+    node.setAttribute('role', 'link');
+    node.setAttribute('tabindex', '0');
+    node.setAttribute('aria-label', `Jump to ${(node.textContent || target).trim()}`);
+
+    node.addEventListener('click', function() {
+      jumpToTarget(target);
+    });
+
+    node.addEventListener('keydown', function(event) {
+      if (event.key !== 'Enter' && event.key !== ' ') return;
+      event.preventDefault();
+      jumpToTarget(target);
+    });
+  });
+
+  return true;
+}
+
+function watchMermaidNodeJumps() {
+  const graph = document.getElementById('capability-graph');
+  if (!graph) return;
+
+  const tryBind = function() {
+    return bindMermaidNodeJumps();
+  };
+
+  if (tryBind()) return;
+
+  const observer = new MutationObserver(function() {
+    if (!tryBind()) return;
+    observer.disconnect();
+  });
+
+  observer.observe(graph, { childList: true, subtree: true });
+}
+
+function render() {
+  const container = document.getElementById('capabilities');
+  container.innerHTML = DATA.slice().sort((a, b) => a.id - b.id).map(cap => {
+    const isDone = progress[cap.id];
+    const startCount = cap.startResources.filter(r => formatFilter === 'all' || r.format === formatFilter).length;
+    const deeperCount = cap.deeperResources.filter(r => formatFilter === 'all' || r.format === formatFilter).length;
+
+    const startHTML = `<div class="resources">${cap.startResources.map(resourceHTML).join('')}</div>`;
+    const deeperHTML = `<div class="resources">${cap.deeperResources.map(resourceHTML).join('')}</div>`;
+    const practiceHTML = `<div class="practice-box">${cap.practice}</div>`;
+
+    const capLabel = `Capability ${cap.id}`;
+    const capNum = cap.id;
+
+    return `<article id="capability-${cap.id}" class="capability${isDone ? ' completed' : ''}" role="listitem" aria-label="${capLabel}: ${cap.title}" data-capability-id="${cap.id}">
+      <div class="cap-header">
+        <div class="cap-number ${cap.cls}" aria-hidden="true">${capNum}</div>
+        <div class="cap-header-content">
+          <div class="cap-title-row">
+            <h3 class="cap-title">${cap.title}</h3>
+            <input type="checkbox" class="cap-check" aria-label="Mark ${capLabel} as complete" ${isDone ? 'checked' : ''} onchange="toggleCheck(${cap.id}, this.checked)">
+          </div>
+        </div>
+      </div>
+      <div class="cap-body">
+        <div class="section-label">The situation</div>
+        <p class="prose">${cap.situation}</p>
+        <div class="section-label">What changes</div>
+        <p class="prose">${cap.changes}</p>
+        <div class="section-label">You're ready when</div>
+        <div class="ready-box">${cap.ready}</div>
+      </div>
+      ${subsection(`cap${cap.id}-start`, 'Start here', startCount + ' resource' + (startCount !== 1 ? 's' : ''), startHTML)}
+      ${subsection(`cap${cap.id}-deeper`, 'Go deeper', deeperCount + ' resource' + (deeperCount !== 1 ? 's' : ''), deeperHTML)}
+      ${subsection(`cap${cap.id}-practice`, 'Practice This', '', practiceHTML)}
+    </article>`;
+  }).join('');
+}
+
+function toggleSub(id) {
+  const el = document.getElementById(id);
+  const expanded = el.getAttribute('aria-expanded') === 'true';
+  el.setAttribute('aria-expanded', !expanded);
+  el.querySelector('.subsection-toggle').setAttribute('aria-expanded', !expanded);
+}
+
+function toggleCheck(id, checked) {
+  progress[id] = checked;
+  saveProgress();
+  // Update border without full re-render
+  const capLabel = `Capability ${id}`;
+  const card = document.querySelector(`[aria-label="${capLabel}: ${DATA.find(c=>c.id===id).title}"]`);
+  if (card) card.classList.toggle('completed', checked);
+}
+
+// --- Filters ---
+// Scoped to the format nav: other pressed controls (the rubric's compare
+// toggle) share .filter-btn for styling but must not drive formatFilter.
+document.querySelectorAll('.filters .filter-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    formatFilter = btn.dataset.filter;
+    document.querySelectorAll('.filters .filter-btn').forEach(b => b.setAttribute('aria-pressed', 'false'));
+    btn.setAttribute('aria-pressed', 'true');
+    render();
+  });
+});
+
+render();
+
+// --- Theme toggle ---
+(function() {
+  var pref = localStorage.getItem('theme-preference') || 'auto';
+  var mq = window.matchMedia('(prefers-color-scheme: dark)');
+
+  function applyTheme(p) {
+    pref = p;
+    var theme = p === 'night' ? 'dark' : p === 'day' ? 'light' : mq.matches ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', theme);
+    document.documentElement.setAttribute('data-theme-preference', p);
+    localStorage.setItem('theme-preference', p);
+    document.querySelectorAll('[data-theme-btn]').forEach(function(b) {
+      var val = b.getAttribute('data-theme-btn');
+      b.setAttribute('aria-pressed', val === (p === 'day' ? 'day' : p === 'night' ? 'night' : 'auto') ? 'true' : 'false');
+    });
+  }
+
+  applyTheme(pref);
+
+  document.querySelectorAll('[data-theme-btn]').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      applyTheme(btn.getAttribute('data-theme-btn'));
+    });
+  });
+
+  mq.addEventListener('change', function() {
+    if (pref === 'auto') applyTheme('auto');
+  });
+
+  requestAnimationFrame(function() {
+    requestAnimationFrame(function() {
+      document.documentElement.classList.add('transitions-enabled');
+    });
+  });
+})();
+</script>
+<script type="module">
+import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11.17.2/dist/mermaid.esm.min.mjs';
+mermaid.initialize({
+  startOnLoad: false,
+  securityLevel: 'loose',
+  flowchart: {
+    curve: 'basis',
+    padding: 18,
+    htmlLabels: false,
+    nodeSpacing: 24,
+    rankSpacing: 36,
+    useMaxWidth: true
+  }
+});
+
+await mermaid.run({
+  querySelector: '#capability-graph .mermaid'
+});
+
+watchMermaidNodeJumps();
+</script>
+</body>
+</html>
