@@ -1006,10 +1006,12 @@ function toggleCheck(id, checked) {
 }
 
 // --- Filters ---
-document.querySelectorAll('.filter-btn').forEach(btn => {
+// Scoped to the format nav: other pressed controls (the rubric's compare
+// toggle) share .filter-btn for styling but must not drive formatFilter.
+document.querySelectorAll('.filters .filter-btn').forEach(btn => {
   btn.addEventListener('click', () => {
     formatFilter = btn.dataset.filter;
-    document.querySelectorAll('.filter-btn').forEach(b => b.setAttribute('aria-pressed', 'false'));
+    document.querySelectorAll('.filters .filter-btn').forEach(b => b.setAttribute('aria-pressed', 'false'));
     btn.setAttribute('aria-pressed', 'true');
     render();
   });

@@ -31,6 +31,17 @@ MODULES_DIR = ROOT / "modules"
 DOCS = ROOT / "docs"
 SHELL = ROOT / "shell" / "course-overview.html"
 PROGRESS_KEY = "sae-progress"
+RUBRIC_KEY = "scoring-rubric-v1"
+# The rubric's comparison columns are claims from course.json, in the same order
+# as dimension_table's per-language columns. The middle value is the key the
+# dimension data uses (filemaker-adk's manifest id vs the `filemaker` column).
+TRACKS = [
+    ("rust", "rust", "Rust"),
+    ("csharp", "csharp", "Csharp"),
+    ("typescript", "typescript", "Typescript"),
+    ("filemaker-adk", "filemaker", "FileMaker"),
+    ("truss", "truss", "Truss"),
+]
 SELF_SITE = "https://cristoslc.github.io/safe-agentic-engineering-learning-plan/"
 RETIRED_SITE = "https://cristoslc.github.io/safe-agentic-engineering/"
 
@@ -284,6 +295,11 @@ def dimension_table(dims):
     if not dims:
         return ""
     langs = ["rust", "csharp", "typescript", "filemaker", "truss"]
+    # An all-dash table is not a table: it shipped once on the rubric page and
+    # read as "every language scores nothing here". Refuse to render it.
+    if all(d.get(l) in (None, "", "—") for d in dims for l in langs):
+        sys.exit("FAIL: per-language dimension table is entirely empty (every cell '—'). "
+                 "Either the data carries per-language notes or the table must not render.")
     rows = []
     for d in dims:
         cells = "".join(f"<td>{esc(d.get(l, '—'))}</td>" for l in langs)
@@ -292,6 +308,96 @@ def dimension_table(dims):
     return (f'<div style="overflow-x:auto;margin:0.6rem 0;"><table class="dim-table">'
             f"<thead><tr><th>Dimension</th><th>Question</th>{head}</tr></thead>"
             f"<tbody>{''.join(rows)}</tbody></table></div>")
+
+
+def score_key(dim_id):
+    """Dimension ids are slugs (blast-radius); course.json score keys are
+    snake_case (blast_radius). One convention, one place."""
+    return dim_id.replace("-", "_")
+
+
+def track_scores(course, dims):
+    """The comparison column values, read from each language track's `scores`
+    claim in course.json. A missing claim is a build failure: a silently empty
+    column would read as "that language scores nothing"."""
+    manifest = {m["id"]: m for m in course["modules"]}
+    keys = {d["id"]: score_key(d["id"]) for d in dims}
+    scores, problems = {}, []
+    for module_id, lang, _label in TRACKS:
+        module = manifest.get(module_id)
+        if module is None:
+            problems.append(f"{module_id} is not a module in course.json")
+            continue
+        claimed = module.get("scores") or {}
+        missing = [d for d, key in keys.items() if key not in claimed]
+        if missing:
+            problems.append(f"{module_id} claims no score for {missing} "
+                            f"(looked for {[keys[d] for d in missing]})")
+            continue
+        scores[lang] = {d: claimed[key] for d, key in keys.items()}
+    if problems:
+        sys.exit("FAIL: rubric comparison cannot be built:\n  " + "\n  ".join(problems))
+    return scores
+
+
+def rubric_html(course, dims):
+    """The interactive self-assessment: one radio group per scale-bearing
+    dimension, a live summary table, and the language comparison on demand.
+    Everything here is derived from the module data and course.json claims."""
+    scores = track_scores(course, dims)
+    top_rung = sum(max(s["score"] for s in d["scale"]) for d in dims)
+
+    blocks = []
+    for d in dims:
+        dim_id = esc(d["id"])
+        rungs = []
+        for s in d["scale"]:
+            rungs.append(
+                '<label class="rubric-option">'
+                f'<input type="radio" name="rubric-{dim_id}" value="{s["score"]}" '
+                'class="rubric-option-input">'
+                f'<span class="rubric-option-text">{s["score"]} &mdash; {esc(s["label"])}</span>'
+                f'<span class="rubric-option-example">{esc(s["example"])}</span>'
+                "</label>")
+        blocks.append(
+            f'<section class="rubric-dimension" data-dimension="{dim_id}" id="dimension-{dim_id}">'
+            f'<h3 class="rubric-question">{esc(d["question"])}</h3>'
+            f'<p class="rubric-responds">{esc(d.get("responds_to", ""))}</p>'
+            f'<div class="rubric-options" role="radiogroup" aria-label="{esc(d["name"])}">'
+            + "".join(rungs) + "</div></section>")
+
+    rows = "".join(
+        f'<tr data-dimension="{esc(d["id"])}"><th scope="row">{esc(d["name"])}</th>'
+        '<td class="rubric-yours-cell" data-state="unanswered">Not scored</td></tr>'
+        for d in dims)
+
+    head = "".join(f"<th>{esc(label)}</th>" for _mid, _lang, label in TRACKS)
+    compare_rows = []
+    for d in dims:
+        cells = "".join(f"<td>{scores[lang][d['id']]}</td>" for _mid, lang, _l in TRACKS)
+        compare_rows.append(
+            f'<tr data-dimension="{esc(d["id"])}"><th scope="row">{esc(d["name"])}</th>'
+            '<td class="rubric-compare-yours" data-state="unanswered">Not scored</td>'
+            + cells + "</tr>")
+
+    return (
+        '<div class="rubric" id="rubric">'
+        '<div class="section-label">Score your system</div>'
+        '<p class="rubric-hint">Pick the rung that matches your stack for each dimension. '
+        'Nothing leaves this browser; answers are stored locally.</p>'
+        + "".join(blocks)
+        + '<div class="section-label">Your system</div>'
+        '<table class="dim-table rubric-yours-table" id="rubric-yours-table"><tbody>'
+        + rows + "</tbody></table>"
+        f'<p class="rubric-total" id="rubric-total" aria-live="polite">Your system: 0 of {top_rung}</p>'
+        '<button class="filter-btn" id="rubric-compare" aria-pressed="false" '
+        'aria-controls="rubric-compare-table">Compare with target languages</button>'
+        '<div style="overflow-x:auto;margin:0.6rem 0;">'
+        '<table class="dim-table" id="rubric-compare-table" hidden>'
+        f"<thead><tr><th>Dimension</th><th>Your system</th>{head}</tr></thead>"
+        f"<tbody>{''.join(compare_rows)}</tbody></table></div>"
+        "</div>")
+
 
 
 def score_pills(scores):
@@ -326,6 +432,149 @@ DIM_TABLE_CSS = """
   .bridge-box strong { font-weight: 700; }
 """
 
+
+RUBRIC_CSS = """
+  /* Interactive rubric (rubric page only) */
+  .rubric { margin: 0.2rem 0 0.6rem; }
+  .rubric-hint { font-size: 0.82rem; color: var(--text-secondary); margin: 0.1rem 0 0.6rem; }
+  .rubric-dimension { border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); padding: 0.7rem 0.85rem; margin: 0.55rem 0; }
+  .rubric-question { font-size: 0.9rem; font-weight: 700; margin: 0 0 0.15rem; }
+  .rubric-responds { font-size: 0.76rem; color: var(--text-secondary); font-style: italic; margin: 0 0 0.45rem; }
+  .rubric-options { display: flex; flex-direction: column; gap: 0.2rem; }
+  .rubric-option { display: grid; grid-template-columns: auto 1fr; column-gap: 0.55rem; row-gap: 0.1rem; align-items: start; padding: 0.35rem 0.45rem; border: 1px solid transparent; border-radius: var(--radius); cursor: pointer; }
+  .rubric-option:hover { background: var(--accent-light); }
+  .rubric-option:has(.rubric-option-input:checked) { background: var(--accent-light); border-color: var(--accent); }
+  .rubric-option-input { grid-row: 1 / span 2; margin: 0.2rem 0 0; accent-color: var(--accent); }
+  .rubric-option-text { font-size: 0.84rem; font-weight: 600; color: var(--text); }
+  .rubric-option-example { font-size: 0.76rem; color: var(--text-secondary); }
+  .rubric-yours-table { margin-top: 0.3rem; }
+  .rubric-yours-table th { text-align: left; font-weight: 600; white-space: nowrap; }
+  .rubric-yours-cell[data-state="unanswered"], .rubric-compare-yours[data-state="unanswered"] { color: var(--text-secondary); font-style: italic; }
+  .rubric-total { font-size: 0.9rem; font-weight: 700; margin: 0.5rem 0 0.6rem; }
+  #rubric-compare { margin: 0.1rem 0 0.55rem; }
+  table[hidden] { display: none; }
+"""
+
+# Rubric answers persist under RUBRIC_KEY. The key must appear exactly twice,
+# for the same reason the shell's progress key must: a one-hit substitution
+# leaves one site writing where the other reads.
+RUBRIC_JS = """
+(function () {
+  var root = document.getElementById('rubric');
+  if (!root) return;
+
+  var answers = {};
+  try {
+    answers = JSON.parse(localStorage.getItem('__RUBRIC_KEY__') || '{}') || {};
+  } catch (err) {
+    answers = {};
+  }
+
+  function saveRubric() {
+    var key = '__RUBRIC_KEY__';
+    if (Object.keys(answers).length) {
+      localStorage.setItem(key, JSON.stringify(answers));
+    } else {
+      localStorage.removeItem(key);
+    }
+  }
+
+  var totalEl = document.getElementById('rubric-total');
+  var compareBtn = document.getElementById('rubric-compare');
+  var compareTable = document.getElementById('rubric-compare-table');
+  var totalMax = 0;
+
+  function sections() {
+    return Array.prototype.slice.call(root.querySelectorAll('.rubric-dimension'));
+  }
+
+  function optionText(dim, score) {
+    var input = root.querySelector('.rubric-dimension[data-dimension="' + dim + '"] .rubric-option-input[value="' + score + '"]');
+    var text = input && input.parentElement.querySelector('.rubric-option-text');
+    return text ? text.textContent.replace(/\\s+/g, ' ').trim() : String(score);
+  }
+
+  function cellsFor(dim) {
+    var out = [];
+    var own = root.querySelector('#rubric-yours-table tr[data-dimension="' + dim + '"] .rubric-yours-cell');
+    if (own) out.push(own);
+    var compare = root.querySelector('#rubric-compare-table tr[data-dimension="' + dim + '"] .rubric-compare-yours');
+    if (compare) out.push(compare);
+    return out;
+  }
+
+  function paint(dim) {
+    var score = answers[dim];
+    var answered = score !== undefined && score !== null && score !== '';
+    var text = answered ? optionText(dim, score) : 'Not scored';
+    cellsFor(dim).forEach(function (cell) {
+      cell.dataset.state = answered ? 'answered' : 'unanswered';
+      cell.textContent = text;
+    });
+  }
+
+  function paintTotal() {
+    var sum = 0;
+    Object.keys(answers).forEach(function (dim) { sum += Number(answers[dim]) || 0; });
+    if (totalEl) totalEl.textContent = 'Your system: ' + sum + ' of ' + totalMax;
+  }
+
+  // The max is each dimension's top rung, summed — not a hard-coded 25.
+  sections().forEach(function (section) {
+    var values = Array.prototype.map.call(
+      section.querySelectorAll('.rubric-option-input'),
+      function (input) { return Number(input.value); }
+    );
+    totalMax += values.length ? Math.max.apply(null, values) : 0;
+  });
+
+  sections().forEach(function (section) { paint(section.dataset.dimension); });
+  root.querySelectorAll('.rubric-option-input').forEach(function (input) {
+    var dim = input.closest('.rubric-dimension').dataset.dimension;
+    if (String(answers[dim]) === input.value) input.checked = true;
+  });
+  paintTotal();
+
+  root.addEventListener('change', function (event) {
+    var target = event.target;
+    if (!target.classList || !target.classList.contains('rubric-option-input')) return;
+    var dim = target.closest('.rubric-dimension').dataset.dimension;
+    answers[dim] = Number(target.value);
+    saveRubric();
+    paint(dim);
+    paintTotal();
+  });
+
+  if (compareBtn && compareTable) {
+    compareBtn.addEventListener('click', function () {
+      var open = compareBtn.getAttribute('aria-pressed') !== 'true';
+      compareBtn.setAttribute('aria-pressed', open ? 'true' : 'false');
+      compareTable.hidden = !open;
+    });
+  }
+
+  // Reset progress clears rubric answers too. The original confirms before it
+  // resets, so ask once here and let the original proceed silently.
+  if (typeof window.resetProgress === 'function') {
+    var baseReset = window.resetProgress;
+    window.resetProgress = function () {
+      if (!window.confirm('Reset all progress?')) return;
+      var realConfirm = window.confirm;
+      window.confirm = function () { return true; };
+      try {
+        baseReset();
+      } finally {
+        window.confirm = realConfirm;
+      }
+      answers = {};
+      saveRubric();
+      root.querySelectorAll('.rubric-option-input').forEach(function (input) { input.checked = false; });
+      sections().forEach(function (section) { paint(section.dataset.dimension); });
+      paintTotal();
+    };
+  }
+})();
+"""
 
 GRAPH_INIT = """%%{init: {
   'theme': 'base',
@@ -598,21 +847,13 @@ def render_module_page(course, mod):
         bridge_html = (f'<div class="section-label">{esc(mod["bridge"]["label"])}</div>'
                        f'<div class="bridge-box">{lead_html}{esc(mod["bridge"]["text"])}</div>')
 
-    # Dimensions (rubric scales or per-language table)
-    dims_html = dimension_table(mod.get("dimensions", []))
-    # Rubric scale tables: render each dimension with its scale
-    for d in mod.get("dimensions", []):
-        if d.get("scale"):
-            anchor = f' id="dimension-{esc(d["id"])}"' if d.get("id") else ""
-            dims_html += f'<div{anchor} style="margin-top:0.9rem"><div class="section-label">{esc(d["name"])} — {esc(d["question"])}</div>'
-            dims_html += f'<p class="prose" style="margin:0.2rem 0 0.3rem"><em>{esc(d.get("responds_to",""))}</em></p>'
-            dims_html += '<div class="resources">'
-            for s in d["scale"]:
-                dims_html += (f'<div class="resource"><span class="format-badge reference">'
-                              f'{s["score"]}</span><div class="resource-info">'
-                              f'<div class="resource-title">{esc(s["label"])}</div>'
-                              f'<div class="resource-desc">{esc(s["example"])}</div></div></div>')
-            dims_html += "</div></div>"
+    # Dimensions: scale-bearing dims become the interactive self-assessment;
+    # the rest keep the per-language comparison table.
+    all_dims = mod.get("dimensions", [])
+    scaled_dims = [d for d in all_dims if d.get("scale")]
+    dims_html = dimension_table([d for d in all_dims if not d.get("scale")])
+    if scaled_dims:
+        dims_html += rubric_html(course, scaled_dims)
 
     # Capabilities as DATA (the shell's own card renderer handles them)
     caps = []
@@ -660,6 +901,16 @@ def render_module_page(course, mod):
         sys.exit(f"FAIL: {mod['id']} graph nodes have no target: {problems}")
 
     shell = shell.replace("</style>", DIM_TABLE_CSS + "\n</style>", 1)
+    if scaled_dims:
+        shell = shell.replace("</style>", RUBRIC_CSS + "\n</style>", 1)
+        rubric_js = RUBRIC_JS.replace("__RUBRIC_KEY__", RUBRIC_KEY)
+        module_marker = '<script type="module">'
+        if module_marker not in shell:
+            sys.exit(f"FAIL: {mod['id']}: no module script marker for the rubric script")
+        shell = shell.replace(module_marker, f"<script>{rubric_js}</script>\n{module_marker}", 1)
+        key_hits = shell.count(RUBRIC_KEY)
+        if key_hits != 2:
+            sys.exit(f"FAIL: {mod['id']}: expected 2 rubric-key refs, found {key_hits}")
     validate_css(shell)
 
     out_dir = DOCS / mod["id"]
