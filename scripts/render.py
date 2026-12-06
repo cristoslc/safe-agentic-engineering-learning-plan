@@ -43,6 +43,15 @@ TRACKS = [
     ("truss", "truss", "Truss"),
     ("python", "python", "Python"),
 ]
+# Language display names for the per-language note tables (foundations).
+NOTES_LANGS = [
+    ("rust", "Rust"),
+    ("csharp", "Csharp"),
+    ("typescript", "Typescript"),
+    ("filemaker", "Filemaker"),
+    ("truss", "Truss"),
+    ("python", "Python"),
+]
 SELF_SITE = "https://cristoslc.github.io/safe-agentic-engineering-learning-plan/"
 RETIRED_SITE = "https://cristoslc.github.io/safe-agentic-engineering/"
 
@@ -372,24 +381,29 @@ TRACK_CLAIM_CSS = """
 
 
 def dimension_table(dims):
+    """Per-language notes with dimensions as columns, the rubric grid's
+    orientation. A language with no notes renders no row; an entirely empty
+    table still fails the build."""
     if not dims:
         return ""
-    langs = ["rust", "csharp", "typescript", "filemaker", "truss", "python"]
-    # A column no dimension fills would read as "that language scores nothing
-    # here", the all-dash table one level down. Keep only filled columns; an
-    # entirely unfilled table still fails.
-    langs = [l for l in langs if any(d.get(l) not in (None, "", "—") for d in dims)]
+    langs = [(key, label) for key, label in NOTES_LANGS
+             if any(d.get(key) not in (None, "", "—") for d in dims)]
     if not langs:
         sys.exit("FAIL: per-language dimension table is entirely empty (every cell '—'). "
                  "Either the data carries per-language notes or the table must not render.")
-    rows = []
-    for d in dims:
-        cells = "".join(f"<td>{esc(d.get(l, '—'))}</td>" for l in langs)
-        rows.append(f"<tr><th>{esc(d['name'])}</th><td class='dim-q'>{esc(d['question'])}</td>{cells}</tr>")
-    head = "".join(f"<th>{l.title()}</th>" for l in langs)
-    return (f'<div style="overflow-x:auto;margin:0.6rem 0;"><table class="dim-table">'
-            f"<thead><tr><th>Dimension</th><th>Question</th>{head}</tr></thead>"
-            f"<tbody>{''.join(rows)}</tbody></table></div>")
+    head = "".join(
+        f'<th scope="col">{esc(d["name"])}'
+        f'<span class="dim-q">{esc(d["question"])}</span></th>'
+        for d in dims)
+    rows = "".join(
+        f'<tr><th scope="row">{esc(label)}</th>'
+        + "".join(f'<td>{esc(d.get(key, "—"))}</td>' for d in dims)
+        + "</tr>"
+        for key, label in langs)
+    return ('<div style="overflow-x:auto;margin:0.6rem 0;">'
+            '<table class="dim-table dim-transposed">'
+            f'<thead><tr><th scope="col">Language</th>{head}</tr></thead>'
+            f"<tbody>{rows}</tbody></table></div>")
 
 
 def score_key(dim_id):
@@ -509,6 +523,9 @@ DIM_TABLE_CSS = """
   .dim-table th, .dim-table td { border: 1px solid var(--border); padding: 0.35rem 0.5rem; text-align: left; vertical-align: top; }
   .dim-table thead th { background: var(--accent-light); color: var(--accent-on-light); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; }
   .dim-table .dim-q { font-style: italic; color: var(--text-secondary); min-width: 14rem; }
+  .dim-table.dim-transposed { table-layout: fixed; min-width: 880px; }
+  .dim-table.dim-transposed th:first-child { width: 6.5rem; }
+  .dim-table.dim-transposed th .dim-q { display: block; min-width: 0; margin-top: 0.25rem; font-size: 0.7rem; font-weight: 400; font-style: italic; text-transform: none; letter-spacing: 0; }
   .score-pills { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.4rem 0 0.2rem; }
   .score-chip { background: var(--accent-light); color: var(--accent-on-light); border-radius: 999px; padding: 0.12rem 0.55rem; font-size: 0.72rem; font-weight: 600; white-space: nowrap; }
   .score-chip b { font-weight: 800; }
