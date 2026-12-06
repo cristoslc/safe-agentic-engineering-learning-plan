@@ -275,7 +275,7 @@ const anchorFixture = (overrides) => ({
 
 const buttonFixture = (overrides) => ({
   tag: "button",
-  kind: "pressed-button",
+  kind: "pressed-control",
   section: "other",
   control: "theme-toggle",
   href: "",
@@ -387,7 +387,7 @@ test("link-color passes anchors, pressed buttons, and the skip link in both them
   assert.equal(ratio("light", (entry) => entry.section === "book-list"), 13.9);
   assert.equal(ratio("dark", (entry) => entry.section === "book-list"), 6.37);
   assert.equal(ratio("dark", (entry) => entry.kind === "skip-link"), 6.92);
-  assert.equal(ratio("dark", (entry) => entry.kind === "pressed-button"), 6.92);
+  assert.equal(ratio("dark", (entry) => entry.kind === "pressed-control"), 6.92);
 });
 
 test("link-color fails UA blue and counts it as not accent and not token", () => {
@@ -476,7 +476,7 @@ test("link-color fails a content anchor using --text instead of --accent", () =>
   assert.doesNotMatch(result.actual, /contrast-[\d.]+-below/);
 });
 
-test("link-color fails a pressed button below the 4.5:1 floor", () => {
+test("link-color fails a pressed control below the 4.5:1 floor", () => {
   const result = checkLinkColor({
     themeTokens: [LIGHT_TOKENS, DARK_TOKENS],
     anchorColors: [],
@@ -497,6 +497,25 @@ test("link-color fails a pressed button below the 4.5:1 floor", () => {
   assert.equal(result.details.counts.notToken, 0);
   assert.equal(result.details.counts.contrastOnly, 1);
   assert.match(result.actual, /contrast-2\.62-below-4\.5/);
+});
+
+test("link-color passes a pressed control on the --on-accent palette", () => {
+  const result = checkLinkColor({
+    themeTokens: [LIGHT_TOKENS, DARK_TOKENS],
+    anchorColors: [],
+    pressedControls: [
+      buttonFixture({
+        theme: "dark",
+        control: "theme-toggle",
+        color: DARK_TOKENS.onAccent,
+        background: DARK_TOKENS.accent,
+      }),
+    ],
+  });
+  assert.equal(result.ok, true);
+  assert.match(result.actual, /none in 1 measurements/);
+  assert.equal(result.details.measurements[0].ratio, 6.92);
+  assert.equal(result.details.measurements[0].kind, "pressed-control");
 });
 
 test("link-color passes the skip link at 6.92:1 without a link token", () => {
@@ -547,6 +566,9 @@ test("link-color excludes g.node .nodeLabel from the floor", () => {
   assert.equal(result.details.excludedSelector, "g.node .nodeLabel");
   assert.equal(result.details.excludedCount, 1);
   assert.equal(result.details.excludedMeasurements.length, 1);
+  assert.match(result.selector, /g\.node \.nodeLabel/);
+  assert.match(result.details.excludedReason, /foreignObject/);
+  assert.match(result.details.excludedReason, /pastel SVG rect/);
   assert.match(result.actual, /1 excluded by g\.node \.nodeLabel/);
 });
 

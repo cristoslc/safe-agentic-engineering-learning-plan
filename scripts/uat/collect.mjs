@@ -280,7 +280,7 @@ export async function collectFacts({ moduleIds = [], sitePrefix = "" } = {}) {
     [...document.querySelectorAll('button[aria-pressed="true"]')].map((el) =>
       measureElement(
         el,
-        { kind: "pressed-button", section: "other", control: controlKind(el) },
+        { kind: "pressed-control", section: "other", control: controlKind(el) },
         theme,
       ),
     );

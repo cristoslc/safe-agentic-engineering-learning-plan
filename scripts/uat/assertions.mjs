@@ -25,6 +25,10 @@ export const CONTENT_LINK_SECTIONS = new Set(["book-list", "related-modules"]);
 /** Mermaid node labels are excluded from the floor; see collect.mjs. */
 export const FLOOR_EXCLUDED_SELECTOR = "g.node .nodeLabel";
 
+/** Why the Mermaid labels are out of scope for the contrast floor. */
+export const FLOOR_EXCLUDED_REASON =
+  "HTML text inside foreignObject over a pastel SVG rect; a nearest-CSS-background walk sees the page surface (#1e1e1e) and reports a false 1.2-2.3:1, while the real label-on-fill contrast is about 12:1";
+
 /** WCAG AA floor for normal text (13px, weight 400). */
 export const MIN_LINK_CONTRAST = 4.5;
 
@@ -405,8 +409,8 @@ export function checkLinkColor(facts) {
   const describe = (offender) => {
     const label = offender.text ? `"${offender.text}"` : offender.href;
     const role =
-      offender.kind === "pressed-button"
-        ? `pressed-button:${offender.control}`
+      offender.kind === "pressed-control"
+        ? `pressed-control:${offender.control}`
         : offender.kind === "anchor"
           ? `anchor:${offender.section}`
           : offender.kind;
@@ -441,6 +445,7 @@ export function checkLinkColor(facts) {
       themeTokens: [...themeTokens.values()],
       excludedSelector:
         facts.floorExcluded?.selector ?? FLOOR_EXCLUDED_SELECTOR,
+      excludedReason: FLOOR_EXCLUDED_REASON,
       excludedCount: facts.floorExcluded?.count ?? excluded.length,
       excludedMeasurements: excluded,
       counts: {
