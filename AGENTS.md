@@ -91,6 +91,11 @@ rewrite it.
     The format-filter listener is scoped to
     `.filters` so the compare toggle shares `.filter-btn` styling without
     driving `formatFilter`.
+12. Mermaid is vendored, never fetched. `vendor/mermaid-11.17.2.min.js` is the
+    only copy, the renderer copies it to `docs/assets/mermaid.min.js` on every
+    build, and the shell's marked block (`<!-- mermaid -->`) loads that local
+    path via `__MERMAID_SRC__` (per-page relative). No page may reference a
+    CDN; uat captures must render with the network blocked.
 
 ## Module conventions
 
