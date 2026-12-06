@@ -27,6 +27,7 @@
     --text: #000000;           /* 21:1 on --surface */
     --text-secondary: #4a4a49; /* 7.7:1 on --surface */
     --accent: #00049E;         /* 14.5:1 on --surface */
+    --on-accent: #fff;         /* 13.9:1 on --accent */
     --accent-light: #eef0fa;
     --accent-on-light: #00049E;/* 13.2:1 on --accent-light */
     --c1: #00049E;
@@ -75,6 +76,7 @@
     --text: #e0e0e0;
     --text-secondary: #a0a0a0;
     --accent: #6b9fff;
+    --on-accent: #161616;      /* 6.92:1 on --accent */
     --accent-light: #1a2433;
     --accent-on-light: #8bb5ff;
     --c1: #6b9fff; --c1-light: #1a2433; --c1-on-light: #8bb5ff;
@@ -119,7 +121,7 @@
   .theme-toggle button:last-child { border-right: none; }
   .theme-toggle button[aria-pressed="true"] {
     background: var(--accent);
-    color: #fff;
+    color: var(--on-accent);
   }
   .theme-toggle button:focus-visible {
     outline: 2px solid var(--focus);
@@ -134,7 +136,7 @@
     top: -100%;
     left: 1rem;
     background: var(--accent);
-    color: #fff;
+    color: var(--on-accent);
     padding: 0.5rem 1rem;
     border-radius: var(--radius);
     z-index: 1000;
@@ -142,7 +144,6 @@
     text-decoration: none;
   }
   .skip-link:focus { top: 1rem; }
-  [data-theme="dark"] .skip-link { color: var(--bg); }
 
   body {
     font-family: Arial, Helvetica, sans-serif;
@@ -287,7 +288,7 @@
   }
 
   .filter-btn:hover { border-color: var(--accent); color: var(--accent); }
-  .filter-btn[aria-pressed="true"] { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .filter-btn[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
 
   /* --- GitHub link --- */
   .github-link {
