@@ -1182,8 +1182,7 @@ export function checkRailScoreboard(facts, expected = {}) {
   };
 }
 
-function resolveHref(href, pagePath) {
-  if (!href) return null;
+function resolveHref(href, pagePath) {  if (!href) return null;
   try {
     const url = new URL(href, `https://uat.invalid${pagePath}`);
     return { pathname: url.pathname, hash: url.hash };
@@ -1336,5 +1335,189 @@ export function checkCourseStrip(facts, expected = null) {
       ? `prev=${describe(expected.prev)}; next=${describe(expected.next)}`
       : problems.join("; "),
     details: { strip, expected, problems },
+  };
+}
+
+// --- Glossary tooltips -------------------------------------------------------
+// A module page defines a few terms on the spot: the first occurrence of each
+// term is wrapped once, styled as a link with a dotted underline, and carries a
+// rich tooltip whose id its aria-describedby names. The two checks split the
+// static contract (checkGlossary) from the interaction (checkGlossaryTooltip,
+// which reads snapshots taken before, during, and after real hover and focus).
+
+/**
+ * Every declared term is wrapped exactly once, as the page's link color with a
+ * dotted underline, outside code and navigation, and its tooltip carries the
+ * declared definition. Wrapping a term twice breaks the "first occurrence only"
+ * contract just as badly as wrapping none.
+ */
+export function checkGlossary(facts, expected = []) {
+  const glossary = facts.glossary ?? { found: false, accent: null, terms: [] };
+  const terms = glossary.terms ?? [];
+  const declared = new Map(
+    (expected ?? []).map((entry) => [normalize(entry.term), entry]),
+  );
+  const problems = [];
+
+  const counts = new Map();
+  for (const term of terms) counts.set(term.text, (counts.get(term.text) ?? 0) + 1);
+
+  if (declared.size === 0) {
+    problems.push(
+      "the module declares no glossary; every live module page defines at least one term",
+    );
+  }
+  if (!glossary.found) problems.push("no .gl-term element on the page");
+  if (terms.length !== declared.size) {
+    problems.push(
+      `${terms.length} .gl-term element(s) for ${declared.size} declared term(s); only the first occurrence of each term is wrapped`,
+    );
+  }
+
+  for (const [term, entry] of declared) {
+    const count = counts.get(term) ?? 0;
+    if (count === 0) {
+      problems.push(
+        `"${term}" is declared but never wrapped (its first occurrence is not in the rendered prose)`,
+      );
+    } else if (count > 1) {
+      problems.push(`"${term}" is wrapped ${count} times, expected exactly once`);
+    }
+    if (!normalize(entry.definition)) {
+      problems.push(`"${term}" declares an empty definition`);
+    }
+  }
+  for (const [term, count] of counts) {
+    if (!declared.has(term)) {
+      problems.push(
+        `"${term}" is wrapped ${count} time(s) but not declared in the module glossary`,
+      );
+    }
+  }
+
+  for (const term of terms) {
+    const entry = declared.get(term.text) ?? null;
+    if (term.inCode) problems.push(`"${term.text}" is wrapped inside a code span`);
+    if (term.inNavigation) {
+      problems.push(`"${term.text}" is wrapped inside generated navigation`);
+    }
+    if (term.tabindex !== "0") {
+      problems.push(
+        `"${term.text}" has tabindex=${JSON.stringify(term.tabindex)}, expected "0" so it can be focused`,
+      );
+    }
+    if (!term.dotted) {
+      const { borderStyle, borderWidth, decorationLine, decorationStyle } =
+        term.underline ?? {};
+      problems.push(
+        `"${term.text}" has no dotted underline (border-bottom ${borderStyle} ${borderWidth}px, text-decoration ${decorationLine || "none"} ${decorationStyle || ""})`,
+      );
+    }
+    if (term.color !== glossary.accent) {
+      problems.push(
+        `"${term.text}" color ${term.color} is not the page's link color ${glossary.accent}`,
+      );
+    }
+    if (!term.describedBy) {
+      problems.push(`"${term.text}" has no aria-describedby naming its tooltip`);
+    } else if (!term.tipFound) {
+      problems.push(`"${term.text}" has no .gl-tip tooltip card`);
+    } else {
+      if (term.describedBy !== term.tipId) {
+        problems.push(
+          `"${term.text}" aria-describedby=${JSON.stringify(term.describedBy)} but its tooltip id is ${JSON.stringify(term.tipId)}`,
+        );
+      }
+      if (term.tipRole !== "tooltip") {
+        problems.push(
+          `"${term.text}" tooltip role is ${JSON.stringify(term.tipRole)}, expected "tooltip"`,
+        );
+      }
+      const definition = normalize(entry?.definition);
+      if (definition && !term.tipText.includes(definition)) {
+        problems.push(
+          `"${term.text}" tooltip text does not carry the declared definition ${JSON.stringify(definition)}`,
+        );
+      }
+    }
+  }
+
+  const ok = problems.length === 0;
+  return {
+    ok,
+    selector: "main.content-pane .gl-term, .gl-term .gl-tip",
+    expected: declared.size
+      ? `one .gl-term per declared term (${[...declared.keys()].join(", ")}), link color ${glossary.accent ?? "accent"}, dotted underline, tabindex=0, aria-describedby naming a role=tooltip card that carries the definition`
+      : "a module glossary with at least one term",
+    actual: ok
+      ? `${terms.length} term(s) wrapped once each, dotted, aria-wired, definitions present`
+      : problems.join("; "),
+    details: { glossary, expected: [...declared.values()], counts: [...counts], problems },
+  };
+}
+
+/**
+ * The tooltip is hidden until hovered or focused, appears on both, carries the
+ * definition, and stays inside the viewport width. The snapshots come from real
+ * Playwright hover and focus, so a CSS-only selector that never computes visible
+ * (display: none, zero size, off-screen) still fails.
+ */
+export function checkGlossaryTooltip(facts, expected = []) {
+  const before = facts.before ?? null;
+  const hover = facts.hover ?? null;
+  const focus = facts.focus ?? null;
+  const declared = new Map(
+    (expected ?? []).map((entry) => [normalize(entry.term), entry]),
+  );
+  const problems = [];
+
+  if (facts.probeError) {
+    problems.push(`hover/focus probe failed: ${facts.probeError}`);
+  }
+  if (!before || !before.found) {
+    problems.push("no .gl-term element to probe");
+  } else {
+    if (!before.tipFound) problems.push(".gl-term carries no .gl-tip card");
+    else if (before.visible) {
+      problems.push("the tooltip is visible before any hover or focus");
+    }
+  }
+
+  const checkSnapshot = (name, snapshot) => {
+    if (!snapshot || !snapshot.found) {
+      problems.push(`no ${name} snapshot of the tooltip`);
+      return;
+    }
+    if (!snapshot.visible) {
+      problems.push(`the tooltip did not appear on ${name} (display ${snapshot.display})`);
+    }
+    const entry = declared.get(snapshot.term) ?? null;
+    const definition = normalize(entry?.definition);
+    if (definition && !normalize(snapshot.text).includes(definition)) {
+      problems.push(
+        `on ${name} the tooltip for "${snapshot.term}" lacks the declared definition`,
+      );
+    }
+    if (snapshot.withinViewportWidth === false) {
+      problems.push(`on ${name} the tooltip overflows the viewport horizontally`);
+    }
+  };
+
+  checkSnapshot("hover", hover);
+  checkSnapshot("focus", focus);
+  if (focus && focus.found && !focus.focused) {
+    problems.push("focusing the term did not move focus to it");
+  }
+
+  const ok = problems.length === 0;
+  return {
+    ok,
+    selector: `.gl-term:first-of-type, .gl-term .gl-tip`,
+    expected:
+      "tooltip hidden at rest, visible on hover and on focus, carrying the declared definition and staying inside the viewport width",
+    actual: ok
+      ? `hidden at rest; visible on hover ("${truncate(hover?.term, 40)}") and focus; definition present`
+      : problems.join("; "),
+    details: { before, hover, focus, problems },
   };
 }

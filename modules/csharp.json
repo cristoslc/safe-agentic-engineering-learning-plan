@@ -1,8 +1,8 @@
 {
   "$schema": "./module.schema.json",
   "id": "csharp",
-  "version": "0.1.0",
-  "updated": "2026-12-05",
+  "version": "0.2.0",
+  "updated": "2026-12-06",
   "kind": "language",
   "status": {
     "maturity": "draft",
@@ -21,6 +21,20 @@
     "blast_radius": 2
   },
   "overview": "This module inside the course. Safe Agentic Engineering is one course with fractal structure: this page is a module and itself a capability map. The rubric claims for C# are totality 3, locality 3, testability 3, readability 4, and blast radius 2, and every score below is backed by a capability with its own evidence and practice exercise. The later language tracks (TypeScript, Rust, FileMaker/ADK, Truss) compare against this middle band.",
+  "glossary": [
+    {
+      "term": "nullable reference types",
+      "definition": "The compiler's flow analysis for null: it tracks every assignment, branch, and return, and warns wherever a null can reach a non-nullable reference."
+    },
+    {
+      "term": "reflection",
+      "definition": "Code that inspects and constructs types at run time, outside the compiler's checks, so an object can be built without its constructor's guards."
+    },
+    {
+      "term": "mutation score",
+      "definition": "The share of deliberately injected defects, the mutants, that the test suite catches; a low score means the code can change without a test noticing."
+    }
+  ],
   "role_in_course": {
     "gateway": false,
     "relates_to": [

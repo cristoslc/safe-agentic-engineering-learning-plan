@@ -27,7 +27,7 @@ import { PNG } from "pngjs";
 
 import { startStaticServer } from "./server.mjs";
 import { discoverSite } from "./discover.mjs";
-import { collectFacts, collectRubric, readRubricPersisted } from "./collect.mjs";
+import { collectFacts, collectGlossary, collectRubric, readGlossaryTip, readRubricPersisted } from "./collect.mjs";
 import { gitShortSha } from "./git.mjs";
 import { renderMarkdown, truncate } from "./report.mjs";
 import {
@@ -36,6 +36,8 @@ import {
   checkDiagram,
   checkDimensionChart,
   checkFilters,
+  checkGlossary,
+  checkGlossaryTooltip,
   checkGraphStatus,
   checkLinkColor,
   checkLiteralMarkup,
@@ -290,6 +292,39 @@ async function main() {
             await addResult(
               "rail-scoreboard",
               checkRailScoreboard(facts, pageDef.scoreboardExpectation),
+            );
+          }
+
+          // Glossary: the term wrapping is a static fact; the tooltip is probed
+          // with real hover and focus, after the screenshot so the interaction
+          // cannot move the pixels under review.
+          if (pageDef.glossaryExpectation) {
+            const glossaryFacts = await page.evaluate(collectGlossary);
+            await addResult(
+              "glossary-terms",
+              checkGlossary(glossaryFacts, pageDef.glossaryExpectation),
+            );
+
+            const before = await page.evaluate(readGlossaryTip);
+            let hover = null;
+            let focus = null;
+            let probeError = null;
+            try {
+              const firstTerm = page.locator(".gl-term").first();
+              await firstTerm.hover({ timeout: 5_000 });
+              hover = await page.evaluate(readGlossaryTip);
+              await page.mouse.move(2, 2);
+              await firstTerm.focus({ timeout: 5_000 });
+              focus = await page.evaluate(readGlossaryTip);
+            } catch (error) {
+              probeError = shortError(error);
+            }
+            await addResult(
+              "glossary-tooltip",
+              checkGlossaryTooltip(
+                { before, hover, focus, probeError },
+                pageDef.glossaryExpectation,
+              ),
             );
           }
 

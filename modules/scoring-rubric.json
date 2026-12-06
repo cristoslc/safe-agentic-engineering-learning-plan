@@ -1,7 +1,7 @@
 {
   "$schema": "./module.schema.json",
   "id": "scoring-rubric",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "updated": "2026-12-06",
   "kind": "rubric",
   "status": {
@@ -14,6 +14,20 @@
   "title": "The Scoring Rubric",
   "summary": "Five dimensions, scored 0-5 per language, with the evidence behind each score. The rubric is the course's central artifact: it is what makes 'Rust is safer for agentic work than TypeScript' a checkable claim rather than a vibe.",
   "overview": "This module inside the course. Operationalizes the foundations module: the three safety criteria become five scorable dimensions, each anchored to the research finding it responds to. The language tracks score against this rubric, and the architecture module extends it to pipelines. Scores are claims, not measurements: the Practice This exercises exist to turn them into measurements for your stack.",
+  "glossary": [
+    {
+      "term": "claim",
+      "definition": "A score asserted for a language or stack without running the instruments yourself; the rubric treats a claim as an anchor to measure against, not as evidence."
+    },
+    {
+      "term": "measurements",
+      "definition": "Scores you produced by running the instruments on one real project, with the evidence recorded beside them so someone else can re-derive them."
+    },
+    {
+      "term": "dimension",
+      "definition": "One of the five things the course scores a system on: totality, locality of failure, testability of intent, contract readability, and blast radius."
+    }
+  ],
   "role_in_course": {
     "gateway": false,
     "relates_to": [

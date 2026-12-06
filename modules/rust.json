@@ -1,7 +1,7 @@
 {
   "$schema": "./module.schema.json",
   "id": "rust",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "updated": "2026-12-06",
   "kind": "language",
   "status": {
@@ -14,6 +14,20 @@
   "title": "Rust Track",
   "summary": "The compiler as the strongest current guardrail the course measures: ownership makes use-after-free and data races unrepresentable in safe code, Result propagation with exhaustive matching localizes failure at the edit, and cargo-mutants, Miri, and trybuild make the test suite's bite a measured number. The readability cost is stated honestly, because the rubric is worthless if no score is charity.",
   "overview": "This module inside the course. The foundation module fixed the definition of safe, and the rubric turned it into five dimensions scored 0-5. This track instantiates the rubric for Rust, the language that scores at the top of enforcement and near the bottom of contract readability. The five scores are already stated as claims on the rubric page; this module's job is to make them arguable in one sitting: show the mechanism behind each score, name the boundary of the claim, and leave you with the instruments to re-derive the numbers on your own codebase rather than take the rubric's word for any of it.",
+  "glossary": [
+    {
+      "term": "unsafe",
+      "definition": "Rust's opt-out keyword: inside an unsafe block the compiler stops checking memory and thread safety, and the author upholds the guarantees instead."
+    },
+    {
+      "term": "ownership",
+      "definition": "The rule that each value has exactly one owner and can be moved or borrowed, never aliased mutably, which is what makes use-after-free and data races unrepresentable in safe code."
+    },
+    {
+      "term": "hollow test",
+      "definition": "A test suite that is green whether or not the code is correct: it would pass against a broken implementation too, so it proves nothing."
+    }
+  ],
   "role_in_course": {
     "gateway": false,
     "relates_to": [

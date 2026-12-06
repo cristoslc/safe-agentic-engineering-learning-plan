@@ -1,7 +1,7 @@
 {
   "$schema": "./module.schema.json",
   "id": "python",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "updated": "2026-12-06",
   "kind": "language",
   "status": {
@@ -14,6 +14,20 @@
   "title": "Python Track",
   "summary": "The language most agent code is already written in, scored honestly: enforcement is optional, off by default, and wired by project decision. The checker you choose (mypy or Pyright), the validator you choose (Pydantic), and the audit you choose (pip-audit) are the actual guardrails. Totals the rubric at totality 1, locality 2, testability 3, readability 2, blast radius 2.",
   "overview": "This module inside the course. Safe Agentic Engineering is one course with fractal structure: this page is itself a capability map, scored against the gateway's definition and the rubric's five dimensions. The manifest declares Python's scores as claims; this module teaches to them and shows the evidence, so the Practice This exercises can turn each claim into a measurement of your own stack. Python reads differently from TypeScript, so the two tracks are worth holding side by side: TS's checker is one template away and runs by default, while Python's checker is a project decision before it is a gate.",
+  "glossary": [
+    {
+      "term": "gradual typing",
+      "definition": "Annotating code with types the checker reads and the interpreter ignores, which makes enforcement a project decision rather than a language guarantee."
+    },
+    {
+      "term": "implicit Any",
+      "definition": "What an unannotated function's parameters and return value become: the checker treats them as any type, so calls through that boundary go unchecked."
+    },
+    {
+      "term": "Pydantic",
+      "definition": "A validation library that turns hints into runtime checks at the boundary: parse the input and reject what does not fit, instead of trusting it."
+    }
+  ],
   "role_in_course": {
     "relates_to": [
       "safe-agentic-foundations",

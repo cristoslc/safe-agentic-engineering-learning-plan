@@ -139,8 +139,7 @@ export function chartExpectation(module) {
   };
 }
 
-/** Issue #58: fixed track order, statuses, and claim scores for the rail. */
-export function scoreboardExpectation(course, modules, ownEntry) {
+/** Issue #58: fixed track order, statuses, and claim scores for the rail. */export function scoreboardExpectation(course, modules, ownEntry) {
   const trackEntries = course.modules.filter(
     (entry) => modules[entry.id]?.kind === "language",
   );
@@ -163,6 +162,20 @@ export function scoreboardExpectation(course, modules, ownEntry) {
     },
     tracks,
   };
+}
+
+/**
+ * The glossary a module page must render: the declared terms and definitions,
+ * in declaration order. The harness compares the DOM against this list, so a
+ * term that stops being wrapped, or a definition that drifts, fails the sweep.
+ * The overview has no glossary (its cards are summaries, not module prose).
+ */
+export function glossaryExpectation(module) {
+  const entries = Array.isArray(module.glossary) ? module.glossary : [];
+  return entries.map((entry) => ({
+    term: entry.term,
+    definition: entry.definition,
+  }));
 }
 
 /**
@@ -236,6 +249,7 @@ export async function discoverSite(root) {
       rubricExpectation: [],
       chartExpectation: null,
       scoreboardExpectation: null,
+      glossaryExpectation: null,
       courseStripExpectation: null,
       expectDiagram: true,
       expectRail: true,
@@ -275,6 +289,7 @@ export async function discoverSite(root) {
           module.kind === "language"
             ? scoreboardExpectation(course, modules, entry)
             : null,
+        glossaryExpectation: glossaryExpectation(module),
         courseStripExpectation: stripExpectation(course, module),
         rubric: isRubric,
         rubricExpectation: scaledDimensions.map((dimension) => ({

@@ -16,6 +16,8 @@ import {
   checkDiagram,
   checkDimensionChart,
   checkFilters,
+  checkGlossary,
+  checkGlossaryTooltip,
   checkGraphStatus,
   checkLinkColor,
   checkLiteralMarkup,
@@ -1497,4 +1499,190 @@ test("course-strip passes on the overview when no strip is present", () => {
     null,
   );
   assert.equal(result.ok, true);
+});
+
+// --- Glossary tooltips -------------------------------------------------------
+
+const GLOSSARY_ACCENT = "rgb(0, 4, 158)";
+const GLOSSARY_DEFINITION =
+  "Server-side request forgery: the server is tricked into requesting a destination the attacker chooses.";
+
+const glossaryExpected = [{ term: "SSRF", definition: GLOSSARY_DEFINITION }];
+
+const glossaryTerm = (overrides = {}) => ({
+  text: "SSRF",
+  tipFound: true,
+  tipId: "glossary-ssrf",
+  tipRole: "tooltip",
+  tipText: `SSRF ${GLOSSARY_DEFINITION}`,
+  describedBy: "glossary-ssrf",
+  tabindex: "0",
+  inCode: false,
+  inNavigation: false,
+  underline: {
+    borderStyle: "dotted",
+    borderWidth: 1,
+    decorationLine: "none",
+    decorationStyle: "solid",
+    color: GLOSSARY_ACCENT,
+  },
+  dotted: true,
+  color: GLOSSARY_ACCENT,
+  ...overrides,
+});
+
+const glossaryFacts = (terms, accent = GLOSSARY_ACCENT) => ({
+  glossary: { found: terms.length > 0, accent, terms },
+});
+
+test("glossary-terms passes one wrapped, dotted, aria-wired term per declaration", () => {
+  const result = checkGlossary(glossaryFacts([glossaryTerm()]), glossaryExpected);
+  assert.equal(result.ok, true);
+  assert.match(result.actual, /1 term\(s\) wrapped once each/);
+});
+
+test("glossary-terms fails when a term is wrapped twice", () => {
+  const result = checkGlossary(
+    glossaryFacts([glossaryTerm(), glossaryTerm()]),
+    glossaryExpected,
+  );
+  assert.equal(result.ok, false);
+  assert.match(result.actual, /wrapped 2 times, expected exactly once/);
+  assert.match(result.actual, /2 \.gl-term element\(s\) for 1 declared term\(s\)/);
+});
+
+test("glossary-terms fails when a declared term is never wrapped", () => {
+  const result = checkGlossary(
+    glossaryFacts([glossaryTerm({ text: "SAST" })]),
+    [...glossaryExpected, { term: "SAST", definition: "Static application security testing." }],
+  );
+  assert.equal(result.ok, false);
+  assert.match(result.actual, /"SSRF" is declared but never wrapped/);
+});
+
+test("glossary-terms fails when the module declares no glossary", () => {
+  const result = checkGlossary(glossaryFacts([]), []);
+  assert.equal(result.ok, false);
+  assert.match(result.actual, /declares no glossary/);
+  assert.match(result.actual, /no \.gl-term element/);
+});
+
+test("glossary-terms fails an underline that is not dotted", () => {
+  const result = checkGlossary(
+    glossaryFacts([
+      glossaryTerm({
+        dotted: false,
+        underline: {
+          borderStyle: "solid",
+          borderWidth: 1,
+          decorationLine: "none",
+          decorationStyle: "solid",
+          color: GLOSSARY_ACCENT,
+        },
+      }),
+    ]),
+    glossaryExpected,
+  );
+  assert.equal(result.ok, false);
+  assert.match(result.actual, /has no dotted underline/);
+});
+
+test("glossary-terms fails a term colored outside the link token", () => {
+  const result = checkGlossary(
+    glossaryFacts([glossaryTerm({ color: "rgb(0, 0, 0)" })]),
+    glossaryExpected,
+  );
+  assert.equal(result.ok, false);
+  assert.match(result.actual, /is not the page's link color/);
+});
+
+test("glossary-terms fails a term wrapped inside a code span", () => {
+  const result = checkGlossary(
+    glossaryFacts([glossaryTerm({ inCode: true })]),
+    glossaryExpected,
+  );
+  assert.equal(result.ok, false);
+  assert.match(result.actual, /inside a code span/);
+});
+
+test("glossary-terms fails when aria-describedby does not name the tooltip", () => {
+  const result = checkGlossary(
+    glossaryFacts([glossaryTerm({ describedBy: "glossary-other" })]),
+    glossaryExpected,
+  );
+  assert.equal(result.ok, false);
+  assert.match(result.actual, /its tooltip id is "glossary-ssrf"/);
+});
+
+test("glossary-terms fails a tooltip missing the definition", () => {
+  const result = checkGlossary(
+    glossaryFacts([glossaryTerm({ tipText: "SSRF" })]),
+    glossaryExpected,
+  );
+  assert.equal(result.ok, false);
+  assert.match(result.actual, /does not carry the declared definition/);
+});
+
+const tipSnapshot = (overrides = {}) => ({
+  found: true,
+  term: "SSRF",
+  tipFound: true,
+  display: "block",
+  visibility: "visible",
+  visible: true,
+  text: `SSRF ${GLOSSARY_DEFINITION}`,
+  focused: false,
+  withinViewportWidth: true,
+  ...overrides,
+});
+
+test("glossary-tooltip passes hidden at rest, visible on hover and focus", () => {
+  const result = checkGlossaryTooltip(
+    {
+      before: tipSnapshot({ visible: false, display: "none" }),
+      hover: tipSnapshot({ term: "SSRF" }),
+      focus: tipSnapshot({ focused: true }),
+    },
+    glossaryExpected,
+  );
+  assert.equal(result.ok, true);
+});
+
+test("glossary-tooltip fails a tooltip that is visible at rest", () => {
+  const result = checkGlossaryTooltip(
+    {
+      before: tipSnapshot(),
+      hover: tipSnapshot(),
+      focus: tipSnapshot({ focused: true }),
+    },
+    glossaryExpected,
+  );
+  assert.equal(result.ok, false);
+  assert.match(result.actual, /visible before any hover or focus/);
+});
+
+test("glossary-tooltip fails when the tooltip never appears on focus", () => {
+  const result = checkGlossaryTooltip(
+    {
+      before: tipSnapshot({ visible: false, display: "none" }),
+      hover: tipSnapshot(),
+      focus: tipSnapshot({ visible: false, display: "none", focused: true }),
+    },
+    glossaryExpected,
+  );
+  assert.equal(result.ok, false);
+  assert.match(result.actual, /did not appear on focus/);
+});
+
+test("glossary-tooltip fails a hover card without the definition", () => {
+  const result = checkGlossaryTooltip(
+    {
+      before: tipSnapshot({ visible: false, display: "none" }),
+      hover: tipSnapshot({ text: "SSRF" }),
+      focus: tipSnapshot({ focused: true }),
+    },
+    glossaryExpected,
+  );
+  assert.equal(result.ok, false);
+  assert.match(result.actual, /on hover the tooltip for "SSRF" lacks the declared definition/);
 });
