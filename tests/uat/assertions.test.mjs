@@ -880,6 +880,37 @@ test("rubric-compare passes a hidden-by-default toggle that reveals five tracks"
   assert.match(result.actual, /rust,csharp,typescript,filemaker,truss/);
 });
 
+test("rubric-compare accepts a sixth Python column without dropping the five", () => {
+  const facts = rubricFactsFixture();
+  facts.compare = rubricCompareFixture({
+    headerLabels: [
+      "Dimension",
+      "Your system",
+      "Rust",
+      "C#",
+      "TypeScript",
+      "FileMaker",
+      "Truss",
+      "Python",
+    ],
+    dataTracks: ["rust", "csharp", "typescript", "filemaker", "truss", "python"],
+  });
+  const result = checkRubricCompare(facts);
+  assert.equal(result.ok, true);
+  assert.deepEqual(result.details.extraTracks, ["python"]);
+  assert.match(result.actual, /extra tracks accepted: python/);
+});
+
+test("rubric-compare accepts an unknown extra track and still requires the five", () => {
+  const facts = rubricFactsFixture();
+  facts.compare = rubricCompareFixture({
+    dataTracks: ["rust", "csharp", "typescript", "filemaker", "truss", "go"],
+  });
+  const result = checkRubricCompare(facts);
+  assert.equal(result.ok, true);
+  assert.deepEqual(result.details.extraTracks, ["go"]);
+});
+
 test("rubric-compare fails when the table is not hidden by default", () => {
   const facts = rubricFactsFixture();
   facts.compare = rubricCompareFixture({

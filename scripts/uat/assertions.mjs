@@ -624,7 +624,11 @@ export function checkPages({ filesystemPages, liveModuleIds, manifestModuleIds }
 export const RUBRIC_EMPTY_MARKER = "—";
 
 /** The five declared comparison tracks. */
+// The five tracks the compare table must carry. The table may grow (Python
+// lands before this branch merges), so the assertion is a superset check: all
+// five must be present, and any extra track is recorded and accepted.
 export const RUBRIC_TRACKS = ["rust", "csharp", "typescript", "filemaker", "truss"];
+export const RUBRIC_OPTIONAL_TRACKS = ["python"];
 
 const TRACK_ALIASES = {
   rust: ["rust"],
@@ -632,6 +636,7 @@ const TRACK_ALIASES = {
   typescript: ["typescript", "ts"],
   filemaker: ["filemaker", "filemakeradk", "filemakerserver"],
   truss: ["truss"],
+  python: ["python"],
 };
 
 /** Map a header or data-track value to one of the five canonical track keys. */
@@ -808,13 +813,14 @@ export function checkRubricCompare(facts) {
     if (after.visible !== true) {
       problems.push("#rubric-compare-table is not visible after the toggle");
     }
+    const headerKeys = (compare.headerLabels ?? [])
+      .map(rubricTrackKey)
+      .filter(Boolean);
+    const dataKeys = (compare.dataTracks ?? []).map(
+      (track) => rubricTrackKey(track) ?? normalize(track).toLowerCase(),
+    );
     const found = new Set(
-      [
-        ...(compare.headerLabels ?? []).map(rubricTrackKey),
-        ...(compare.dataTracks ?? []).map(
-          (track) => rubricTrackKey(track) ?? normalize(track).toLowerCase(),
-        ),
-      ].filter(Boolean),
+      [...headerKeys, ...dataKeys].filter(Boolean),
     );
     const missing = RUBRIC_TRACKS.filter((track) => !found.has(track));
     if (missing.length > 0) {
@@ -822,25 +828,33 @@ export function checkRubricCompare(facts) {
         `compare columns missing ${missing.join(", ")}; headers [${(compare.headerLabels ?? []).join(" | ")}], data-tracks [${(compare.dataTracks ?? []).join(", ")}]`,
       );
     }
+    const extras = [...found].filter((track) => !RUBRIC_TRACKS.includes(track));
     if (!((compare.rowCount ?? 0) >= (facts.expectedCount ?? 0))) {
       problems.push(
         `compare table has ${compare.rowCount ?? 0} rows, expected at least ${facts.expectedCount ?? 0}`,
       );
     }
+    compare.detectedTracks = [...found];
+    compare.extraTracks = extras;
   }
 
   const ok = problems.length === 0;
+  const detected = compare.detectedTracks ?? [];
+  const extras = compare.extraTracks ?? [];
   return {
     ok,
     selector: "#rubric-compare[aria-pressed], #rubric-compare-table",
     expected:
-      "compare is off by default (aria-pressed=false, table hidden); toggling sets aria-pressed=true and reveals five track columns (rust, csharp, typescript, filemaker, truss)",
+      "compare is off by default (aria-pressed=false, table hidden); toggling sets aria-pressed=true and reveals at least the five track columns (rust, csharp, typescript, filemaker, truss); extra tracks are accepted",
     actual: ok
-      ? `hidden by default; toggled to aria-pressed=${after.pressed}, visible=${after.visible}, tracks=${RUBRIC_TRACKS.join(",")}; restored to aria-pressed=${compare.restored?.pressed}`
+      ? `hidden by default; toggled to aria-pressed=${after.pressed}, visible=${after.visible}, tracks=${detected.join(",") || "(none detected)"}${extras.length ? ` (extra tracks accepted: ${extras.join(",")})` : ""}; restored to aria-pressed=${compare.restored?.pressed}`
       : problems.join("; "),
     details: {
       compare,
       expectedTracks: RUBRIC_TRACKS,
+      optionalTracks: RUBRIC_OPTIONAL_TRACKS,
+      detectedTracks: detected,
+      extraTracks: extras,
       problems,
     },
   };
