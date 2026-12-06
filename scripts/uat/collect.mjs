@@ -336,11 +336,12 @@ export async function collectFacts({ moduleIds = [], sitePrefix = "" } = {}) {
 }
 
 // --- Interactive rubric -----------------------------------------------------
-// Issue #36 turns the scoring-rubric page into a single-column self-assessment.
-// These two collectors drive it: `collectRubric` clicks a rung and the compare
-// toggle and records before/after facts; `readRubricPersisted` runs after a
-// reload to prove the answer survived. Both are passed to page.evaluate(), so
-// they must stay self-contained.
+// Issue #36 turns the scoring-rubric page into a self-assessment grid: rows are
+// entities (Your system first, then the track rows behind the compare toggle),
+// columns are the five dimensions. These two collectors drive it:
+// `collectRubric` clicks a rung and the compare toggle and records before/after
+// facts; `readRubricPersisted` runs after a reload to prove the answer survived.
+// Both are passed to page.evaluate(), so they must stay self-contained.
 
 export async function collectRubric({ expected = [] } = {}) {
   const emptyMarker = "—";
@@ -374,6 +375,23 @@ export async function collectRubric({ expected = [] } = {}) {
   const sections = [...document.querySelectorAll("section.rubric-dimension")];
   const cells = [...document.querySelectorAll("td.rubric-yours-cell")];
   const totalEl = document.getElementById("rubric-total");
+  const gridTable =
+    document.getElementById("rubric-yours-table") ?? cells[0]?.closest("table") ?? null;
+  // The pivoted page is a grid: column headers are dimensions, track rows are
+  // entities, and the Your-system row holds one data-dimension cell per column.
+  const grid = {
+    found: Boolean(gridTable),
+    tableId: gridTable?.id ?? null,
+    columnLabels: gridTable
+      ? [...gridTable.querySelectorAll("thead th")].map((cell) => normalizeText(cell.textContent))
+      : [],
+    yoursCells: cells.map((cell) => ({
+      dimension:
+        cell.getAttribute("data-dimension") ?? cell.getAttribute("data-rubric-dimension"),
+      ...cellSnapshot(cell),
+    })),
+    trackRows: [],
+  };
 
   const readTotal = () => {
     const text = totalEl ? normalizeText(totalEl.innerText || totalEl.textContent) : null;
@@ -467,21 +485,28 @@ export async function collectRubric({ expected = [] } = {}) {
     compareButton.click();
     await nextFrame();
     compare.after = snapshotCompare();
-    const headerCells = [
-      ...compareTable.querySelectorAll("thead th"),
-      ...(!compareTable.querySelector("thead")
-        ? [...compareTable.querySelectorAll("tr:first-child th, tr:first-child td")]
-        : []),
-    ];
-    compare.headerLabels = headerCells.map((cell) => normalizeText(cell.textContent));
+    // #rubric-compare-table is a tbody in the pivoted grid, so the headers live
+    // on the owning table and the track names live on row headers. Fall back to
+    // the old flat-table shape when the id sits on a <table>.
+    const compareOwner = compareTable.closest("table") ?? compareTable;
+    const headerCells = [...compareOwner.querySelectorAll("thead th")];
+    const headerRow = headerCells.length
+      ? headerCells
+      : [...compareOwner.querySelectorAll("tr:first-child th, tr:first-child td")];
+    compare.headerLabels = headerRow.map((cell) => normalizeText(cell.textContent));
+    const trackRowEls = [...compareTable.querySelectorAll("tr[data-track]")];
+    compare.trackLabels = trackRowEls.map((row) =>
+      normalizeText(row.querySelector("th")?.textContent ?? ""),
+    );
     compare.dataTracks = [
-      ...new Set(
-        [...compareTable.querySelectorAll("[data-track]")].map((cell) =>
-          String(cell.getAttribute("data-track")).toLowerCase(),
-        ),
-      ),
+      ...new Set(trackRowEls.map((row) => String(row.getAttribute("data-track")).toLowerCase())),
     ];
-    compare.rowCount = compareTable.querySelectorAll("tbody tr").length;
+    compare.rowCount = compareTable.querySelectorAll("tr").length;
+    grid.trackRows = trackRowEls.map((row) => ({
+      track: String(row.getAttribute("data-track")).toLowerCase(),
+      label: normalizeText(row.querySelector("th")?.textContent ?? ""),
+      scores: [...row.querySelectorAll("td")].map((cell) => normalizeText(cell.textContent)),
+    }));
     compareButton.click();
     await nextFrame();
     compare.restored = snapshotCompare();
@@ -524,6 +549,7 @@ export async function collectRubric({ expected = [] } = {}) {
     dimensions,
     probe,
     compare,
+    grid,
     empty: {
       marker: emptyMarker,
       cellCount: cells.length,
