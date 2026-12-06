@@ -34,6 +34,7 @@ import {
   checkAnchors,
   checkCourseStrip,
   checkDiagram,
+  checkDimensionChart,
   checkFilters,
   checkGraphStatus,
   checkLinkColor,
@@ -43,6 +44,7 @@ import {
   checkNoEmptyRubricCells,
   checkPages,
   checkRailLabels,
+  checkRailScoreboard,
   checkRetiredSiteLinks,
   checkRubricCompare,
   checkRubricInteractive,
@@ -253,8 +255,7 @@ async function main() {
             await addResult("no-empty-rubric-cells", checkNoEmptyRubricCells(rubricFacts));
           }
 
-          await addResult("no-literal-markup", checkLiteralMarkup(facts));
-          await addResult(
+          await addResult("no-literal-markup", checkLiteralMarkup(facts));          await addResult(
             "no-retired-site-links",
             checkRetiredSiteLinks(facts, RETIRED_SITE_PREFIX),
           );
@@ -277,6 +278,20 @@ async function main() {
             "course-strip",
             checkCourseStrip(facts, pageDef.courseStripExpectation),
           );
+          // Issue #56: only pages carrying the per-language chart declare it.
+          if (pageDef.chartExpectation) {
+            await addResult(
+              "dimension-chart",
+              checkDimensionChart(facts, pageDef.chartExpectation),
+            );
+          }
+          // Issue #58: only kind=language pages carry the rail scoreboard.
+          if (pageDef.scoreboardExpectation) {
+            await addResult(
+              "rail-scoreboard",
+              checkRailScoreboard(facts, pageDef.scoreboardExpectation),
+            );
+          }
 
           if (pageDef.kind === "overview") {
             await addResult(

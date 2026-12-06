@@ -8,7 +8,60 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { stripExpectation } from "../../scripts/uat/discover.mjs";
+import { chartExpectation, stripExpectation } from "../../scripts/uat/discover.mjs";
+
+const dimension = (name, notes) => ({ id: name.toLowerCase(), name, question: "q", ...notes });
+
+test("chart expects the pivoted grid only for a multi-language table", () => {
+  const module = {
+    capabilities: [
+      {
+        id: "safe-definition",
+        dimensions: [
+          dimension("Totality", { rust: "r", csharp: "c" }),
+          dimension("Blast radius", { rust: "r", csharp: "c" }),
+        ],
+      },
+    ],
+  };
+  const expectation = chartExpectation(module);
+  assert.deepEqual(expectation.dimensions, ["Totality", "Blast radius"]);
+  assert.deepEqual(expectation.languages, [
+    { key: "rust", label: "Rust" },
+    { key: "csharp", label: "Csharp" },
+  ]);
+});
+
+test("chart ignores a single-language scorecard", () => {
+  const module = {
+    capabilities: [
+      {
+        id: "scorecard",
+        dimensions: [
+          dimension("Totality", { rust: "r" }),
+          dimension("Blast radius", { rust: "r" }),
+        ],
+      },
+    ],
+  };
+  assert.equal(chartExpectation(module), null);
+});
+
+test("chart does not treat the dimension id as a language column", () => {
+  const module = {
+    capabilities: [
+      {
+        id: "safe-definition",
+        dimensions: [dimension("Totality", { rust: "r", truss: "t" })],
+      },
+    ],
+  };
+  const expectation = chartExpectation(module);
+  assert.deepEqual(
+    expectation.languages.map((language) => language.key),
+    ["rust", "truss"],
+  );
+});
 
 test("strip uses build_order neighbors and their manifest status", () => {
   const course = {

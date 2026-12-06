@@ -979,6 +979,209 @@ function truncate(text, max) {
   return value.length <= max ? value : `${value.slice(0, max - 1)}…`;
 }
 
+/**
+ * Issue #56: the foundations per-language chart must read like the rubric grid,
+ * with the five dimensions as columns and one row per language that has data.
+ * Python joins as a row once its exemplar notes are authored.
+ */
+export function checkDimensionChart(facts, expected = {}) {
+  const dimensions = (expected.dimensions ?? []).map(normalize);
+  const languages = expected.languages ?? [];
+  const chart = facts.chart ?? { found: false, tables: [] };
+  const problems = [];
+  let table = null;
+  let headers = [];
+
+  if (dimensions.length === 0) problems.push("no dimension expectation declared");
+  if (!chart.found) {
+    problems.push("no table rendered inside main.content-pane");
+  } else {
+    for (const candidate of chart.tables) {
+      let candidateHeaders = (candidate.headerLabels ?? []).map(normalize);
+      if (candidateHeaders.length && /^(language|assessment)$/i.test(candidateHeaders[0])) {
+        candidateHeaders = candidateHeaders.slice(1);
+      }
+      const matches =
+        candidateHeaders.length === dimensions.length &&
+        dimensions.every(
+          (dimension, index) =>
+            dimension.toLowerCase() === candidateHeaders[index].toLowerCase(),
+        );
+      if (matches) {
+        table = candidate;
+        headers = candidateHeaders;
+        break;
+      }
+      if (headers.length === 0) headers = candidate.headerLabels ?? [];
+    }
+    if (!table) {
+      problems.push(
+        `no chart with the five dimensions as ordered columns [${dimensions.join(", ")}]; headers seen [${headers.join(", ")}]`,
+      );
+    }
+  }
+
+  if (table) {
+    const rowByLabel = new Map(
+      table.rows.map((row) => [normalize(row.label).toLowerCase(), row]),
+    );
+    for (const language of languages) {
+      const row =
+        rowByLabel.get(normalize(language.label).toLowerCase()) ??
+        rowByLabel.get(normalize(language.key).toLowerCase());
+      if (!row) {
+        problems.push(`no ${language.label} row`);
+        continue;
+      }
+      if (row.cells.length !== dimensions.length) {
+        problems.push(
+          `${language.label} row has ${row.cells.length} cells, expected ${dimensions.length}`,
+        );
+      }
+      const empty = row.cells.filter((cell) => !cell || cell === "—");
+      if (empty.length > 0) {
+        problems.push(
+          `${language.label} row has ${empty.length} empty or placeholder cell(s)`,
+        );
+      }
+    }
+  }
+
+  const ok = problems.length === 0;
+  return {
+    ok,
+    selector: "main.content-pane table thead th, main.content-pane table tbody tr",
+    expected: `dimensions as columns [${dimensions.join(", ")}], one row per language with data [${languages.map((language) => language.label).join(", ")}]`,
+    actual: ok
+      ? `chart: ${dimensions.length} dimension columns; rows=${languages.map((language) => language.label).join(",")}`
+      : problems.join("; "),
+    details: { chart, table, headers, dimensions, languages, problems },
+  };
+}
+
+function navSegment(href) {
+  const clean = String(href ?? "")
+    .split("#")[0]
+    .split("?")[0]
+    .replace(/\/+$/, "");
+  return clean.split("/").filter(Boolean).pop() ?? null;
+}
+
+/**
+ * Issue #58: every kind=language page carries a rail scoreboard. The page's own
+ * language is first and highlighted, live languages link to their track pages,
+ * and a planned language renders inert with its planned badge.
+ */
+export function checkRailScoreboard(facts, expected = {}) {
+  const scoreboard = facts.scoreboard ?? { found: false, rows: [] };
+  const rows = scoreboard.rows ?? [];
+  const own = expected.own ?? null;
+  const tracks = expected.tracks ?? [];
+  const problems = [];
+
+  const rowTrack = (row) => {
+    const segment = navSegment(row.href);
+    const label = normalize(row.label).toLowerCase();
+    return (
+      tracks.find((track) => track.id === segment) ??
+      tracks.find((track) => {
+        const title = normalize(track.title).toLowerCase();
+        return title === label || title.replace(/\s+track$/, "") === label;
+      }) ??
+      null
+    );
+  };
+
+  if (!scoreboard.found) {
+    problems.push(
+      `no rail scoreboard: ${rows.length} row(s) carrying five scores in aside.map-pane`,
+    );
+  }
+
+  if (own) {
+    const first = rows[0];
+    const firstTrack = first ? rowTrack(first) : null;
+    const firstIsOwn =
+      first &&
+      (firstTrack?.id === own.id || normalize(first.label) === normalize(own.title));
+    if (!first) {
+      problems.push("scoreboard has no rows");
+    } else if (!firstIsOwn) {
+      problems.push(
+        `first scoreboard row is ${JSON.stringify(first.label)}, expected the page's own language ${own.title}`,
+      );
+    }
+    if (first && !first.current) {
+      problems.push(`${own.title} row is not marked as the current language`);
+    }
+    const ownRow = firstIsOwn ? first : rows.find((row) => rowTrack(row)?.id === own.id);
+    if (ownRow && own.scores) {
+      if (ownRow.numbers.join(",") !== own.scores.join(",")) {
+        problems.push(
+          `${own.title} row scores [${ownRow.numbers.join(",")}], expected [${own.scores.join(",")}]`,
+        );
+      }
+    }
+  }
+
+  for (const track of tracks) {
+    const row = rows.find((candidate) => rowTrack(candidate)?.id === track.id);
+    if (!row) {
+      problems.push(`no ${track.title} row`);
+      continue;
+    }
+    if (track.status === "live") {
+      if (!row.href) {
+        problems.push(`${track.title} is live but its row is not a link`);
+      } else if (navSegment(row.href) !== track.id) {
+        problems.push(
+          `${track.title} row links to ${JSON.stringify(row.href)}, expected its track page`,
+        );
+      }
+    } else if (track.status === "planned") {
+      if (row.href && navSegment(row.href) === track.id) {
+        problems.push(`${track.title} is planned but its row links to its own page`);
+      }
+      if (!row.planned) {
+        problems.push(`${track.title} is planned but its row carries no planned badge`);
+      }
+    }
+    if (track.scores && row.numbers.join(",") !== track.scores.join(",")) {
+      problems.push(
+        `${track.title} row scores [${row.numbers.join(",")}], expected [${track.scores.join(",")}]`,
+      );
+    }
+  }
+
+  if (own) {
+    const afterOwn = rows
+      .slice(1)
+      .map((row) => rowTrack(row)?.id)
+      .filter(Boolean);
+    const wanted = tracks
+      .filter((track) => track.id !== own.id)
+      .map((track) => track.id);
+    const comparable = afterOwn.slice(0, wanted.length);
+    if (comparable.join(",") !== wanted.join(",")) {
+      problems.push(
+        `rows after ${own.title} run [${comparable.join(",")}], expected the fixed track order [${wanted.join(",")}]`,
+      );
+    }
+  }
+
+  const ok = problems.length === 0;
+  return {
+    ok,
+    selector: "aside.map-pane rows carrying five scores",
+    expected:
+      "rail scoreboard with the page's own language first and highlighted, live languages linked to their pages, planned ones inert with a badge, in the fixed track order",
+    actual: ok
+      ? `scoreboard: ${rows.length} rows; own=${own?.title ?? "n/a"} first; order=${rows.map((row) => rowTrack(row)?.id ?? row.label).join(",")}`
+      : problems.join("; "),
+    details: { scoreboard, own, tracks, problems },
+  };
+}
+
 function resolveHref(href, pagePath) {
   if (!href) return null;
   try {
