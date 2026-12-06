@@ -3,7 +3,7 @@
 A fractal course on what "safe" means when AI agents write your code — and how each
 language's enforcement systems constrain them differently.
 
-Live site: **https://cristoslc.github.io/safe-agentic-engineering/**
+Live site: **https://cristoslc.github.io/safe-agentic-engineering-learning-plan/**
 
 Sister project of [tl-learning-plan](https://github.com/cristoslc/tl-learning-plan),
 [rails-capability-map](https://github.com/cristoslc/rails-capability-map), and
