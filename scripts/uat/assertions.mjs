@@ -1519,6 +1519,108 @@ export function checkGlossary(facts, expected = { terms: [], boxes: [] }) {
 }
 
 /**
+ * The readable glossary. The in-box wraps define a term where it first appears;
+ * the section is the same declarations in one place, after the last numbered
+ * box, so a visitor can see that the module has a glossary at all. One
+ * definition-list row per declared term, the term in the same link color and
+ * dotted underline as the wraps, the definition verbatim, nothing padded and
+ * nothing declared that the module does not carry.
+ */
+export function checkGlossarySection(facts, expected = { terms: [], boxes: [] }) {
+  const glossary = facts.glossary ?? { accent: null, section: null };
+  const section = glossary.section ?? {
+    found: false,
+    heading: null,
+    rows: [],
+    insideCapability: false,
+    afterLastBox: false,
+  };
+  const declared = new Map(
+    (expected.terms ?? []).map((entry) => [normalize(entry.term), entry]),
+  );
+  const lastBoxId = (expected.boxes ?? []).at(-1)?.id ?? null;
+  const rows = section.rows ?? [];
+  const problems = [];
+
+  if (declared.size === 0) {
+    if (section.found) {
+      problems.push(
+        "the module declares no glossary but the page renders a glossary section",
+      );
+    }
+  } else if (!section.found) {
+    problems.push("no glossary section (#glossary) after the last capability box");
+  } else {
+    if (section.insideCapability) {
+      problems.push("the glossary section sits inside a capability box");
+    }
+    if (!section.afterLastBox) {
+      problems.push(
+        `the glossary section does not follow the last capability box ${lastBoxId ?? "(none)"}`,
+      );
+    }
+    if (normalize(section.heading) !== "Glossary") {
+      problems.push(
+        `the section heading is ${JSON.stringify(section.heading)}, expected "Glossary"`,
+      );
+    }
+    if (rows.length !== declared.size) {
+      problems.push(
+        `${rows.length} glossary row(s) for ${declared.size} declared term(s)`,
+      );
+    }
+    const counts = new Map();
+    for (const row of rows) counts.set(row.term, (counts.get(row.term) ?? 0) + 1);
+    for (const [term, entry] of declared) {
+      const count = counts.get(term) ?? 0;
+      if (count === 0) {
+        problems.push(`"${term}" has no glossary row`);
+        continue;
+      }
+      if (count > 1) problems.push(`"${term}" has ${count} glossary rows`);
+      const row = rows.find((candidate) => candidate.term === term);
+      const definition = normalize(entry.definition);
+      if (row && definition && row.definition !== definition) {
+        problems.push(
+          `the "${term}" row reads ${JSON.stringify(row.definition)}, expected the declared definition ${JSON.stringify(definition)}`,
+        );
+      }
+      if (row && row.color !== glossary.accent) {
+        problems.push(
+          `the "${term}" row color ${row.color} is not the page's link color ${glossary.accent}`,
+        );
+      }
+      if (row && !row.dotted) {
+        problems.push(`the "${term}" row has no dotted underline`);
+      }
+    }
+    for (const row of rows) {
+      if (!declared.has(row.term)) {
+        problems.push(
+          `the glossary section lists "${row.term}", which the module does not declare`,
+        );
+      }
+    }
+  }
+
+  const ok = problems.length === 0;
+  const terms = [...declared.keys()];
+  return {
+    ok,
+    selector: "section#glossary .glossary-row .glossary-term, .glossary-def",
+    expected: terms.length
+      ? `a "Glossary" section after ${lastBoxId ?? "the last capability box"} with one row per declared term (${terms.join(", ")}), each term in the link color with a dotted underline and its declared definition as prose`
+      : "no glossary section, because the module declares no glossary",
+    actual: ok
+      ? terms.length
+        ? `${rows.length} row(s) after ${lastBoxId}, terms dotted in the link color, definitions verbatim`
+        : "no glossary section and no declared terms"
+      : problems.join("; "),
+    details: { glossary, expected, problems },
+  };
+}
+
+/**
  * The tooltip is hidden until hovered or focused, appears on both, carries the
  * definition, and stays inside the viewport width. The snapshots come from real
  * Playwright hover and focus, so a card that never computes visible (display:

@@ -799,12 +799,49 @@ export async function collectGlossary() {
     }),
   }));
 
+  // The readable glossary: a definition list after the last capability box.
+  // The section term class is deliberately not `.gl-term`, so a defined row
+  // never counts as a wrapped occurrence and cannot steal a tooltip probe.
+  const section = document.querySelector("#glossary");
+  const lastBox = boxes.length ? document.getElementById(boxes[boxes.length - 1].id) : null;
+  const sectionFacts = {
+    found: Boolean(section),
+    heading: normalize(section?.querySelector(".section-label")?.textContent),
+    rows: section
+      ? [...section.querySelectorAll(".glossary-row")].map((row) => {
+          const term = row.querySelector(".glossary-term");
+          const definition = row.querySelector(".glossary-def");
+          const style = term ? getComputedStyle(term) : null;
+          const borderStyle = style?.borderBottomStyle ?? "";
+          const borderWidth = Number.parseFloat(style?.borderBottomWidth ?? "0") || 0;
+          const decorationLine = style?.textDecorationLine ?? "";
+          const decorationStyle = style?.textDecorationStyle ?? "";
+          return {
+            term: normalize(term?.textContent),
+            definition: normalize(definition?.textContent),
+            color: style?.color ?? null,
+            dotted:
+              (borderStyle === "dotted" && borderWidth > 0) ||
+              (decorationLine.includes("underline") && decorationStyle === "dotted"),
+          };
+        })
+      : [],
+    insideCapability: Boolean(section?.closest(".capability")),
+    afterLastBox: Boolean(
+      section &&
+        lastBox &&
+        !section.contains(lastBox) &&
+        (lastBox.compareDocumentPosition(section) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0,
+    ),
+  };
+
   return {
     glossary: {
       found: terms.length > 0,
       accent: resolveToken("--accent"),
       terms,
       boxes,
+      section: sectionFacts,
     },
   };
 }

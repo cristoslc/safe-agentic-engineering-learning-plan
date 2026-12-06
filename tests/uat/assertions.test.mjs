@@ -17,6 +17,7 @@ import {
   checkDimensionChart,
   checkFilters,
   checkGlossary,
+  checkGlossarySection,
   checkGlossaryTooltip,
   checkGraphStatus,
   checkLinkColor,
@@ -1712,6 +1713,120 @@ test("glossary-terms fails a tooltip missing the definition", () => {
   );
   assert.equal(result.ok, false);
   assert.match(result.actual, /does not carry the declared definition/);
+});
+
+const glossarySection = (overrides = {}) => ({
+  found: true,
+  heading: "Glossary",
+  rows: [
+    {
+      term: "SSRF",
+      definition: GLOSSARY_DEFINITION,
+      color: GLOSSARY_ACCENT,
+      dotted: true,
+    },
+  ],
+  insideCapability: false,
+  afterLastBox: true,
+  ...overrides,
+});
+
+const sectionFacts = (section, accent = GLOSSARY_ACCENT) => ({
+  glossary: { found: true, accent, terms: [], boxes: [], section },
+});
+
+test("glossary-section passes one row per term after the last box", () => {
+  const result = checkGlossarySection(
+    sectionFacts(glossarySection()),
+    glossaryExpected,
+  );
+  assert.equal(result.ok, true);
+  assert.match(result.actual, /1 row\(s\) after capability-2/);
+});
+
+test("glossary-section fails a page with no visible glossary", () => {
+  const result = checkGlossarySection(
+    sectionFacts({ found: false, heading: null, rows: [], insideCapability: false, afterLastBox: false }),
+    glossaryExpected,
+  );
+  assert.equal(result.ok, false);
+  assert.match(result.actual, /no glossary section/);
+});
+
+test("glossary-section fails a section placed before the last capability box", () => {
+  const result = checkGlossarySection(
+    sectionFacts(glossarySection({ afterLastBox: false })),
+    glossaryExpected,
+  );
+  assert.equal(result.ok, false);
+  assert.match(result.actual, /does not follow the last capability box capability-2/);
+});
+
+test("glossary-section fails a row that does not carry the declared definition", () => {
+  const result = checkGlossarySection(
+    sectionFacts(
+      glossarySection({
+        rows: [
+          {
+            term: "SSRF",
+            definition: "A request forgery.",
+            color: GLOSSARY_ACCENT,
+            dotted: true,
+          },
+        ],
+      }),
+    ),
+    glossaryExpected,
+  );
+  assert.equal(result.ok, false);
+  assert.match(result.actual, /expected the declared definition/);
+});
+
+test("glossary-section fails a padded or undeclared row", () => {
+  const result = checkGlossarySection(
+    sectionFacts(
+      glossarySection({
+        rows: [
+          glossarySection().rows[0],
+          { term: "LLM", definition: "A language model.", color: GLOSSARY_ACCENT, dotted: true },
+        ],
+      }),
+    ),
+    glossaryExpected,
+  );
+  assert.equal(result.ok, false);
+  assert.match(result.actual, /2 glossary row\(s\) for 1 declared term\(s\)/);
+  assert.match(result.actual, /lists "LLM", which the module does not declare/);
+});
+
+test("glossary-section fails a row term without the wrap styling", () => {
+  const result = checkGlossarySection(
+    sectionFacts(
+      glossarySection({
+        rows: [
+          {
+            term: "SSRF",
+            definition: GLOSSARY_DEFINITION,
+            color: "rgb(0, 0, 0)",
+            dotted: false,
+          },
+        ],
+      }),
+    ),
+    glossaryExpected,
+  );
+  assert.equal(result.ok, false);
+  assert.match(result.actual, /is not the page's link color/);
+  assert.match(result.actual, /has no dotted underline/);
+});
+
+test("glossary-section passes when the module declares no glossary", () => {
+  const result = checkGlossarySection(
+    sectionFacts({ found: false, heading: null, rows: [] }),
+    { terms: [], boxes: [] },
+  );
+  assert.equal(result.ok, true);
+  assert.match(result.actual, /no glossary section and no declared terms/);
 });
 
 const tipSnapshot = (overrides = {}) => ({
