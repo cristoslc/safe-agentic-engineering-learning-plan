@@ -41,6 +41,7 @@ TRACKS = [
     ("typescript", "typescript", "Typescript"),
     ("filemaker-adk", "filemaker", "FileMaker"),
     ("truss", "truss", "Truss"),
+    ("python", "python", "Python"),
 ]
 SELF_SITE = "https://cristoslc.github.io/safe-agentic-engineering-learning-plan/"
 RETIRED_SITE = "https://cristoslc.github.io/safe-agentic-engineering/"
@@ -354,10 +355,12 @@ TRACK_CLAIM_CSS = """
 def dimension_table(dims):
     if not dims:
         return ""
-    langs = ["rust", "csharp", "typescript", "filemaker", "truss"]
-    # An all-dash table is not a table: it shipped once on the rubric page and
-    # read as "every language scores nothing here". Refuse to render it.
-    if all(d.get(l) in (None, "", "—") for d in dims for l in langs):
+    langs = ["rust", "csharp", "typescript", "filemaker", "truss", "python"]
+    # A column no dimension fills would read as "that language scores nothing
+    # here", the all-dash table one level down. Keep only filled columns; an
+    # entirely unfilled table still fails.
+    langs = [l for l in langs if any(d.get(l) not in (None, "", "—") for d in dims)]
+    if not langs:
         sys.exit("FAIL: per-language dimension table is entirely empty (every cell '—'). "
                  "Either the data carries per-language notes or the table must not render.")
     rows = []
