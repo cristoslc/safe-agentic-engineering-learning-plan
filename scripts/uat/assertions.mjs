@@ -703,6 +703,29 @@ export function checkRubricInteractive(facts) {
         problems.push(`${dimension.id}: no td.rubric-yours-cell for this dimension`);
       }
     }
+    // The pivoted page puts the Your-system row above the track rows; each
+    // column must be represented by exactly one data-dimension cell.
+    const grid = facts.grid ?? null;
+    if (grid?.found) {
+      const cellDims = (grid.yoursCells ?? [])
+        .map((cell) => cell.dimension)
+        .filter(Boolean);
+      const declaredIds = dimensions.map((dimension) => dimension.id);
+      const missing = declaredIds.filter((id) => !cellDims.includes(id));
+      if (missing.length > 0) {
+        problems.push(`your-system row missing cell(s) for ${missing.join(", ")}`);
+      }
+      if ((grid.yoursCells ?? []).length !== expectedCount) {
+        problems.push(
+          `your-system row has ${(grid.yoursCells ?? []).length} cells, expected ${expectedCount}`,
+        );
+      }
+      if ((grid.columnLabels ?? []).length && grid.columnLabels.length < expectedCount + 1) {
+        problems.push(
+          `grid header has ${grid.columnLabels.length} columns, expected an assessment label plus ${expectedCount} dimensions`,
+        );
+      }
+    }
   }
 
   const probe = facts.probe ?? null;
@@ -766,12 +789,13 @@ export function checkRubricInteractive(facts) {
     expected:
       "every scale-bearing dimension offers one radio per rung; clicking a rung marks its cell answered with the picked score and label, raises #rubric-total, and survives a reload",
     actual: ok
-      ? `${dimensions.length} dimensions, ${dimensions.reduce((sum, d) => sum + d.optionCount, 0)} options; picked ${probe?.dimensionId}=${probe?.value} "${probe?.cellAfter?.text}" total ${probe?.totalBefore?.value}->${probe?.totalAfter?.value}, persisted after reload`
+      ? `${dimensions.length} dimensions, ${dimensions.reduce((sum, d) => sum + d.optionCount, 0)} options; ${facts.grid?.found ? `grid ${(facts.grid.yoursCells ?? []).length} your-system cells; ` : ""}picked ${probe?.dimensionId}=${probe?.value} "${probe?.cellAfter?.text}" total ${probe?.totalBefore?.value}->${probe?.totalAfter?.value}, persisted after reload`
       : problems.join("; "),
     details: {
       sectionCount: facts.sectionCount ?? 0,
       expectedCount,
       dimensions,
+      grid: facts.grid ?? null,
       probe,
       persisted: facts.persisted ?? null,
       problems,
@@ -816,19 +840,41 @@ export function checkRubricCompare(facts) {
     const headerKeys = (compare.headerLabels ?? [])
       .map(rubricTrackKey)
       .filter(Boolean);
-    const dataKeys = (compare.dataTracks ?? []).map(
-      (track) => rubricTrackKey(track) ?? normalize(track).toLowerCase(),
-    );
-    const found = new Set(
-      [...headerKeys, ...dataKeys].filter(Boolean),
-    );
+    const trackKeys = (compare.trackLabels ?? [])
+      .map(rubricTrackKey)
+      .filter(Boolean);
+    const dataKeys = (compare.dataTracks ?? [])
+      .map((track) => rubricTrackKey(track) ?? normalize(track).toLowerCase())
+      .filter(Boolean);
+    const found = new Set([...headerKeys, ...trackKeys, ...dataKeys]);
     const missing = RUBRIC_TRACKS.filter((track) => !found.has(track));
     if (missing.length > 0) {
       problems.push(
-        `compare columns missing ${missing.join(", ")}; headers [${(compare.headerLabels ?? []).join(" | ")}], data-tracks [${(compare.dataTracks ?? []).join(", ")}]`,
+        `compare columns missing ${missing.join(", ")}; headers [${(compare.headerLabels ?? []).join(" | ")}], tracks [${(compare.trackLabels ?? []).join(", ")}], data-tracks [${(compare.dataTracks ?? []).join(", ")}]`,
       );
     }
     const extras = [...found].filter((track) => !RUBRIC_TRACKS.includes(track));
+    const grid = facts.grid ?? null;
+    if (grid?.found && (grid.trackRows ?? []).length > 0) {
+      if (grid.trackRows.length < RUBRIC_TRACKS.length) {
+        problems.push(
+          `${grid.trackRows.length} track rows, expected at least ${RUBRIC_TRACKS.length}`,
+        );
+      }
+      for (const row of grid.trackRows) {
+        if (row.scores.length !== (facts.expectedCount ?? 0)) {
+          problems.push(
+            `${row.track} row has ${row.scores.length} score cells, expected ${facts.expectedCount ?? 0}`,
+          );
+        }
+        const notScores = row.scores.filter((score) => !/^\d+$/.test(score));
+        if (notScores.length > 0) {
+          problems.push(
+            `${row.track} row carries non-numeric score(s) ${JSON.stringify(notScores)}`,
+          );
+        }
+      }
+    }
     if (!((compare.rowCount ?? 0) >= (facts.expectedCount ?? 0))) {
       problems.push(
         `compare table has ${compare.rowCount ?? 0} rows, expected at least ${facts.expectedCount ?? 0}`,
@@ -837,6 +883,12 @@ export function checkRubricCompare(facts) {
     compare.detectedTracks = [...found];
     compare.extraTracks = extras;
   }
+
+  const grid = facts.grid ?? null;
+  const gridNote =
+    grid?.found && (grid.trackRows ?? []).length > 0
+      ? `, ${grid.trackRows.length} track rows × ${Math.max(0, (grid.columnLabels ?? []).length - 1)} dimensions`
+      : "";
 
   const ok = problems.length === 0;
   const detected = compare.detectedTracks ?? [];
@@ -847,10 +899,11 @@ export function checkRubricCompare(facts) {
     expected:
       "compare is off by default (aria-pressed=false, table hidden); toggling sets aria-pressed=true and reveals at least the five track columns (rust, csharp, typescript, filemaker, truss); extra tracks are accepted",
     actual: ok
-      ? `hidden by default; toggled to aria-pressed=${after.pressed}, visible=${after.visible}, tracks=${detected.join(",") || "(none detected)"}${extras.length ? ` (extra tracks accepted: ${extras.join(",")})` : ""}; restored to aria-pressed=${compare.restored?.pressed}`
+      ? `hidden by default; toggled to aria-pressed=${after.pressed}, visible=${after.visible}, tracks=${detected.join(",") || "(none detected)"}${extras.length ? ` (extra tracks accepted: ${extras.join(",")})` : ""}${gridNote}; restored to aria-pressed=${compare.restored?.pressed}`
       : problems.join("; "),
     details: {
       compare,
+      grid,
       expectedTracks: RUBRIC_TRACKS,
       optionalTracks: RUBRIC_OPTIONAL_TRACKS,
       detectedTracks: detected,

@@ -755,8 +755,49 @@ const rubricDimension = (id, overrides) => ({
   ...overrides,
 });
 
-const rubricCompareFixture = (overrides) => ({
-  foundButton: true,
+const RUBRIC_IDS = ["totality", "locality", "testability", "readability", "blast-radius"];
+
+// The pivoted page: dimensions are columns, entities are rows.
+const rubricGridFixture = (overrides) => ({
+  found: true,
+  tableId: "rubric-yours-table",
+  columnLabels: [
+    "Assessment",
+    "Totality",
+    "Locality of failure",
+    "Testability of intent",
+    "Contract readability",
+    "Blast radius",
+  ],
+  yoursCells: RUBRIC_IDS.map((dimension) => ({
+    dimension,
+    found: true,
+    text: "Not scored",
+    state: "unanswered",
+  })),
+  trackRows: ["rust", "csharp", "typescript", "filemaker", "truss", "python"].map(
+    (track) => ({ track, label: track, scores: ["1", "2", "3", "4", "5"] }),
+  ),
+  ...overrides,
+});
+
+const pivotFactsFixture = () => {
+  const facts = rubricFactsFixture();
+  const grid = rubricGridFixture();
+  facts.expectedCount = RUBRIC_IDS.length;
+  facts.sectionCount = RUBRIC_IDS.length;
+  facts.dimensions = RUBRIC_IDS.map((id) => rubricDimension(id));
+  facts.grid = grid;
+  facts.compare = rubricCompareFixture({
+    headerLabels: grid.columnLabels,
+    trackLabels: grid.trackRows.map((row) => row.label),
+    dataTracks: grid.trackRows.map((row) => row.track),
+    rowCount: grid.trackRows.length,
+  });
+  return facts;
+};
+
+const rubricCompareFixture = (overrides) => ({  foundButton: true,
   foundTable: true,
   before: { pressed: "false", hidden: true, visible: false },
   after: { pressed: "true", hidden: false, visible: true },
@@ -878,6 +919,68 @@ test("rubric-compare passes a hidden-by-default toggle that reveals five tracks"
   assert.equal(result.ok, true);
   assert.match(result.actual, /hidden by default/);
   assert.match(result.actual, /rust,csharp,typescript,filemaker,truss/);
+});
+
+test("rubric-compare passes the pivoted grid: six track rows over five dimensions", () => {
+  const result = checkRubricCompare(pivotFactsFixture());
+  assert.equal(result.ok, true);
+  assert.match(result.actual, /6 track rows × 5 dimensions/);
+  assert.deepEqual(result.details.extraTracks, ["python"]);
+});
+
+test("rubric-compare fails a track row that is short a score cell", () => {
+  const facts = pivotFactsFixture();
+  facts.grid = rubricGridFixture({
+    trackRows: ["rust", "csharp", "typescript", "filemaker", "truss", "python"].map(
+      (track) => ({
+        track,
+        label: track,
+        scores: track === "rust" ? ["1", "2", "3", "4"] : ["1", "2", "3", "4", "5"],
+      }),
+    ),
+  });
+  const result = checkRubricCompare(facts);
+  assert.equal(result.ok, false);
+  assert.match(result.actual, /rust row has 4 score cells, expected 5/);
+});
+
+test("rubric-compare fails a track row carrying the em-dash placeholder", () => {
+  const facts = pivotFactsFixture();
+  facts.grid = rubricGridFixture({
+    trackRows: ["rust", "csharp", "typescript", "filemaker", "truss", "python"].map(
+      (track) => ({
+        track,
+        label: track,
+        scores:
+          track === "typescript" ? ["2", "—", "2", "3", "2"] : ["1", "2", "3", "4", "5"],
+      }),
+    ),
+  });
+  const result = checkRubricCompare(facts);
+  assert.equal(result.ok, false);
+  assert.match(result.actual, /typescript row carries non-numeric score/);
+});
+
+test("rubric-interactive passes the pivoted your-system row", () => {
+  const result = checkRubricInteractive(pivotFactsFixture());
+  assert.equal(result.ok, true);
+  assert.match(result.actual, /grid 5 your-system cells/);
+});
+
+test("rubric-interactive fails when the your-system row misses a dimension", () => {
+  const facts = pivotFactsFixture();
+  facts.grid = rubricGridFixture({
+    yoursCells: RUBRIC_IDS.filter((id) => id !== "blast-radius").map((dimension) => ({
+      dimension,
+      found: true,
+      text: "Not scored",
+      state: "unanswered",
+    })),
+  });
+  const result = checkRubricInteractive(facts);
+  assert.equal(result.ok, false);
+  assert.match(result.actual, /missing cell\(s\) for blast-radius/);
+  assert.match(result.actual, /4 cells, expected 5/);
 });
 
 test("rubric-compare accepts a sixth Python column without dropping the five", () => {
