@@ -734,6 +734,18 @@
   .track-responds { color: var(--text-secondary); font-size: 0.82rem; }
   .track-rubric-link { margin: 0.8rem 0 0.2rem; font-size: 0.85rem; }
 
+
+  /* Glossary: the first occurrence of a declared term, defined on the spot.
+     The card opens on :hover / :focus with CSS alone; the script only places
+     it, because an inline term that breaks across lines gives an absolute
+     child the first fragment as its containing block. */
+  .gl-term { position: relative; color: var(--accent); border-bottom: 1px dotted var(--accent); cursor: help; }
+  .gl-term:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 2px; }
+  .gl-tip { display: none; position: absolute; left: 0; top: calc(100% + 0.4rem); z-index: 40; width: max-content; max-width: min(20rem, calc(100vw - 2rem)); padding: 0.55rem 0.7rem; background: var(--surface); color: var(--text); border: 1px solid var(--accent); border-left-width: 3px; border-radius: var(--radius); box-shadow: 0 6px 22px rgba(0, 0, 0, 0.18); font-size: 0.82rem; line-height: 1.45; font-weight: 400; text-align: left; white-space: normal; }
+  .gl-term:hover .gl-tip, .gl-term:focus .gl-tip, .gl-term.is-open .gl-tip { display: block; }
+  .gl-tip-term { display: block; font-weight: 700; color: var(--accent); margin-bottom: 0.2rem; }
+  .gl-tip-def { display: block; }
+
 </style>
 </head>
 <body>
@@ -759,7 +771,7 @@
   <main class="content-pane" role="main">
 <nav class="course-strip" aria-label="Course navigation"><a class="course-strip-link prev" href="../csharp/">&larr; C# Track</a><a class="course-strip-home" href="../">Course overview</a><a class="course-strip-link next" href="../#module-agentic-architecture">Agentic Architecture <span class="planned-badge">Planned</span> &rarr;</a></nav>
 
-    <div class="cap-body" style="border-bottom:1px solid var(--border); margin-bottom:0.9rem"><div class="section-label">Why this track is the requested starting point</div><div class="bridge-box"><strong>TypeScript buys the most enforcement per hour of setup this rubric scores, and leaks it through the widest-open escape surface.</strong> Strict mode makes the type system catch most null and mismatch bugs while the agent works, which is why this track is the requested starting point for test-writing. The manifest scores it totality 2, locality 3, testability 2, readability 3, blast radius 2, and the middle three scores share one condition: the checker only protects agents that are wired into the loop. The escape surface that holds totality at 2 is the same surface that holds blast radius at 2: any silences a check in one token, an untyped runtime boundary passes unverified data, a JavaScript-layer sandbox loses parser differentials, and npm dependency picks by agents have gone net-negative in study data.</div><div class="track-claims"><div class="track-dimension" id="dimension-totality"><div class="section-label">Totality</div><p class="prose track-question">Does the enforcement system reject the whole class of bug, or only some instances?</p><p class="track-claim"><span class="track-score">2</span> Most of class, easy escapes</p><p class="prose track-responds"><em>22.7% of AI-introduced issues survived to the latest revision (Debt Behind the AI Boom): a checker with one-token escapes leaves durable debt behind review.</em></p></div><div class="track-dimension" id="dimension-locality"><div class="section-label">Locality of failure</div><p class="prose track-question">When the agent gets it wrong, does the build fail at the edit, or does the customer find it?</p><p class="track-claim"><span class="track-score">3</span> Fails at build/CI, if wired</p><p class="prose track-responds"><em>87% of agent PRs shipped vulnerabilities that survived to review (DryRun): a failure only review sees is a failure review misses.</em></p></div><div class="track-dimension" id="dimension-testability"><div class="section-label">Testability of intent</div><p class="prose track-question">Can a test distinguish 'implements what I asked' from 'passes the tests'?</p><p class="track-claim"><span class="track-score">2</span> Unit tests, unmeasured</p><p class="prose track-responds"><em>Hollow tests pass is the canonical agent failure; when the agent writes the tests too, only mutation scores or machine-checked claims detect it.</em></p></div><div class="track-dimension" id="dimension-readability"><div class="section-label">Contract readability</div><p class="prose track-question">Can you verify the promise in under a minute, without executing anything?</p><p class="track-claim"><span class="track-score">3</span> Signatures are the contract</p><p class="prose track-responds"><em>The Kimi narrower-contract case: the compiler checks code-against-contract; only a human checks the contract says what you meant.</em></p></div><div class="track-dimension" id="dimension-blast-radius"><div class="section-label">Blast radius</div><p class="prose track-question">How much damage can one agent action do before a human reviews it?</p><p class="track-claim"><span class="track-score">2</span> VM/sandbox gaps exist</p><p class="prose track-responds"><em>AISVS frames agents as supply-chain actors; DepDec-Bench found agent dependency picks went net-negative (-98) where human picks went positive (+1,316).</em></p></div><p class="track-rubric-link">These are the track&rsquo;s claims, not your score. <a href="../scoring-rubric/">Score your own system on The Scoring Rubric</a>.</p></div></div>
+    <div class="cap-body" style="border-bottom:1px solid var(--border); margin-bottom:0.9rem"><div class="section-label">Why this track is the requested starting point</div><div class="bridge-box"><strong>TypeScript buys the most enforcement per hour of setup this rubric scores, and leaks it through the widest-open <span class="gl-term" tabindex="0" aria-describedby="glossary-escape-surface">escape surface<span class="gl-tip" id="glossary-escape-surface" role="tooltip"><span class="gl-tip-term">escape surface</span><span class="gl-tip-def">The constructs that silence or bypass the checker: an any, an as-cast, or data arriving untyped across a runtime boundary.</span></span></span>.</strong> <span class="gl-term" tabindex="0" aria-describedby="glossary-strict-mode">Strict mode<span class="gl-tip" id="glossary-strict-mode" role="tooltip"><span class="gl-tip-term">Strict mode</span><span class="gl-tip-def">The tsconfig family of checks TypeScript templates turn on by default: it catches the null and mismatch classes, and leaves the boundary flags outside it.</span></span></span> makes the type system catch most null and mismatch bugs while the agent works, which is why this track is the requested starting point for test-writing. The manifest scores it totality 2, locality 3, testability 2, readability 3, blast radius 2, and the middle three scores share one condition: the checker only protects agents that are wired into the loop. The escape surface that holds totality at 2 is the same surface that holds blast radius at 2: any silences a check in one token, an untyped runtime boundary passes unverified data, a JavaScript-layer sandbox loses parser differentials, and npm dependency picks by agents have gone net-negative in study data.</div><div class="track-claims"><div class="track-dimension" id="dimension-totality"><div class="section-label">Totality</div><p class="prose track-question">Does the enforcement system reject the whole class of bug, or only some instances?</p><p class="track-claim"><span class="track-score">2</span> Most of class, easy escapes</p><p class="prose track-responds"><em>22.7% of AI-introduced issues survived to the latest revision (Debt Behind the AI Boom): a checker with one-token escapes leaves durable debt behind review.</em></p></div><div class="track-dimension" id="dimension-locality"><div class="section-label">Locality of failure</div><p class="prose track-question">When the agent gets it wrong, does the build fail at the edit, or does the customer find it?</p><p class="track-claim"><span class="track-score">3</span> Fails at build/CI, if wired</p><p class="prose track-responds"><em>87% of agent PRs shipped vulnerabilities that survived to review (DryRun): a failure only review sees is a failure review misses.</em></p></div><div class="track-dimension" id="dimension-testability"><div class="section-label">Testability of intent</div><p class="prose track-question">Can a test distinguish 'implements what I asked' from 'passes the tests'?</p><p class="track-claim"><span class="track-score">2</span> Unit tests, unmeasured</p><p class="prose track-responds"><em>Hollow tests pass is the canonical agent failure; when the agent writes the tests too, only mutation scores or machine-checked claims detect it.</em></p></div><div class="track-dimension" id="dimension-readability"><div class="section-label">Contract readability</div><p class="prose track-question">Can you verify the promise in under a minute, without executing anything?</p><p class="track-claim"><span class="track-score">3</span> Signatures are the contract</p><p class="prose track-responds"><em>The Kimi narrower-contract case: the compiler checks code-against-contract; only a human checks the contract says what you meant.</em></p></div><div class="track-dimension" id="dimension-blast-radius"><div class="section-label">Blast radius</div><p class="prose track-question">How much damage can one agent action do before a human reviews it?</p><p class="track-claim"><span class="track-score">2</span> VM/sandbox gaps exist</p><p class="prose track-responds"><em>AISVS frames agents as supply-chain actors; DepDec-Bench found agent dependency picks went net-negative (-98) where human picks went positive (+1,316).</em></p></div><p class="track-rubric-link">These are the track&rsquo;s claims, not your score. <a href="../scoring-rubric/">Score your own system on The Scoring Rubric</a>.</p></div></div>
     <div id="capabilities" role="list" aria-label="Capabilities"></div>
 
     <footer>
@@ -919,7 +931,7 @@ const DATA =
     "short_label": "Wire the Loop",
     "title": "Wire tsc Into the Agent's Loop",
     "situation": "The rubric scores TypeScript's locality 3, conditionally: fails at build/CI, if wired. Nothing about the language guarantees the failure lands at the moment the wrong code is written. The same repo scores 3 with tsc running on save and inside the agent's verification command, 2 where it only checks in CI, and lower where nobody checks at all. What the language does contribute is the machinery that makes a wired check catch the wrong-state classes: narrowing (unions and discriminated unions reduce to the cases in hand), exhaustiveness through never (a switch that misses a union member fails to compile, and adding a variant fails every switch that handles the union), and satisfies, which verifies a literal against a type without widening it away.",
-    "changes": "You stop describing TypeScript checks as compile-time and start asking where the compiler actually runs, which is the difference between a score of 3 and a score that is only claimed. You can build an exhaustive switch on a discriminated union and know that a new variant fails every handler site at once: the compiler itself lists the places the change touches. You know what satisfies checks and why it is the right shape for configuration and fixture literals that agents edit freely.<div class=\"section-label\" style=\"margin-top:0.55rem\">Agentic interaction</div><p class=\"prose\">This is the agent-loop dimension. The DryRun finding (87% of agent PRs shipped vulnerabilities that survived review) is what happens when review is the only gate; tsc inside the loop is the cheapest localizer TypeScript has, turning the agent's iteration target from your attention to the compiler's error list.</p>",
+    "changes": "You stop describing TypeScript checks as compile-time and start asking where the compiler actually runs, which is the difference between a score of 3 and a score that is only claimed. You can build an exhaustive switch on a <span class=\"gl-term\" tabindex=\"0\" aria-describedby=\"glossary-discriminated-union\">discriminated union<span class=\"gl-tip\" id=\"glossary-discriminated-union\" role=\"tooltip\"><span class=\"gl-tip-term\">discriminated union</span><span class=\"gl-tip-def\">A union of object types sharing a literal tag field, so a switch on the tag makes the compiler check that every case is handled.</span></span></span> and know that a new variant fails every handler site at once: the compiler itself lists the places the change touches. You know what satisfies checks and why it is the right shape for configuration and fixture literals that agents edit freely.<div class=\"section-label\" style=\"margin-top:0.55rem\">Agentic interaction</div><p class=\"prose\">This is the agent-loop dimension. The DryRun finding (87% of agent PRs shipped vulnerabilities that survived review) is what happens when review is the only gate; tsc inside the loop is the cheapest localizer TypeScript has, turning the agent's iteration target from your attention to the compiler's error list.</p>",
     "ready": "You can state TypeScript's locality score with its condition attached, and defend why a conditional score is the honest form for a process property. You can produce a discriminated-union state machine whose exhaustiveness the compiler enforces, and a config literal verified by satisfies.",
     "practice": "Give your project a verification command the loop can run: tsc in no-emit mode as a pre-commit hook or as the check your agent is told to run after each edit. Take one state machine or result type, express it as a discriminated union, and handle it with a switch that ends in a never branch. Add a variant and watch the compiler name every site that must change before a single test runs. That compile failure is locality: the build failing at the edit, measured on your own repo.",
     "agentic": "This is the agent-loop dimension. The DryRun finding (87% of agent PRs shipped vulnerabilities that survived review) is what happens when review is the only gate; tsc inside the loop is the cheapest localizer TypeScript has, turning the agent's iteration target from your attention to the compiler's error list.",
@@ -1319,6 +1331,70 @@ render();
       document.documentElement.classList.add('transitions-enabled');
     });
   });
+})();
+</script>
+<script>
+(function () {
+  var terms = document.querySelectorAll('.gl-term');
+  if (!terms.length) return;
+  var MARGIN = 12;
+
+  function tipOf(term) {
+    return term.querySelector('.gl-tip');
+  }
+
+  function place(term) {
+    var tip = tipOf(term);
+    if (!tip) return;
+    tip.style.position = 'fixed';
+    tip.style.left = '0px';
+    tip.style.top = '0px';
+    var rect = tip.getBoundingClientRect();
+    if (!rect.width) return;
+    var box = term.getBoundingClientRect();
+    var maxLeft = Math.max(MARGIN, window.innerWidth - MARGIN - rect.width);
+    var left = Math.min(Math.max(box.left, MARGIN), maxLeft);
+    var top = box.bottom + 8;
+    if (top + rect.height > window.innerHeight - MARGIN) {
+      top = Math.max(MARGIN, box.top - rect.height - 8);
+    }
+    tip.style.left = Math.round(left) + 'px';
+    tip.style.top = Math.round(top) + 'px';
+  }
+
+  function release(term) {
+    var tip = tipOf(term);
+    if (!tip) return;
+    tip.style.position = '';
+    tip.style.left = '';
+    tip.style.top = '';
+  }
+
+  terms.forEach(function (term) {
+    term.addEventListener('mouseenter', function () {
+      term.classList.add('is-open');
+      place(term);
+    });
+    term.addEventListener('mouseleave', function () {
+      term.classList.remove('is-open');
+      release(term);
+    });
+    term.addEventListener('focus', function () {
+      term.classList.add('is-open');
+      place(term);
+    });
+    term.addEventListener('blur', function () {
+      term.classList.remove('is-open');
+      release(term);
+    });
+  });
+
+  // A fixed card does not travel with the text it belongs to, so re-place it
+  // while the page scrolls instead of closing it out from under the pointer.
+  document.addEventListener('scroll', function () {
+    var open = document.querySelector('.gl-term.is-open');
+    if (open) place(open);
+  }, true);
 })();
 </script>
 <!-- mermaid -->

@@ -112,11 +112,29 @@ def load_all():
                 fields.append((f"dimension {dim.get('id', '?')}.{key}", dim.get(key)))
             for s in dim.get("scale", []):
                 fields += [("scale.label", s["label"]), ("scale.example", s["example"])]
+        for entry in d.get("glossary") or []:
+            fields.append((f"glossary {entry['term']!r} definition", entry["definition"]))
         for where, text in fields:
             if text and re.search(r"\*\*|\]\(|</?[a-zA-Z][^>]*>", text):
                 bad_markup.append(f"{mid}:{where}")
     if bad_markup:
         sys.exit(f"FAIL: markup in text fields (use structure, not markup): {bad_markup}")
+
+    # A glossary term is matched against escaped prose, so it cannot carry
+    # characters escaping would split; and a term is only ever wrapped on a
+    # live module page, so a planned module must not declare one yet.
+    bad_terms = []
+    live_set = set(live_ids)
+    for mid, d in modules.items():
+        for entry in d.get("glossary") or []:
+            if mid not in live_set:
+                bad_terms.append(f"{mid}: planned module declares a glossary ({entry['term']!r})")
+            if not entry["term"].strip():
+                bad_terms.append(f"{mid}: empty glossary term")
+            elif re.search(r'[<>&"]', entry["term"]):
+                bad_terms.append(f"{mid}: glossary term {entry['term']!r} carries markup characters")
+    if bad_terms:
+        sys.exit(f"FAIL: unusable glossary terms: {bad_terms}")
 
     # The fractal edge list must name real modules; a dangling id is a build failure.
     bad_edges = []
@@ -141,7 +159,7 @@ def load_all():
     return course, modules
 
 
-def validate_css(shell):
+def validate_css(shell, required=()):
     """A patch once nested .format-badge.book inside .practice-box, swallowing
     .resource-info and shipping a broken page. Never again."""
     css = re.search(r"<style>(.*?)</style>", shell, re.S)
@@ -152,7 +170,7 @@ def validate_css(shell):
         sys.exit(f"FAIL: CSS braces unbalanced ({body.count('{')}/{body.count('}')})")
     for sel in (".resource-info", ".resource-time", ".resource-title", ".resource-author",
                 ".resource-desc", ".format-badge.book", ".practice-box", ".subsection-body",
-                ".ready-box", ".cap-number", ".cap-title", ".cap-check"):
+                ".ready-box", ".cap-number", ".cap-title", ".cap-check") + tuple(required):
         if not re.search(r"^\s*" + re.escape(sel) + r"\s*[^{]*\{", body, re.M):
             sys.exit(f"FAIL: {sel} has no CSS rule (swallowed by a bad patch?)")
     m = re.search(r"^\s*\.resource-info\s*\{([^}]*)\}", body, re.M)
@@ -213,6 +231,78 @@ def check_urls(modules, use_net=True):
 def esc(s):
     return (s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
              .replace('"', "&quot;"))
+
+
+def glossary_pattern(term):
+    """Whole-word, case-sensitive. Underscore counts as a word character so an
+    identifier like `blast_radius` never matches a prose term by accident."""
+    return re.compile(r"(?<![A-Za-z0-9_])" + re.escape(term) + r"(?![A-Za-z0-9_])")
+
+
+class GlossaryWeaver:
+    """Wraps the first occurrence of each declared glossary term on one page.
+
+    Input is prose that has already been escaped, and the output carries at most
+    one `<span class="gl-term">` per declared term, so a term can neither match
+    inside a tag nor be wrapped twice. The caller feeds fields in the order the
+    shell renders them: page order is what "first occurrence" means. Any term
+    that never matches is a build failure (`missing()`), because a glossary
+    entry a reader cannot reach is a silent no-op.
+    """
+
+    def __init__(self, mod):
+        self.mod = mod["id"]
+        self.entries = [(e["term"], e["definition"]) for e in mod.get("glossary") or []]
+        self.definitions = {term: definition for term, definition in self.entries}
+        if len(self.definitions) != len(self.entries):
+            sys.exit(f"FAIL: {self.mod}: glossary declares the same term twice")
+        self.wrapped = set()
+        self.ids = {}
+        for term in self.definitions:
+            slug = re.sub(r"[^a-z0-9]+", "-", term.lower()).strip("-")
+            if not slug:
+                sys.exit(f"FAIL: {self.mod}: glossary term {term!r} has no id-safe slug")
+            self.ids[term] = f"glossary-{slug}"
+
+    def markup(self, term, matched):
+        tip_id = self.ids[term]
+        return (f'<span class="gl-term" tabindex="0" aria-describedby="{tip_id}">'
+                f"{matched}"
+                f'<span class="gl-tip" id="{tip_id}" role="tooltip">'
+                f'<span class="gl-tip-term">{matched}</span>'
+                f'<span class="gl-tip-def">{esc(self.definitions[term])}</span>'
+                "</span></span>")
+
+    def weave(self, text):
+        if not text or not self.entries:
+            return text
+        pending = []
+        for term in self.definitions:
+            if term in self.wrapped:
+                continue
+            pending.extend((m.start(), m.end(), term)
+                           for m in glossary_pattern(term).finditer(text))
+        pending.sort()
+        claimed, chosen = [], []
+        for start, end, term in pending:
+            if term in self.wrapped:
+                continue
+            if any(start < taken_end and taken_start < end
+                   for taken_start, taken_end in claimed):
+                continue
+            claimed.append((start, end))
+            chosen.append((start, end, term))
+            self.wrapped.add(term)
+        out, cursor = [], 0
+        for start, end, term in chosen:
+            out.append(text[cursor:start])
+            out.append(self.markup(term, text[start:end]))
+            cursor = end
+        out.append(text[cursor:])
+        return "".join(out)
+
+    def missing(self):
+        return [term for term in self.definitions if term not in self.wrapped]
 
 
 def score_label(key):
@@ -427,6 +517,19 @@ TRACK_CLAIM_CSS = """
   .track-score { display: inline-block; min-width: 1.4rem; text-align: center; background: var(--accent); color: var(--on-accent); border-radius: 999px; padding: 0.05rem 0.4rem; font-weight: 800; }
   .track-responds { color: var(--text-secondary); font-size: 0.82rem; }
   .track-rubric-link { margin: 0.8rem 0 0.2rem; font-size: 0.85rem; }
+"""
+
+GLOSSARY_CSS = """
+  /* Glossary: the first occurrence of a declared term, defined on the spot.
+     The card opens on :hover / :focus with CSS alone; the script only places
+     it, because an inline term that breaks across lines gives an absolute
+     child the first fragment as its containing block. */
+  .gl-term { position: relative; color: var(--accent); border-bottom: 1px dotted var(--accent); cursor: help; }
+  .gl-term:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 2px; }
+  .gl-tip { display: none; position: absolute; left: 0; top: calc(100% + 0.4rem); z-index: 40; width: max-content; max-width: min(20rem, calc(100vw - 2rem)); padding: 0.55rem 0.7rem; background: var(--surface); color: var(--text); border: 1px solid var(--accent); border-left-width: 3px; border-radius: var(--radius); box-shadow: 0 6px 22px rgba(0, 0, 0, 0.18); font-size: 0.82rem; line-height: 1.45; font-weight: 400; text-align: left; white-space: normal; }
+  .gl-term:hover .gl-tip, .gl-term:focus .gl-tip, .gl-term.is-open .gl-tip { display: block; }
+  .gl-tip-term { display: block; font-weight: 700; color: var(--accent); margin-bottom: 0.2rem; }
+  .gl-tip-def { display: block; }
 """
 
 
@@ -771,6 +874,76 @@ RUBRIC_JS = """
 })();
 """
 
+# The CSS opens the card; this places it. An inline term that breaks across
+# lines gives an absolutely positioned card the first fragment as its
+# containing block, so the card would start mid-paragraph and overflow. Fixed
+# coordinates clamped to the viewport are the honest placement; the CSS
+# fallback still shows the card if this script never runs.
+GLOSSARY_JS = """
+(function () {
+  var terms = document.querySelectorAll('.gl-term');
+  if (!terms.length) return;
+  var MARGIN = 12;
+
+  function tipOf(term) {
+    return term.querySelector('.gl-tip');
+  }
+
+  function place(term) {
+    var tip = tipOf(term);
+    if (!tip) return;
+    tip.style.position = 'fixed';
+    tip.style.left = '0px';
+    tip.style.top = '0px';
+    var rect = tip.getBoundingClientRect();
+    if (!rect.width) return;
+    var box = term.getBoundingClientRect();
+    var maxLeft = Math.max(MARGIN, window.innerWidth - MARGIN - rect.width);
+    var left = Math.min(Math.max(box.left, MARGIN), maxLeft);
+    var top = box.bottom + 8;
+    if (top + rect.height > window.innerHeight - MARGIN) {
+      top = Math.max(MARGIN, box.top - rect.height - 8);
+    }
+    tip.style.left = Math.round(left) + 'px';
+    tip.style.top = Math.round(top) + 'px';
+  }
+
+  function release(term) {
+    var tip = tipOf(term);
+    if (!tip) return;
+    tip.style.position = '';
+    tip.style.left = '';
+    tip.style.top = '';
+  }
+
+  terms.forEach(function (term) {
+    term.addEventListener('mouseenter', function () {
+      term.classList.add('is-open');
+      place(term);
+    });
+    term.addEventListener('mouseleave', function () {
+      term.classList.remove('is-open');
+      release(term);
+    });
+    term.addEventListener('focus', function () {
+      term.classList.add('is-open');
+      place(term);
+    });
+    term.addEventListener('blur', function () {
+      term.classList.remove('is-open');
+      release(term);
+    });
+  });
+
+  // A fixed card does not travel with the text it belongs to, so re-place it
+  // while the page scrolls instead of closing it out from under the pointer.
+  document.addEventListener('scroll', function () {
+    var open = document.querySelector('.gl-term.is-open');
+    if (open) place(open);
+  }, true);
+})();
+"""
+
 GRAPH_INIT = """%%{init: {
   'theme': 'base',
   'themeVariables': {
@@ -1026,11 +1199,13 @@ def render_course_overview(course, modules):
 
 def render_module_page(course, mod, modules):
     shell = SHELL.read_text(encoding="utf-8")
+    # One weaver per page: it owns "first occurrence" for the whole module.
+    weaver = GlossaryWeaver(mod)
     shell = shell.replace("<title>TL Capability Map</title>", f"<title>{esc(mod['title'])} — Safe Agentic Engineering</title>")
     shell = shell.replace("<h1>TL Capability Map", f"<h1>{esc(mod['title'])}")
     shell = shell.replace('href="https://github.com/cristoslc/tl-learning-plan"', 'href="https://github.com/cristoslc/safe-agentic-engineering"')
     header_old = re.search(r"<p>A capability-based program.*?</p>", shell, re.S).group(0)
-    header = ('<p>' + esc(mod.get("overview") or mod["summary"]) + '</p>\n    '
+    header = ('<p>' + weaver.weave(esc(mod.get("overview") or mod["summary"])) + '</p>\n    '
               + related_modules_html(course, mod))
     shell = shell.replace(header_old, header, 1)
     footer_old = re.search(r"<span>TL Development Program.*?</span>", shell, re.S).group(0)
@@ -1086,9 +1261,9 @@ def render_module_page(course, mod, modules):
     bridge_html = ""
     if mod.get("bridge"):
         lead = mod["bridge"].get("lead")
-        lead_html = f'<strong>{esc(lead)}</strong> ' if lead else ""
+        lead_html = f'<strong>{weaver.weave(esc(lead))}</strong> ' if lead else ""
         bridge_html = (f'<div class="section-label">{esc(mod["bridge"]["label"])}</div>'
-                       f'<div class="bridge-box">{lead_html}{esc(mod["bridge"]["text"])}</div>')
+                       f'<div class="bridge-box">{lead_html}{weaver.weave(esc(mod["bridge"]["text"]))}</div>')
 
     # Dimensions: the interactive self-assessment is the rubric page's feature,
     # single-homed. A language track states its claim per dimension and links to
@@ -1115,15 +1290,22 @@ def render_module_page(course, mod, modules):
         # portability; the renderer maps them positionally.
         c["id"] = i + 1
         c.pop("dimensions", None)
+        # Weave in the order the card renders: situation, changes, agentic,
+        # ready, then the practice box in its collapsed subsection.
+        c["situation"] = weaver.weave(esc(cap["situation"]))
+        c["changes"] = weaver.weave(esc(cap["changes"]))
+        agentic_html = weaver.weave(esc(cap["agentic"])) if cap.get("agentic") else ""
+        c["ready"] = weaver.weave(esc(cap["ready"]))
+        c["practice"] = weaver.weave(esc(cap["practice"]))
         # inject agentic text into changes
-        if cap.get("agentic"):
-            c["changes"] = cap["changes"] + (
+        if agentic_html:
+            c["changes"] += (
                 '<div class="section-label" style="margin-top:0.55rem">Agentic interaction</div>'
-                f'<p class="prose">{esc(cap["agentic"])}</p>')
+                f'<p class="prose">{agentic_html}</p>')
         # move any inline dimensions into bridge-like block under situation
         if cap.get("dimensions"):
             tbl = dimension_table(cap["dimensions"])
-            c["situation"] = cap["situation"] + f'<div style="margin-top:0.5rem">{tbl}</div>'
+            c["situation"] += f'<div style="margin-top:0.5rem">{tbl}</div>'
         caps.append(c)
     data = json.dumps(caps, ensure_ascii=False, indent=2)
 
@@ -1157,6 +1339,12 @@ def render_module_page(course, mod, modules):
     if problems:
         sys.exit(f"FAIL: {mod['id']} graph nodes have no target: {problems}")
 
+    # A glossary entry that never matches the page is a silent no-op: fail loud.
+    missing_terms = weaver.missing()
+    if missing_terms:
+        sys.exit(f"FAIL: {mod['id']}: glossary term(s) match nothing in the rendered "
+                 f"prose: {missing_terms}")
+
     shell = shell.replace("__MERMAID_SRC__", "../assets/mermaid.min.js")
     if "__MERMAID_SRC__" in shell:
         sys.exit(f"FAIL: {mod['id']} still carries an unresolved mermaid source")
@@ -1173,13 +1361,21 @@ def render_module_page(course, mod, modules):
         key_hits = shell.count(RUBRIC_KEY)
         if key_hits != 2:
             sys.exit(f"FAIL: {mod['id']}: expected 2 rubric-key refs, found {key_hits}")
+    if weaver.entries:
+        shell = shell.replace("</style>", GLOSSARY_CSS + "\n</style>", 1)
+        # The card needs no JS to open (CSS :hover and :focus do that); the
+        # script only keeps a card near the right edge inside the viewport.
+        module_marker = '<!-- mermaid -->'
+        if module_marker not in shell:
+            sys.exit(f"FAIL: {mod['id']}: no module script marker for the glossary script")
+        shell = shell.replace(module_marker, f"<script>{GLOSSARY_JS}</script>\n{module_marker}", 1)
     if rubric_page:
         # No diagram on this page, so no mermaid asset load and no node handlers.
         mermaid_script = re.search(r'<!-- mermaid -->.*?<!-- /mermaid -->', shell, re.S)
         if not mermaid_script:
             sys.exit(f"FAIL: {mod['id']}: no mermaid script block to drop")
         shell = shell[:mermaid_script.start()] + shell[mermaid_script.end():]
-    validate_css(shell)
+    validate_css(shell, required=(".gl-term", ".gl-tip") if weaver.entries else ())
 
     out_dir = DOCS / mod["id"]
     out_dir.mkdir(parents=True, exist_ok=True)

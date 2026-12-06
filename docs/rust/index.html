@@ -725,6 +725,18 @@
   .rail-score.planned { color: var(--text-secondary); }
   .rail-scores .planned-badge { background: var(--c7-light); color: var(--c7-on-light); font-size: 0.58rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; padding: 0.08rem 0.35rem; border-radius: 999px; white-space: nowrap; }
 
+
+  /* Glossary: the first occurrence of a declared term, defined on the spot.
+     The card opens on :hover / :focus with CSS alone; the script only places
+     it, because an inline term that breaks across lines gives an absolute
+     child the first fragment as its containing block. */
+  .gl-term { position: relative; color: var(--accent); border-bottom: 1px dotted var(--accent); cursor: help; }
+  .gl-term:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 2px; }
+  .gl-tip { display: none; position: absolute; left: 0; top: calc(100% + 0.4rem); z-index: 40; width: max-content; max-width: min(20rem, calc(100vw - 2rem)); padding: 0.55rem 0.7rem; background: var(--surface); color: var(--text); border: 1px solid var(--accent); border-left-width: 3px; border-radius: var(--radius); box-shadow: 0 6px 22px rgba(0, 0, 0, 0.18); font-size: 0.82rem; line-height: 1.45; font-weight: 400; text-align: left; white-space: normal; }
+  .gl-term:hover .gl-tip, .gl-term:focus .gl-tip, .gl-term.is-open .gl-tip { display: block; }
+  .gl-tip-term { display: block; font-weight: 700; color: var(--accent); margin-bottom: 0.2rem; }
+  .gl-tip-def { display: block; }
+
 </style>
 </head>
 <body>
@@ -750,7 +762,7 @@
   <main class="content-pane" role="main">
 <nav class="course-strip" aria-label="Course navigation"><a class="course-strip-link prev" href="../#module-agentic-architecture">&larr; Agentic Architecture <span class="planned-badge">Planned</span></a><a class="course-strip-home" href="../">Course overview</a><a class="course-strip-link next" href="../filemaker-adk/">FileMaker ADK Track &rarr;</a></nav>
 
-    <div class="cap-body" style="border-bottom:1px solid var(--border); margin-bottom:0.9rem"><div class="section-label">Why this track scores the top of the rubric</div><div class="bridge-box"><strong>Rust is the one mainstream language where entire bug classes are unrepresentable, not merely unlikely.</strong> In safe Rust, use-after-free and data races are not defects you find in testing; they are program states the build refuses. Result propagation with exhaustive matching localizes failure at the edit, which is the locality claim. The same compiler system carries the honest costs, and the rubric prices them: contract readability sits at 2 because doc comments are the contract and nothing machine-checks them, and unsafe is opt-in but real, which is blast radius 3. This module walks the mechanism behind each number, ends with the audit surface, and hands you the instruments to turn the claims into measurements on your own project.</div></div>
+    <div class="cap-body" style="border-bottom:1px solid var(--border); margin-bottom:0.9rem"><div class="section-label">Why this track scores the top of the rubric</div><div class="bridge-box"><strong>Rust is the one mainstream language where entire bug classes are unrepresentable, not merely unlikely.</strong> In safe Rust, use-after-free and data races are not defects you find in testing; they are program states the build refuses. Result propagation with exhaustive matching localizes failure at the edit, which is the locality claim. The same compiler system carries the honest costs, and the rubric prices them: contract readability sits at 2 because doc comments are the contract and nothing machine-checks them, and <span class="gl-term" tabindex="0" aria-describedby="glossary-unsafe">unsafe<span class="gl-tip" id="glossary-unsafe" role="tooltip"><span class="gl-tip-term">unsafe</span><span class="gl-tip-def">Rust's opt-out keyword: inside an unsafe block the compiler stops checking memory and thread safety, and the author upholds the guarantees instead.</span></span></span> is opt-in but real, which is blast radius 3. This module walks the mechanism behind each number, ends with the audit surface, and hands you the instruments to turn the claims into measurements on your own project.</div></div>
     <div id="capabilities" role="list" aria-label="Capabilities"></div>
 
     <footer>
@@ -810,7 +822,7 @@ const DATA =
     "short_label": "Ownership Is the Compiler",
     "title": "Know Why Ownership Makes Bugs Unrepresentable",
     "situation": "Ask an agent for code that shares a buffer across two threads in Go, Java, or JavaScript, and it can produce something that compiles, reads confidently, and corrupts memory or races under load; you find it in production, if at all. Ask the same in Rust, and in safe code the state where two owners hold a value or a freed reference is used is a program the build refuses, not a bug that evades your tests, with an error pointing at the exact line where well-formedness breaks. Ownership, borrowing, and the Send and Sync trait bounds that gate thread crossing are not lints that warn. They are the definition of well-formed, and everything else fails to compile. That is the mechanism behind the totality 5: whole classes of use-after-free, dangling reference, and data race have no safe-code representation at all.",
-    "changes": "You can state the score's mechanism: each value has one owner, mutable borrows exclude all other borrows while they live, and Send and Sync type-check which data may cross threads, so the race class is rejected before any test runs. You know the boundary of the claim: this is a guarantee about safe code, and it is a real boundary because unsafe sections and soundness holes below them can suspend it. And you know why this scores 5 while C#'s nullable reference types score 3: NRT catches most of the null-path class with explicit declared escapes, while ownership leaves no same-size escape in safe code at all.<div class=\"section-label\" style=\"margin-top:0.55rem\">Agentic interaction</div><p class=\"prose\">For an agent, the compiler is the fastest reviewer that exists and it never gets tired: every rejected borrow is a caught bug that no human ever paid attention to. This is also precisely why the Rust track carries locality 5. The agent iterates against the build, and most memory and race defects never reach review, because they never reach the reviewer.</p>",
+    "changes": "You can state the score's mechanism: each value has one owner, mutable borrows exclude all other borrows while they live, and Send and Sync type-check which data may cross threads, so the race class is rejected before any test runs. You know the boundary of the claim: this is a guarantee about safe code, and it is a real boundary because unsafe sections and soundness holes below them can suspend it. And you know why this scores 5 while C#'s nullable reference types score 3: NRT catches most of the null-path class with explicit declared escapes, while <span class=\"gl-term\" tabindex=\"0\" aria-describedby=\"glossary-ownership\">ownership<span class=\"gl-tip\" id=\"glossary-ownership\" role=\"tooltip\"><span class=\"gl-tip-term\">ownership</span><span class=\"gl-tip-def\">The rule that each value has exactly one owner and can be moved or borrowed, never aliased mutably, which is what makes use-after-free and data races unrepresentable in safe code.</span></span></span> leaves no same-size escape in safe code at all.<div class=\"section-label\" style=\"margin-top:0.55rem\">Agentic interaction</div><p class=\"prose\">For an agent, the compiler is the fastest reviewer that exists and it never gets tired: every rejected borrow is a caught bug that no human ever paid attention to. This is also precisely why the Rust track carries locality 5. The agent iterates against the build, and most memory and race defects never reach review, because they never reach the reviewer.</p>",
     "ready": "You can explain to a colleague in one minute why a data race is unrepresentable in safe Rust, and why 'the borrow checker is annoying' and 'the borrow checker rejects whole bug classes' are the same property stated from two moods. You can name what safe code guarantees, and where that guarantee is suspended.",
     "practice": "Take the memory or race bug you remember best from your own history in another language. Reconstruct its smallest possible version in a Rust scratch project and watch the compiler refuse it. Read the exact error text. Then write the version the compiler accepts, and note what changed structurally: the bug now lives as a design decision, an owned structure, a channel, a scoped thread, instead of a runtime hazard. One bug class, reconstructed, refused, and redesigned. That is the 5 understood from the inside rather than the outside.",
     "agentic": "For an agent, the compiler is the fastest reviewer that exists and it never gets tired: every rejected borrow is a caught bug that no human ever paid attention to. This is also precisely why the Rust track carries locality 5. The agent iterates against the build, and most memory and race defects never reach review, because they never reach the reviewer.",
@@ -950,7 +962,7 @@ const DATA =
     "cls": "c4",
     "short_label": "Prove the Suite Bites",
     "title": "Prove the Test Suite Bites",
-    "situation": "The canonical agent failure is the hollow test: the suite is green, and if the implementation had been wrong, the suite would still have been green. The rubric scores testability 4 as 'suite proven to bite': proven, not assumed. Rust has the tooling to run that proof. proptest feeds generated inputs into an invariant until one breaks. cargo-mutants introduces deliberate defects and scores how many the suite kills; each surviving mutant is a missed requirement, listed by name. trybuild asserts that code which must not compile, does not: compile-fail tests the compiler itself runs. Miri executes where the interpreter checks for undefined behavior the compiler cannot see. These four instruments are why Rust reaches 4 without machine-checked contracts: the suite's reach can be measured, in numbers, any build.",
+    "situation": "The canonical agent failure is the <span class=\"gl-term\" tabindex=\"0\" aria-describedby=\"glossary-hollow-test\">hollow test<span class=\"gl-tip\" id=\"glossary-hollow-test\" role=\"tooltip\"><span class=\"gl-tip-term\">hollow test</span><span class=\"gl-tip-def\">A test suite that is green whether or not the code is correct: it would pass against a broken implementation too, so it proves nothing.</span></span></span>: the suite is green, and if the implementation had been wrong, the suite would still have been green. The rubric scores testability 4 as 'suite proven to bite': proven, not assumed. Rust has the tooling to run that proof. proptest feeds generated inputs into an invariant until one breaks. cargo-mutants introduces deliberate defects and scores how many the suite kills; each surviving mutant is a missed requirement, listed by name. trybuild asserts that code which must not compile, does not: compile-fail tests the compiler itself runs. Miri executes where the interpreter checks for undefined behavior the compiler cannot see. These four instruments are why Rust reaches 4 without machine-checked contracts: the suite's reach can be measured, in numbers, any build.",
     "changes": "You can attach a number to a suite: the mutation score is the fraction of introduced defects the tests kill, and the survivors are concrete requirements nobody's tests cover. You know which instrument answers which question: mutation testing for behavior the tests claim to check, compile-fail tests for API misuse the compiler should reject, property tests for invariants over generated inputs, Miri for the unsafe sections. And you know why this is a 4 and not a 5: every instrument measures the suite, and none of them is the machine-checked intent statement that a proof system carries. That rung belongs to Truss.<div class=\"section-label\" style=\"margin-top:0.55rem\">Agentic interaction</div><p class=\"prose\">The mutation score is the number that makes an agent's tests contestable. Gate the pipeline on it and a hollow suite is a red build, not a report you have to believe. This is the mechanical response to the hollow-test failure the rubric dimension exists for, and it runs on the agent's own pull requests without reading any of them.</p>",
     "ready": "You can run cargo-mutants on a crate and interpret the survivors: each one states 'a change of this behavior would have gone unnoticed.' You can argue the 4 against the rubric's 5: name what would move intent from measured to machine-checked, and why the same evidence base scores TypeScript's unmeasured suite a 2.",
     "practice": "Run cargo-mutants on one crate you own or depend on. Compute the score. Take a surviving mutant, write the test that kills it, re-run, and watch the score move. Then add one trybuild compile-fail test for an API rule your crate should enforce, and run Miri over its unsafe sections. Four tool runs, one computed score, two new tests: a suite proven instead of a suite assumed.",
@@ -1361,6 +1373,70 @@ render();
       document.documentElement.classList.add('transitions-enabled');
     });
   });
+})();
+</script>
+<script>
+(function () {
+  var terms = document.querySelectorAll('.gl-term');
+  if (!terms.length) return;
+  var MARGIN = 12;
+
+  function tipOf(term) {
+    return term.querySelector('.gl-tip');
+  }
+
+  function place(term) {
+    var tip = tipOf(term);
+    if (!tip) return;
+    tip.style.position = 'fixed';
+    tip.style.left = '0px';
+    tip.style.top = '0px';
+    var rect = tip.getBoundingClientRect();
+    if (!rect.width) return;
+    var box = term.getBoundingClientRect();
+    var maxLeft = Math.max(MARGIN, window.innerWidth - MARGIN - rect.width);
+    var left = Math.min(Math.max(box.left, MARGIN), maxLeft);
+    var top = box.bottom + 8;
+    if (top + rect.height > window.innerHeight - MARGIN) {
+      top = Math.max(MARGIN, box.top - rect.height - 8);
+    }
+    tip.style.left = Math.round(left) + 'px';
+    tip.style.top = Math.round(top) + 'px';
+  }
+
+  function release(term) {
+    var tip = tipOf(term);
+    if (!tip) return;
+    tip.style.position = '';
+    tip.style.left = '';
+    tip.style.top = '';
+  }
+
+  terms.forEach(function (term) {
+    term.addEventListener('mouseenter', function () {
+      term.classList.add('is-open');
+      place(term);
+    });
+    term.addEventListener('mouseleave', function () {
+      term.classList.remove('is-open');
+      release(term);
+    });
+    term.addEventListener('focus', function () {
+      term.classList.add('is-open');
+      place(term);
+    });
+    term.addEventListener('blur', function () {
+      term.classList.remove('is-open');
+      release(term);
+    });
+  });
+
+  // A fixed card does not travel with the text it belongs to, so re-place it
+  // while the page scrolls instead of closing it out from under the pointer.
+  document.addEventListener('scroll', function () {
+    var open = document.querySelector('.gl-term.is-open');
+    if (open) place(open);
+  }, true);
 })();
 </script>
 <!-- mermaid -->

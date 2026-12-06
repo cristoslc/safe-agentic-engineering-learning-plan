@@ -725,6 +725,18 @@
   .rail-score.planned { color: var(--text-secondary); }
   .rail-scores .planned-badge { background: var(--c7-light); color: var(--c7-on-light); font-size: 0.58rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; padding: 0.08rem 0.35rem; border-radius: 999px; white-space: nowrap; }
 
+
+  /* Glossary: the first occurrence of a declared term, defined on the spot.
+     The card opens on :hover / :focus with CSS alone; the script only places
+     it, because an inline term that breaks across lines gives an absolute
+     child the first fragment as its containing block. */
+  .gl-term { position: relative; color: var(--accent); border-bottom: 1px dotted var(--accent); cursor: help; }
+  .gl-term:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 2px; }
+  .gl-tip { display: none; position: absolute; left: 0; top: calc(100% + 0.4rem); z-index: 40; width: max-content; max-width: min(20rem, calc(100vw - 2rem)); padding: 0.55rem 0.7rem; background: var(--surface); color: var(--text); border: 1px solid var(--accent); border-left-width: 3px; border-radius: var(--radius); box-shadow: 0 6px 22px rgba(0, 0, 0, 0.18); font-size: 0.82rem; line-height: 1.45; font-weight: 400; text-align: left; white-space: normal; }
+  .gl-term:hover .gl-tip, .gl-term:focus .gl-tip, .gl-term.is-open .gl-tip { display: block; }
+  .gl-tip-term { display: block; font-weight: 700; color: var(--accent); margin-bottom: 0.2rem; }
+  .gl-tip-def { display: block; }
+
 </style>
 </head>
 <body>
@@ -734,7 +746,7 @@
 <div class="layout">
   <header class="page-header" id="main-content">
     <h1>Ruby on Rails Track <a href="https://github.com/cristoslc/safe-agentic-engineering" class="github-link" aria-label="View source on GitHub" title="View source on GitHub"><svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a></h1>
-    <p>This module inside the course. Safe Agentic Engineering is one course with fractal structure: this page is itself a capability map, scored against the gateway's definition and the rubric's five dimensions. The manifest declares the track's scores as claims; this module teaches to them and shows the evidence, so the Practice This exercises can turn each claim into a measurement of your own stack. Ruby starts from Python's default, nothing checked until a project wires a checker, but a Rails app carries a second enforcement layer a plain Ruby script never gets: the framework mandates boundary guardrails such as strong parameters, derives readable contracts from naming conventions, and ships a Rails-specific scanner in Brakeman. That layer is why this track scores Ruby and Rails together instead of pretending the language alone tells the story.</p>
+    <p>This module inside the course. Safe Agentic Engineering is one course with fractal structure: this page is itself a capability map, scored against the gateway's definition and the rubric's five dimensions. The manifest declares the track's scores as claims; this module teaches to them and shows the evidence, so the Practice This exercises can turn each claim into a measurement of your own stack. Ruby starts from Python's default, nothing checked until a project wires a checker, but a Rails app carries a second enforcement layer a plain Ruby script never gets: the framework mandates boundary guardrails such as <span class="gl-term" tabindex="0" aria-describedby="glossary-strong-parameters">strong parameters<span class="gl-tip" id="glossary-strong-parameters" role="tooltip"><span class="gl-tip-term">strong parameters</span><span class="gl-tip-def">Rails' request-boundary guard: a controller must permit each parameter by name, so an unexpected key raises instead of reaching the model.</span></span></span>, derives readable contracts from naming conventions, and ships a Rails-specific scanner in Brakeman. That layer is why this track scores Ruby and Rails together instead of pretending the language alone tells the story.</p>
     <p class="related-modules"><span class="related-label">Related modules:</span> <a href="../safe-agentic-foundations/">What 'Safe' Actually Means</a> &middot; <a href="../scoring-rubric/">The Scoring Rubric</a> &middot; <a href="../python/">Python Track</a> &middot; <a href="../typescript/">TypeScript Track</a> &middot; <span class="planned-ref">Agentic Architecture (planned)</span></p>
     <div class="status-banner">Score claims re-anchor when the rubric or AISVS revises; toolchain behavior verified against current Sorbet, Rails, RSpec, mutant, Brakeman, and bundler-audit documentation as of December 2026. Rails majors arrive about yearly and Sorbet's defaults and gem support move with them, so the scores describe the December 2026 state, not a settled target.</div><div class="status-banner">Sorbet adoption is opt-in and per-project: most gems ship without signatures, RBI files bridge the gap, and every totality claim on this page stays conditional on wiring. The gem supply chain is Node-class: install-time code execution, no sandbox under the interpreter, and an advisory gate that only knows vulnerabilities somebody has already reported.</div>
     <div class="filters-row">
@@ -750,7 +762,7 @@
   <main class="content-pane" role="main">
 <nav class="course-strip" aria-label="Course navigation"><a class="course-strip-link prev" href="../python/">&larr; Python Track</a><a class="course-strip-home" href="../">Course overview</a><span class="course-strip-empty"></span></nav>
 
-    <div class="cap-body" style="border-bottom:1px solid var(--border); margin-bottom:0.9rem"><div class="section-label">Why the framework changes the scores without changing the language</div><div class="bridge-box"><strong>Ruby's guardrails are almost all borrowed: the interpreter checks almost nothing, and Rails does most of the checking the language leaves undone.</strong> Ruby has no compile step and no type syntax: a broken call is a NoMethodError at run time, in front of whoever triggered it, which is why the manifest scores totality 1, the same rung as Python and one below TypeScript, whose checker ships in every modern template. Sorbet is the production checker and, like mypy, it is a project decision: per-file strictness sigils, sig blocks, and RBI files that bridge a gem ecosystem which mostly ships without signatures. The difference from Python is the framework. Rails enforces what the language does not: strong parameters make unpermitted mass assignment an exception instead of a silent privilege escalation, production boot eager-loads the whole app so load-order failures surface before the first request, Brakeman scans for exactly the injection patterns agents write, and the naming conventions generate readable contracts, with the router deriving URLs from resource names and db/schema.rb compiling migration history into a picture you can read in under a minute. What holds the scores down is the wiring, every gate remains a decision the repo either made or did not, and the gem channel, whose install-time build code and Node-class supply story keep blast radius at 2 with bundler-audit as the partial gate.</div></div>
+    <div class="cap-body" style="border-bottom:1px solid var(--border); margin-bottom:0.9rem"><div class="section-label">Why the framework changes the scores without changing the language</div><div class="bridge-box"><strong>Ruby's guardrails are almost all borrowed: the interpreter checks almost nothing, and Rails does most of the checking the language leaves undone.</strong> Ruby has no compile step and no type syntax: a broken call is a NoMethodError at run time, in front of whoever triggered it, which is why the manifest scores totality 1, the same rung as Python and one below TypeScript, whose checker ships in every modern template. Sorbet is the production checker and, like mypy, it is a project decision: per-file strictness sigils, sig blocks, and RBI files that bridge a gem ecosystem which mostly ships without signatures. The difference from Python is the framework. Rails enforces what the language does not: strong parameters make unpermitted mass assignment an exception instead of a silent privilege escalation, production boot eager-loads the whole app so load-order failures surface before the first request, Brakeman scans for exactly the injection patterns agents write, and the naming conventions generate readable contracts, with the router deriving URLs from resource names and db/schema.rb compiling <span class="gl-term" tabindex="0" aria-describedby="glossary-migration">migration<span class="gl-tip" id="glossary-migration" role="tooltip"><span class="gl-tip-term">migration</span><span class="gl-tip-def">A versioned schema change Rails runs in order, compiled into db/schema.rb so the database picture can be read from one file.</span></span></span> history into a picture you can read in under a minute. What holds the scores down is the wiring, every gate remains a decision the repo either made or did not, and the gem channel, whose install-time build code and Node-class supply story keep blast radius at 2 with bundler-audit as the partial gate.</div></div>
     <div id="capabilities" role="list" aria-label="Capabilities"></div>
 
     <footer>
@@ -807,7 +819,7 @@ const DATA =
     "cls": "c1",
     "short_label": "Config, Not Compiler",
     "title": "Know What Runs by Default: Nothing",
-    "situation": "Ruby's rubric story starts at the same zero as Python's: in the default pipeline nothing is checked. There is no compile step, so nothing fails before the program runs; types are not part of the language, so a method's promise lives in its name and nothing else; and duck typing means every call resolves at run time, so the bug class the rubric cares about surfaces as NoMethodError, at the customer. Sorbet is the production checker, and it is external tooling, not language: wiring it is a project decision, the same claim mypy carries in the Python track. Sorbet's strictness ladder climbs per file, declared as a typed sigil comment at the top: ignore and false check nothing, true checks the file's own code, strict requires a signature on every method you write, and strong additionally bans untyped values. Signatures are sig blocks, valid Ruby the interpreter ignores and the checker reads. Most gems ship without signatures, so RBI files give the checker declarations to check your calls against, generated or hand-maintained. The escape surface caps any optimistic reading: T.untyped silences a check, T.cast and T.let convert checks into unverified claims, and every unsigged method boundary passes untyped values the same way Python's untyped functions pass implicit Any.",
+    "situation": "Ruby's rubric story starts at the same zero as Python's: in the default pipeline nothing is checked. There is no compile step, so nothing fails before the program runs; types are not part of the language, so a method's promise lives in its name and nothing else; and duck typing means every call resolves at run time, so the bug class the rubric cares about surfaces as NoMethodError, at the customer. Sorbet is the production checker, and it is external tooling, not language: wiring it is a project decision, the same claim mypy carries in the Python track. Sorbet's strictness ladder climbs per file, declared as a typed <span class=\"gl-term\" tabindex=\"0\" aria-describedby=\"glossary-sigil\">sigil<span class=\"gl-tip\" id=\"glossary-sigil\" role=\"tooltip\"><span class=\"gl-tip-term\">sigil</span><span class=\"gl-tip-def\">The per-file comment Sorbet reads to set strictness, such as typed: strict, which is how a Ruby project opts a file into checking.</span></span></span> comment at the top: ignore and false check nothing, true checks the file's own code, strict requires a signature on every method you write, and strong additionally bans untyped values. Signatures are sig blocks, valid Ruby the interpreter ignores and the checker reads. Most gems ship without signatures, so RBI files give the checker declarations to check your calls against, generated or hand-maintained. The escape surface caps any optimistic reading: T.untyped silences a check, T.cast and T.let convert checks into unverified claims, and every unsigged method boundary passes untyped values the same way Python's untyped functions pass implicit Any.",
     "changes": "You can name Sorbet's parts and say which piece of the pipeline each one is: the srb tc run, the sigil ladder, sig blocks, the RBI layer for gems. You know which checks come from the interpreter itself (NoMethodError and its relatives, at run time) and which come from the tool you chose. You understand why the score is 1 and not 2: the rung above describes a checker that runs in the ecosystem's default path, and Ruby's default path has none, exactly Python's position.<div class=\"section-label\" style=\"margin-top:0.55rem\">Agentic interaction</div><p class=\"prose\">Agents inherit the repo's configuration, because in Ruby that is the only checking there is. A wired Sorbet run catches the agent's nil slips and signature mismatches inside the loop, while the agent is still iterating; an unwired repository ships them. Sorbet's LSP shows an agent, or a developer, errors live in the editor, but the editor is feedback, not a gate: CI runs srb tc or the next clone inherits nothing.</p>",
     "ready": "You can explain in one sentence what runs on a stock Ruby repo and why that means totality 1. You can list the sigil ladder from ignore to strong and say what each rung turns on and which escape tokens survive it. You can explain to a TypeScript colleague why adding types in Ruby means adopting a tool, not learning syntax a compiler already reads.",
     "practice": "Run srb tc against your primary repo with no configuration beyond the command. Record three counts: how many files carry each sigil, how many errors the run reports on the files at typed: true, and how many occurrences of T.untyped, T.cast, and T.let your own source already carries. The first count is your adoption distance from the default, the second is the wiring claim with measured content, and the third is the escape surface you already live on.",
@@ -1342,6 +1354,70 @@ render();
       document.documentElement.classList.add('transitions-enabled');
     });
   });
+})();
+</script>
+<script>
+(function () {
+  var terms = document.querySelectorAll('.gl-term');
+  if (!terms.length) return;
+  var MARGIN = 12;
+
+  function tipOf(term) {
+    return term.querySelector('.gl-tip');
+  }
+
+  function place(term) {
+    var tip = tipOf(term);
+    if (!tip) return;
+    tip.style.position = 'fixed';
+    tip.style.left = '0px';
+    tip.style.top = '0px';
+    var rect = tip.getBoundingClientRect();
+    if (!rect.width) return;
+    var box = term.getBoundingClientRect();
+    var maxLeft = Math.max(MARGIN, window.innerWidth - MARGIN - rect.width);
+    var left = Math.min(Math.max(box.left, MARGIN), maxLeft);
+    var top = box.bottom + 8;
+    if (top + rect.height > window.innerHeight - MARGIN) {
+      top = Math.max(MARGIN, box.top - rect.height - 8);
+    }
+    tip.style.left = Math.round(left) + 'px';
+    tip.style.top = Math.round(top) + 'px';
+  }
+
+  function release(term) {
+    var tip = tipOf(term);
+    if (!tip) return;
+    tip.style.position = '';
+    tip.style.left = '';
+    tip.style.top = '';
+  }
+
+  terms.forEach(function (term) {
+    term.addEventListener('mouseenter', function () {
+      term.classList.add('is-open');
+      place(term);
+    });
+    term.addEventListener('mouseleave', function () {
+      term.classList.remove('is-open');
+      release(term);
+    });
+    term.addEventListener('focus', function () {
+      term.classList.add('is-open');
+      place(term);
+    });
+    term.addEventListener('blur', function () {
+      term.classList.remove('is-open');
+      release(term);
+    });
+  });
+
+  // A fixed card does not travel with the text it belongs to, so re-place it
+  // while the page scrolls instead of closing it out from under the pointer.
+  document.addEventListener('scroll', function () {
+    var open = document.querySelector('.gl-term.is-open');
+    if (open) place(open);
+  }, true);
 })();
 </script>
 <!-- mermaid -->
