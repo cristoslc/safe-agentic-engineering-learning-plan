@@ -227,6 +227,7 @@ DIM_TABLE_CSS = """
   .overview .status-badge { display: inline-block; font-size: 0.66rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; padding: 0.12rem 0.5rem; border-radius: 999px; white-space: nowrap; }
   .overview .status-badge.badge-live { background: var(--c6-light); color: var(--c6-on-light); }
   .overview .status-badge.badge-planned { background: var(--c7-light); color: var(--c7-on-light); }
+  .overview .filters-row { justify-content: flex-end; }
 """
 
 
@@ -297,6 +298,11 @@ def render_course_overview(course, modules):
                      f'<ul class="book-list">{order_items}</ul></div></aside>')
         shell = shell[:books_old.start()] + new_books + shell[books_old.end():]
 
+    # Overview has no resource list and no progress, so the format filters and
+    # the reset control would have no targets. Keep the theme toggle, right-aligned.
+    shell = re.sub(r'<nav class="filters".*?</nav>\s*', '', shell, count=1, flags=re.S)
+    shell = shell.replace('<button class="reset-btn" onclick="resetProgress()" '
+                          'aria-label="Reset all progress">Reset progress</button>', '')
     shell = shell.replace("<body>", '<body class="overview">', 1)
 
     # DATA block: course modules as cards data is not needed (cards are static above),
