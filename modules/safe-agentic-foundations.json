@@ -42,7 +42,7 @@
   "capabilities": [
     {
       "id": "evidence",
-      "short": "Evidence & The Trap",
+      "short_label": "Evidence & The Trap",
       "cls": "c1",
       "title": "Know the Evidence and the Trust Trap",
       "situation": "You ask an agent for a function. It returns something that compiles, reads confidently, and passes every check you throw at it. Six weeks later the bug report arrives. You review more carefully next time — and the bug rate does not move. That is not a discipline problem. Three separate studies, with real code and real teams, found the same shape of result.",
@@ -105,7 +105,7 @@
     },
     {
       "id": "unsafe-shape",
-      "short": "Unsafe's Shape",
+      "short_label": "Unsafe's Shape",
       "cls": "c2",
       "title": "Know How Unsafe Code Actually Looks",
       "situation": "The studies give you rates; they do not give you the eye. AI-generated code does not fail with obvious smells — it fails by omitting the unglamorous enforcement. The list from the research is remarkably concrete: SSRF (the single most frequent AI CWE), debug-info leaks, insecure deserialization, XSS, string-concatenated SQL, hardcoded credentials, missing canonicalization. And the DryRun test found every one of three agents building the same class of flaw: unauthenticated destructive endpoints, missing authorization checks, validation done only on the client.",
@@ -152,7 +152,7 @@
     },
     {
       "id": "safe-definition",
-      "short": "Safety, Defined",
+      "short_label": "Safety, Defined",
       "cls": "c3",
       "title": "Define Safe Agentic Engineering",
       "situation": "'Safe' has no shared definition in this space, which is why advice about it is mostly vibes. This course fixes a definition and scores everything against it. Safe agentic engineering is the practice where all three of these hold: (1) the enforcement systems — types, tests, pipeline gates — constrain the agent's output; (2) you can verify the result in minutes, including the contract the code claims to satisfy; (3) the blast radius of the agent's tools matches the trust you actually place in it.",
@@ -230,7 +230,7 @@
     },
     {
       "id": "aisvs-ladder",
-      "short": "AISVS L1-L3 Ladder",
+      "short_label": "AISVS L1-L3 Ladder",
       "cls": "c4",
       "title": "Use the AISVS L1-L3 Ladder",
       "situation": "A definition without a maturity scale produces advice like 'be more careful,' which is what got us here. The scoring ladder this course adopts is OWASP AISVS 1.0's: Level 1 is baseline controls every project needs; Level 2 covers standard commercial practice; Level 3 is the highest bar, for the systems whose failure would be catastrophic. Each requirement carries its own verification method — the difference between a rubric and a checklist.",

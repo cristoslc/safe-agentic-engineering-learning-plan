@@ -759,7 +759,7 @@ const DATA =
 [
   {
     "id": 1,
-    "short": "Evidence & The Trap",
+    "short_label": "Evidence & The Trap",
     "cls": "c1",
     "title": "Know the Evidence and the Trust Trap",
     "situation": "You ask an agent for a function. It returns something that compiles, reads confidently, and passes every check you throw at it. Six weeks later the bug report arrives. You review more carefully next time — and the bug rate does not move. That is not a discipline problem. Three separate studies, with real code and real teams, found the same shape of result.",
@@ -822,7 +822,7 @@ const DATA =
   },
   {
     "id": 2,
-    "short": "Unsafe's Shape",
+    "short_label": "Unsafe's Shape",
     "cls": "c2",
     "title": "Know How Unsafe Code Actually Looks",
     "situation": "The studies give you rates; they do not give you the eye. AI-generated code does not fail with obvious smells — it fails by omitting the unglamorous enforcement. The list from the research is remarkably concrete: SSRF (the single most frequent AI CWE), debug-info leaks, insecure deserialization, XSS, string-concatenated SQL, hardcoded credentials, missing canonicalization. And the DryRun test found every one of three agents building the same class of flaw: unauthenticated destructive endpoints, missing authorization checks, validation done only on the client.",
@@ -869,7 +869,7 @@ const DATA =
   },
   {
     "id": 3,
-    "short": "Safety, Defined",
+    "short_label": "Safety, Defined",
     "cls": "c3",
     "title": "Define Safe Agentic Engineering",
     "situation": "'Safe' has no shared definition in this space, which is why advice about it is mostly vibes. This course fixes a definition and scores everything against it. Safe agentic engineering is the practice where all three of these hold: (1) the enforcement systems — types, tests, pipeline gates — constrain the agent's output; (2) you can verify the result in minutes, including the contract the code claims to satisfy; (3) the blast radius of the agent's tools matches the trust you actually place in it.<div style=\"margin-top:0.5rem\"><div style=\"overflow-x:auto;margin:0.6rem 0;\"><table class=\"dim-table\"><thead><tr><th>Dimension</th><th>Question</th><th>Rust</th><th>Csharp</th><th>Typescript</th><th>Filemaker</th><th>Truss</th></tr></thead><tbody><tr><th>Totality</th><td class='dim-q'>Does the enforcement system reject the whole class of bug, or only some instances?</td><td>Whole class. Ownership + exhaustive matching + Result make memory/state/propagation errors unrepresentable.</td><td>Most of the class. NRT + analyzers catch null-path bugs; unsafe code and reflection are the known gaps.</td><td>Most-but-escapable. strict + noUncheckedIndexedAccess catch most; any, casts, and runtime edges leak.</td><td>Almost none. No compiler; schema constraints exist but calculation logic is unchecked until runtime.</td><td>The entire class, by construction. requires/ensures/effects are machine-checked at compile time.</td></tr><tr><th>Locality of failure</th><td class='dim-q'>When the agent gets it wrong, does the build fail at the edit, or does the customer find it?</td><td>At the edit. Errors stop the agent mid-implementation; iteration happens against the compiler.</td><td>At the edit for null-path and banned-API classes; runtime for the rest.</td><td>At the edit for type-checked classes (if tsc runs in the loop); runtime otherwise.</td><td>Runtime, in front of users. ADK adds an execution loop, not a static one.</td><td>At the edit. A wrong postcondition is a source verification error before the program runs.</td></tr><tr><th>Testability of intent</th><td class='dim-q'>Can a test distinguish 'implements what I asked' from 'passes the tests'?</td><td>Strong. #[should_panic], trybuild compile-fail tests, cargo-mutants score the suite's bite.</td><td>Strong. FluentAssertions behavioral specs + Stryker.NET mutation score reveal hollow tests.</td><td>Strong where types-as-tests and fast-check property tests are used; weak if only snapshot tests.</td><td>Weak. Behavior tests via the adk script runner exist but there is no mutation-testing tool.</td><td>Strongest in principle — proofs are literal intent-checks — but contract review is still human.</td></tr><tr><th>Contract readability</th><td class='dim-q'>Can you verify the promise in under a minute, without executing anything?</td><td>Moderate. Signatures + doc comments; no machine-checked contract on a fn.</td><td>Moderate-to-strong. XML docs + NRT annotations + records make intent inspectable.</td><td>Strong for types. Signatures are the contract; zod extends it to runtime boundaries.</td><td>Weak. Intent lives in script names and comments; nothing machine-checks it.</td><td>The entire point. The contract is the artifact: requires/ensures/effects in plain sight.</td></tr><tr><th>Blast radius</th><td class='dim-q'>How much damage can one agent action do before a human reviews it?</td><td>Small. Unsafe code is explicit and isolated; the rest is memory-safe by construction.</td><td>Small-to-moderate. Reflection and dynamic are the unbounded surfaces.</td><td>Moderate. Sandbox escapes exist (SOCKS5 bypass class); npm supply chain is wide.</td><td>Largest of the five. The filemaker command signs in with Full Access; MCP runs scripts under your live session. ADK's dual-account model is the live lesson.</td><td>Small, but provable only in-so-far as the checker itself and host are trusted (per its own docs).</td></tr></tbody></table></div></div>",
@@ -900,7 +900,7 @@ const DATA =
   },
   {
     "id": 4,
-    "short": "AISVS L1-L3 Ladder",
+    "short_label": "AISVS L1-L3 Ladder",
     "cls": "c4",
     "title": "Use the AISVS L1-L3 Ladder",
     "situation": "A definition without a maturity scale produces advice like 'be more careful,' which is what got us here. The scoring ladder this course adopts is OWASP AISVS 1.0's: Level 1 is baseline controls every project needs; Level 2 covers standard commercial practice; Level 3 is the highest bar, for the systems whose failure would be catastrophic. Each requirement carries its own verification method — the difference between a rubric and a checklist.",

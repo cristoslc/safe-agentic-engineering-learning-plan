@@ -309,8 +309,8 @@ GRAPH_TONE_CYCLE = ["blue", "teal", "green", "indigo", "plum", "amber"]
 
 def mermaid_graph(mod):
     """Build the graph from declared steps. Labels come from the referenced
-    capability/dimension `short`; node ids stay C1..Cn for the shell's
-    click-to-jump handler."""
+    capability/dimension `short_label`; node ids encode their jump target for
+    the shell's click-to-jump handler."""
     steps = (mod.get("graph") or {}).get("steps")
     if not steps:
         sys.exit(f"FAIL: {mod['id']} has no graph steps")
@@ -322,9 +322,9 @@ def mermaid_graph(mod):
         entity = (caps if step["kind"] == "capability" else dims).get(step["id"])
         if entity is None:
             sys.exit(f"FAIL: {mod['id']} graph step {step['kind']}:{step['id']} resolves to nothing")
-        short = entity.get("short")
+        short = entity.get("short_label")
         if not short:
-            sys.exit(f"FAIL: {mod['id']} graph step {step['kind']}:{step['id']} has no declared short label")
+            sys.exit(f"FAIL: {mod['id']} graph step {step['kind']}:{step['id']} has no declared short_label")
         if '"' in short:
             sys.exit(f"FAIL: {mod['id']} graph label contains a quote: {short!r}")
         label = f"{i}. {short}"

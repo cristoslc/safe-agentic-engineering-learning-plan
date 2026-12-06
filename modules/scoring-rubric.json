@@ -39,7 +39,7 @@
   "dimensions": [
     {
       "id": "totality",
-      "short": "Score totality",
+      "short_label": "Score totality",
       "name": "Totality",
       "question": "Does the enforcement system reject the whole class of bug, or only some instances?",
       "responds_to": "22.7% of AI-introduced issues survived to latest revision (Debt Behind the AI Boom) — partial enforcement leaves durable debt.",
@@ -78,7 +78,7 @@
     },
     {
       "id": "locality",
-      "short": "Score failure locality",
+      "short_label": "Score failure locality",
       "name": "Locality of failure",
       "question": "When the agent gets it wrong, does the build fail at the edit, or does the customer find it?",
       "responds_to": "87% of agent PRs shipped vulnerabilities that survived to review (DryRun) — failures must surface before human review, inside the agent's loop.",
@@ -117,7 +117,7 @@
     },
     {
       "id": "testability",
-      "short": "Score intent-testability",
+      "short_label": "Score intent-testability",
       "name": "Testability of intent",
       "question": "Can a test distinguish 'implements what I asked' from 'passes the tests'?",
       "responds_to": "Hollow tests passing is the canonical agent failure; mutation testing is the only mechanical detector (Stryker/cargo-mutants evidence base).",
@@ -156,7 +156,7 @@
     },
     {
       "id": "readability",
-      "short": "Score contract readability",
+      "short_label": "Score contract readability",
       "name": "Contract readability",
       "question": "Can you verify the promise in under a minute, without executing anything?",
       "responds_to": "Kimi K3.1 Pro's Truss swap: valid proof of a narrower contract than requested. The compiler checked code-vs-contract; only a human checks contract-vs-intent.",
@@ -195,7 +195,7 @@
     },
     {
       "id": "blast-radius",
-      "short": "Score blast radius",
+      "short_label": "Score blast radius",
       "name": "Blast radius",
       "question": "How much damage can one agent action do before a human reviews it?",
       "responds_to": "AISVS frames agents as supply-chain actors with identity and authority. DepDec-Bench: agent dependency picks went net-negative (-98) where human picks went positive (+1,316).",
