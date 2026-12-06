@@ -96,21 +96,24 @@ rewrite it.
     build, and the shell's marked block (`<!-- mermaid -->`) loads that local
     path via `__MERMAID_SRC__` (per-page relative). No page may reference a
     CDN; uat captures must render with the network blocked.
-13. A glossary entry is data the page must show. `glossary` is a module-level
-    array of `{term, definition}`; `GlossaryWeaver` wraps only the FIRST
-    occurrence of each declared term on that module page, in render order
-    (overview, bridge lead, bridge text, then each capability's situation,
-    changes, agentic, ready, practice), and every later occurrence stays plain.
-    Matching runs on escaped prose with a whole-word, case-sensitive pattern, so
-    a term never matches inside a tag or inside a longer word, and a term is
-    written the way its first occurrence reads (`Strict mode`, not `strict
-    mode`). Wrapping never touches titles, graph labels, the rail, or the
-    course strip. A declared term that matches nothing fails the build, because
-    a glossary entry a reader cannot reach is a silent no-op; a definition is
-    prose (rule 7), and `aria-describedby` names the tooltip's id. The CSS opens
-    the card on hover and focus, and the script only places it: an inline term
-    that breaks across lines gives an absolute card the first line fragment as
-    its containing block, which would start the card mid-paragraph and overflow.
+13. A glossary entry is data a capability box must show. `glossary` is a
+    module-level array of `{term, definition}`; the scan unit is one numbered
+    capability box, never the page. Per box, `GlossaryBox.weave` wraps the FIRST
+    occurrence of each declared term in that box's prose, in render order
+    (situation, changes, agentic, ready, practice); that term's later mentions
+    in the same box stay plain, and a term that appears in several boxes is
+    wrapped once in each, with ids `glossary-<slug>-<box>`. Text outside the
+    boxes (summary, overview, bridge, page chrome, navigation, resource cards)
+    is never wrapped. Matching runs on escaped prose, whole-word and
+    case-sensitive, so a term never matches inside a tag or a longer word and is
+    written the way the box reads it (`noUncheckedIndexedAccess`, not a
+    sentence-case rewrite). A declared term that no box carries is invalid
+    data, not a no-op: the build fails and the term gets swapped for one the
+    boxes use. Definitions are prose (rule 7), and `aria-describedby` names the
+    tooltip's unique id. The CSS opens the card on hover and focus, and the
+    script only places it: an inline term that breaks across lines gives an
+    absolute card the first line fragment as its containing block, which would
+    start the card mid-paragraph and overflow.
 
 ## Module conventions
 

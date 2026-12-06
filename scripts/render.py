@@ -240,14 +240,16 @@ def glossary_pattern(term):
 
 
 class GlossaryWeaver:
-    """Wraps the first occurrence of each declared glossary term on one page.
+    """Per-box first occurrences for one module page.
 
-    Input is prose that has already been escaped, and the output carries at most
-    one `<span class="gl-term">` per declared term, so a term can neither match
-    inside a tag nor be wrapped twice. The caller feeds fields in the order the
-    shell renders them: page order is what "first occurrence" means. Any term
-    that never matches is a build failure (`missing()`), because a glossary
-    entry a reader cannot reach is a silent no-op.
+    The operator's correction scopes "first appearance ... in any capability"
+    to each numbered capability box: `box(i)` wraps the first mention of a term
+    inside box i, ignores that term's later mentions in the same box, and each
+    box starts clean, so a term that appears in three boxes is wrapped once in
+    each. Text outside the boxes (summary, overview, bridge, page chrome) is
+    never wrapped. A term no box carries is a data defect: `missing()` reports
+    it and the page render fails, because a glossary entry a reader cannot reach
+    is a silent no-op.
     """
 
     def __init__(self, mod):
@@ -256,32 +258,51 @@ class GlossaryWeaver:
         self.definitions = {term: definition for term, definition in self.entries}
         if len(self.definitions) != len(self.entries):
             sys.exit(f"FAIL: {self.mod}: glossary declares the same term twice")
-        self.wrapped = set()
-        self.ids = {}
+        self.slugs = {}
         for term in self.definitions:
             slug = re.sub(r"[^a-z0-9]+", "-", term.lower()).strip("-")
             if not slug:
                 sys.exit(f"FAIL: {self.mod}: glossary term {term!r} has no id-safe slug")
-            self.ids[term] = f"glossary-{slug}"
+            self.slugs[term] = slug
+        self.matched = set()
+
+    def box(self, index):
+        return GlossaryBox(self, index)
+
+    def missing(self):
+        """Terms that no capability box on this page carries."""
+        return [term for term in self.definitions if term not in self.matched]
+
+
+class GlossaryBox:
+    """One capability box's weaving pass over its prose, in render order."""
+
+    def __init__(self, weaver, index):
+        self.weaver = weaver
+        self.index = index
+        self.wrapped = set()
 
     def markup(self, term, matched):
-        tip_id = self.ids[term]
+        tip_id = f"glossary-{self.weaver.slugs[term]}-{self.index}"
         return (f'<span class="gl-term" tabindex="0" aria-describedby="{tip_id}">'
                 f"{matched}"
                 f'<span class="gl-tip" id="{tip_id}" role="tooltip">'
                 f'<span class="gl-tip-term">{matched}</span>'
-                f'<span class="gl-tip-def">{esc(self.definitions[term])}</span>'
+                f'<span class="gl-tip-def">{esc(self.weaver.definitions[term])}</span>'
                 "</span></span>")
 
     def weave(self, text):
-        if not text or not self.entries:
+        """Wrap the first mention of each not-yet-wrapped term in this box."""
+        if not text or not self.weaver.entries:
             return text
         pending = []
-        for term in self.definitions:
+        for term in self.weaver.definitions:
             if term in self.wrapped:
                 continue
             pending.extend((m.start(), m.end(), term)
                            for m in glossary_pattern(term).finditer(text))
+        if not pending:
+            return text
         pending.sort()
         claimed, chosen = [], []
         for start, end, term in pending:
@@ -293,6 +314,7 @@ class GlossaryWeaver:
             claimed.append((start, end))
             chosen.append((start, end, term))
             self.wrapped.add(term)
+            self.weaver.matched.add(term)
         out, cursor = [], 0
         for start, end, term in chosen:
             out.append(text[cursor:start])
@@ -300,9 +322,6 @@ class GlossaryWeaver:
             cursor = end
         out.append(text[cursor:])
         return "".join(out)
-
-    def missing(self):
-        return [term for term in self.definitions if term not in self.wrapped]
 
 
 def score_label(key):
@@ -1199,13 +1218,14 @@ def render_course_overview(course, modules):
 
 def render_module_page(course, mod, modules):
     shell = SHELL.read_text(encoding="utf-8")
-    # One weaver per page: it owns "first occurrence" for the whole module.
+    # One weaver per page; each capability box gets its own pass, because the
+    # operator scopes "first appearance" to the box, not the page.
     weaver = GlossaryWeaver(mod)
     shell = shell.replace("<title>TL Capability Map</title>", f"<title>{esc(mod['title'])} — Safe Agentic Engineering</title>")
     shell = shell.replace("<h1>TL Capability Map", f"<h1>{esc(mod['title'])}")
     shell = shell.replace('href="https://github.com/cristoslc/tl-learning-plan"', 'href="https://github.com/cristoslc/safe-agentic-engineering"')
     header_old = re.search(r"<p>A capability-based program.*?</p>", shell, re.S).group(0)
-    header = ('<p>' + weaver.weave(esc(mod.get("overview") or mod["summary"])) + '</p>\n    '
+    header = ('<p>' + esc(mod.get("overview") or mod["summary"]) + '</p>\n    '
               + related_modules_html(course, mod))
     shell = shell.replace(header_old, header, 1)
     footer_old = re.search(r"<span>TL Development Program.*?</span>", shell, re.S).group(0)
@@ -1261,9 +1281,9 @@ def render_module_page(course, mod, modules):
     bridge_html = ""
     if mod.get("bridge"):
         lead = mod["bridge"].get("lead")
-        lead_html = f'<strong>{weaver.weave(esc(lead))}</strong> ' if lead else ""
+        lead_html = f'<strong>{esc(lead)}</strong> ' if lead else ""
         bridge_html = (f'<div class="section-label">{esc(mod["bridge"]["label"])}</div>'
-                       f'<div class="bridge-box">{lead_html}{weaver.weave(esc(mod["bridge"]["text"]))}</div>')
+                       f'<div class="bridge-box">{lead_html}{esc(mod["bridge"]["text"])}</div>')
 
     # Dimensions: the interactive self-assessment is the rubric page's feature,
     # single-homed. A language track states its claim per dimension and links to
@@ -1290,13 +1310,14 @@ def render_module_page(course, mod, modules):
         # portability; the renderer maps them positionally.
         c["id"] = i + 1
         c.pop("dimensions", None)
-        # Weave in the order the card renders: situation, changes, agentic,
-        # ready, then the practice box in its collapsed subsection.
-        c["situation"] = weaver.weave(esc(cap["situation"]))
-        c["changes"] = weaver.weave(esc(cap["changes"]))
-        agentic_html = weaver.weave(esc(cap["agentic"])) if cap.get("agentic") else ""
-        c["ready"] = weaver.weave(esc(cap["ready"]))
-        c["practice"] = weaver.weave(esc(cap["practice"]))
+        # This box's own first occurrences, in the order the card renders:
+        # situation, changes, agentic, ready, then the practice subsection.
+        box = weaver.box(i + 1)
+        c["situation"] = box.weave(esc(cap["situation"]))
+        c["changes"] = box.weave(esc(cap["changes"]))
+        agentic_html = box.weave(esc(cap["agentic"])) if cap.get("agentic") else ""
+        c["ready"] = box.weave(esc(cap["ready"]))
+        c["practice"] = box.weave(esc(cap["practice"]))
         # inject agentic text into changes
         if agentic_html:
             c["changes"] += (
@@ -1339,11 +1360,12 @@ def render_module_page(course, mod, modules):
     if problems:
         sys.exit(f"FAIL: {mod['id']} graph nodes have no target: {problems}")
 
-    # A glossary entry that never matches the page is a silent no-op: fail loud.
+    # A glossary entry no capability box carries is invalid, not a no-op: the
+    # operator's correction says the term gets swapped for one the boxes use.
     missing_terms = weaver.missing()
     if missing_terms:
-        sys.exit(f"FAIL: {mod['id']}: glossary term(s) match nothing in the rendered "
-                 f"prose: {missing_terms}")
+        sys.exit(f"FAIL: {mod['id']}: glossary term(s) appear in no capability box; "
+                 f"swap them for terms the box prose carries: {missing_terms}")
 
     shell = shell.replace("__MERMAID_SRC__", "../assets/mermaid.min.js")
     if "__MERMAID_SRC__" in shell:
