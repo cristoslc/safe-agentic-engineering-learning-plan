@@ -94,7 +94,7 @@ rewrite it.
 The JSON is the product; the renderer is disposable. When building the app:
 - Read `course.schema.json` for the module list; each `kind` implies a layout.
 - `$defs/dimensionList` per-language keys are fixed: rust, csharp, typescript,
-  filemaker, truss. Adding a language means extending the enum-like set there and in
+  filemaker, truss, python. Adding a language means extending the enum-like set there and in
   the renderer's `dimension_table()` language list, in that order.
 - `role_in_course.relates_to` is the fractal edge list — render module-to-module
   navigation from it, not from hardcoded links.

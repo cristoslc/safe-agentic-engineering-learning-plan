@@ -101,7 +101,8 @@
           "csharp": {"type": "string"},
           "typescript": {"type": "string"},
           "filemaker": {"type": "string"},
-          "truss": {"type": "string"}
+          "truss": {"type": "string"},
+          "python": {"type": "string"}
         }
       }
     },
@@ -147,7 +148,8 @@
           "csharp": {"type": "string"},
           "typescript": {"type": "string"},
           "filemaker": {"type": "string"},
-          "truss": {"type": "string"}
+          "truss": {"type": "string"},
+          "python": {"type": "string"}
         }
       }
     },
