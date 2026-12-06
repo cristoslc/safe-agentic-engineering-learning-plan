@@ -47,9 +47,11 @@ It serves the generated site on an ephemeral local port, visits the overview and
 every live module at 1440x900 and 390x844, and checks the rendered DOM for the
 defect classes the renderer cannot see (literal markdown/HTML, labels with
 underscores, an empty main column, inert filters, unresolved anchors, graph
-labels that match no declaration, graph status that disagrees with the
-manifest). Each page also gets a full-page screenshot compared with a committed
-baseline through `pixelmatch`.
+labels that match no declared `short_label`, graph status that disagrees with
+the manifest, links still pointing at the retired Pages path). Module-page rail
+labels are resolved from `graph.steps`, and the renderer's leading `N. ` step
+ordinal is stripped before comparison. Each page also gets a full-page
+screenshot compared with a committed baseline through `pixelmatch`.
 
 ```bash
 npm install
@@ -64,11 +66,16 @@ its page, viewport, selector, expected value, actual value, and an evidence
 path; per-assertion JSON and screenshots live under
 `reports/artifacts/<sha>/`, and baselines under `reports/baselines/`.
 
+The Mermaid import is pinned to an exact version (`mermaid@11.17.2`) in
+`shell/course-overview.html`, because a floating `@11` lets a CDN minor release
+change diagram layout and turn the pixel baseline red with no site change. Pinning
+is the preferred trade: the diagram keeps its pixel coverage instead of being
+masked, and a version bump is one line plus regenerated `docs/`.
+
 A first run against a site with known rendered-output defects is expected to
-fail. Run `--update-baseline` only when a pixel change is intended: the two site
-fix pull requests (module pages, overview) change pixels, so whichever lands
-second re-runs `--update-baseline` and commits the new baseline. Judgment calls
-that a script should not decide live in `tests/manual/*.yaml`.
+fail. Run `--update-baseline` only when a pixel change is intended, and commit
+`reports/baselines/` with the change that caused it. Judgment calls that a
+script should not decide live in `tests/manual/*.yaml`.
 
 ## Standing on AISVS, not beside it
 

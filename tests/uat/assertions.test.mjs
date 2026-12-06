@@ -20,6 +20,7 @@ import {
   checkModuleInMain,
   checkPages,
   checkRailLabels,
+  checkRetiredSiteLinks,
   checkUnderscoreLabels,
   literalMarkupMatches,
 } from "../../scripts/uat/assertions.mjs";
@@ -100,18 +101,23 @@ test("no-underscore-labels catches Blast_Radius on a chip", () => {
   assert.match(result.actual, /score-chip/);
 });
 
-test("main-column-height passes a populated main column", () => {
+test("main-column-height passes a populated main column with an empty #capabilities mount", () => {
+  // The overview keeps #capabilities as a mount point for the future app, but
+  // module cards render in #module-list. An empty mount must not fail.
   const result = checkMainColumn({
     main: {
       found: true,
       contentHeight: 4200,
-      capabilitiesChildren: 4,
+      capabilitiesChildren: 0,
+      cardCount: 8,
+      firstCardHeight: 140,
       firstCardTop: 473,
-      firstCardText: "Know the Evidence",
+      firstCardText: "What 'Safe' Actually Means",
       fold: 900,
     },
   });
   assert.equal(result.ok, true);
+  assert.match(result.actual, /capabilitiesChildren=0 \(informational\)/);
 });
 
 test("main-column-height fails the empty overview column", () => {
@@ -120,6 +126,8 @@ test("main-column-height fails the empty overview column", () => {
       found: true,
       contentHeight: 48,
       capabilitiesChildren: 0,
+      cardCount: 0,
+      firstCardHeight: null,
       firstCardTop: null,
       firstCardText: null,
       fold: 900,
@@ -127,7 +135,24 @@ test("main-column-height fails the empty overview column", () => {
   });
   assert.equal(result.ok, false);
   assert.match(result.actual, /contentHeight=48/);
-  assert.match(result.actual, /capabilitiesChildren=0/);
+  assert.match(result.actual, /no \.capability card/);
+});
+
+test("main-column-height fails a decorative card stub", () => {
+  const result = checkMainColumn({
+    main: {
+      found: true,
+      contentHeight: 900,
+      capabilitiesChildren: 0,
+      cardCount: 1,
+      firstCardHeight: 12,
+      firstCardTop: 100,
+      firstCardText: "",
+      fold: 900,
+    },
+  });
+  assert.equal(result.ok, false);
+  assert.match(result.actual, /12px tall/);
 });
 
 test("rail-labels-match passes when labels equal the declared titles", () => {
@@ -136,6 +161,22 @@ test("rail-labels-match passes when labels equal the declared titles", () => {
     ["Rust Track", "C# Track"],
   );
   assert.equal(result.ok, true);
+});
+
+test("rail-labels-match strips the renderer's leading step ordinal", () => {
+  const result = checkRailLabels(
+    {
+      rail: {
+        labels: [
+          { source: "graph", text: "1. Evidence & The Trap" },
+          { source: "graph", text: "2. Unsafe's Shape" },
+        ],
+      },
+    },
+    ["Evidence & The Trap", "Unsafe's Shape"],
+  );
+  assert.equal(result.ok, true);
+  assert.equal(result.details.labels[0].text, "Evidence & The Trap");
 });
 
 test("rail-labels-match reports every mismatched label as a list", () => {
@@ -152,8 +193,52 @@ test("rail-labels-match reports every mismatched label as a list", () => {
   );
   assert.equal(result.ok, false);
   assert.match(result.actual, /Foundations: What 'Safe' Means/);
-  assert.match(result.actual, /1\. Smell-Test Claims/);
+  assert.match(result.actual, /Smell-Test Claims/);
   assert.match(result.actual, /missing=.*What 'Safe' Actually Means/);
+});
+
+test("no-retired-site-links passes the new Pages path and relative links", () => {
+  const result = checkRetiredSiteLinks(
+    {
+      links: [
+        { tag: "a", attribute: "href", value: "scoring-rubric/" },
+        {
+          tag: "a",
+          attribute: "href",
+          value:
+            "https://cristoslc.github.io/safe-agentic-engineering-learning-plan/scoring-rubric/",
+        },
+      ],
+    },
+    "https://cristoslc.github.io/safe-agentic-engineering",
+  );
+  assert.equal(result.ok, true);
+  assert.match(result.actual, /none in 2 links/);
+});
+
+test("no-retired-site-links catches the old path in href and src", () => {
+  const result = checkRetiredSiteLinks(
+    {
+      links: [
+        {
+          tag: "a",
+          attribute: "href",
+          value: "https://cristoslc.github.io/safe-agentic-engineering/scoring-rubric/",
+        },
+        {
+          tag: "img",
+          attribute: "src",
+          value: "https://cristoslc.github.io/safe-agentic-engineering/logo.svg",
+        },
+        { tag: "a", attribute: "href", value: "https://cristoslc.github.io/safe-agentic-engineering" },
+      ],
+    },
+    "https://cristoslc.github.io/safe-agentic-engineering/",
+  );
+  assert.equal(result.ok, false);
+  assert.match(result.actual, /scoring-rubric/);
+  assert.match(result.actual, /logo\.svg/);
+  assert.equal(result.details.offenders.length, 3);
 });
 
 test("filters-live passes when every shown filter has a matching resource", () => {
