@@ -78,7 +78,7 @@
       "id": "rust",
       "title": "Rust Track",
       "kind": "language",
-      "status": "planned",
+      "status": "live",
       "status_note": "Content build order: spine, then C#, then TS, then Rust, FileMaker/ADK, Truss.",
       "summary": "The compiler as the strongest current guardrail: ownership, exhaustive matching, Result propagation, cargo-mutants, trybuild.",
       "scores": {

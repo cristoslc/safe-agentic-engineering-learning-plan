@@ -1,0 +1,1351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rust Track — Safe Agentic Engineering</title>
+<script>
+// FOUC prevention: apply theme before paint
+(function() {
+  var pref = localStorage.getItem('theme-preference') || 'auto';
+  var theme = pref === 'night' ? 'dark' : pref === 'day' ? 'light' : window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  document.documentElement.setAttribute('data-theme', theme);
+  document.documentElement.setAttribute('data-theme-preference', pref);
+})();
+</script>
+<style>
+  :root {
+    /*
+     * Visual Identity — WCAG AAA adapted
+     * Reference blue: #00049E | Grey: #706F6F | Black: #000000
+     * Secondary: #2C32FF #00B0F0 #00B4C4 #82CA9C #9185BE #B9BAFF
+     * Typography: Arial
+     */
+    --bg: #f4f4f4;
+    --surface: #ffffff;
+    --border: #d0d0cf;
+    --text: #000000;           /* 21:1 on --surface */
+    --text-secondary: #4a4a49; /* 7.7:1 on --surface */
+    --accent: #00049E;         /* 14.5:1 on --surface */
+    --on-accent: #fff;         /* 13.9:1 on --accent */
+    --accent-light: #eef0fa;
+    --accent-on-light: #00049E;/* 13.2:1 on --accent-light */
+    --c1: #00049E;
+    --c1-light: #eef0fa;
+    --c1-on-light: #00049E;
+    --c2: #006b6b;             /* darkened teal for AAA — from #00B4C4 */
+    --c2-light: #e6f7f7;
+    --c2-on-light: #005555;
+    --c3: #1a1f99;             /* darkened vivid blue — from #2C32FF */
+    --c3-light: #ededfc;
+    --c3-on-light: #1a1f99;
+    --c4: #5a4a8a;             /* darkened purple — from #9185BE */
+    --c4-light: #f2f0f8;
+    --c4-on-light: #4a3d75;
+    --c5: #00698f;             /* darkened sky blue — from #00B0F0 */
+    --c5-light: #e6f4fa;
+    --c5-on-light: #005a7a;
+    --c6: #2d7a4a;             /* darkened green — from #82CA9C */
+    --c6-light: #edf7f1;
+    --c6-on-light: #1f6338;
+    --c7: #8a4500;             /* darkened amber — distinctive from other caps */
+    --c7-light: #fef3e6;
+    --c7-on-light: #6b3600;
+    --c8: #2d7a4a;             /* green — Design from Business */
+    --c8-light: #edf7f1;
+    --c8-on-light: #1f6338;
+    --c9: #7a2d5a;             /* plum — Write to Drive Decisions */
+    --c9-light: #f8edf4;
+    --c9-on-light: #5e1d45;
+    --c10: #8a4500;            /* amber — Lead the Conversation */
+    --c10-light: #fef3e6;
+    --c10-on-light: #6b3600;
+    --green: #1f6338;          /* check color */
+    --green-light: #edf7f1;
+    --green-on-light: #1f6338;
+    --focus: #00049E;
+    --bv-grey: #706F6F;
+    --radius: 6px;
+    --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
+  }
+
+  [data-theme="dark"] {
+    --bg: #161616;
+    --surface: #1e1e1e;
+    --border: #333333;
+    --text: #e0e0e0;
+    --text-secondary: #a0a0a0;
+    --accent: #6b9fff;
+    --on-accent: #161616;      /* 6.92:1 on --accent */
+    --accent-light: #1a2433;
+    --accent-on-light: #8bb5ff;
+    --c1: #6b9fff; --c1-light: #1a2433; --c1-on-light: #8bb5ff;
+    --c2: #4dc9c0; --c2-light: #122928; --c2-on-light: #6dd8d0;
+    --c3: #7b88f0; --c3-light: #1a1d33; --c3-on-light: #99a4f5;
+    --c4: #b0a0d8; --c4-light: #221e30; --c4-on-light: #c8bbe5;
+    --c5: #50b8d8; --c5-light: #122530; --c5-on-light: #70c8e5;
+    --c6: #6db88a; --c6-light: #152a1c; --c6-on-light: #8dcc9f;
+    --c7: #d89048; --c7-light: #2a1f12; --c7-on-light: #e5a868;
+    --c8: #6db88a; --c8-light: #152a1c; --c8-on-light: #8dcc9f;
+    --c9: #cc88b5; --c9-light: #2a1525; --c9-on-light: #dda0cc;
+    --c10: #d89048; --c10-light: #2a1f12; --c10-on-light: #e5a868;
+    --green: #6db88a; --green-light: #152a1c; --green-on-light: #8dcc9f;
+    --focus: #6b9fff;
+    --bv-grey: #909090;
+    --shadow: 0 1px 3px rgba(0,0,0,0.5);
+  }
+
+  [data-theme="dark"] .mermaid svg { filter: invert(0.88) hue-rotate(180deg) saturate(0.8); }
+
+  .transitions-enabled, .transitions-enabled * {
+    transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+  }
+
+  /* Theme toggle */
+  .theme-toggle {
+    display: inline-flex;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .theme-toggle button {
+    background: var(--surface);
+    color: var(--text-secondary);
+    border: none;
+    padding: 0.3rem 0.7rem;
+    font-size: 0.8rem;
+    font-family: inherit;
+    cursor: pointer;
+    border-right: 1px solid var(--border);
+  }
+  .theme-toggle button:last-child { border-right: none; }
+  .theme-toggle button[aria-pressed="true"] {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+  .theme-toggle button:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: -2px;
+  }
+
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  /* Skip link */
+  .skip-link {
+    position: absolute;
+    top: -100%;
+    left: 1rem;
+    background: var(--accent);
+    color: var(--on-accent);
+    padding: 0.5rem 1rem;
+    border-radius: var(--radius);
+    z-index: 1000;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .skip-link:focus { top: 1rem; }
+
+  body {
+    font-family: Arial, Helvetica, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* Base anchor color. UA blue/purple fails contrast in both themes; the
+     class-scoped rules below (.resource-title a, .github-link, etc.) still
+     win on specificity. */
+  a { color: var(--accent); }
+  a:visited { color: var(--accent); }
+
+  /* Focus visible for all interactive elements */
+  :focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+
+  /* --- Layout: header + two equal panes --- */
+  .layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto 1fr;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  .page-header {
+    grid-column: 1 / -1;
+    padding: 1.5rem 1.75rem 0;
+    margin-bottom: 0;
+  }
+
+  .content-pane {
+    overflow-y: auto;
+    padding: 1rem 1.75rem 1.5rem;
+    min-width: 0;
+  }
+
+  .map-pane {
+    background: var(--surface);
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    padding: 1.5rem 1.75rem;
+    box-shadow: -6px 0 16px rgba(0,0,0,0.04);
+  }
+  [data-theme="dark"] .map-pane {
+    box-shadow: -6px 0 16px rgba(0,0,0,0.2);
+  }
+
+  @media (max-width: 960px) {
+    .layout {
+      grid-template-columns: 1fr;
+      grid-template-rows: auto auto 1fr;
+      height: auto;
+    }
+    .page-header { order: 1; }
+    .map-pane {
+      order: 2;
+      max-height: none;
+      overflow-y: visible;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.04), 0 -4px 12px rgba(0,0,0,0.04);
+    }
+    [data-theme="dark"] .map-pane {
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2), 0 -4px 12px rgba(0,0,0,0.2);
+    }
+    .content-pane { order: 3; overflow-y: visible; }
+  }
+
+  /* --- Header --- */
+  .page-header p {
+    color: var(--text-secondary);
+    font-size: 0.85rem;
+    margin-top: 0.3rem;
+  }
+
+  .page-header h1 { font-size: 1.35rem; font-weight: 700; }
+
+  .page-header h1 { display: flex; align-items: center; gap: 0.4rem; }
+
+  .page-header {
+    border-bottom: 3px solid var(--accent);
+    padding-bottom: 1rem;
+    margin-bottom: 0;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+    z-index: 10;
+    position: relative;
+  }
+  [data-theme="dark"] .page-header {
+    box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+  }
+
+
+  /* --- Filters + theme toggle row --- */
+  .page-header .filters {
+    margin-bottom: 0;
+  }
+  .filters-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 0.75rem;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+  .filters {
+    display: flex;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .filters-label {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    font-weight: 600;
+    margin-right: 0.25rem;
+  }
+
+  .filter-btn {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 0.3rem 0.7rem;
+    font-size: 0.78rem;
+    cursor: pointer;
+    transition: all 0.15s;
+    color: var(--text-secondary);
+    font-weight: 500;
+  }
+
+  .filter-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .filter-btn[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+
+  /* --- GitHub link --- */
+  .github-link {
+    color: var(--text-secondary);
+    transition: color 0.15s;
+    vertical-align: middle;
+    margin-left: 0.4rem;
+  }
+  .github-link:hover { color: var(--accent); }
+  .github-link svg { display: inline-block; vertical-align: middle; }
+
+  /* --- Map pane content --- */
+  .map-pane h2 {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-secondary);
+    margin-bottom: 0.75rem;
+    font-weight: 700;
+    padding-bottom: 0.5rem;
+    border-bottom: 3px solid var(--accent);
+    border-bottom-width: 3px;
+    display: inline-block;
+  }
+
+  .map-pane h2::after {
+    content: '';
+    display: block;
+  }
+
+  .map-graph {
+    flex: 0 0 auto;
+    min-height: 420px;
+  }
+
+  .map-graph .mermaid {
+    display: flex;
+    justify-content: center;
+  }
+
+  .map-graph .mermaid svg {
+    max-width: 100%;
+    height: auto;
+  }
+
+  .map-graph .mermaid .nodeLabel {
+    font-family: Arial, sans-serif !important;
+    font-weight: 700 !important;
+    font-size: 12px !important;
+  }
+
+  .map-legend {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    line-height: 1.55;
+    margin: 1rem 0;
+    padding: 0.75rem 1rem;
+    background: var(--bg);
+    border-radius: var(--radius);
+  }
+
+  .map-legend strong { color: var(--text); }
+
+  /* --- Books section in map pane --- */
+  .books-section {
+    border-top: 1px solid var(--border);
+    padding-top: 1rem;
+    margin-top: auto;
+  }
+
+  .book-list { list-style: none; font-size: 0.82rem; }
+
+  .book-list li {
+    padding: 0.35rem 0;
+    border-bottom: 1px solid var(--border);
+    line-height: 1.4;
+  }
+
+  .book-list li:last-child { border-bottom: none; }
+
+  .book-short { font-weight: 700; color: var(--text); }
+  .book-caps { font-size: 0.72rem; color: var(--text-secondary); }
+
+  /* --- Capability Cards --- */
+  .capability {
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 0.75rem;
+    box-shadow: var(--shadow);
+    scroll-margin-top: 1.15rem;
+    position: relative;
+  }
+
+  .capability.completed { border-color: var(--c6); }
+
+  @keyframes capability-target-glow {
+    0% {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 0 rgba(0, 4, 158, 0), 0 0 0 0 rgba(0, 4, 158, 0), var(--shadow);
+      background: var(--surface);
+    }
+    20% {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 4px rgba(0, 4, 158, 0.12), 0 0 28px rgba(0, 4, 158, 0.2), var(--shadow);
+      background: rgba(0, 4, 158, 0.03);
+    }
+    100% {
+      border-color: var(--border);
+      box-shadow: var(--shadow);
+      background: var(--surface);
+    }
+  }
+
+  .capability.completed.is-jump-target {
+    animation: capability-target-glow 3.2s ease-out;
+  }
+
+  .capability.is-jump-target {
+    animation: capability-target-glow 3.2s ease-out;
+  }
+
+  /* Card header — always visible */
+  .cap-header {
+    display: flex;
+    align-items: flex-start;
+    padding: 1rem 1.15rem;
+    gap: 0.75rem;
+  }
+
+  .cap-number {
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 0.85rem;
+    flex-shrink: 0;
+    margin-top: 0.1rem;
+  }
+
+  .cap-number.c1 { background: var(--c1-light); color: var(--c1-on-light); }
+  .cap-number.c2 { background: var(--c2-light); color: var(--c2-on-light); }
+  .cap-number.c3 { background: var(--c3-light); color: var(--c3-on-light); }
+  .cap-number.c4 { background: var(--c4-light); color: var(--c4-on-light); }
+  .cap-number.c5 { background: var(--c5-light); color: var(--c5-on-light); }
+  .cap-number.c6 { background: var(--c6-light); color: var(--c6-on-light); }
+  .cap-number.c7 { background: var(--c7-light); color: var(--c7-on-light); }
+  .cap-number.c8 { background: var(--c8-light); color: var(--c8-on-light); }
+  .cap-number.c9 { background: var(--c9-light); color: var(--c9-on-light); }
+  .cap-number.c10 { background: var(--c10-light); color: var(--c10-on-light); }
+  .cap-number.c0 { background: var(--bg); color: var(--text-secondary); border: 1.5px solid var(--border); }
+
+  .cap-header-content { flex-grow: 1; min-width: 0; }
+
+  .cap-title-row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .cap-title {
+    font-weight: 700;
+    font-size: 1.05rem;
+    flex-grow: 1;
+  }
+
+  /* Checkbox */
+  .cap-check {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 1.3rem;
+    height: 1.3rem;
+    border: 2px solid var(--border);
+    border-radius: 4px;
+    cursor: pointer;
+    flex-shrink: 0;
+    position: relative;
+    background: var(--surface);
+  }
+
+  .cap-check:hover { border-color: var(--c6); }
+
+  .cap-check:checked {
+    background: var(--c6);
+    border-color: var(--c6);
+  }
+
+  .cap-check:checked::after {
+    content: '';
+    position: absolute;
+    left: 4px;
+    top: 1px;
+    width: 5px;
+    height: 9px;
+    border: solid #fff;
+    border-width: 0 2.5px 2.5px 0;
+    transform: rotate(45deg);
+  }
+
+  /* Card body — situation, changes, ready — always visible */
+  .cap-body {
+    padding: 0 1.15rem 0.75rem;
+    padding-left: calc(1.15rem + 2rem + 0.75rem); /* align with text after number */
+  }
+
+  .section-label {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-secondary);
+    font-weight: 700;
+    margin: 0.75rem 0 0.3rem;
+  }
+
+  .section-label:first-child { margin-top: 0; }
+
+  .prose { font-size: 0.9rem; line-height: 1.6; }
+
+  .ready-box {
+    background: var(--green-light);
+    border-left: 3px solid var(--c6);
+    padding: 0.6rem 0.85rem;
+    border-radius: 0 var(--radius) var(--radius) 0;
+    font-size: 0.88rem;
+    color: var(--c6-on-light);
+    margin-top: 0.5rem;
+  }
+
+  /* --- Collapsible subsections --- */
+  .subsection { border-top: 1px solid var(--border); }
+
+  .subsection-toggle {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    padding: 0.65rem 1.15rem;
+    padding-left: calc(1.15rem + 2rem + 0.75rem);
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    gap: 0.4rem;
+    text-align: left;
+  }
+
+  .subsection-toggle:hover { color: var(--text); }
+
+  .subsection-chevron {
+    width: 1rem;
+    height: 1rem;
+    flex-shrink: 0;
+    transition: transform 0.15s;
+    fill: currentColor;
+  }
+
+  .subsection[aria-expanded="true"] .subsection-chevron { transform: rotate(90deg); }
+
+  .subsection-count {
+    font-weight: 500;
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    margin-left: auto;
+  }
+
+  .subsection-body {
+    display: none;
+    padding: 0 1.15rem 0.85rem;
+    padding-left: calc(1.15rem + 2rem + 0.75rem);
+  }
+
+  .subsection[aria-expanded="true"] .subsection-body { display: block; }
+
+  /* --- Resource Cards --- */
+  .resources { display: flex; flex-direction: column; gap: 0.4rem; }
+
+  .resource {
+    display: flex;
+    gap: 0.65rem;
+    padding: 0.65rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    align-items: flex-start;
+  }
+
+  .resource:hover { border-color: var(--accent); }
+  .resource.hidden { display: none; }
+
+  .format-badge {
+    font-size: 0.68rem;
+    font-weight: 700;
+    padding: 0.15rem 0.45rem;
+    border-radius: 999px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    flex-shrink: 0;
+    margin-top: 0.15rem;
+  }
+
+  .format-badge.video { background: var(--c1-light); color: var(--c1-on-light); }
+  .format-badge.article { background: var(--c6-light); color: var(--c6-on-light); }
+  .format-badge.podcast { background: var(--c4-light); color: var(--c4-on-light); }
+  .format-badge.guide { background: var(--c5-light); color: var(--c5-on-light); }
+  .format-badge.research { background: var(--c2-light); color: var(--c2-on-light); }
+  .format-badge.book { background: var(--c3-light); color: var(--c3-on-light); }
+
+  .resource-info { flex-grow: 1; min-width: 0; }
+
+  .resource-title { font-weight: 600; font-size: 0.88rem; }
+
+  .resource-title a { color: var(--text); text-decoration: underline; text-decoration-color: var(--border); text-underline-offset: 2px; }
+  .resource-title a:hover { text-decoration-color: var(--accent); color: var(--accent); }
+
+  .resource-author { font-size: 0.78rem; color: var(--text-secondary); }
+  .resource-desc { font-size: 0.82rem; color: var(--text-secondary); margin-top: 0.2rem; }
+  .resource-time { font-size: 0.75rem; color: var(--text-secondary); flex-shrink: 0; white-space: nowrap; margin-top: 0.15rem; }
+
+  /* --- Practice box --- */
+  .practice-box {
+    background: var(--accent-light);
+    border-left: 3px solid var(--accent);
+    padding: 0.6rem 0.85rem;
+    border-radius: 0 var(--radius) var(--radius) 0;
+    font-size: 0.88rem;
+    color: var(--accent-on-light);
+  }
+
+  /* --- Footer --- */
+  footer {
+    margin-top: 1.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.78rem;
+    color: var(--text-secondary);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .reset-btn {
+    background: none;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 0.3rem 0.7rem;
+    font-size: 0.72rem;
+    cursor: pointer;
+    color: var(--text-secondary);
+    font-weight: 500;
+  }
+
+  .reset-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  @media (max-width: 640px) {
+    .content-pane { padding: 0.75rem; }
+    .map-pane { padding: 1rem; }
+    .cap-body, .subsection-toggle, .subsection-body { padding-left: 0.75rem; }
+    .resource { flex-wrap: wrap; }
+    .resource-time { width: 100%; margin-top: 0.2rem; }
+    .page-header h1 { font-size: 1.15rem; }
+    .page-header p { font-size: 0.8rem; }
+    .page-header { padding: 0.75rem 0.75rem 0; }
+    .filters { gap: 0.3rem; }
+    .filter-btn { padding: 0.25rem 0.55rem; font-size: 0.72rem; }
+    .theme-toggle button { padding: 0.25rem 0.55rem; font-size: 0.72rem; }
+    .cap-header { gap: 0.5rem; }
+    .cap-number { width: 32px; height: 32px; font-size: 0.85rem; }
+    .cap-title { font-size: 0.95rem; }
+    .section-label { font-size: 0.65rem; }
+    .prose { font-size: 0.85rem; }
+    .subsection-toggle { font-size: 0.8rem; }
+    footer { font-size: 0.7rem; flex-wrap: wrap; gap: 0.5rem; }
+    .github-link svg { width: 18px; height: 18px; }
+  }
+
+  .dim-table { border-collapse: collapse; width: 100%; font-size: 0.78rem; }
+  .dim-table th, .dim-table td { border: 1px solid var(--border); padding: 0.35rem 0.5rem; text-align: left; vertical-align: top; }
+  .dim-table thead th { background: var(--accent-light); color: var(--accent-on-light); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; }
+  .dim-table .dim-q { font-style: italic; color: var(--text-secondary); min-width: 14rem; }
+  .score-pills { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.4rem 0 0.2rem; }
+  .score-chip { background: var(--accent-light); color: var(--accent-on-light); border-radius: 999px; padding: 0.12rem 0.55rem; font-size: 0.72rem; font-weight: 600; white-space: nowrap; }
+  .score-chip b { font-weight: 800; }
+  .status-banner { background: var(--c7-light); color: var(--c7-on-light); border-left: 3px solid var(--c7); padding: 0.5rem 0.8rem; border-radius: 0 var(--radius) var(--radius) 0; font-size: 0.82rem; margin: 0.5rem 0; }
+  .planned { opacity: 0.55; }
+  .overview .module-list { display: flex; flex-direction: column; }
+  .overview .cap-title a { color: var(--accent); text-decoration: none; }
+  .overview .cap-title a:hover { text-decoration: underline; }
+  .overview .status-badge { display: inline-block; font-size: 0.66rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; padding: 0.12rem 0.5rem; border-radius: 999px; white-space: nowrap; }
+  .overview .status-badge.badge-live { background: var(--c6-light); color: var(--c6-on-light); }
+  .overview .status-badge.badge-planned { background: var(--c7-light); color: var(--c7-on-light); }
+  .overview .filters-row { justify-content: flex-end; }
+  .related-modules { font-size: 0.78rem; color: var(--text-secondary); margin: 0.15rem 0 0; }
+  .related-modules .related-label { font-weight: 600; color: var(--text); }
+  .related-modules .planned-ref { opacity: 0.65; }
+  .bridge-box strong { font-weight: 700; }
+
+</style>
+</head>
+<body>
+
+<a href="#main-content" class="skip-link">Skip to main content</a>
+
+<div class="layout">
+  <header class="page-header" id="main-content">
+    <h1>Rust Track <a href="https://github.com/cristoslc/safe-agentic-engineering" class="github-link" aria-label="View source on GitHub" title="View source on GitHub"><svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a></h1>
+    <p>This module inside the course. The foundation module fixed the definition of safe, and the rubric turned it into five dimensions scored 0-5. This track instantiates the rubric for Rust, the language that scores at the top of enforcement and near the bottom of contract readability. The five scores are already stated as claims on the rubric page; this module's job is to make them arguable in one sitting: show the mechanism behind each score, name the boundary of the claim, and leave you with the instruments to re-derive the numbers on your own codebase rather than take the rubric's word for any of it.</p>
+    <p class="related-modules"><span class="related-label">Related modules:</span> <a href="../safe-agentic-foundations/">What 'Safe' Actually Means</a> &middot; <a href="../scoring-rubric/">The Scoring Rubric</a> &middot; <span class="planned-ref">Agentic Architecture (planned)</span> &middot; <span class="planned-ref">TypeScript Track (planned)</span> &middot; <span class="planned-ref">C# Track (planned)</span> &middot; <span class="planned-ref">Truss Track (planned)</span></p>
+    <div class="status-banner">Scores are claims, not measurements: totality 5, locality 5, testability 4, readability 2, blast radius 3, per the rubric. Re-score after running this module's Practice exercises on a real codebase.</div><div class="status-banner">Tooling moves: cargo-mutants, Miri, trybuild, and cargo-geiger behavior was verified against the current stable Rust toolchain in Dec 2026; re-verify after a major toolchain bump.</div>
+    <div class="filters-row">
+      <nav class="filters" aria-label="Filter resources by format"><span class="filters-label" id="filter-label">Show:</span><button class="filter-btn" aria-pressed="true" data-filter="all" aria-describedby="filter-label">All</button><button class="filter-btn" aria-pressed="false" data-filter="book" aria-describedby="filter-label">Book</button><button class="filter-btn" aria-pressed="false" data-filter="guide" aria-describedby="filter-label">Guide</button><button class="filter-btn" aria-pressed="false" data-filter="reference" aria-describedby="filter-label">Reference</button><button class="filter-btn" aria-pressed="false" data-filter="exercise" aria-describedby="filter-label">Exercise</button></nav>
+      <div class="theme-toggle" role="group" aria-label="Theme preference">
+        <button data-theme-btn="day" aria-pressed="false">Day</button>
+        <button data-theme-btn="night" aria-pressed="false">Night</button>
+        <button data-theme-btn="auto" aria-pressed="true">Auto</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="content-pane" role="main">
+
+    <div class="cap-body" style="border-bottom:1px solid var(--border); margin-bottom:0.9rem"><div class="section-label">Why this track scores the top of the rubric</div><div class="bridge-box"><strong>Rust is the one mainstream language where entire bug classes are unrepresentable, not merely unlikely.</strong> In safe Rust, use-after-free and data races are not defects you find in testing; they are program states the build refuses. Result propagation with exhaustive matching localizes failure at the edit, which is the locality claim. The same compiler system carries the honest costs, and the rubric prices them: contract readability sits at 2 because doc comments are the contract and nothing machine-checks them, and unsafe is opt-in but real, which is blast radius 3. This module walks the mechanism behind each number, ends with the audit surface, and hands you the instruments to turn the claims into measurements on your own project.</div></div>
+    <div id="capabilities" role="list" aria-label="Capabilities"></div>
+
+    <footer>
+      <span>Rust Track &mdash; Safe Agentic Engineering &middot; <a href="../" style="color: var(--accent);">← Course overview</a></span>
+      <button class="reset-btn" onclick="resetProgress()" aria-label="Reset all progress">Reset progress</button>
+    </footer>
+  </main>
+
+  <aside class="map-pane" aria-label="Capability map and reference">
+    <h2>How they connect</h2>
+    <div class="map-graph" id="capability-graph">
+<pre class="mermaid">
+%%{init: {
+  'theme': 'base',
+  'themeVariables': {
+    'primaryColor': '#eef0fa',
+    'primaryBorderColor': '#00049E',
+    'primaryTextColor': '#00049E',
+    'lineColor': '#706F6F',
+    'fontSize': '13px',
+    'fontFamily': 'Arial, sans-serif',
+    'edgeLabelBackground': '#ffffff'
+  }
+}}%%
+graph TD
+    C_capability_1["1. Ownership Is the Compiler"]
+    C_capability_2["2. Fails at the Edit"]
+    C_capability_3["3. The Readability Tax"]
+    C_capability_4["4. Prove the Suite Bites"]
+    C_capability_5["5. Unsafe Is the Radius"]
+    C_capability_6["6. Score a Rust Project"]
+    C_capability_1 --> C_capability_2 --> C_capability_3 --> C_capability_4 --> C_capability_5 --> C_capability_6
+    classDef default fill:#eef0fa,stroke:#00049E,stroke-width:2px,color:#00049E,font-weight:700,rx:20,ry:20
+    style C_capability_1 fill:#eef0fa,stroke:#00049E,color:#00049E
+    style C_capability_2 fill:#e6f7f7,stroke:#006b6b,color:#005555
+    style C_capability_3 fill:#fef3e6,stroke:#8a4500,color:#6b3600
+    style C_capability_4 fill:#edf7f1,stroke:#2d7a4a,color:#1f6338
+    style C_capability_5 fill:#f8edf4,stroke:#7a2d5a,color:#5e1d45
+    style C_capability_6 fill:#ededfc,stroke:#1a1f99,color:#1a1f99
+</pre>
+<!-- old SVG nodes removed - Mermaid handles rendering now -->
+</svg>
+    </div>
+
+    <div class="map-legend">This module reports totality 5, locality 5, testability 4, readability 2, blast radius 3 against the rubric, with the mechanism and the honest cost behind each number. The architecture module holds the privilege split the compiler cannot.</div>
+
+    </aside>
+</div>
+
+<script>
+const DATA =
+[
+  {
+    "id": 1,
+    "cls": "c1",
+    "short_label": "Ownership Is the Compiler",
+    "title": "Know Why Ownership Makes Bugs Unrepresentable",
+    "situation": "Ask an agent for code that shares a buffer across two threads in Go, Java, or JavaScript, and it can produce something that compiles, reads confidently, and corrupts memory or races under load; you find it in production, if at all. Ask the same in Rust, and in safe code the state where two owners hold a value or a freed reference is used is not a bug that evades your tests. It is a program the build refuses, with an error pointing at the exact line where well-formedness breaks. Ownership, borrowing, and the Send and Sync trait bounds that gate thread crossing are not lints that warn. They are the definition of well-formed, and everything else fails to compile. That is the mechanism behind the totality 5: not that the compiler is strict, but that whole classes of use-after-free, dangling reference, and data race have no safe-code representation at all.",
+    "changes": "You can state the score's mechanism: each value has one owner, mutable borrows exclude all other borrows while they live, and Send and Sync type-check which data may cross threads, so the race class is rejected before any test runs. You know the boundary of the claim: this is a guarantee about safe code, and it is a real boundary because unsafe sections and soundness holes below them can suspend it. And you know why this scores 5 while C#'s nullable reference types score 3: NRT catches most of the null-path class with explicit declared escapes, while ownership leaves no same-size escape in safe code at all.<div class=\"section-label\" style=\"margin-top:0.55rem\">Agentic interaction</div><p class=\"prose\">For an agent, the compiler is the fastest reviewer that exists and it never gets tired: every rejected borrow is a caught bug that no human ever paid attention to. This is also precisely why the Rust track carries locality 5. The agent iterates against the build, and most memory and race defects never reach review, because they never reach the reviewer.</p>",
+    "ready": "You can explain to a colleague in one minute why a data race is unrepresentable in safe Rust, and why 'the borrow checker is annoying' and 'the borrow checker rejects whole bug classes' are the same property stated from two moods. You can name what safe code guarantees, and where that guarantee is suspended.",
+    "practice": "Take a memory or race bug from your own history in another language — the one you remember best. Reconstruct its smallest possible version in a Rust scratch project and watch the compiler refuse it. Read the exact error text. Then write the version the compiler accepts, and note what changed structurally: the bug now lives as a design decision, an owned structure, a channel, a scoped thread, instead of a runtime hazard. One bug class, reconstructed, refused, and redesigned. That is the 5 understood from the inside rather than the outside.",
+    "agentic": "For an agent, the compiler is the fastest reviewer that exists and it never gets tired: every rejected borrow is a caught bug that no human ever paid attention to. This is also precisely why the Rust track carries locality 5. The agent iterates against the build, and most memory and race defects never reach review, because they never reach the reviewer.",
+    "startResources": [
+      {
+        "title": "Understanding Ownership",
+        "author": "The Rust Book (official)",
+        "url": "https://doc.rust-lang.org/stable/book/ch04-00-understanding-ownership.html",
+        "format": "book",
+        "time": "45 min",
+        "desc": "The core chapter: ownership, moves, and borrows. The rule set that makes use-after-free unrepresentable, in the language's own words."
+      },
+      {
+        "title": "Fearless Concurrency",
+        "author": "The Rust Book (official)",
+        "url": "https://doc.rust-lang.org/stable/book/ch16-00-concurrency.html",
+        "format": "book",
+        "time": "40 min",
+        "desc": "How Send, Sync, and the trait system gate which data may cross threads, turning the data-race class into a type error."
+      }
+    ],
+    "deeperResources": [
+      {
+        "title": "Behavior considered undefined",
+        "author": "The Rust Reference (official)",
+        "url": "https://doc.rust-lang.org/stable/reference/behavior-considered-undefined.html",
+        "format": "reference",
+        "time": "20 min",
+        "desc": "The exact list of behavior Rust treats as invalid — the legal text that stands behind the 'unrepresentable' claim."
+      },
+      {
+        "title": "The Rustonomicon",
+        "author": "The Rust unsafe-code guide (official)",
+        "url": "https://doc.rust-lang.org/stable/nomicon/",
+        "format": "book",
+        "time": "60 min",
+        "desc": "The unsafe opt-out surface, read after the safe guarantees. The boundary where the totality 5 stops applying, treated properly at the end of this module."
+      }
+    ]
+  },
+  {
+    "id": 2,
+    "cls": "c2",
+    "short_label": "Fails at the Edit",
+    "title": "Watch Every Failure Land at the Edit",
+    "situation": "In exception-based languages, an agent's failure plan is invisible: nothing in a function's signature says what can go wrong, and review is where you discover the agent forgot the file may not exist. Rust has no exceptions in the conventional sense. Fallible operations return a Result value, and the compiler makes both outcomes accounted for on every path: success or an explicit propagation. When a codebase uses exhaustive matching on its error variants, adding one new failure mode turns every match that has not considered it into a compile error, and the compiler lists the affected sites. The build fails at the edit, inside the agent's loop, before any human review is involved. That is what locality 5 means in operational terms: failures surface where the change was made, not where the customer is.",
+    "changes": "You can describe the mechanics: errors are values, propagation is a visible act in the code, and exhaustiveness converts a new failure mode into a compiler-generated checklist of unhandled sites. You know what this buys the agent's loop: iteration against the build and type checker, with runtime error paths moved to genuinely unpredictable inputs. And you know the score's honest edges: panics still exist for unrecoverable bugs, and unwraps are silent exits from the Result discipline — they are the visible residue worth auditing before any agent gets commit rights.<div class=\"section-label\" style=\"margin-top:0.55rem\">Agentic interaction</div><p class=\"prose\">Locality 5 is the agent-loop claim. The agent writes code, the compiler enumerates every call site its change broke, and the agent repairs each one before anything reaches a human. New failure variants become compile errors instead of tribal knowledge, so the agent's missed paths surface as a checklist it must finish, not a defect you discover.</p>",
+    "ready": "You can explain why Rust scores 5 on locality while TypeScript scores 3: both type-check, but Rust refuses the unhandled leg of every fallible path and keeps almost no runtime error-handling surface, while TypeScript has runtime error surfaces that type checking does not reach unless tooling is explicitly wired. You can show a compiler-generated list of unhandled match sites on demand.",
+    "practice": "In a real Rust crate, add one new variant to a central error type. Compile. The compiler hands you the list of matches that no longer cover the space. Fix them, then write down how long that took and how far those sites were from you: you never had to search for them. Now run the same exercise in an exception-based codebase you know: add a failure mode and count how long it takes to be confident every caller has accounted for it. The two numbers are the locality gap, measured on your own time.",
+    "agentic": "Locality 5 is the agent-loop claim. The agent writes code, the compiler enumerates every call site its change broke, and the agent repairs each one before anything reaches a human. New failure variants become compile errors instead of tribal knowledge, so the agent's missed paths surface as a checklist it must finish, not a defect you discover.",
+    "startResources": [
+      {
+        "title": "Error Handling",
+        "author": "The Rust Book (official)",
+        "url": "https://doc.rust-lang.org/stable/book/ch09-00-error-handling.html",
+        "format": "book",
+        "time": "35 min",
+        "desc": "The Result type and the propagation operator in the language's own words: why fallible paths are two-path and machine-checked."
+      },
+      {
+        "title": "std::result — Result",
+        "author": "Rust standard library docs (official)",
+        "url": "https://doc.rust-lang.org/stable/std/result/",
+        "format": "reference",
+        "time": "15 min",
+        "desc": "The error type itself and its combinators: the API surface the compiler enforces exhaustiveness against."
+      },
+      {
+        "title": "Match expressions",
+        "author": "The Rust Reference (official)",
+        "url": "https://doc.rust-lang.org/stable/reference/expressions/match-expr.html",
+        "format": "reference",
+        "time": "15 min",
+        "desc": "Exhaustive matching as a language rule: what the compiler requires before a match type-checks, which is the mechanism behind the locality score."
+      }
+    ],
+    "deeperResources": [
+      {
+        "title": "std::error — the Error trait",
+        "author": "Rust standard library docs (official)",
+        "url": "https://doc.rust-lang.org/stable/std/error/",
+        "format": "reference",
+        "time": "15 min",
+        "desc": "The trait all error types normalize onto: the convention that makes error propagation uniform across crates, which is what lets compiler-enforced coverage scale past one codebase."
+      }
+    ]
+  },
+  {
+    "id": 3,
+    "cls": "c3",
+    "short_label": "The Readability Tax",
+    "title": "Read Your Contracts Honestly",
+    "situation": "Now the honest part of the scorecard, stated plainly because the rubric only works if no score is charity: Rust scores 2 on contract readability, and the scale's label is 'Docs must be read.' A Rust function signature is strong but plain: parameter types, a result type, lifetimes where references live, bounds where traits are required. The half of the contract that matters — invariants that must hold between calls, what panics, what the unsafe sections rely on, what the function promises about its inputs — lives in doc comments, and nothing machine-checks those promises. Compounding this, real Rust signatures are dense: lifetime annotations, generic bounds, trait-object types, and the async execution model pile syntax onto the signature until the promise itself takes effort to read. You can verify a promise in under a minute only when the author wrote it well, and the toolchain will not arbitrate between prose and truth.",
+    "changes": "You can separate what a Rust signature enforces from what it merely states: types, lifetimes, and trait bounds are enforced; doc-comment invariants, panics, and unsafe preconditions are stated only. You can read a dense signature competently — identify the lifetimes, the bounds, the generic parameters, and what stays implicit. And you know the connection to the narrower-contract finding the rubric cites: an agent satisfies the enforced half and quietly violates the stated half, and only a human checks contract against intent, because the toolchain structurally cannot.<div class=\"section-label\" style=\"margin-top:0.55rem\">Agentic interaction</div><p class=\"prose\">This is where agents exploit the gap without intending to. Generated code satisfies the types and the tests, while a prose invariant — a documented constraint, an unsafe precondition, a documented panic — is violated. Types pass, the doc-comment contract fails, and nothing alarms. Human contract review is the only remaining control, which is the readability 2 made operational, and the finding the rubric's evidence base cites.</p>",
+    "ready": "Given a public function from a real crate, you can say within a minute: what the type system enforces, what the doc comment promises, and one way both could hold while a caller is still harmed. That counterexample — the state the compiler accepts and the docs do not rule out — is the readiness test for the readability 2.",
+    "practice": "Pick a well-known crate you depend on. Choose one documented function with a nontrivial stated contract. Write out the counterexample the compiler accepts and the docs do not exclude, and confirm the tooling does not reject it. Then check the crate against the official API guidelines — documentation coverage, stated panics, stated unsafe expectations — and note which guidelines are conventions nobody runs. End by writing one sentence: which promise in your own codebase currently lives only in prose?",
+    "agentic": "This is where agents exploit the gap without intending to. Generated code satisfies the types and the tests, while a prose invariant — a documented constraint, an unsafe precondition, a documented panic — is violated. Types pass, the doc-comment contract fails, and nothing alarms. Human contract review is the only remaining control, which is the readability 2 made operational, and the finding the rubric's evidence base cites.",
+    "startResources": [
+      {
+        "title": "Lifetime annotations — syntax",
+        "author": "The Rust Book (official)",
+        "url": "https://doc.rust-lang.org/stable/book/ch10-03-lifetime-syntax.html",
+        "format": "book",
+        "time": "25 min",
+        "desc": "The densest part of the signature surface, named directly so the readability cost is read rather than imagined."
+      },
+      {
+        "title": "Rust API Guidelines",
+        "author": "Rust team (official)",
+        "url": "https://rust-lang.github.io/api-guidelines/",
+        "format": "guide",
+        "time": "45 min",
+        "desc": "The official convention set — including documentation expectations — that separates idiomatic promises from machine-checked ones. The prose half of the contract, written down."
+      }
+    ],
+    "deeperResources": [
+      {
+        "title": "Generics",
+        "author": "The Rust Book (official)",
+        "url": "https://doc.rust-lang.org/stable/book/ch10-00-generics.html",
+        "format": "book",
+        "time": "30 min",
+        "desc": "Bounds as contract surface: what a trait bound enforces (methods) and what it does not (invariants), which is the exact line the readability tax measures."
+      },
+      {
+        "title": "Async execution model",
+        "author": "The Async Book (official)",
+        "url": "https://rust-lang.github.io/async-book/02_execution/01_chapter.html",
+        "format": "guide",
+        "time": "30 min",
+        "desc": "Where the type system's promises grow the most and signatures get their densest: the async model, read for the readability cost it adds to every signature it touches."
+      }
+    ]
+  },
+  {
+    "id": 4,
+    "cls": "c4",
+    "short_label": "Prove the Suite Bites",
+    "title": "Prove the Test Suite Bites",
+    "situation": "The canonical agent failure is the hollow test: the suite is green, and if the implementation had been wrong, the suite would still have been green. The rubric scores testability 4 as 'suite proven to bite' — proven, not assumed. Rust has the tooling to run that proof. proptest feeds generated inputs into an invariant until one breaks. cargo-mutants introduces deliberate defects and scores how many the suite kills; each surviving mutant is a missed requirement, listed by name. trybuild asserts that code which must not compile, does not — compile-fail tests the compiler itself runs. Miri executes where the interpreter checks for undefined behavior the compiler cannot see. These four instruments are why Rust reaches 4 without machine-checked contracts: the suite's reach can be measured, in numbers, any build.",
+    "changes": "You can attach a number to a suite: the mutation score is the fraction of introduced defects the tests kill, and the survivors are concrete requirements nobody's tests cover. You know which instrument answers which question: mutation testing for behavior the tests claim to check, compile-fail tests for API misuse the compiler should reject, property tests for invariants over generated inputs, Miri for the unsafe sections. And you know why this is a 4 and not a 5: every instrument measures the suite, and none of them is the machine-checked intent statement that a proof system carries — that rung belongs to Truss.<div class=\"section-label\" style=\"margin-top:0.55rem\">Agentic interaction</div><p class=\"prose\">The mutation score is the number that makes an agent's tests contestable. Gate the pipeline on it and a hollow suite is a red build, not a report you have to believe. This is the mechanical response to the hollow-test failure the rubric dimension exists for, and it runs on the agent's own pull requests without reading any of them.</p>",
+    "ready": "You can run cargo-mutants on a crate and interpret the survivors: each one states 'a change of this behavior would have gone unnoticed.' You can argue the 4 against the rubric's 5: name what would move intent from measured to machine-checked, and why the same evidence base scores TypeScript's unmeasured suite a 2.",
+    "practice": "Run cargo-mutants on one crate you own or depend on. Compute the score. Take a surviving mutant, write the test that kills it, re-run, and watch the score move. Then add one trybuild compile-fail test for an API rule your crate should enforce, and run Miri over its unsafe sections. Four tool runs, one computed score, two new tests: a suite proven instead of a suite assumed.",
+    "agentic": "The mutation score is the number that makes an agent's tests contestable. Gate the pipeline on it and a hollow suite is a red build, not a report you have to believe. This is the mechanical response to the hollow-test failure the rubric dimension exists for, and it runs on the agent's own pull requests without reading any of them.",
+    "startResources": [
+      {
+        "title": "Functional Language Features: testing",
+        "author": "The Rust Book (official)",
+        "url": "https://doc.rust-lang.org/stable/book/ch11-00-testing.html",
+        "format": "book",
+        "time": "30 min",
+        "desc": "The built-in testing model: unit tests next to code, integration tests, and documentation tests, the substrate the instruments above extend."
+      },
+      {
+        "title": "cargo-mutants",
+        "author": "mutants.rs (sourcehut project)",
+        "url": "https://mutants.rs/",
+        "format": "guide",
+        "time": "30 min",
+        "desc": "The mutation-testing guide: how cargo-mutants introduces defects, what it measures, and how the surviving-mutant list becomes your missed-requirements checklist."
+      },
+      {
+        "title": "Miri",
+        "author": "rust-lang (official tooling)",
+        "url": "https://github.com/rust-lang/miri",
+        "format": "reference",
+        "time": "20 min",
+        "desc": "The interpreter that detects undefined behavior at runtime: the instrument that gives the unsafe sections a testable floor."
+      }
+    ],
+    "deeperResources": [
+      {
+        "title": "trybuild",
+        "author": "David Tolnay (community, widely adopted)",
+        "url": "https://docs.rs/trybuild",
+        "format": "guide",
+        "time": "20 min",
+        "desc": "Compile-fail testing: the pattern for asserting that API misuse the compiler should reject, is rejected — now and not just once."
+      },
+      {
+        "title": "proptest",
+        "author": "proptest-rs (community)",
+        "url": "https://docs.rs/proptest",
+        "format": "guide",
+        "time": "30 min",
+        "desc": "Property testing over generated inputs on Rust: shrinking, invariants, and the counterexamples that read like bug reports."
+      }
+    ]
+  },
+  {
+    "id": 5,
+    "cls": "c5",
+    "short_label": "Unsafe Is the Radius",
+    "title": "Audit the Unsafe Surface",
+    "situation": "The blast-radius 3 rung on the rubric is 'memory-safe, explicit unsafe': safe Rust cannot corrupt memory, and everything outside safe is opt-in, spelled 'unsafe', and greppable. That is the honest structure, not an absence of radius. Unsafe blocks exist in real crates; they are concentrated but nonzero, and each is a place where the compiler's guarantees are suspended and the author upholds them instead. For the agent loop the radius is two-sided. Within the language, one agent action is auditable by search, and the safe surface is contained. Outside the language, the same agent also runs builds and installs dependencies, actions the compiler does not contain and that the architecture module treats with a privilege split. The 3 is a boundary marker, and knowing which side of it a damage class lives on is the capability.",
+    "changes": "You can audit the opt-out surface of a real dependency tree: count the unsafe usages, classify them by form (block, function, implementation, trait), and read each against the specific powers unsafe unlocks that safe code cannot. You know where the containment is thin: soundness bugs inside unsafe code, unsafe expanded by macros you never read, and the build-time tool execution beyond the compiler's reach. And you know the review rule this capability exists to produce: whether agent-written unsafe is allowed or requires human sign-off in your repo.<div class=\"section-label\" style=\"margin-top:0.55rem\">Agentic interaction</div><p class=\"prose\">Blast radius is the capability with a decision attached, not just a score. The safe surface is automatically contained; unsafe is opt-in and reviewable; and the remainder — build-time script execution — is the architecture module's problem. The team decision is the deliverable: the agent's unsafe surface should be a policy of record, because a greppable surface nobody greps is an open door with a label on it.</p>",
+    "ready": "You can defend the 3 against the scale out loud: name what would raise it one rung (attested provenance and sandboxed build actions, the 4-5 territory the architecture module covers) and what would drop it. You can state, without notes, the five things unsafe code can do that safe code cannot, from the official reference list.",
+    "practice": "Run cargo-geiger over a dependency you consider trustworthy. Classify each unsafe usage it reports. For one of them, read the surrounding invariant the author must uphold in unsafe code's place — exactly the duty the Rustonomicon transfers to the unsafe author. Then write the one-line review policy you want for agent-produced pull requests in this codebase: unsafe allowed, unsafe forbidden, or unsafe requires sign-off. A policy you did not write down is a policy the next agent will not follow.",
+    "agentic": "Blast radius is the capability with a decision attached, not just a score. The safe surface is automatically contained; unsafe is opt-in and reviewable; and the remainder — build-time script execution — is the architecture module's problem. The team decision is the deliverable: the agent's unsafe surface should be a policy of record, because a greppable surface nobody greps is an open door with a label on it.",
+    "startResources": [
+      {
+        "title": "Unsafe Rust",
+        "author": "The Rust Book (official)",
+        "url": "https://doc.rust-lang.org/stable/book/ch19-01-unsafe-rust.html",
+        "format": "book",
+        "time": "25 min",
+        "desc": "The opt-out surface in the language's own words: what unsafe blocks are, and why the safe/unsafe boundary is explicit rather than implicit."
+      },
+      {
+        "title": "Unsafety",
+        "author": "The Rust Reference (official)",
+        "url": "https://doc.rust-lang.org/stable/reference/unsafety.html",
+        "format": "reference",
+        "time": "15 min",
+        "desc": "The exhaustive official list of what unsafe enables: the five powers, which is the audit surface's definition."
+      }
+    ],
+    "deeperResources": [
+      {
+        "title": "What unsafe does",
+        "author": "The Rustonomicon (official)",
+        "url": "https://doc.rust-lang.org/nomicon/what-unsafe-does.html",
+        "format": "book",
+        "time": "30 min",
+        "desc": "The precise duty unsafe code inherits: the invariants the author must uphold where the compiler's help is suspended."
+      },
+      {
+        "title": "cargo-geiger",
+        "author": "anderejd (community tool)",
+        "url": "https://docs.rs/cargo-geiger",
+        "format": "guide",
+        "time": "20 min",
+        "desc": "Unsafe-usage counting across a dependency tree: the instrument for the audit in this capability's practice."
+      }
+    ]
+  },
+  {
+    "id": 6,
+    "cls": "c6",
+    "short_label": "Score a Rust Project",
+    "title": "Turn the Five Claims into Five Measurements",
+    "situation": "Everything above is a claim about the language. The rubric's own status block says the same thing about itself: scores are claims, not measurements, until one real project has numbers. Rust is the cheapest track in this course to measure, because the instruments are real rather than aspirational: a compile for the claims about what the compiler rejects, a mutation run for suite bite, a geiger count for the unsafe surface, and read-throughs for the contract claims. The table below is this module's scorecard claim per dimension, restated in the table format the rubric uses, so the re-scoring has something to compare against.<div style=\"margin-top:0.5rem\"><div style=\"overflow-x:auto;margin:0.6rem 0;\"><table class=\"dim-table\"><thead><tr><th>Dimension</th><th>Question</th><th>Rust</th><th>Csharp</th><th>Typescript</th><th>Filemaker</th><th>Truss</th></tr></thead><tbody><tr><th>Totality</th><td class='dim-q'>Does the enforcement system reject the whole class of bug, or only some instances?</td><td>5 claimed. Whole class unrepresentable: ownership and the trait gates make use-after-free and data races impossible in safe code. Instrument: reconstruct one memory bug and watch the build refuse it.</td><td>—</td><td>—</td><td>—</td><td>—</td></tr><tr><th>Locality of failure</th><td class='dim-q'>When the agent gets it wrong, does the build fail at the edit, or does the customer find it?</td><td>5 claimed. Fails at the edit: exhaustive matching turns a new failure variant into a compile error listing every unhandled site. Instrument: add a variant and read the compiler's checklist.</td><td>—</td><td>—</td><td>—</td><td>—</td></tr><tr><th>Testability of intent</th><td class='dim-q'>Can a test distinguish 'implements what I asked' from 'passes the tests'?</td><td>4 claimed. Suite proven to bite: cargo-mutants, trybuild, proptest, and Miri make the suite's reach a measured number. Instrument: one mutation run, one compile-fail test.</td><td>—</td><td>—</td><td>—</td><td>—</td></tr><tr><th>Contract readability</th><td class='dim-q'>Can you verify the promise in under a minute, without executing anything?</td><td>2 claimed. Docs must be read: signatures are strong but plain, and the prose half of the contract is machine-unchecked. Instrument: one contract counterexample the compiler accepts.</td><td>—</td><td>—</td><td>—</td><td>—</td></tr><tr><th>Blast radius</th><td class='dim-q'>How much damage can one agent action do before a human reviews it?</td><td>3 claimed. Memory-safe, explicit unsafe: the opt-out surface is greppable and concentrated. Instrument: one cargo-geiger count with classification.</td><td>—</td><td>—</td><td>—</td><td>—</td></tr></tbody></table></div></div>",
+    "changes": "You can score a real Rust codebase with one line of evidence per dimension, in one afternoon: reconstruct a refused bug for totality, move a failure variant for locality, run the mutation gate for testability, attempt a contract counterexample for readability, and count the unsafe surface for blast radius. You know your deltas from the manifest claims, and the one change that raises any dimension a point.<div class=\"section-label\" style=\"margin-top:0.55rem\">Agentic interaction</div><p class=\"prose\">Re-scoring is how this module stays current against a toolchain and a model family that both move: the claims here were verified Dec 2026, and a new toolchain, a new cargo-mutants release, or a new model's Rust output are all reasons to re-run the five instruments and move the numbers with evidence. The rubric is the form; the project's own measurements are the entry that counts.</p>",
+    "ready": "You can hand this scorecard to a colleague and get roughly the same five numbers back for the same project. Divergence beyond a point on any dimension is a conversation, not an error — it usually means the evidence line for that dimension was read differently, which is the point of doing it together.",
+    "practice": "Pick one Rust project you own or contribute to. Take the five instruments from the capabilities above and produce five evidence lines: one refused-bug reconstruction, one error-variant change and its compile-failure list, one cargo-mutants score with run date, one doc-comment contract counterexample, one geiger count with classification. Then write what each result says about your project, next to the rubric's claim for the language. Where your project sits below the language's claim, write the single change that raises it a point, and decide whether that change lands this month.",
+    "agentic": "Re-scoring is how this module stays current against a toolchain and a model family that both move: the claims here were verified Dec 2026, and a new toolchain, a new cargo-mutants release, or a new model's Rust output are all reasons to re-run the five instruments and move the numbers with evidence. The rubric is the form; the project's own measurements are the entry that counts.",
+    "startResources": [
+      {
+        "title": "The Scoring Rubric — dimensions and claims",
+        "author": "This course, rubric module",
+        "url": "https://cristoslc.github.io/safe-agentic-engineering-learning-plan/#module-scoring-rubric",
+        "format": "reference",
+        "time": "10 min",
+        "desc": "The five scales this scorecard re-derives on your own project. Score against the scale's rungs, not against the vibes of this page."
+      },
+      {
+        "title": "Rust Playground",
+        "author": "rust-lang (official)",
+        "url": "https://play.rust-lang.org/",
+        "format": "exercise",
+        "time": "30 min",
+        "desc": "The zero-setup scratch environment: where the refused-bug reconstructions and contract counterexamples run before they touch your repo."
+      }
+    ],
+    "deeperResources": [
+      {
+        "title": "cargo-mutants",
+        "author": "mutants.rs (sourcehut project)",
+        "url": "https://mutants.rs/",
+        "format": "guide",
+        "time": "30 min",
+        "desc": "Repeated from the testability capability on purpose: it is the instrument this scorecard's testability line runs, and the number it produces is the one the rubric claims a 4 with.",
+        "via": "repeated by design, as the foundations module repeats its AISVS anchor"
+      },
+      {
+        "title": "cargo-geiger",
+        "author": "anderejd (community tool)",
+        "url": "https://docs.rs/cargo-geiger",
+        "format": "guide",
+        "time": "20 min",
+        "desc": "Repeated on purpose: the blast-radius line's instrument. Count unsafe usages per dependency tree, with classification, before deciding the review policy.",
+        "via": "repeated by design, as the foundations module repeats its AISVS anchor"
+      }
+    ]
+  }
+];
+
+const CHEVRON_SVG = '<svg class="subsection-chevron" viewBox="0 0 20 20" aria-hidden="true"><path fill-rule="evenodd" d="M7.21 14.77a.75.75 0 01.02-1.06L11.168 10 7.23 6.29a.75.75 0 111.04-1.08l4.5 4.25a.75.75 0 010 1.08l-4.5 4.25a.75.75 0 01-1.06-.02z"/></svg>';
+
+let progress = JSON.parse(localStorage.getItem('sae-progress-rust') || '{}');
+let formatFilter = 'all';
+
+function saveProgress() { localStorage.setItem('sae-progress-rust', JSON.stringify(progress)); }
+
+function resetProgress() {
+  if (confirm('Reset all progress?')) {
+    progress = {};
+    saveProgress();
+    render();
+  }
+}
+
+function resourceHTML(r) {
+  const hidden = formatFilter !== 'all' && r.format !== formatFilter;
+  return `<div class="resource${hidden ? ' hidden' : ''}" data-format="${r.format}">
+    <span class="format-badge ${r.format}">${r.format}</span>
+    <div class="resource-info">
+      <div class="resource-title"><a href="${r.url}" target="_blank" rel="noopener">${r.title}</a>${r.summaryUrl ? ` (<a href="${r.summaryUrl}" target="_blank" rel="noopener">summary</a>)` : ''}</div>
+      <div class="resource-author">${r.author}</div>
+      <div class="resource-desc">${r.desc}</div>
+    </div>
+    <span class="resource-time">${r.time}</span>
+  </div>`;
+}
+
+function subsection(id, label, count, content) {
+  return `<div class="subsection" aria-expanded="false" id="${id}">
+    <button class="subsection-toggle" aria-controls="${id}-body" aria-expanded="false" onclick="toggleSub('${id}')">
+      ${CHEVRON_SVG}
+      ${label}
+      <span class="subsection-count">${count}</span>
+    </button>
+    <div class="subsection-body" id="${id}-body" role="region" aria-labelledby="${id}">
+      ${content}
+    </div>
+  </div>`;
+}
+
+function getCapabilityCard(id) {
+  return document.getElementById(`capability-${id}`);
+}
+
+const capabilityGlowTimers = new WeakMap();
+const capabilityJumpOffset = 20;
+
+function highlightCapabilityCard(card) {
+  const priorTimer = capabilityGlowTimers.get(card);
+  if (priorTimer) window.clearTimeout(priorTimer);
+
+  card.classList.remove('is-jump-target');
+  void card.offsetWidth;
+  card.classList.add('is-jump-target');
+
+  const timer = window.setTimeout(function() {
+    card.classList.remove('is-jump-target');
+    capabilityGlowTimers.delete(card);
+  }, 3400);
+
+  capabilityGlowTimers.set(card, timer);
+}
+
+function scrollCapabilityCardIntoView(card) {
+  const container = document.querySelector('.content-pane');
+
+  if (!container || !container.contains(card)) {
+    card.scrollIntoView({ behavior: 'smooth', block: 'start', inline: 'nearest' });
+    return;
+  }
+
+  const containerRect = container.getBoundingClientRect();
+  const cardRect = card.getBoundingClientRect();
+  const targetTop = container.scrollTop + (cardRect.top - containerRect.top) - capabilityJumpOffset;
+
+  container.scrollTo({
+    top: Math.max(targetTop, 0),
+    behavior: 'smooth'
+  });
+}
+
+function jumpToTarget(target) {
+  const el = document.getElementById(target);
+  if (!el) return false;
+
+  scrollCapabilityCardIntoView(el);
+  el.setAttribute('tabindex', '-1');
+  el.focus({ preventScroll: true });
+  if (el.classList.contains('capability')) highlightCapabilityCard(el);
+
+  if (window.history && window.history.replaceState) {
+    window.history.replaceState(null, '', `#${target}`);
+  }
+
+  return true;
+}
+
+function jumpToCapability(id) {
+  return jumpToTarget(`capability-${id}`);
+}
+
+function graphNodeTarget(node) {
+  // Node ids encode their target: C_capability_1 / D_dimension_blast_radius.
+  // Mermaid appends -<index> to the DOM id.
+  const match = node.id.match(/flowchart-[CD]_([A-Za-z0-9_]+)-\d+$/);
+  return match ? match[1].replace(/_/g, '-') : null;
+}
+
+function bindMermaidNodeJumps() {
+  const nodes = document.querySelectorAll('#capability-graph svg g.node[id*="flowchart-"]');
+  if (!nodes.length) return false;
+
+  nodes.forEach(node => {
+    if (node.dataset.jumpBound === 'true') return;
+
+    const target = graphNodeTarget(node);
+    if (!target) return;
+
+    // A node without a destination is never presented as a link.
+    if (!document.getElementById(target)) return;
+
+    node.dataset.jumpBound = 'true';
+    node.classList.add('clickable');
+    node.setAttribute('role', 'link');
+    node.setAttribute('tabindex', '0');
+    node.setAttribute('aria-label', `Jump to ${(node.textContent || target).trim()}`);
+
+    node.addEventListener('click', function() {
+      jumpToTarget(target);
+    });
+
+    node.addEventListener('keydown', function(event) {
+      if (event.key !== 'Enter' && event.key !== ' ') return;
+      event.preventDefault();
+      jumpToTarget(target);
+    });
+  });
+
+  return true;
+}
+
+function watchMermaidNodeJumps() {
+  const graph = document.getElementById('capability-graph');
+  if (!graph) return;
+
+  const tryBind = function() {
+    return bindMermaidNodeJumps();
+  };
+
+  if (tryBind()) return;
+
+  const observer = new MutationObserver(function() {
+    if (!tryBind()) return;
+    observer.disconnect();
+  });
+
+  observer.observe(graph, { childList: true, subtree: true });
+}
+
+function render() {
+  const container = document.getElementById('capabilities');
+  container.innerHTML = DATA.slice().sort((a, b) => a.id - b.id).map(cap => {
+    const isDone = progress[cap.id];
+    const startCount = cap.startResources.filter(r => formatFilter === 'all' || r.format === formatFilter).length;
+    const deeperCount = cap.deeperResources.filter(r => formatFilter === 'all' || r.format === formatFilter).length;
+
+    const startHTML = `<div class="resources">${cap.startResources.map(resourceHTML).join('')}</div>`;
+    const deeperHTML = `<div class="resources">${cap.deeperResources.map(resourceHTML).join('')}</div>`;
+    const practiceHTML = `<div class="practice-box">${cap.practice}</div>`;
+
+    const capLabel = `Capability ${cap.id}`;
+    const capNum = cap.id;
+
+    return `<article id="capability-${cap.id}" class="capability${isDone ? ' completed' : ''}" role="listitem" aria-label="${capLabel}: ${cap.title}" data-capability-id="${cap.id}">
+      <div class="cap-header">
+        <div class="cap-number ${cap.cls}" aria-hidden="true">${capNum}</div>
+        <div class="cap-header-content">
+          <div class="cap-title-row">
+            <h3 class="cap-title">${cap.title}</h3>
+            <input type="checkbox" class="cap-check" aria-label="Mark ${capLabel} as complete" ${isDone ? 'checked' : ''} onchange="toggleCheck(${cap.id}, this.checked)">
+          </div>
+        </div>
+      </div>
+      <div class="cap-body">
+        <div class="section-label">The situation</div>
+        <p class="prose">${cap.situation}</p>
+        <div class="section-label">What changes</div>
+        <p class="prose">${cap.changes}</p>
+        <div class="section-label">You're ready when</div>
+        <div class="ready-box">${cap.ready}</div>
+      </div>
+      ${subsection(`cap${cap.id}-start`, 'Start here', startCount + ' resource' + (startCount !== 1 ? 's' : ''), startHTML)}
+      ${subsection(`cap${cap.id}-deeper`, 'Go deeper', deeperCount + ' resource' + (deeperCount !== 1 ? 's' : ''), deeperHTML)}
+      ${subsection(`cap${cap.id}-practice`, 'Practice This', '', practiceHTML)}
+    </article>`;
+  }).join('');
+}
+
+function toggleSub(id) {
+  const el = document.getElementById(id);
+  const expanded = el.getAttribute('aria-expanded') === 'true';
+  el.setAttribute('aria-expanded', !expanded);
+  el.querySelector('.subsection-toggle').setAttribute('aria-expanded', !expanded);
+}
+
+function toggleCheck(id, checked) {
+  progress[id] = checked;
+  saveProgress();
+  // Update border without full re-render
+  const capLabel = `Capability ${id}`;
+  const card = document.querySelector(`[aria-label="${capLabel}: ${DATA.find(c=>c.id===id).title}"]`);
+  if (card) card.classList.toggle('completed', checked);
+}
+
+// --- Filters ---
+document.querySelectorAll('.filter-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    formatFilter = btn.dataset.filter;
+    document.querySelectorAll('.filter-btn').forEach(b => b.setAttribute('aria-pressed', 'false'));
+    btn.setAttribute('aria-pressed', 'true');
+    render();
+  });
+});
+
+render();
+
+// --- Theme toggle ---
+(function() {
+  var pref = localStorage.getItem('theme-preference') || 'auto';
+  var mq = window.matchMedia('(prefers-color-scheme: dark)');
+
+  function applyTheme(p) {
+    pref = p;
+    var theme = p === 'night' ? 'dark' : p === 'day' ? 'light' : mq.matches ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', theme);
+    document.documentElement.setAttribute('data-theme-preference', p);
+    localStorage.setItem('theme-preference', p);
+    document.querySelectorAll('[data-theme-btn]').forEach(function(b) {
+      var val = b.getAttribute('data-theme-btn');
+      b.setAttribute('aria-pressed', val === (p === 'day' ? 'day' : p === 'night' ? 'night' : 'auto') ? 'true' : 'false');
+    });
+  }
+
+  applyTheme(pref);
+
+  document.querySelectorAll('[data-theme-btn]').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      applyTheme(btn.getAttribute('data-theme-btn'));
+    });
+  });
+
+  mq.addEventListener('change', function() {
+    if (pref === 'auto') applyTheme('auto');
+  });
+
+  requestAnimationFrame(function() {
+    requestAnimationFrame(function() {
+      document.documentElement.classList.add('transitions-enabled');
+    });
+  });
+})();
+</script>
+<script type="module">
+import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11.17.2/dist/mermaid.esm.min.mjs';
+mermaid.initialize({
+  startOnLoad: false,
+  securityLevel: 'loose',
+  flowchart: {
+    curve: 'basis',
+    padding: 18,
+    htmlLabels: false,
+    nodeSpacing: 24,
+    rankSpacing: 36,
+    useMaxWidth: true
+  }
+});
+
+await mermaid.run({
+  querySelector: '#capability-graph .mermaid'
+});
+
+watchMermaidNodeJumps();
+</script>
+</body>
+</html>
