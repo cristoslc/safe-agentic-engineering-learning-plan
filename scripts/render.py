@@ -175,6 +175,14 @@ def validate_graph_status(course, graph):
         sys.exit("FAIL: graph status drift:\n  " + "\n  ".join(problems))
 
 
+def validate_build_order(course):
+    """Fail the build when build_order names a module the manifest does not define."""
+    manifest_ids = {m["id"] for m in course["modules"]}
+    unknown = [mid for mid in course.get("build_order", []) if mid not in manifest_ids]
+    if unknown:
+        sys.exit(f"FAIL: build_order ids not in course.json modules: {unknown}")
+
+
 def resource_html(r):
     s = (f'<div class="resource"><span class="format-badge {esc(r["format"])}">'
          f'{esc(r["format"])}</span><div class="resource-info">'
@@ -261,6 +269,7 @@ def render_course_overview(course, modules):
     # Course graph: node status is derived from module status, then validated.
     graph = derive_graph(course, course["graph"]["mermaid"])
     validate_graph_status(course, graph)
+    validate_build_order(course)
     i = shell.index('<pre class="mermaid">')
     j = shell.index("</pre>", i) + len("</pre>")
     shell = shell[:i] + '<pre class="mermaid">\n' + graph + "</pre>" + shell[j:]
@@ -300,8 +309,11 @@ def render_course_overview(course, modules):
     # Books section -> build order
     books_old = re.search(r'<div class="books-section">.*?</aside>', shell, re.S)
     if books_old:
-        order_items = "".join(f"<li>{i+1}. {esc(mid)}</li>"
-                              for i, mid in enumerate(course.get("build_order", [])))
+        module_by_id = {m["id"]: m for m in course["modules"]}
+        order_items = "".join(
+            f'<li>{i+1}. <a href="#module-{esc(mid)}">'
+            f'{esc(module_by_id[mid]["title"])}</a></li>'
+            for i, mid in enumerate(course.get("build_order", [])))
         new_books = (f'<div class="books-section"><h2>Build order</h2>'
                      f'<p class="sidebar-note">{esc(course.get("build_order_note", ""))}</p>'
                      f'<ul class="book-list">{order_items}</ul></div></aside>')
