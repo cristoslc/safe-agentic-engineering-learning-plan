@@ -1,0 +1,76 @@
+{
+  "assertion": "module-in-main-column",
+  "page": "overview",
+  "viewport": "phone",
+  "ok": false,
+  "selector": "main.content-pane #module-<id> / aside.map-pane #module-<id>",
+  "expected": "every manifest module card is inside main.content-pane and none in aside.map-pane",
+  "actual": "safe-agentic-foundations: not in main; scoring-rubric: not in main; agentic-architecture: not in main; csharp: not in main; typescript: not in main; rust: not in main; filemaker-adk: not in main; truss: not in main; safe-agentic-foundations: also in aside; scoring-rubric: also in aside; agentic-architecture: also in aside; csharp: also in aside; typescript: also in aside; rust: also in aside; filemaker-adk: also in aside; truss: also in aside",
+  "screenshot": "reports/artifacts/5b87718/phone/overview.png",
+  "details": {
+    "notInMain": [
+      "safe-agentic-foundations",
+      "scoring-rubric",
+      "agentic-architecture",
+      "csharp",
+      "typescript",
+      "rust",
+      "filemaker-adk",
+      "truss"
+    ],
+    "alsoInAside": [
+      "safe-agentic-foundations",
+      "scoring-rubric",
+      "agentic-architecture",
+      "csharp",
+      "typescript",
+      "rust",
+      "filemaker-adk",
+      "truss"
+    ],
+    "modules": [
+      {
+        "id": "safe-agentic-foundations",
+        "inMain": false,
+        "inAside": true
+      },
+      {
+        "id": "scoring-rubric",
+        "inMain": false,
+        "inAside": true
+      },
+      {
+        "id": "agentic-architecture",
+        "inMain": false,
+        "inAside": true
+      },
+      {
+        "id": "csharp",
+        "inMain": false,
+        "inAside": true
+      },
+      {
+        "id": "typescript",
+        "inMain": false,
+        "inAside": true
+      },
+      {
+        "id": "rust",
+        "inMain": false,
+        "inAside": true
+      },
+      {
+        "id": "filemaker-adk",
+        "inMain": false,
+        "inAside": true
+      },
+      {
+        "id": "truss",
+        "inMain": false,
+        "inAside": true
+      }
+    ]
+  },
+  "generatedAt": "2026-12-06T03:13:09.805Z",
+  "commit": "5b87718"
+}

@@ -1,0 +1,17 @@
+{
+  "assertion": "anchors-resolve",
+  "page": "scoring-rubric",
+  "viewport": "desktop",
+  "ok": true,
+  "selector": "a[href^=\"#\"], a[href*=\"#\"] (external URLs excluded)",
+  "expected": "every hash anchor resolves in its target page output",
+  "actual": "all 2 hash anchors resolve",
+  "screenshot": "reports/artifacts/5b87718/desktop/scoring-rubric.png",
+  "details": {
+    "checked": 2,
+    "unresolved": [],
+    "externalSkipped": 0
+  },
+  "generatedAt": "2026-12-06T03:13:09.805Z",
+  "commit": "5b87718"
+}

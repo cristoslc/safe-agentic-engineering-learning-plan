@@ -1,0 +1,66 @@
+{
+  "assertion": "no-literal-markup",
+  "page": "safe-agentic-foundations",
+  "viewport": "phone",
+  "ok": false,
+  "selector": "document.body.innerText",
+  "expected": "no **, ](, <strong, &lt;, backtick fence, or raw <p>/</p>",
+  "actual": "** at 49: \"ain content What 'Safe' Actually Means **This module inside the course.** Safe Ag\" | ** at 81: \"Means **This module inside the course.** Safe Agentic Engineering is one course\" | ]( at 404: \"her module measures against. The [rubric](#module-scoring-rubric) operationalizes\" | ]( at 482: \"zes it; the language tracks ([TypeScript](#module-typescript), [C#](#module-csharp\" | ]( at 508: \"s ([TypeScript](#module-typescript), [C#](#module-csharp), [Rust](#module-rust), [\" | ]( at 532: \"typescript), [C#](#module-csharp), [Rust](#module-rust), [FileMaker/ADK](#module-f\" | ]( at 563: \"p), [Rust](#module-rust), [FileMaker/ADK](#module-filemaker-adk), [Truss](#module-\" | ]( at 595: \"aker/ADK](#module-filemaker-adk), [Truss](#module-truss)) instantiate it; the [arc\" | ]( at 653: \"instantiate it; the [architecture module](#module-agentic-architecture) applies it\" | <strong at 1006: \"ore any language, one fact has to land: <strong>AI-generated code does not fail randoml\"",
+  "screenshot": "reports/artifacts/5b87718/phone/safe-agentic-foundations.png",
+  "details": {
+    "matches": [
+      {
+        "pattern": "**",
+        "index": 49,
+        "sample": "ain content What 'Safe' Actually Means **This module inside the course.** Safe Ag"
+      },
+      {
+        "pattern": "**",
+        "index": 81,
+        "sample": "Means **This module inside the course.** Safe Agentic Engineering is one course"
+      },
+      {
+        "pattern": "](",
+        "index": 404,
+        "sample": "her module measures against. The [rubric](#module-scoring-rubric) operationalizes"
+      },
+      {
+        "pattern": "](",
+        "index": 482,
+        "sample": "zes it; the language tracks ([TypeScript](#module-typescript), [C#](#module-csharp"
+      },
+      {
+        "pattern": "](",
+        "index": 508,
+        "sample": "s ([TypeScript](#module-typescript), [C#](#module-csharp), [Rust](#module-rust), ["
+      },
+      {
+        "pattern": "](",
+        "index": 532,
+        "sample": "typescript), [C#](#module-csharp), [Rust](#module-rust), [FileMaker/ADK](#module-f"
+      },
+      {
+        "pattern": "](",
+        "index": 563,
+        "sample": "p), [Rust](#module-rust), [FileMaker/ADK](#module-filemaker-adk), [Truss](#module-"
+      },
+      {
+        "pattern": "](",
+        "index": 595,
+        "sample": "aker/ADK](#module-filemaker-adk), [Truss](#module-truss)) instantiate it; the [arc"
+      },
+      {
+        "pattern": "](",
+        "index": 653,
+        "sample": "instantiate it; the [architecture module](#module-agentic-architecture) applies it"
+      },
+      {
+        "pattern": "<strong",
+        "index": 1006,
+        "sample": "ore any language, one fact has to land: <strong>AI-generated code does not fail randoml"
+      }
+    ]
+  },
+  "generatedAt": "2026-12-06T03:13:09.805Z",
+  "commit": "5b87718"
+}

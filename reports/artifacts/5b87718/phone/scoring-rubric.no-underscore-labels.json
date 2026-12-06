@@ -1,0 +1,15 @@
+{
+  "assertion": "no-underscore-labels",
+  "page": "scoring-rubric",
+  "viewport": "phone",
+  "ok": true,
+  "selector": ".score-chip, .cap-title, .section-label, .filters-label, .book-list li, graph node text",
+  "expected": "no display label contains an underscore",
+  "actual": "none in 23 labels",
+  "screenshot": "reports/artifacts/5b87718/phone/scoring-rubric.png",
+  "details": {
+    "offenders": []
+  },
+  "generatedAt": "2026-12-06T03:13:09.805Z",
+  "commit": "5b87718"
+}

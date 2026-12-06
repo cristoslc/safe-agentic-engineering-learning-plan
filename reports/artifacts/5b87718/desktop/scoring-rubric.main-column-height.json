@@ -1,0 +1,23 @@
+{
+  "assertion": "main-column-height",
+  "page": "scoring-rubric",
+  "viewport": "desktop",
+  "ok": true,
+  "selector": "main.content-pane; #capabilities; first main .resource/.capability",
+  "expected": "content height > 200px, at least one #capabilities child, first card above the fold",
+  "actual": "contentHeight=3954px; capabilitiesChildren=1; firstCardTop=761; fold=1176",
+  "screenshot": "reports/artifacts/5b87718/desktop/scoring-rubric.png",
+  "details": {
+    "main": {
+      "found": true,
+      "contentHeight": 3954,
+      "capabilitiesChildren": 1,
+      "firstCardTop": 761,
+      "firstCardText": "5Whole class unrepresentableRust ownership: use-after-free and data races are not representable in safe code.",
+      "fold": 1176
+    },
+    "problems": []
+  },
+  "generatedAt": "2026-12-06T03:13:09.805Z",
+  "commit": "5b87718"
+}

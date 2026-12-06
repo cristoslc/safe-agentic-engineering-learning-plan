@@ -1,0 +1,23 @@
+{
+  "assertion": "main-column-height",
+  "page": "scoring-rubric",
+  "viewport": "phone",
+  "ok": true,
+  "selector": "main.content-pane; #capabilities; first main .resource/.capability",
+  "expected": "content height > 200px, at least one #capabilities child, first card above the fold",
+  "actual": "contentHeight=5779px; capabilitiesChildren=1; firstCardTop=2132; fold=2480",
+  "screenshot": "reports/artifacts/5b87718/phone/scoring-rubric.png",
+  "details": {
+    "main": {
+      "found": true,
+      "contentHeight": 5779,
+      "capabilitiesChildren": 1,
+      "firstCardTop": 2132,
+      "firstCardText": "5Whole class unrepresentableRust ownership: use-after-free and data races are not representable in safe code.",
+      "fold": 2480
+    },
+    "problems": []
+  },
+  "generatedAt": "2026-12-06T03:13:09.805Z",
+  "commit": "5b87718"
+}

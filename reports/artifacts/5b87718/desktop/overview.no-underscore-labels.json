@@ -1,0 +1,36 @@
+{
+  "assertion": "no-underscore-labels",
+  "page": "overview",
+  "viewport": "desktop",
+  "ok": false,
+  "selector": ".score-chip, .cap-title, .section-label, .filters-label, .book-list li, graph node text",
+  "expected": "no display label contains an underscore",
+  "actual": ".score-chip: \"Blast_Radius 2/5\"; .score-chip: \"Blast_Radius 2/5\"; .score-chip: \"Blast_Radius 3/5\"; .score-chip: \"Blast_Radius 1/5\"; .score-chip: \"Blast_Radius 3/5\"",
+  "screenshot": "reports/artifacts/5b87718/desktop/overview.png",
+  "details": {
+    "offenders": [
+      {
+        "selector": ".score-chip",
+        "text": "Blast_Radius 2/5"
+      },
+      {
+        "selector": ".score-chip",
+        "text": "Blast_Radius 2/5"
+      },
+      {
+        "selector": ".score-chip",
+        "text": "Blast_Radius 3/5"
+      },
+      {
+        "selector": ".score-chip",
+        "text": "Blast_Radius 1/5"
+      },
+      {
+        "selector": ".score-chip",
+        "text": "Blast_Radius 3/5"
+      }
+    ]
+  },
+  "generatedAt": "2026-12-06T03:13:09.805Z",
+  "commit": "5b87718"
+}
