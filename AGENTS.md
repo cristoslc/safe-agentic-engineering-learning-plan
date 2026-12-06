@@ -30,6 +30,9 @@ Read README.md first. The invariants that keep this repo honest:
 8. Graph labels are derived, not hand-written. `graph.steps` references a
    capability/dimension id and `mermaid_graph()` reads that entity's `short`; a
    missing ref or missing `short` fails the build. Node ids stay `C1..Cn`.
+9. `role_in_course.relates_to` must name real `course.json` module ids; the
+   renderer builds the module header's related links from it and fails on a
+   dangling id. It is the only edge list — do not add a second one.
 
 ## Module conventions
 

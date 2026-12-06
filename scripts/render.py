@@ -81,6 +81,15 @@ def load_all():
     if bad_markup:
         sys.exit(f"FAIL: markup in text fields (use structure, not markup): {bad_markup}")
 
+    # The fractal edge list must name real modules; a dangling id is a build failure.
+    bad_edges = []
+    for mid, d in modules.items():
+        for rel in d.get("role_in_course", {}).get("relates_to", []):
+            if rel not in manifest_ids:
+                bad_edges.append(f"{mid} -> {rel}")
+    if bad_edges:
+        sys.exit(f"FAIL: role_in_course.relates_to names unknown modules: {bad_edges}")
+
     return course, modules
 
 
@@ -266,6 +275,10 @@ DIM_TABLE_CSS = """
   .overview .status-badge.badge-live { background: var(--c6-light); color: var(--c6-on-light); }
   .overview .status-badge.badge-planned { background: var(--c7-light); color: var(--c7-on-light); }
   .overview .filters-row { justify-content: flex-end; }
+  .related-modules { font-size: 0.78rem; color: var(--text-secondary); margin: 0.15rem 0 0; }
+  .related-modules .related-label { font-weight: 600; color: var(--text); }
+  .related-modules .planned-ref { opacity: 0.65; }
+  .bridge-box strong { font-weight: 700; }
 """
 
 
@@ -324,6 +337,19 @@ def mermaid_graph(mod):
                  "color:#00049E,font-weight:700,rx:20,ry:20")
     lines.extend(styles)
     return "\n".join(lines) + "\n"
+
+
+def related_modules_html(course, mod):
+    manifest = {m["id"]: m for m in course["modules"]}
+    parts = []
+    for mid in mod["role_in_course"]["relates_to"]:
+        m = manifest[mid]
+        if m["status"] == "live":
+            parts.append(f'<a href="../{mid}/">{esc(m["title"])}</a>')
+        else:
+            parts.append(f'<span class="planned-ref">{esc(m["title"])} (planned)</span>')
+    return ('<p class="related-modules"><span class="related-label">Related modules:</span> '
+            + " &middot; ".join(parts) + "</p>")
 
 
 def render_course_overview(course, modules):
@@ -425,7 +451,8 @@ def render_module_page(course, mod):
     shell = shell.replace("<h1>TL Capability Map", f"<h1>{esc(mod['title'])}")
     shell = shell.replace('href="https://github.com/cristoslc/tl-learning-plan"', 'href="https://github.com/cristoslc/safe-agentic-engineering"')
     header_old = re.search(r"<p>A capability-based program.*?</p>", shell, re.S).group(0)
-    header = ('<p>' + esc(mod.get("overview") or mod["summary"]) + '</p>')
+    header = ('<p>' + esc(mod.get("overview") or mod["summary"]) + '</p>\n    '
+              + related_modules_html(course, mod))
     shell = shell.replace(header_old, header, 1)
     footer_old = re.search(r"<span>TL Development Program.*?</span>", shell, re.S).group(0)
     shell = shell.replace(footer_old, f'<span>{esc(mod["title"])} &mdash; Safe Agentic Engineering &middot; '

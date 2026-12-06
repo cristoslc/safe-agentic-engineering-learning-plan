@@ -23,7 +23,7 @@
       "rust",
       "filemaker-adk",
       "truss",
-      "architecture"
+      "agentic-architecture"
     ],
     "relationship_text": "Foundations defines 'safe'; this module makes it scorable. Every language track reports its five scores with justification; the comparison table lives here."
   },

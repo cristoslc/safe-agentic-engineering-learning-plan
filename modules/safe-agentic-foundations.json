@@ -16,13 +16,13 @@
   "role_in_course": {
     "gateway": true,
     "relates_to": [
-      "rubric",
+      "scoring-rubric",
       "typescript",
       "csharp",
       "rust",
       "filemaker-adk",
       "truss",
-      "architecture"
+      "agentic-architecture"
     ],
     "relationship_text": "Everything else measures against this definition. Read it first; skip it and every later 'why' becomes folklore."
   },
