@@ -192,14 +192,16 @@ export async function collectFacts({ moduleIds = [], sitePrefix = "" } = {}) {
     value: el.getAttribute(el.hasAttribute("href") ? "href" : "src") ?? "",
   }));
 
-  // --- Link colors, measured in both themes ---------------------------------
-  // A link with no color rule falls back to the UA default (#0000EE blue,
-  // #551A8B visited). That is a contrast failure in dark mode, and the light
-  // pass alone hides it. Record the resolved link tokens, then every anchor's
-  // computed color, nearest opaque ancestor background, and the section marker
-  // (`book-list`, `related-modules`, `other`) that decides whether it must be
-  // `--accent`. Repeat under the other theme. The shell's 0.25s color
-  // transition is why the toggle waits before reading.
+  // --- Link and control colors, measured in both themes ---------------------
+  // The contrast floor covers anchors (including the skip link) and pressed
+  // controls (theme toggle and format filters). The link-token checks apply to
+  // content anchors only; buttons are floored, not token-matched.
+  //
+  // Mermaid node labels are excluded by that exact selector. They are HTML
+  // spans inside a foreignObject over a pastel SVG rect, so the nearest CSS
+  // background walk finds the page surface (#1e1e1e) and reports a false
+  // 1.2-2.3:1 while the real label-on-fill contrast is about 12:1.
+  const FLOOR_EXCLUDED_SELECTOR = "g.node .nodeLabel";
   const parseRgb = (value) => {
     const match = String(value ?? "").match(
       /rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:[,\s/]+([\d.]+))?\s*\)/i,
@@ -220,7 +222,7 @@ export async function collectFacts({ moduleIds = [], sitePrefix = "" } = {}) {
     // Nothing in the ancestor chain paints: the canvas is white.
     return "rgb(255, 255, 255)";
   };
-  // A probe resolves `var(--token)` to the same rgb() string the anchor
+  // A probe resolves `var(--token)` to the same rgb() string the element
   // reports, so the assertion compares apples to apples instead of parsing hex.
   const resolveToken = (name) => {
     const probe = document.createElement("span");
@@ -235,31 +237,58 @@ export async function collectFacts({ moduleIds = [], sitePrefix = "" } = {}) {
     accent: resolveToken("--accent"),
     text: resolveToken("--text"),
     textSecondary: resolveToken("--text-secondary"),
+    onAccent: resolveToken("--on-accent"),
   });
+  const anchorKind = (el) => (el.closest(".skip-link") ? "skip-link" : "anchor");
   const anchorSection = (el) => {
+    if (el.closest(".skip-link")) return "skip-link";
     if (el.closest(".book-list")) return "book-list";
     if (el.closest(".related-modules")) return "related-modules";
     return "other";
   };
+  const controlKind = (el) => {
+    if (el.hasAttribute("data-theme-btn")) return "theme-toggle";
+    if (el.hasAttribute("data-filter")) return "filter";
+    return "control";
+  };
+  const measureElement = (el, { kind, section, control }, theme) => {
+    const style = getComputedStyle(el);
+    return {
+      theme,
+      kind,
+      section,
+      control: control ?? null,
+      tag: el.tagName.toLowerCase(),
+      href: el.getAttribute("href") ?? "",
+      text: normalize(el.innerText || el.textContent).slice(0, 140),
+      color: style.color,
+      background: nearestOpaqueBackground(el),
+      fontSize: style.fontSize,
+      fontWeight: style.fontWeight,
+      visible:
+        el.getClientRects().length > 0 &&
+        style.display !== "none" &&
+        style.visibility !== "hidden",
+      excluded: el.matches(FLOOR_EXCLUDED_SELECTOR),
+    };
+  };
   const measureAnchors = (theme) =>
-    [...document.querySelectorAll("a")].map((el) => {
-      const style = getComputedStyle(el);
-      return {
+    [...document.querySelectorAll("a")].map((el) =>
+      measureElement(el, { kind: anchorKind(el), section: anchorSection(el) }, theme),
+    );
+  const measurePressedControls = (theme) =>
+    [...document.querySelectorAll('button[aria-pressed="true"]')].map((el) =>
+      measureElement(
+        el,
+        { kind: "pressed-button", section: "other", control: controlKind(el) },
         theme,
-        section: anchorSection(el),
-        tag: el.tagName.toLowerCase(),
-        href: el.getAttribute("href") ?? "",
-        text: normalize(el.innerText || el.textContent).slice(0, 140),
-        color: style.color,
-        background: nearestOpaqueBackground(el),
-        fontSize: style.fontSize,
-        fontWeight: style.fontWeight,
-        visible:
-          el.getClientRects().length > 0 &&
-          style.display !== "none" &&
-          style.visibility !== "hidden",
-      };
-    });
+      ),
+    );
+
+  const floorExcluded = {
+    selector: FLOOR_EXCLUDED_SELECTOR,
+    count: document.querySelectorAll(FLOOR_EXCLUDED_SELECTOR).length,
+  };
 
   const root = document.documentElement;
   const initialTheme = root.getAttribute("data-theme") || "light";
@@ -267,10 +296,12 @@ export async function collectFacts({ moduleIds = [], sitePrefix = "" } = {}) {
   const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
   const themeTokens = [measureTokens(initialTheme)];
   const anchorColors = measureAnchors(initialTheme);
+  const pressedControls = measurePressedControls(initialTheme);
   root.setAttribute("data-theme", alternateTheme);
   await wait(350); // past the 0.25s color transition
   themeTokens.push(measureTokens(alternateTheme));
   anchorColors.push(...measureAnchors(alternateTheme));
+  pressedControls.push(...measurePressedControls(alternateTheme));
   // Restore before the caller screenshots the page.
   root.setAttribute("data-theme", initialTheme);
   await wait(350);
@@ -298,6 +329,8 @@ export async function collectFacts({ moduleIds = [], sitePrefix = "" } = {}) {
     anchors,
     links,
     anchorColors,
+    pressedControls,
+    floorExcluded,
     themeTokens,
   };
 }

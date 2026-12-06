@@ -22,6 +22,9 @@ export const LINK_TOKENS = ["accent", "text", "textSecondary"];
 /** Sections whose anchors are content links and must use `--accent`. */
 export const CONTENT_LINK_SECTIONS = new Set(["book-list", "related-modules"]);
 
+/** Mermaid node labels are excluded from the floor; see collect.mjs. */
+export const FLOOR_EXCLUDED_SELECTOR = "g.node .nodeLabel";
+
 /** WCAG AA floor for normal text (13px, weight 400). */
 export const MIN_LINK_CONTRAST = 4.5;
 
@@ -269,29 +272,30 @@ export function checkRetiredSiteLinks(facts, retiredRoot) {
 }
 
 /**
- * Issue #28: links have to be themed deliberately, not merely be "not the UA
- * default". The assertion enforces three things in both themes:
+ * Issue #28 / #31: the color check covers two element sets plus the skip link.
  *
- *   1. No anchor computes to the UA default blue or visited purple.
- *   2. Content links (anchors inside .book-list or .related-modules) compute
- *      to the resolved --accent of that theme. The collector resolves the
- *      token, so this compares rgb() to rgb() instead of hardcoding palette
- *      values.
- *   3. Every anchor clears 4.5:1 against its nearest opaque background.
- *      Resource titles may stay --text and the GitHub link may stay
- *      --text-secondary; both pass the floor.
+ *   Anchors: every anchor must use a resolved link token (`--accent`, `--text`,
+ *   `--text-secondary`); anchors inside .book-list or .related-modules must use
+ *   the resolved `--accent`. The focus-only skip link is a control, so only the
+ *   floor applies to it.
  *
- * The focus-only skip link is an anchor too, so the floor applies to it. On
- * 7ed644b it is white on the dark accent (2.62:1). That is issue #31, fixed by
- * the skip-link palette change, and details.counts.contrastOnly keeps it
- * separate from the UA-default offenders.
+ *   Pressed controls: `button[aria-pressed="true"]` (theme toggle and format
+ *   filters) are floored, not token-matched.
  *
- * The collector measures each anchor in both themes. Offenders dedupe by
- * section+href+text and carry the per-theme color, background, ratio, token
- * match, and problems.
+ * Every measured element must clear 4.5:1 against its nearest opaque
+ * background in both themes. Resource titles may stay `--text` and the GitHub
+ * link `--text-secondary`; both pass.
+ *
+ * Mermaid node labels (`g.node .nodeLabel`) are excluded by that exact
+ * selector: they sit in a foreignObject over a pastel SVG rect, so the nearest
+ * CSS background walk sees the page surface and reports a false low ratio.
+ * The exclusion is named in `selector` and `details.excludedSelector` so it is
+ * visible, not silent.
  */
 export function checkLinkColor(facts) {
-  const measurements = facts.anchorColors ?? [];
+  const all = [...(facts.anchorColors ?? []), ...(facts.pressedControls ?? [])];
+  const excluded = all.filter((entry) => entry.excluded === true);
+  const measurements = all.filter((entry) => entry.excluded !== true);
   const themeTokens = new Map(
     (facts.themeTokens ?? []).map((entry) => [entry.theme, entry]),
   );
@@ -315,11 +319,11 @@ export function checkLinkColor(facts) {
     const problems = [];
     if (!accentKey) problems.push("no-accent-context");
     if (ua) problems.push("ua-default-color");
-    if (
-      CONTENT_LINK_SECTIONS.has(entry.section) &&
-      (!accentKey || key !== accentKey)
-    ) {
-      problems.push("content-link-not-accent");
+    if (entry.kind === "anchor") {
+      if (!token) problems.push("anchor-not-a-link-token");
+      if (CONTENT_LINK_SECTIONS.has(entry.section) && token !== "accent") {
+        problems.push("content-link-not-accent");
+      }
     }
     if (ratio === null) {
       problems.push("contrast-unknown");
@@ -339,9 +343,13 @@ export function checkLinkColor(facts) {
   const byAnchor = new Map();
   for (const entry of annotated) {
     if (entry.problems.length === 0) continue;
-    const key = `${entry.section}|${entry.href}|${entry.text}`;
+    const key = `${entry.kind}|${entry.section}|${entry.control ?? ""}|${
+      entry.href
+    }|${entry.text}`;
     const offender = byAnchor.get(key) ?? {
+      kind: entry.kind,
       section: entry.section,
+      control: entry.control ?? null,
       tag: entry.tag,
       href: entry.href,
       text: entry.text,
@@ -364,20 +372,29 @@ export function checkLinkColor(facts) {
   }
 
   const offenders = [...byAnchor.values()];
+  const hasProblem = (offender, name) =>
+    offender.themes.some((entry) => entry.problems.includes(name));
   const uaDefaultOffenders = offenders.filter((offender) =>
-    offender.themes.some((entry) => entry.problems.includes("ua-default-color")),
+    hasProblem(offender, "ua-default-color"),
   );
   const notAccentOffenders = offenders.filter((offender) =>
-    offender.themes.some((entry) =>
-      entry.problems.includes("content-link-not-accent"),
-    ),
+    hasProblem(offender, "content-link-not-accent"),
   );
-  // Contrast failures that are not already counted as UA-default offenders.
-  // On 7ed644b these are the three dark skip links tracked by issue #31.
+  const notTokenOffenders = offenders.filter((offender) =>
+    hasProblem(offender, "anchor-not-a-link-token"),
+  );
+  // Contrast failures not already explained by a color-rule problem. On the
+  // pre-#32 build these are the five pressed controls at 2.62:1 (#31).
   const contrastOnlyOffenders = offenders.filter(
     (offender) =>
       !offender.themes.some((entry) =>
-        entry.problems.includes("ua-default-color"),
+        entry.problems.some((problem) =>
+          [
+            "ua-default-color",
+            "anchor-not-a-link-token",
+            "content-link-not-accent",
+          ].includes(problem),
+        ),
       ) &&
       offender.themes.some((entry) =>
         entry.problems.some((problem) => problem.startsWith("contrast-")),
@@ -387,6 +404,12 @@ export function checkLinkColor(facts) {
   const ok = measurements.length > 0 && offenders.length === 0;
   const describe = (offender) => {
     const label = offender.text ? `"${offender.text}"` : offender.href;
+    const role =
+      offender.kind === "pressed-button"
+        ? `pressed-button:${offender.control}`
+        : offender.kind === "anchor"
+          ? `anchor:${offender.section}`
+          : offender.kind;
     const ua = offender.themes.find((entry) => entry.ua)?.ua;
     const seen = offender.themes
       .map(
@@ -396,30 +419,35 @@ export function checkLinkColor(facts) {
           }:1 ${entry.problems.join(",")}`,
       )
       .join(" / ");
-    return `${label} [${offender.section}]${ua ? ` ${ua}` : ""} (${seen})`;
+    return `${label} [${role}]${ua ? ` ${ua}` : ""} (${seen})`;
   };
 
   return {
     ok,
-    selector: "a",
+    selector: `a, button[aria-pressed="true"] (floor excludes ${FLOOR_EXCLUDED_SELECTOR})`,
     expected:
-      "no anchor uses a UA default link color; content links in .book-list or .related-modules use the resolved --accent; every anchor clears 4.5:1 on its opaque background in both themes",
+      "no UA default colors; anchors use a resolved link token (content links use --accent); anchors, pressed buttons, and the skip link clear 4.5:1 on their opaque backgrounds in both themes; g.node .nodeLabel is excluded from the floor",
     actual:
       measurements.length === 0
-        ? "no anchor color measurements collected"
+        ? "no anchor or pressed-control measurements collected"
         : ok
-          ? `none in ${measurements.length} anchor measurements across ${themes.join("+")}`
-          : `${offenders.length} offenders (${uaDefaultOffenders.length} UA default, ${notAccentOffenders.length} not accent, ${contrastOnlyOffenders.length} contrast-only): ${offenders.map(describe).join("; ")}`,
+          ? `none in ${measurements.length} measurements across ${themes.join("+")} (${excluded.length} excluded by ${FLOOR_EXCLUDED_SELECTOR})`
+          : `${offenders.length} offenders (${uaDefaultOffenders.length} UA default, ${notAccentOffenders.length} not accent, ${notTokenOffenders.length} not token, ${contrastOnlyOffenders.length} contrast-only): ${offenders.map(describe).join("; ")}`,
     details: {
       checked: measurements.length,
       themes,
       minContrast: MIN_LINK_CONTRAST,
       linkTokens: LINK_TOKENS,
       themeTokens: [...themeTokens.values()],
+      excludedSelector:
+        facts.floorExcluded?.selector ?? FLOOR_EXCLUDED_SELECTOR,
+      excludedCount: facts.floorExcluded?.count ?? excluded.length,
+      excludedMeasurements: excluded,
       counts: {
         offenders: offenders.length,
         uaDefault: uaDefaultOffenders.length,
         notAccent: notAccentOffenders.length,
+        notToken: notTokenOffenders.length,
         contrastOnly: contrastOnlyOffenders.length,
       },
       offenders,
