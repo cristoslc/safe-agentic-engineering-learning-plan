@@ -307,6 +307,34 @@ GRAPH_TONES = {
 GRAPH_TONE_CYCLE = ["blue", "teal", "green", "indigo", "plum", "amber"]
 
 
+def graph_target(mod, step):
+    """The DOM id a graph step names: the capability card, or the dimension
+    section the renderer gives an anchor."""
+    if step["kind"] == "capability":
+        position = next((i for i, c in enumerate(mod["capabilities"], 1)
+                         if c["id"] == step["id"]), None)
+        if position is None:
+            return None
+        return f"capability-{position}"
+    return f"dimension-{step['id']}"
+
+
+def graph_node_id(step, target):
+    """Node ids encode the jump target: C_capability_1, D_dimension_blast_radius.
+    Mermaid appends -<index> to the DOM id, which the shell strips."""
+    if not re.fullmatch(r"[a-z0-9-]+", target):
+        sys.exit(f"FAIL: graph target {target!r} is not slug-safe")
+    return f"{'C' if step['kind'] == 'capability' else 'D'}_{target.replace('-', '_')}"
+
+
+def page_targets(mod):
+    """Every anchor a module page can navigate to."""
+    targets = {f"capability-{i}" for i, _ in enumerate(mod["capabilities"], 1)}
+    targets |= {f"dimension-{d['id']}" for d in mod.get("dimensions", [])
+                if d.get("id") and d.get("scale")}
+    return targets
+
+
 def mermaid_graph(mod):
     """Build the graph from declared steps. Labels come from the referenced
     capability/dimension `short_label`; node ids encode their jump target for
@@ -316,8 +344,10 @@ def mermaid_graph(mod):
         sys.exit(f"FAIL: {mod['id']} has no graph steps")
     caps = {c["id"]: c for c in mod["capabilities"]}
     dims = {d.get("id"): d for d in mod.get("dimensions", [])}
+    targets = page_targets(mod)
     lines = [GRAPH_INIT, f"graph {(mod['graph'].get('direction') or 'TD')}"]
     styles = []
+    node_ids = []
     for i, step in enumerate(steps, 1):
         entity = (caps if step["kind"] == "capability" else dims).get(step["id"])
         if entity is None:
@@ -327,12 +357,19 @@ def mermaid_graph(mod):
             sys.exit(f"FAIL: {mod['id']} graph step {step['kind']}:{step['id']} has no declared short_label")
         if '"' in short:
             sys.exit(f"FAIL: {mod['id']} graph label contains a quote: {short!r}")
-        label = f"{i}. {short}"
-        lines.append(f'    C{i}["{label}"]')
+        target = graph_target(mod, step)
+        if target not in targets:
+            sys.exit(f"FAIL: {mod['id']} graph step {step['kind']}:{step['id']} "
+                     f"targets #{target}, which the page does not render")
+        node_id = graph_node_id(step, target)
+        if node_id in node_ids:
+            sys.exit(f"FAIL: {mod['id']} graph steps produce duplicate node id {node_id}")
+        node_ids.append(node_id)
+        lines.append(f'    {node_id}["{i}. {short}"]')
         tone = step.get("tone") or GRAPH_TONE_CYCLE[(i - 1) % len(GRAPH_TONE_CYCLE)]
         fill, stroke, color = GRAPH_TONES[tone]
-        styles.append(f"    style C{i} fill:{fill},stroke:{stroke},color:{color}")
-    lines.append("    " + " --> ".join(f"C{i}" for i in range(1, len(steps) + 1)))
+        styles.append(f"    style {node_id} fill:{fill},stroke:{stroke},color:{color}")
+    lines.append("    " + " --> ".join(node_ids))
     lines.append("    classDef default fill:#eef0fa,stroke:#00049E,stroke-width:2px,"
                  "color:#00049E,font-weight:700,rx:20,ry:20")
     lines.extend(styles)
@@ -519,7 +556,8 @@ def render_module_page(course, mod):
     # Rubric scale tables: render each dimension with its scale
     for d in mod.get("dimensions", []):
         if d.get("scale"):
-            dims_html += f'<div style="margin-top:0.9rem"><div class="section-label">{esc(d["name"])} — {esc(d["question"])}</div>'
+            anchor = f' id="dimension-{esc(d["id"])}"' if d.get("id") else ""
+            dims_html += f'<div{anchor} style="margin-top:0.9rem"><div class="section-label">{esc(d["name"])} — {esc(d["question"])}</div>'
             dims_html += f'<p class="prose" style="margin:0.2rem 0 0.3rem"><em>{esc(d.get("responds_to",""))}</em></p>'
             dims_html += '<div class="resources">'
             for s in d["scale"]:
@@ -559,6 +597,20 @@ def render_module_page(course, mod):
         anchor = '<div id="capabilities" role="list" aria-label="Capabilities"></div>'
         inject = f'<div class="cap-body" style="border-bottom:1px solid var(--border); margin-bottom:0.9rem">{bridge_html}{dims_html}</div>'
         shell = shell.replace(anchor, inject + "\n    " + anchor, 1)
+
+    # Every emitted node id must resolve on the page it is drawn on: the
+    # dimension anchors are static HTML, the capability cards are built from DATA.
+    problems = []
+    for step in (mod.get("graph") or {}).get("steps", []):
+        target = graph_target(mod, step)
+        node_id = graph_node_id(step, target)
+        if target.startswith("capability-"):
+            if f'"id": {target.split("-")[1]}' not in shell:
+                problems.append(f"{node_id} -> #{target} (no card in DATA)")
+        elif f'id="{target}"' not in shell:
+            problems.append(f"{node_id} -> #{target} (no section anchor)")
+    if problems:
+        sys.exit(f"FAIL: {mod['id']} graph nodes have no target: {problems}")
 
     shell = shell.replace("</style>", DIM_TABLE_CSS + "\n</style>", 1)
     validate_css(shell)

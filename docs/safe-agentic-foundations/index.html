@@ -734,16 +734,16 @@
   }
 }}%%
 graph TD
-    C1["1. Evidence & The Trap"]
-    C2["2. Unsafe's Shape"]
-    C3["3. Safety, Defined"]
-    C4["4. AISVS L1-L3 Ladder"]
-    C1 --> C2 --> C3 --> C4
+    C_capability_1["1. Evidence & The Trap"]
+    C_capability_2["2. Unsafe's Shape"]
+    C_capability_3["3. Safety, Defined"]
+    C_capability_4["4. AISVS L1-L3 Ladder"]
+    C_capability_1 --> C_capability_2 --> C_capability_3 --> C_capability_4
     classDef default fill:#eef0fa,stroke:#00049E,stroke-width:2px,color:#00049E,font-weight:700,rx:20,ry:20
-    style C1 fill:#eef0fa,stroke:#00049E,color:#00049E
-    style C2 fill:#e6f7f7,stroke:#006b6b,color:#005555
-    style C3 fill:#edf7f1,stroke:#2d7a4a,color:#1f6338
-    style C4 fill:#f8edf4,stroke:#7a2d5a,color:#5e1d45
+    style C_capability_1 fill:#eef0fa,stroke:#00049E,color:#00049E
+    style C_capability_2 fill:#e6f7f7,stroke:#006b6b,color:#005555
+    style C_capability_3 fill:#edf7f1,stroke:#2d7a4a,color:#1f6338
+    style C_capability_4 fill:#f8edf4,stroke:#7a2d5a,color:#5e1d45
 </pre>
 <!-- old SVG nodes removed - Mermaid handles rendering now -->
 </svg>
@@ -1014,49 +1014,60 @@ function scrollCapabilityCardIntoView(card) {
   });
 }
 
-function jumpToCapability(id) {
-  const card = getCapabilityCard(id);
-  if (!card) return false;
+function jumpToTarget(target) {
+  const el = document.getElementById(target);
+  if (!el) return false;
 
-  scrollCapabilityCardIntoView(card);
-  card.setAttribute('tabindex', '-1');
-  card.focus({ preventScroll: true });
-  highlightCapabilityCard(card);
+  scrollCapabilityCardIntoView(el);
+  el.setAttribute('tabindex', '-1');
+  el.focus({ preventScroll: true });
+  if (el.classList.contains('capability')) highlightCapabilityCard(el);
 
   if (window.history && window.history.replaceState) {
-    window.history.replaceState(null, '', `#capability-${id}`);
+    window.history.replaceState(null, '', `#${target}`);
   }
 
   return true;
 }
 
+function jumpToCapability(id) {
+  return jumpToTarget(`capability-${id}`);
+}
+
+function graphNodeTarget(node) {
+  // Node ids encode their target: C_capability_1 / D_dimension_blast_radius.
+  // Mermaid appends -<index> to the DOM id.
+  const match = node.id.match(/flowchart-[CD]_([A-Za-z0-9_]+)-\d+$/);
+  return match ? match[1].replace(/_/g, '-') : null;
+}
+
 function bindMermaidNodeJumps() {
-  const nodes = document.querySelectorAll('#capability-graph svg g.node[id*="flowchart-C"]');
+  const nodes = document.querySelectorAll('#capability-graph svg g.node[id*="flowchart-"]');
   if (!nodes.length) return false;
 
   nodes.forEach(node => {
     if (node.dataset.jumpBound === 'true') return;
 
-    const match = node.id.match(/flowchart-C(\d+)-/);
-    if (!match) return;
+    const target = graphNodeTarget(node);
+    if (!target) return;
 
-    const capabilityId = Number(match[1]);
-    if (!getCapabilityCard(capabilityId)) return;
+    // A node without a destination is never presented as a link.
+    if (!document.getElementById(target)) return;
 
     node.dataset.jumpBound = 'true';
     node.classList.add('clickable');
     node.setAttribute('role', 'link');
     node.setAttribute('tabindex', '0');
-    node.setAttribute('aria-label', `Jump to Capability ${capabilityId}`);
+    node.setAttribute('aria-label', `Jump to ${(node.textContent || target).trim()}`);
 
     node.addEventListener('click', function() {
-      jumpToCapability(capabilityId);
+      jumpToTarget(target);
     });
 
     node.addEventListener('keydown', function(event) {
       if (event.key !== 'Enter' && event.key !== ' ') return;
       event.preventDefault();
-      jumpToCapability(capabilityId);
+      jumpToTarget(target);
     });
   });
 
