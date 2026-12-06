@@ -165,17 +165,41 @@ export function chartExpectation(module) {
 }
 
 /**
- * The glossary a module page must render: the declared terms and definitions,
- * in declaration order. The harness compares the DOM against this list, so a
- * term that stops being wrapped, or a definition that drifts, fails the sweep.
- * The overview has no glossary (its cards are summaries, not module prose).
+ * The glossary a module page must render, resolved per capability box.
+ *
+ * The operator's correction scopes "first occurrence" to each numbered box on
+ * the page, so the expectation is the set of (box, term) pairs whose term
+ * appears in that box's prose. The field list mirrors the box prose the
+ * renderer weaves: situation, changes, agentic, ready, practice. A term that
+ * appears in none of the boxes is a data defect the renderer already fails on,
+ * and the harness reports it as an unwrapped declaration.
  */
+export const GLOSSARY_BOX_FIELDS = ["situation", "changes", "agentic", "ready", "practice"];
+
+/** Whole-word, case-sensitive, the same rule the renderer matches with. */
+export function glossaryTermMatches(text, term) {
+  const escaped = String(term ?? "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  if (!escaped) return false;
+  return new RegExp(`(?<![A-Za-z0-9_])${escaped}(?![A-Za-z0-9_])`).test(String(text ?? ""));
+}
+
 export function glossaryExpectation(module) {
   const entries = Array.isArray(module.glossary) ? module.glossary : [];
-  return entries.map((entry) => ({
+  const terms = entries.map((entry) => ({
     term: entry.term,
     definition: entry.definition,
   }));
+  const boxes = (module.capabilities ?? []).map((capability, index) => {
+    const text = GLOSSARY_BOX_FIELDS.map((key) => capability[key] ?? "").join("\n");
+    return {
+      id: `capability-${index + 1}`,
+      capability: capability.id,
+      terms: terms
+        .filter((entry) => glossaryTermMatches(text, entry.term))
+        .map((entry) => entry.term),
+    };
+  });
+  return { terms, boxes };
 }
 
 /**
