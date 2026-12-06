@@ -64,12 +64,15 @@ rewrite it.
 10. Module filter buttons are generated from the formats that module's
     resources actually use (`filter_nav()`); a hard-coded format list ships
     dead controls and hides formats the data carries.
-11. Scale-bearing dimensions render the interactive rubric (radios, a live
-    "Your system" table, the on-demand language comparison); the rest keep the
-    per-language table. `dimension_table()` fails the build when every cell
-    would be `—`, and the comparison columns are `course.json` `scores` claims
-    read through `score_key()` (`blast-radius` -> `blast_radius`), so a track
-    missing a claim stops the render. Rubric answers persist under
+11. On a rubric-kind module, scale-bearing dimensions render the interactive
+    rubric (radios, a live "Your system" table, the on-demand language
+    comparison); other modules keep the static rung list, because language
+    tracks carry abridged scales (the rungs that language occupies) and a
+    3-rung quiz would report a meaningless total. Dimensions without a scale
+    keep the per-language table, and `dimension_table()` fails the build when
+    every cell would be `—`. The comparison columns are `course.json` `scores`
+    claims read through `score_key()` (`blast-radius` -> `blast_radius`), so a
+    track missing a claim stops the render. Rubric answers persist under
     `scoring-rubric-v1`, which must appear exactly twice like the progress key;
     the format-filter listener is scoped to `.filters` so the compare toggle
     shares `.filter-btn` styling without driving `formatFilter`.
