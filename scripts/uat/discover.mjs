@@ -1,0 +1,115 @@
+// Page discovery and declared-label expectations.
+//
+// Pages come from course.json (the overview plus every live module) and the
+// filesystem (every docs/**/index.html, used to catch orphans). Nothing is
+// hardcoded: adding a live module to the manifest adds a page to the sweep.
+
+import { readFile, readdir } from "node:fs/promises";
+import { join, relative, sep } from "node:path";
+
+/** Every index.html under docs/, as a served URL path ("/", "/rust/"). */
+export async function walkIndexPages(docsDir) {
+  const pages = [];
+  const walk = async (dir) => {
+    const entries = await readdir(dir, { withFileTypes: true });
+    for (const entry of entries) {
+      const full = join(dir, entry.name);
+      if (entry.isDirectory()) {
+        await walk(full);
+      } else if (entry.isFile() && entry.name === "index.html") {
+        const rel = relative(docsDir, full).split(sep).join("/");
+        pages.push(rel === "index.html" ? "/" : `/${rel.slice(0, -"index.html".length)}`);
+      }
+    }
+  };
+  await walk(docsDir);
+  return pages.sort();
+}
+
+const itemProperties = (schema, ...path) => {
+  let node = schema;
+  for (const key of path) node = node?.[key];
+  return node ?? {};
+};
+
+/**
+ * The declared label for a module (overview rail) or a capability (module-page
+ * rail): a `short_label` when the schema actually declares that field,
+ * otherwise the declared title. Reading a field the schema does not allow
+ * would let an invalid manifest change expectations silently.
+ */
+export function declaredLabel(entry, { shortLabelDeclared }) {
+  if (shortLabelDeclared && typeof entry?.short_label === "string" && entry.short_label) {
+    return entry.short_label;
+  }
+  return entry.title;
+}
+
+export async function discoverSite(root) {
+  const course = JSON.parse(await readFile(join(root, "course.json"), "utf8"));
+  const courseSchema = JSON.parse(await readFile(join(root, "course.schema.json"), "utf8"));
+  const moduleSchema = JSON.parse(await readFile(join(root, "module.schema.json"), "utf8"));
+
+  const docsDir = join(root, "docs");
+  const filesystemPages = await walkIndexPages(docsDir);
+
+  const live = course.modules.filter((module) => module.status === "live");
+  const modules = {};
+  for (const entry of live) {
+    const file = join(root, "modules", `${entry.id}.json`);
+    modules[entry.id] = JSON.parse(await readFile(file, "utf8"));
+  }
+
+  const courseShortLabelDeclared = Boolean(
+    itemProperties(courseSchema, "properties", "modules", "items", "properties").short_label,
+  );
+  const moduleShortLabelDeclared = Boolean(
+    itemProperties(moduleSchema, "properties", "capabilities", "items", "properties")
+      .short_label,
+  );
+
+  const overviewLabels = course.modules.map((entry) =>
+    declaredLabel(entry, { shortLabelDeclared: courseShortLabelDeclared }),
+  );
+
+  const pages = [
+    {
+      id: "overview",
+      slug: "overview",
+      kind: "overview",
+      url: "/",
+      file: join(docsDir, "index.html"),
+      title: course.title,
+      expectedRailLabels: overviewLabels,
+      graphStatus: course.modules.map((entry, index) => ({
+        label: overviewLabels[index],
+        status: entry.status,
+      })),
+      moduleIds: course.modules.map((entry) => entry.id),
+    },
+    ...live.map((entry) => {
+      const module = modules[entry.id];
+      return {
+        id: entry.id,
+        slug: entry.id,
+        kind: "module",
+        url: `/${entry.id}/`,
+        file: join(docsDir, entry.id, "index.html"),
+        title: module.title,
+        expectedRailLabels: module.capabilities.map((capability) =>
+          declaredLabel(capability, { shortLabelDeclared: moduleShortLabelDeclared }),
+        ),
+        graphStatus: [],
+        moduleIds: [],
+      };
+    }),
+  ];
+
+  return {
+    course,
+    modules,
+    pages,
+    filesystemPages,
+    liveModuleIds: live.map((entry) => entry.id),
+  };
+}

@@ -1,0 +1,51 @@
+# Operator-assisted UAT: do the score chips read as a set?
+#
+# The overview prints five chips per language module. The automated suite
+# checks that no chip label carries an underscore and that the chips exist; it
+# cannot decide whether five chips with the same shape read as one comparable
+# row or as five unrelated badges. That is the judgment this suite records.
+#
+# Run: npm run uat, then open "/" by hand and compare the six language rows.
+
+suite: score-chips
+harness:
+  entry: npm run uat
+  pages: ["/"]
+defaults:
+  viewport: { width: 1440, height: 900 }
+
+steps:
+  - id: chips-read-as-one-comparable-set
+    title: The five chips on a language card read as one row of comparable scores
+    goto: "/"
+    expect:
+      - The same five dimensions appear in the same order on every language card.
+      - The score value is visually distinct from the dimension name.
+      - Labels use the same capitalization and the same words on every card.
+    pass_when:
+      - You can scan down the column and compare Rust's totality to TypeScript's without re-reading labels.
+      - No label uses an identifier (Blast_Radius) where a display name belongs.
+      - The chips look like one system, not five borrowed badges.
+
+  - id: chips-do-not-overpower-the-module-title
+    title: The chips support the module name instead of competing with it
+    goto: "/"
+    expect:
+      - The module title is the first thing you read on a card.
+      - Chips are visibly secondary: smaller, quieter, and below the summary.
+      - Status notes do not visually merge with the score chips.
+    pass_when:
+      - On a quick scan you can name the module before you read any score.
+      - A planned card's note is distinguishable from its chips.
+      - You would not remove the chips to reduce noise.
+
+  - id: chips-at-phone-width
+    title: The chip row wraps without breaking a label or a score pair
+    goto: "/"
+    viewport: { width: 390, height: 844 }
+    expect:
+      - Chips wrap as whole units; a label and its score never split across lines.
+      - The five dimensions remain in their canonical order.
+    pass_when:
+      - No chip is clipped at the card edge.
+      - The wrapped rows still read in the same order as the desktop row.

@@ -40,6 +40,36 @@ python3 scripts/render.py            # validate + render + URL-check
 python3 scripts/render.py --no-net   # validate + render only
 ```
 
+## Automated UAT
+
+The site build is Python; the UAT harness is Node and only reads `docs/`.
+It serves the generated site on an ephemeral local port, visits the overview and
+every live module at 1440x900 and 390x844, and checks the rendered DOM for the
+defect classes the renderer cannot see (literal markdown/HTML, labels with
+underscores, an empty main column, inert filters, unresolved anchors, graph
+labels that match no declaration, graph status that disagrees with the
+manifest). Each page also gets a full-page screenshot compared with a committed
+baseline through `pixelmatch`.
+
+```bash
+npm install
+npm run uat                         # assert + screenshot-diff the build in docs/
+npm run uat -- --update-baseline    # accept the current pixels as the baseline
+npm run test:uat                    # unit tests for the assertion functions
+```
+
+Reports land in `reports/uat-report.md` and `reports/uat-report.json` (plus a
+commit-named copy, `reports/uat-report-<sha>.md`). Every assertion appears with
+its page, viewport, selector, expected value, actual value, and an evidence
+path; per-assertion JSON and screenshots live under
+`reports/artifacts/<sha>/`, and baselines under `reports/baselines/`.
+
+A first run against a site with known rendered-output defects is expected to
+fail. Run `--update-baseline` only when a pixel change is intended: the two site
+fix pull requests (module pages, overview) change pixels, so whichever lands
+second re-runs `--update-baseline` and commits the new baseline. Judgment calls
+that a script should not decide live in `tests/manual/*.yaml`.
+
 ## Standing on AISVS, not beside it
 
 The scoring ladder is **OWASP AISVS 1.0 L1–L3** — adopted, not invented. The rubric's

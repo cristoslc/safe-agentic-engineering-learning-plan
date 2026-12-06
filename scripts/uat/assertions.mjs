@@ -1,0 +1,282 @@
+// Pure assertion functions for the generated static site.
+//
+// Every function takes a `facts` object collected from the rendered page (see
+// collect.mjs) and returns one result:
+//
+//   { ok, selector, expected, actual, details? }
+//
+// Keeping the decisions here means scripts/uat/harness.test.mjs can pin each
+// one with a good fixture and a bad fixture without launching a browser.
+
+const normalize = (value) => String(value ?? "").replace(/\s+/g, " ").trim();
+
+/** The literal-markup tokens the renderer must never leak into the text layer. */
+export const LITERAL_PATTERNS = [
+  { pattern: "**", re: /\*\*/g },
+  { pattern: "](", re: /\]\(/g },
+  { pattern: "<strong", re: /<strong\b/gi },
+  { pattern: "&lt;", re: /&lt;/g },
+  { pattern: "```", re: /```/g },
+  { pattern: "<p>", re: /<\/?p>/gi },
+];
+
+/**
+ * Locate every literal-markup token in rendered text, with a sample around it.
+ * A count alone is not actionable; the sample lets a reader find the leak.
+ */
+export function literalMarkupMatches(text) {
+  const source = String(text ?? "");
+  const matches = [];
+  for (const { pattern, re } of LITERAL_PATTERNS) {
+    re.lastIndex = 0;
+    let hit;
+    while ((hit = re.exec(source)) !== null) {
+      const start = Math.max(0, hit.index - 40);
+      const end = Math.min(source.length, hit.index + hit[0].length + 40);
+      matches.push({
+        pattern,
+        index: hit.index,
+        sample: normalize(source.slice(start, end)),
+      });
+      if (hit[0].length === 0) re.lastIndex += 1;
+    }
+  }
+  return matches.sort((a, b) => a.index - b.index);
+}
+
+export function checkLiteralMarkup(facts) {
+  const matches = literalMarkupMatches(facts.innerText);
+  const ok = matches.length === 0;
+  return {
+    ok,
+    selector: "document.body.innerText",
+    expected: "no **, ](, <strong, &lt;, backtick fence, or raw <p>/</p>",
+    actual: ok
+      ? "none"
+      : matches
+          .map((m) => `${m.pattern} at ${m.index}: "${truncate(m.sample, 140)}"`)
+          .join(" | "),
+    details: { matches },
+  };
+}
+
+export function checkAnchors(facts) {
+  const checked = (facts.anchors ?? []).filter(
+    (a) => a.kind === "same" || a.kind === "cross",
+  );
+  const unresolved = checked.filter((a) => !a.found);
+  const ok = unresolved.length === 0;
+  return {
+    ok,
+    selector: 'a[href^="#"], a[href*="#"] (external URLs excluded)',
+    expected: "every hash anchor resolves in its target page output",
+    actual: ok
+      ? `all ${checked.length} hash anchors resolve`
+      : unresolved
+          .map((a) => `${a.href} (${a.kind}) -> #${a.hash} not found`)
+          .join("; "),
+    details: {
+      checked: checked.length,
+      unresolved,
+      externalSkipped: (facts.anchors ?? []).filter((a) => a.kind === "external").length,
+    },
+  };
+}
+
+export function checkUnderscoreLabels(facts) {
+  const offenders = (facts.labels ?? []).filter((l) => l.text.includes("_"));
+  const ok = offenders.length === 0;
+  return {
+    ok,
+    selector: ".score-chip, .cap-title, .section-label, .filters-label, .book-list li, graph node text",
+    expected: "no display label contains an underscore",
+    actual: ok
+      ? `none in ${facts.labels?.length ?? 0} labels`
+      : offenders.map((l) => `${l.selector}: "${l.text}"`).join("; "),
+    details: { offenders },
+  };
+}
+
+export function checkMainColumn(facts) {
+  const main = facts.main ?? { found: false };
+  const problems = [];
+  if (!main.found) problems.push("main.content-pane missing");
+  if (main.found && !(main.contentHeight > 200)) {
+    problems.push(`content height ${main.contentHeight}px is not above 200px`);
+  }
+  if (main.found && !(main.capabilitiesChildren >= 1)) {
+    problems.push("#capabilities has no children");
+  }
+  if (main.found && (main.firstCardTop === null || main.firstCardTop === undefined)) {
+    problems.push("no card was rendered in the main column");
+  } else if (
+    main.found &&
+    main.firstCardTop !== null &&
+    main.firstCardTop !== undefined &&
+    !(main.firstCardTop < main.fold)
+  ) {
+    problems.push(`first card top ${main.firstCardTop}px is below the fold ${main.fold}px`);
+  }
+  const ok = problems.length === 0;
+  return {
+    ok,
+    selector: "main.content-pane; #capabilities; first main .resource/.capability",
+    expected: "content height > 200px, at least one #capabilities child, first card above the fold",
+    actual: [
+      `contentHeight=${main.contentHeight ?? "n/a"}px`,
+      `capabilitiesChildren=${main.capabilitiesChildren ?? "n/a"}`,
+      `firstCardTop=${main.firstCardTop ?? "none"}`,
+      `fold=${main.fold ?? "n/a"}`,
+      ...problems,
+    ].join("; "),
+    details: { main, problems },
+  };
+}
+
+/**
+ * Every label in the "How they connect" rail equals a declared short label,
+ * or the declared title when the schema carries no short label. Mismatches are
+ * reported as two lists (unexpected actual labels, missing expected labels),
+ * because a count hides which node is wrong.
+ */
+export function checkRailLabels(facts, expectedLabels) {
+  const expected = [...new Set((expectedLabels ?? []).map(normalize))];
+  const labels = (facts.rail?.labels ?? []).map((l) => ({
+    source: l.source,
+    text: normalize(l.text),
+  }));
+  const seen = new Set(labels.map((l) => l.text));
+  const expectedSet = new Set(expected);
+  const missing = expected.filter((label) => !seen.has(label));
+  const unexpected = labels.filter((label) => !expectedSet.has(label.text));
+  const ok = labels.length > 0 && missing.length === 0 && unexpected.length === 0;
+  return {
+    ok,
+    selector: "#capability-graph svg g.node, .map-legend strong, .map-legend .cap-title",
+    expected: expected.length === 0 ? "no declaration" : expected.join(" | "),
+    actual: [
+      `labels=${labels.length}`,
+      `unexpected=[${unexpected.map((l) => `${l.source}: ${l.text}`).join("; ")}]`,
+      `missing=[${missing.join("; ")}]`,
+    ].join("; "),
+    details: { expected, labels, missing, unexpected },
+  };
+}
+
+export function checkFilters(facts) {
+  const filters = facts.filters ?? [];
+  const offenders = filters.filter(
+    (f) => f.filter !== "all" && !f.hidden && f.count === 0,
+  );
+  const ok = offenders.length === 0;
+  return {
+    ok,
+    selector: '.filter-btn[data-filter]:not([data-filter="all"])',
+    expected: "every shown format filter matches at least one resource on the page",
+    actual: filters
+      .map((f) => `${f.filter}: ${f.count}${f.hidden ? " (hidden)" : " (shown)"}`)
+      .join("; "),
+    details: { offenders, filters },
+  };
+}
+
+export function checkDiagram(facts) {
+  const diagram = facts.diagram ?? { rendered: false, nodeCount: 0, error: "not collected" };
+  const ok = diagram.rendered === true && diagram.nodeCount > 0;
+  return {
+    ok,
+    selector: "#capability-graph svg g.node",
+    expected: "Mermaid svg with at least one node",
+    actual: diagram.rendered
+      ? `svg rendered; nodeCount=${diagram.nodeCount}`
+      : `svg missing; error=${diagram.error ?? "unknown"}`,
+    details: { diagram },
+  };
+}
+
+export function checkModuleInMain(facts, moduleIds) {
+  const byId = new Map((facts.modules ?? []).map((m) => [m.id, m]));
+  const notInMain = [];
+  const alsoInAside = [];
+  for (const id of moduleIds ?? []) {
+    const m = byId.get(id) ?? { id, inMain: false, inAside: false };
+    if (!m.inMain) notInMain.push(id);
+    if (m.inAside) alsoInAside.push(id);
+  }
+  const ok = notInMain.length === 0 && alsoInAside.length === 0;
+  return {
+    ok,
+    selector: "main.content-pane #module-<id> / aside.map-pane #module-<id>",
+    expected: "every manifest module card is inside main.content-pane and none in aside.map-pane",
+    actual: [
+      ...notInMain.map((id) => `${id}: not in main`),
+      ...alsoInAside.map((id) => `${id}: also in aside`),
+    ].join("; ") || "all module cards in main",
+    details: { notInMain, alsoInAside, modules: facts.modules },
+  };
+}
+
+/**
+ * The graph's node styling must agree with the manifest status. The
+ * TypeScript node is planned in course.json but was drawn with the live style;
+ * that is a real rendered-output defect, not a cosmetic one.
+ */
+export function checkGraphStatus(facts, expected) {
+  const nodes = facts.graphNodes ?? [];
+  const mismatches = [];
+  for (const { label, status } of expected ?? []) {
+    const node = nodes.find((n) => normalize(n.text) === normalize(label));
+    if (!node) {
+      mismatches.push(`${label}: node not found`);
+      continue;
+    }
+    const drawnPlanned = (node.classList ?? []).includes("planned");
+    const shouldBePlanned = status === "planned";
+    if (drawnPlanned !== shouldBePlanned) {
+      mismatches.push(
+        `${label}: drawn ${drawnPlanned ? "planned" : "live"}, manifest ${status}`,
+      );
+    }
+  }
+  const ok = mismatches.length === 0;
+  return {
+    ok,
+    selector: "#capability-graph svg g.node[class]",
+    expected: (expected ?? [])
+      .map((e) => `${e.label}=${e.status}`)
+      .join(" | "),
+    actual: ok ? "all node styles match the manifest" : mismatches.join("; "),
+    details: { mismatches, graphNodes: nodes, expected },
+  };
+}
+
+export function checkPages({ filesystemPages, liveModuleIds, manifestModuleIds }) {
+  const expected = new Set([
+    "/",
+    ...(liveModuleIds ?? []).map((id) => `/${id}/`),
+  ]);
+  const named = new Set([
+    "/",
+    ...(manifestModuleIds ?? liveModuleIds ?? []).map((id) => `/${id}/`),
+  ]);
+  const actual = new Set(filesystemPages ?? []);
+  const missing = [...expected].filter((p) => !actual.has(p));
+  const orphans = [...actual].filter((p) => !named.has(p));
+  const ok = missing.length === 0 && orphans.length === 0;
+  return {
+    ok,
+    selector: "docs/**/index.html",
+    expected: `pages: ${[...expected].sort().join(", ")}`,
+    actual: [
+      `found: ${[...actual].sort().join(", ")}`,
+      ...(missing.length ? [`missing page: ${missing.join(", ")}`] : []),
+      ...(orphans.length ? [`orphan page: ${orphans.join(", ")}`] : []),
+    ].join("; "),
+    details: { expected: [...expected], found: [...actual], missing, orphans },
+  };
+}
+
+function truncate(text, max) {
+  const value = String(text ?? "");
+  return value.length <= max ? value : `${value.slice(0, max - 1)}…`;
+}

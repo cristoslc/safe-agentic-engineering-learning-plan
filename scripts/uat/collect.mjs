@@ -1,0 +1,188 @@
+// Browser-side fact collection for the UAT harness.
+//
+// This function is passed to page.evaluate(), so it must be self-contained:
+// no imports, no Node APIs. It only gathers facts; every pass/fail decision is
+// made by the pure functions in assertions.mjs.
+//
+// `sitePrefix` is the deployed Pages URL without a trailing slash. Anchors that
+// point at it (the renderer emits self-references) are resolved against the
+// local build under review, not fetched from the public site.
+
+export async function collectFacts({ moduleIds = [], sitePrefix = "" } = {}) {
+  const normalize = (value) => String(value ?? "").replace(/\s+/g, " ").trim();
+
+  const main = document.querySelector("main.content-pane");
+  const capabilities = document.getElementById("capabilities");
+  const aside = document.querySelector("aside.map-pane");
+  const graph = document.getElementById("capability-graph");
+  const svg = graph ? graph.querySelector("svg") : null;
+
+  // --- Main column geometry -------------------------------------------------
+  let contentHeight = null;
+  let firstCardTop = null;
+  let firstCardText = null;
+  let fold = null;
+  if (main) {
+    const rect = main.getBoundingClientRect();
+    const children = [...main.children];
+    const bottom = children.length
+      ? Math.max(...children.map((child) => child.getBoundingClientRect().bottom))
+      : rect.top;
+    contentHeight = Math.round(bottom - rect.top);
+    fold = Math.round(rect.top + window.innerHeight);
+    const firstCard = main.querySelector(".resource, .capability");
+    if (firstCard) {
+      firstCardTop = Math.round(firstCard.getBoundingClientRect().top);
+      firstCardText = normalize(firstCard.textContent).slice(0, 120);
+    }
+  }
+
+  // --- Module cards: main column vs rail ------------------------------------
+  const modules = moduleIds.map((id) => {
+    const el = document.getElementById(`module-${id}`);
+    return {
+      id,
+      inMain: Boolean(el && main && main.contains(el)),
+      inAside: Boolean(el && aside && aside.contains(el)),
+    };
+  });
+
+  // --- Graph ---------------------------------------------------------------
+  const graphNodes = svg
+    ? [...svg.querySelectorAll("g.node")].map((nodeEl) => ({
+        text: normalize(nodeEl.textContent),
+        classList: [...nodeEl.classList],
+      }))
+    : [];
+  const graphLabels = graphNodes.map((node) => node.text);
+  const diagram = {
+    rendered: Boolean(svg),
+    nodeCount: graphNodes.length,
+    error: null,
+  };
+
+  // --- Rail labels: graph nodes, the legend's bold labels, legend titles ----
+  const railLabels = [
+    ...graphLabels.map((text) => ({ source: "graph", text })),
+    ...(aside
+      ? [...aside.querySelectorAll(".map-legend strong, .map-legend .cap-title")].map((el) => ({
+          source: "legend",
+          text: normalize(el.textContent),
+        }))
+      : []),
+  ];
+
+  // --- Display labels that must not carry underscores -----------------------
+  const labelSelectors = [
+    ".score-chip",
+    ".cap-title",
+    ".section-label",
+    ".filters-label",
+    ".book-list li",
+  ];
+  const labels = [];
+  for (const selector of labelSelectors) {
+    for (const el of document.querySelectorAll(selector)) {
+      labels.push({ selector, text: normalize(el.textContent) });
+    }
+  }
+  for (const text of graphLabels) {
+    labels.push({ selector: "#capability-graph g.node", text });
+  }
+
+  // --- Format filters -------------------------------------------------------
+  const filters = [...document.querySelectorAll(".filter-btn[data-filter]")].map((button) => ({
+    filter: button.dataset.filter,
+    count: document.querySelectorAll(`.resource[data-format="${button.dataset.filter}"]`)
+      .length,
+    hidden:
+      button.getClientRects().length === 0 ||
+      getComputedStyle(button).display === "none",
+  }));
+
+  // --- Hash anchors ---------------------------------------------------------
+  // Same-page anchors resolve against the live DOM; cross-page anchors fetch
+  // the target document from this same local server and parse it, so the check
+  // tests the build under review. External http(s) citations are reported but
+  // not followed.
+  const anchors = [];
+  const seen = new Set();
+  const addAnchor = (entry) => {
+    const key = `${entry.kind}|${entry.href}|${entry.hash}|${entry.found}`;
+    if (seen.has(key)) return;
+    seen.add(key);
+    anchors.push(entry);
+  };
+
+  const targetHasId = async (path, hash) => {
+    try {
+      const response = await fetch(path, { cache: "no-store" });
+      if (!response.ok) return false;
+      const html = await response.text();
+      const doc = new DOMParser().parseFromString(html, "text/html");
+      return Boolean(doc.getElementById(hash));
+    } catch {
+      return false;
+    }
+  };
+
+  const prefix = sitePrefix.replace(/\/$/, "");
+  for (const link of document.querySelectorAll("a[href]")) {
+    const href = link.getAttribute("href");
+    if (!href || !href.includes("#")) continue;
+    const hash = href.split("#")[1] ?? "";
+    if (!hash) continue;
+
+    if (href.startsWith("#")) {
+      addAnchor({
+        href,
+        kind: "same",
+        hash,
+        found: Boolean(document.getElementById(hash)),
+      });
+    } else if (prefix && href.startsWith(prefix)) {
+      const rest = href.slice(prefix.length);
+      const [pathPart] = rest.split("#");
+      const path = pathPart && pathPart.startsWith("/") ? pathPart : `/${pathPart ?? ""}`;
+      addAnchor({
+        href,
+        kind: "cross",
+        hash,
+        path,
+        found: await targetHasId(path, hash),
+      });
+    } else if (/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(href)) {
+      addAnchor({ href, kind: "external", hash, found: false });
+    } else {
+      const target = new URL(href, window.location.href);
+      addAnchor({
+        href,
+        kind: "cross",
+        hash,
+        path: target.pathname,
+        found: await targetHasId(target.pathname, hash),
+      });
+    }
+  }
+
+  return {
+    url: window.location.pathname,
+    title: document.title,
+    innerText: document.body.innerText,
+    main: {
+      found: Boolean(main),
+      contentHeight,
+      capabilitiesChildren: capabilities ? capabilities.children.length : 0,
+      firstCardTop,
+      firstCardText,
+      fold,
+    },
+    modules,
+    rail: { labels: railLabels },
+    labels,
+    filters,
+    diagram,
+    graphNodes,
+    anchors,
+  };
+}

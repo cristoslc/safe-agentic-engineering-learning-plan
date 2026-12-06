@@ -1,0 +1,42 @@
+# Operator-assisted UAT: a planned module must read as deliberately planned,
+# not as a broken link.
+#
+# The overview lists eight modules; six are planned. The page renders each
+# planned card without a link, dimmed, with a status note where one exists.
+# Whether that treatment reads as "not ready yet" or as "the site is broken"
+# is a judgment call, so it stays here instead of in scripts/uat/.
+#
+# Run: npm run uat (the automated sweep), then open the overview by hand and
+# work this suite. Page: "/" at both 1440x900 and 390x844.
+
+suite: planned-module-treatment
+harness:
+  entry: npm run uat
+  pages: ["/"]
+defaults:
+  viewport: { width: 1440, height: 900 }
+
+steps:
+  - id: planned-cards-read-as-deliberate
+    title: Every planned module looks intentionally unavailable, not accidentally broken
+    goto: "/"
+    expect:
+      - The C#, TypeScript, Rust, FileMaker ADK, Truss, and Agentic Architecture cards are visibly dimmed.
+      - Live cards carry a check mark; planned cards carry an ellipsis, not a missing link icon.
+      - No planned title is styled like a clickable link, and clicking one does nothing.
+      - Rust, FileMaker ADK, and Truss each show their status note; the dimming alone does not carry the explanation.
+    pass_when:
+      - Without being told which modules are live, you can pick them out in under five seconds.
+      - The dimmed cards read as "not yet" rather than as a rendering failure.
+      - The status notes are legible at the dimmed opacity, not grey-on-grey.
+
+  - id: planned-treatment-holds-on-a-phone
+    title: The planned/live distinction survives the 390px stack
+    goto: "/"
+    viewport: { width: 390, height: 844 }
+    expect:
+      - The cards stack in one column with the same dimming and marks.
+      - Status notes wrap instead of clipping or overflowing the card.
+    pass_when:
+      - A phone reader gets the same planned/live signal without pinching or scrolling sideways.
+      - No note is cut off at the card edge.
