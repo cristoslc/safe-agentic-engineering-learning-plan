@@ -695,6 +695,23 @@
   .related-modules .planned-ref { opacity: 0.65; }
   .bridge-box strong { font-weight: 700; }
 
+  /* Rubric pages drop the rail and take the full width. */
+  .layout.no-rail { grid-template-columns: 1fr; }
+  @media (max-width: 960px) { .layout.no-rail { grid-template-rows: auto 1fr; } }
+
+  /* Course strip: reading order from build_order, not the relates_to edges. */
+  .course-strip { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 0.5rem; font-size: 0.78rem; margin: 0 0 0.75rem; padding-bottom: 0.55rem; border-bottom: 1px solid var(--border); }
+  .course-strip-link { text-decoration: none; }
+  .course-strip-link.next { text-align: right; }
+  .course-strip-home { text-align: center; font-weight: 600; }
+  .course-strip-empty { display: block; }
+  .course-strip .planned-badge { background: var(--c7-light); color: var(--c7-on-light); font-size: 0.62rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; padding: 0.1rem 0.4rem; border-radius: 999px; white-space: nowrap; }
+  @media (max-width: 640px) {
+    .course-strip { grid-template-columns: 1fr; gap: 0.2rem; }
+    .course-strip-link.next, .course-strip-home { text-align: left; }
+    .course-strip-empty { display: none; }
+  }
+
 
   /* Language-track claims (read-only; the rubric owns the ladder) */
   .track-dimension { margin: 0.9rem 0 0; }
@@ -727,6 +744,7 @@
   </header>
 
   <main class="content-pane" role="main">
+<nav class="course-strip" aria-label="Course navigation"><a class="course-strip-link prev" href="../csharp/">&larr; C# Track</a><a class="course-strip-home" href="../">Course overview</a><a class="course-strip-link next" href="../#module-agentic-architecture">Agentic Architecture <span class="planned-badge">Planned</span> &rarr;</a></nav>
 
     <div class="cap-body" style="border-bottom:1px solid var(--border); margin-bottom:0.9rem"><div class="section-label">Why this track is the requested starting point</div><div class="bridge-box"><strong>TypeScript buys the most enforcement per hour of setup this rubric scores, and leaks it through the widest-open escape surface.</strong> Strict mode makes the type system catch most null and mismatch bugs while the agent works, which is why this track is the requested starting point for test-writing. The manifest scores it totality 2, locality 3, testability 2, readability 3, blast radius 2, and the middle three scores share one condition: the checker only protects agents that are wired into the loop. The escape surface that holds totality at 2 is the same surface that holds blast radius at 2: any silences a check in one token, an untyped runtime boundary passes unverified data, a JavaScript-layer sandbox loses parser differentials, and npm dependency picks by agents have gone net-negative in study data.</div><div class="track-claims"><div class="track-dimension" id="dimension-totality"><div class="section-label">Totality</div><p class="prose track-question">Does the enforcement system reject the whole class of bug, or only some instances?</p><p class="track-claim"><span class="track-score">2</span> Most of class, easy escapes</p><p class="prose track-responds"><em>22.7% of AI-introduced issues survived to the latest revision (Debt Behind the AI Boom): a checker with one-token escapes leaves durable debt behind review.</em></p></div><div class="track-dimension" id="dimension-locality"><div class="section-label">Locality of failure</div><p class="prose track-question">When the agent gets it wrong, does the build fail at the edit, or does the customer find it?</p><p class="track-claim"><span class="track-score">3</span> Fails at build/CI, if wired</p><p class="prose track-responds"><em>87% of agent PRs shipped vulnerabilities that survived to review (DryRun): a failure only review sees is a failure review misses.</em></p></div><div class="track-dimension" id="dimension-testability"><div class="section-label">Testability of intent</div><p class="prose track-question">Can a test distinguish 'implements what I asked' from 'passes the tests'?</p><p class="track-claim"><span class="track-score">2</span> Unit tests, unmeasured</p><p class="prose track-responds"><em>Hollow tests pass is the canonical agent failure; when the agent writes the tests too, only mutation scores or machine-checked claims detect it.</em></p></div><div class="track-dimension" id="dimension-readability"><div class="section-label">Contract readability</div><p class="prose track-question">Can you verify the promise in under a minute, without executing anything?</p><p class="track-claim"><span class="track-score">3</span> Signatures are the contract</p><p class="prose track-responds"><em>The Kimi narrower-contract case: the compiler checks code-against-contract; only a human checks the contract says what you meant.</em></p></div><div class="track-dimension" id="dimension-blast-radius"><div class="section-label">Blast radius</div><p class="prose track-question">How much damage can one agent action do before a human reviews it?</p><p class="track-claim"><span class="track-score">2</span> VM/sandbox gaps exist</p><p class="prose track-responds"><em>AISVS frames agents as supply-chain actors; DepDec-Bench found agent dependency picks went net-negative (-98) where human picks went positive (+1,316).</em></p></div><p class="track-rubric-link">These are the track&rsquo;s claims, not your score. <a href="../scoring-rubric/">Score your own system on The Scoring Rubric</a>.</p></div></div>
     <div id="capabilities" role="list" aria-label="Capabilities"></div>

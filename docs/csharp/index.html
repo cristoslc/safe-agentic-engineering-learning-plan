@@ -695,6 +695,23 @@
   .related-modules .planned-ref { opacity: 0.65; }
   .bridge-box strong { font-weight: 700; }
 
+  /* Rubric pages drop the rail and take the full width. */
+  .layout.no-rail { grid-template-columns: 1fr; }
+  @media (max-width: 960px) { .layout.no-rail { grid-template-rows: auto 1fr; } }
+
+  /* Course strip: reading order from build_order, not the relates_to edges. */
+  .course-strip { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 0.5rem; font-size: 0.78rem; margin: 0 0 0.75rem; padding-bottom: 0.55rem; border-bottom: 1px solid var(--border); }
+  .course-strip-link { text-decoration: none; }
+  .course-strip-link.next { text-align: right; }
+  .course-strip-home { text-align: center; font-weight: 600; }
+  .course-strip-empty { display: block; }
+  .course-strip .planned-badge { background: var(--c7-light); color: var(--c7-on-light); font-size: 0.62rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; padding: 0.1rem 0.4rem; border-radius: 999px; white-space: nowrap; }
+  @media (max-width: 640px) {
+    .course-strip { grid-template-columns: 1fr; gap: 0.2rem; }
+    .course-strip-link.next, .course-strip-home { text-align: left; }
+    .course-strip-empty { display: none; }
+  }
+
 </style>
 </head>
 <body>
@@ -718,6 +735,7 @@
   </header>
 
   <main class="content-pane" role="main">
+<nav class="course-strip" aria-label="Course navigation"><a class="course-strip-link prev" href="../scoring-rubric/">&larr; The Scoring Rubric</a><a class="course-strip-home" href="../">Course overview</a><a class="course-strip-link next" href="../typescript/">TypeScript Track &rarr;</a></nav>
 
     <div class="cap-body" style="border-bottom:1px solid var(--border); margin-bottom:0.9rem"><div class="section-label">Why C# is the first language track</div><div class="bridge-box"><strong>C# is the first place the rubric's middle band gets real: enforcement strong enough to bet on, escapes visible enough to audit.</strong> The track walks the enforcement chain in order. The nullable flow catches most of the null class (totality 3). Analyzers and architecture tests decide where failures surface (locality 3). Mutation scoring prices what the test suite actually bites (testability 3). Records, required members, and nullable annotations put the contract on the signature where the compiler can see it (readability 4). And the escape hatches (unsafe, reflection, dynamic, #nullable disable) are what keep the score at 3 and what set blast radius at 2: every one of them is searchable, and this module teaches you to search.</div></div>
     <div id="capabilities" role="list" aria-label="Capabilities"></div>

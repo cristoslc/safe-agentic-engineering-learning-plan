@@ -695,6 +695,23 @@
   .related-modules .planned-ref { opacity: 0.65; }
   .bridge-box strong { font-weight: 700; }
 
+  /* Rubric pages drop the rail and take the full width. */
+  .layout.no-rail { grid-template-columns: 1fr; }
+  @media (max-width: 960px) { .layout.no-rail { grid-template-rows: auto 1fr; } }
+
+  /* Course strip: reading order from build_order, not the relates_to edges. */
+  .course-strip { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 0.5rem; font-size: 0.78rem; margin: 0 0 0.75rem; padding-bottom: 0.55rem; border-bottom: 1px solid var(--border); }
+  .course-strip-link { text-decoration: none; }
+  .course-strip-link.next { text-align: right; }
+  .course-strip-home { text-align: center; font-weight: 600; }
+  .course-strip-empty { display: block; }
+  .course-strip .planned-badge { background: var(--c7-light); color: var(--c7-on-light); font-size: 0.62rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; padding: 0.1rem 0.4rem; border-radius: 999px; white-space: nowrap; }
+  @media (max-width: 640px) {
+    .course-strip { grid-template-columns: 1fr; gap: 0.2rem; }
+    .course-strip-link.next, .course-strip-home { text-align: left; }
+    .course-strip-empty { display: none; }
+  }
+
 
   /* Interactive rubric (rubric page only) */
   .rubric { margin: 0.2rem 0 0.6rem; }
@@ -728,7 +745,7 @@
 
 <a href="#main-content" class="skip-link">Skip to main content</a>
 
-<div class="layout">
+<div class="layout no-rail">
   <header class="page-header" id="main-content">
     <h1>The Scoring Rubric <a href="https://github.com/cristoslc/safe-agentic-engineering" class="github-link" aria-label="View source on GitHub" title="View source on GitHub"><svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a></h1>
     <p>This module inside the course. Operationalizes the foundations module: the three safety criteria become five scorable dimensions, each anchored to the research finding it responds to. The language tracks score against this rubric, and the architecture module extends it to pipelines. Scores are claims, not measurements: the Practice This exercises exist to turn them into measurements for your stack.</p>
@@ -745,6 +762,7 @@
   </header>
 
   <main class="content-pane" role="main">
+<nav class="course-strip" aria-label="Course navigation"><a class="course-strip-link prev" href="../safe-agentic-foundations/">&larr; What 'Safe' Actually Means</a><a class="course-strip-home" href="../">Course overview</a><a class="course-strip-link next" href="../csharp/">C# Track &rarr;</a></nav>
 
     <div class="cap-body" style="border-bottom:1px solid var(--border); margin-bottom:0.9rem"><div class="rubric" id="rubric"><div class="section-label">Score your system</div><p class="rubric-hint">Pick the rung that matches your stack for each dimension. Nothing leaves this browser; answers are stored locally.</p><section class="rubric-dimension" data-dimension="totality" id="dimension-totality"><h3 class="rubric-question">Does the enforcement system reject the whole class of bug, or only some instances?</h3><p class="rubric-responds">22.7% of AI-introduced issues survived to latest revision (Debt Behind the AI Boom): partial enforcement leaves durable debt.</p><div class="rubric-options" role="radiogroup" aria-label="Totality"><label class="rubric-option"><input type="radio" name="rubric-totality" value="5" class="rubric-option-input"><span class="rubric-option-text">5 &mdash; Whole class unrepresentable</span><span class="rubric-option-example">Rust ownership: use-after-free and data races are not representable in safe code.</span></label><label class="rubric-option"><input type="radio" name="rubric-totality" value="4" class="rubric-option-input"><span class="rubric-option-text">4 &mdash; Whole class in declared code</span><span class="rubric-option-example">Truss: postconditions machine-checked; the gap is host/lowering trust.</span></label><label class="rubric-option"><input type="radio" name="rubric-totality" value="3" class="rubric-option-input"><span class="rubric-option-text">3 &mdash; Most of class, explicit escapes</span><span class="rubric-option-example">C# NRT: null-path bugs caught; unsafe and reflection are explicit opt-outs.</span></label><label class="rubric-option"><input type="radio" name="rubric-totality" value="2" class="rubric-option-input"><span class="rubric-option-text">2 &mdash; Most of class, easy escapes</span><span class="rubric-option-example">TypeScript strict: any, casts, and unchecked runtime boundaries leak.</span></label><label class="rubric-option"><input type="radio" name="rubric-totality" value="1" class="rubric-option-input"><span class="rubric-option-text">1 &mdash; Some instances, runtime only</span><span class="rubric-option-example">FileMaker field validation: catches format errors at data entry, not logic errors.</span></label><label class="rubric-option"><input type="radio" name="rubric-totality" value="0" class="rubric-option-input"><span class="rubric-option-text">0 &mdash; Nothing rejects the class</span><span class="rubric-option-example">Plain JS with no types: the class is entirely runtime.</span></label></div></section><section class="rubric-dimension" data-dimension="locality" id="dimension-locality"><h3 class="rubric-question">When the agent gets it wrong, does the build fail at the edit, or does the customer find it?</h3><p class="rubric-responds">87% of agent PRs shipped vulnerabilities that survived to review (DryRun): failures must surface before human review, inside the agent's loop.</p><div class="rubric-options" role="radiogroup" aria-label="Locality of failure"><label class="rubric-option"><input type="radio" name="rubric-locality" value="5" class="rubric-option-input"><span class="rubric-option-text">5 &mdash; Fails at the edit</span><span class="rubric-option-example">Rust: the agent cannot proceed past a type error; iteration is against the compiler.</span></label><label class="rubric-option"><input type="radio" name="rubric-locality" value="4" class="rubric-option-input"><span class="rubric-option-text">4 &mdash; Fails at proof-check</span><span class="rubric-option-example">Truss: wrong postcondition is a verification error before run.</span></label><label class="rubric-option"><input type="radio" name="rubric-locality" value="3" class="rubric-option-input"><span class="rubric-option-text">3 &mdash; Fails at build/CI, if wired</span><span class="rubric-option-example">TypeScript: tsc in the loop catches type errors at edit; otherwise at CI; otherwise not.</span></label><label class="rubric-option"><input type="radio" name="rubric-locality" value="2" class="rubric-option-input"><span class="rubric-option-text">2 &mdash; Fails at test time, if tested</span><span class="rubric-option-example">C# NRT without analyzers-as-errors: warnings visible, build passes anyway.</span></label><label class="rubric-option"><input type="radio" name="rubric-locality" value="1" class="rubric-option-input"><span class="rubric-option-text">1 &mdash; Fails at runtime, catchable</span><span class="rubric-option-example">FileMaker with ADK: agent can run the script and see the error (a live loop, not a static one).</span></label><label class="rubric-option"><input type="radio" name="rubric-locality" value="0" class="rubric-option-input"><span class="rubric-option-text">0 &mdash; Fails in production</span><span class="rubric-option-example">Untyped JS: nothing fails until the user does.</span></label></div></section><section class="rubric-dimension" data-dimension="testability" id="dimension-testability"><h3 class="rubric-question">Can a test distinguish 'implements what I asked' from 'passes the tests'?</h3><p class="rubric-responds">Hollow tests passing is the canonical agent failure; mutation testing is the only mechanical detector (Stryker/cargo-mutants evidence base).</p><div class="rubric-options" role="radiogroup" aria-label="Testability of intent"><label class="rubric-option"><input type="radio" name="rubric-testability" value="5" class="rubric-option-input"><span class="rubric-option-text">5 &mdash; Intent is machine-checked</span><span class="rubric-option-example">Truss: the proof IS the intent-check; nothing ships without it.</span></label><label class="rubric-option"><input type="radio" name="rubric-testability" value="4" class="rubric-option-input"><span class="rubric-option-text">4 &mdash; Suite proven to bite</span><span class="rubric-option-example">Rust: cargo-mutants score + trybuild compile-fail tests; the suite is measured, not assumed.</span></label><label class="rubric-option"><input type="radio" name="rubric-testability" value="3" class="rubric-option-input"><span class="rubric-option-text">3 &mdash; Behavioral + property tests available</span><span class="rubric-option-example">C#: FluentAssertions specs + Stryker.NET; available and standard, not universal.</span></label><label class="rubric-option"><input type="radio" name="rubric-testability" value="2" class="rubric-option-input"><span class="rubric-option-text">2 &mdash; Unit tests, unmeasured</span><span class="rubric-option-example">TypeScript without mutation testing: suite may or may not bite.</span></label><label class="rubric-option"><input type="radio" name="rubric-testability" value="1" class="rubric-option-input"><span class="rubric-option-text">1 &mdash; Manual click-through</span><span class="rubric-option-example">Traditional FileMaker: layout-driven verification, no automation.</span></label><label class="rubric-option"><input type="radio" name="rubric-testability" value="0" class="rubric-option-input"><span class="rubric-option-text">0 &mdash; No tests at all</span><span class="rubric-option-example">The default state of most codebases, agentic or not.</span></label></div></section><section class="rubric-dimension" data-dimension="readability" id="dimension-readability"><h3 class="rubric-question">Can you verify the promise in under a minute, without executing anything?</h3><p class="rubric-responds">Kimi K3.1 Pro's Truss swap: valid proof of a narrower contract than requested. The compiler checked code-vs-contract; only a human checks contract-vs-intent.</p><div class="rubric-options" role="radiogroup" aria-label="Contract readability"><label class="rubric-option"><input type="radio" name="rubric-readability" value="5" class="rubric-option-input"><span class="rubric-option-text">5 &mdash; Contract is the artifact</span><span class="rubric-option-example">Truss: requires/ensures/effects are the deliverable, in plain sight.</span></label><label class="rubric-option"><input type="radio" name="rubric-readability" value="4" class="rubric-option-input"><span class="rubric-option-text">4 &mdash; Signatures + enforced annotations</span><span class="rubric-option-example">C# records + NRT annotations: the promise is inspectable at the type level.</span></label><label class="rubric-option"><input type="radio" name="rubric-readability" value="3" class="rubric-option-input"><span class="rubric-option-text">3 &mdash; Signatures are the contract</span><span class="rubric-option-example">TypeScript: the type IS the promise; zod extends it to runtime edges.</span></label><label class="rubric-option"><input type="radio" name="rubric-readability" value="2" class="rubric-option-input"><span class="rubric-option-text">2 &mdash; Docs must be read</span><span class="rubric-option-example">Rust fn signature + doc comment: strong but nothing machine-checks the doc's claims.</span></label><label class="rubric-option"><input type="radio" name="rubric-readability" value="1" class="rubric-option-input"><span class="rubric-option-text">1 &mdash; Intent buried in implementation</span><span class="rubric-option-example">FileMaker: intent lives in script names and comments; nothing checks them.</span></label><label class="rubric-option"><input type="radio" name="rubric-readability" value="0" class="rubric-option-input"><span class="rubric-option-text">0 &mdash; No stated intent</span><span class="rubric-option-example">Code with no documentation, types, or contract: read it or guess.</span></label></div></section><section class="rubric-dimension" data-dimension="blast-radius" id="dimension-blast-radius"><h3 class="rubric-question">How much damage can one agent action do before a human reviews it?</h3><p class="rubric-responds">AISVS frames agents as supply-chain actors with identity and authority. DepDec-Bench: agent dependency picks went net-negative (-98) where human picks went positive (+1,316).</p><div class="rubric-options" role="radiogroup" aria-label="Blast radius"><label class="rubric-option"><input type="radio" name="rubric-blast-radius" value="5" class="rubric-option-input"><span class="rubric-option-text">5 &mdash; Sandboxed, least-privilege, attested</span><span class="rubric-option-example">The AISVS L3 end-state: OIDC short-lived creds, SLSA attestation, two-party review.</span></label><label class="rubric-option"><input type="radio" name="rubric-blast-radius" value="4" class="rubric-option-input"><span class="rubric-option-text">4 &mdash; Privilege split + explicit grants</span><span class="rubric-option-example">FileMaker ADK: a 4 would be the two-account split (the filemaker command on Full Access for schema, MCP on a live-session account for data), while the track as shipped runs one account at 1.</span></label><label class="rubric-option"><input type="radio" name="rubric-blast-radius" value="3" class="rubric-option-input"><span class="rubric-option-text">3 &mdash; Memory-safe, explicit unsafe</span><span class="rubric-option-example">Rust: unsafe is opt-in and visible; safe code cannot corrupt memory.</span></label><label class="rubric-option"><input type="radio" name="rubric-blast-radius" value="2" class="rubric-option-input"><span class="rubric-option-text">2 &mdash; VM/sandbox gaps exist</span><span class="rubric-option-example">TypeScript/Node: SOCKS5-bypass class of escapes; npm supply chain wide open.</span></label><label class="rubric-option"><input type="radio" name="rubric-blast-radius" value="1" class="rubric-option-input"><span class="rubric-option-text">1 &mdash; Full-trust local execution</span><span class="rubric-option-example">IDE agents with auto-approved tool calls on your host.</span></label><label class="rubric-option"><input type="radio" name="rubric-blast-radius" value="0" class="rubric-option-input"><span class="rubric-option-text">0 &mdash; Unbounded + unaudited</span><span class="rubric-option-example">Agent with shell access, network access, and no logging.</span></label></div></section><div class="section-label">Your system</div><p class="rubric-total" id="rubric-total" aria-live="polite">Your system: 0 of 25</p><button class="filter-btn" id="rubric-compare" aria-pressed="false" aria-controls="rubric-compare-table">Compare with target languages</button><div class="rubric-grid-wrap"><table class="dim-table rubric-grid" id="rubric-yours-table"><thead><tr><th scope="col">Assessment</th><th scope="col">Totality</th><th scope="col">Locality of failure</th><th scope="col">Testability of intent</th><th scope="col">Contract readability</th><th scope="col">Blast radius</th></tr></thead><tbody><tr data-row="yours"><th scope="row">Your system</th><td class="rubric-yours-cell" data-dimension="totality" data-state="unanswered">Not scored</td><td class="rubric-yours-cell" data-dimension="locality" data-state="unanswered">Not scored</td><td class="rubric-yours-cell" data-dimension="testability" data-state="unanswered">Not scored</td><td class="rubric-yours-cell" data-dimension="readability" data-state="unanswered">Not scored</td><td class="rubric-yours-cell" data-dimension="blast-radius" data-state="unanswered">Not scored</td></tr></tbody><tbody id="rubric-compare-table" hidden><tr data-track="rust"><th scope="row">Rust</th><td>5</td><td>5</td><td>4</td><td>2</td><td>3</td></tr><tr data-track="csharp"><th scope="row">Csharp</th><td>3</td><td>3</td><td>3</td><td>4</td><td>2</td></tr><tr data-track="typescript"><th scope="row">Typescript</th><td>2</td><td>3</td><td>2</td><td>3</td><td>2</td></tr><tr data-track="filemaker"><th scope="row">FileMaker</th><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td></tr><tr data-track="truss"><th scope="row">Truss</th><td>4</td><td>4</td><td>5</td><td>5</td><td>3</td></tr><tr data-track="python"><th scope="row">Python</th><td>1</td><td>2</td><td>3</td><td>2</td><td>2</td></tr></tbody></table></div></div></div>
     <div id="capabilities" role="list" aria-label="Capabilities"></div>
@@ -755,43 +773,7 @@
     </footer>
   </main>
 
-  <aside class="map-pane" aria-label="Capability map and reference">
-    <h2>How they connect</h2>
-    <div class="map-graph" id="capability-graph">
-<pre class="mermaid">
-%%{init: {
-  'theme': 'base',
-  'themeVariables': {
-    'primaryColor': '#eef0fa',
-    'primaryBorderColor': '#00049E',
-    'primaryTextColor': '#00049E',
-    'lineColor': '#706F6F',
-    'fontSize': '13px',
-    'fontFamily': 'Arial, sans-serif',
-    'edgeLabelBackground': '#ffffff'
-  }
-}}%%
-graph TD
-    D_dimension_totality["1. Score totality"]
-    D_dimension_locality["2. Score failure locality"]
-    D_dimension_testability["3. Score intent-testability"]
-    D_dimension_readability["4. Score contract readability"]
-    D_dimension_blast_radius["5. Score blast radius"]
-    D_dimension_totality --> D_dimension_locality --> D_dimension_testability --> D_dimension_readability --> D_dimension_blast_radius
-    classDef default fill:#eef0fa,stroke:#00049E,stroke-width:2px,color:#00049E,font-weight:700,rx:20,ry:20
-    style D_dimension_totality fill:#eef0fa,stroke:#00049E,color:#00049E
-    style D_dimension_locality fill:#e6f7f7,stroke:#006b6b,color:#005555
-    style D_dimension_testability fill:#edf7f1,stroke:#2d7a4a,color:#1f6338
-    style D_dimension_readability fill:#ededfc,stroke:#1a1f99,color:#1a1f99
-    style D_dimension_blast_radius fill:#f8edf4,stroke:#7a2d5a,color:#5e1d45
-</pre>
-<!-- old SVG nodes removed - Mermaid handles rendering now -->
-</svg>
-    </div>
-
-    <div class="map-legend">Foundations defines 'safe'; this module makes it scorable. Every language track reports its five scores with justification; the comparison table lives here.</div>
-
-    </aside>
+  
 </div>
 
 <script>
@@ -1224,26 +1206,6 @@ render();
   }
 })();
 </script>
-<script type="module">
-import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11.17.2/dist/mermaid.esm.min.mjs';
-mermaid.initialize({
-  startOnLoad: false,
-  securityLevel: 'loose',
-  flowchart: {
-    curve: 'basis',
-    padding: 18,
-    htmlLabels: false,
-    nodeSpacing: 24,
-    rankSpacing: 36,
-    useMaxWidth: true
-  }
-});
 
-await mermaid.run({
-  querySelector: '#capability-graph .mermaid'
-});
-
-watchMermaidNodeJumps();
-</script>
 </body>
 </html>
