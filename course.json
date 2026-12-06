@@ -42,7 +42,7 @@
       "id": "agentic-architecture",
       "title": "Agentic Architecture",
       "kind": "architecture",
-      "status": "live",
+      "status": "planned",
       "summary": "The TL-plan branch: review gates that don't depend on attention, trust boundaries between agent and CI, provenance. Builds on the rubric.",
       "scores": {}
     },
