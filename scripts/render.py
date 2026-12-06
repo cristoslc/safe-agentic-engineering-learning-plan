@@ -486,7 +486,7 @@ def render_course_overview(course, modules):
               + "".join(f'<span class="score-chip">{esc(score_label(k))} <b>{v}/5</b></span>'
                         for k, v in m["scores"].items()) + "</span>") if m["scores"] else ""
         note = f'<div class="status-banner">{esc(m.get("status_note", ""))}</div>' if m.get("status_note") else ""
-        cards.append(f'<article class="capability{" planned" if not live else ""}" id="module-{m["id"]}">'
+        cards.append(f'<article class="capability{" planned" if not live else ""}" id="module-{m["id"]}" role="listitem">'
                      f'<div class="cap-header"><div class="cap-number c1" aria-hidden="true">'
                      f'{"✓" if live else "…"}</div><div class="cap-header-content">'
                      f'<div class="cap-title-row"><h3 class="cap-title">{link}</h3>{badge}</div>'
