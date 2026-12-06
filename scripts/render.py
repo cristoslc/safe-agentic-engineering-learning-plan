@@ -339,6 +339,26 @@ def mermaid_graph(mod):
     return "\n".join(lines) + "\n"
 
 
+# Filters follow the schema's format enum, not the sister project's five buttons.
+FORMAT_ORDER = ["article", "book", "video", "podcast", "guide", "research", "reference", "exercise"]
+
+
+def filter_nav(mod):
+    present = set()
+    for cap in mod.get("capabilities", []):
+        for r in cap.get("startResources", []) + cap.get("deeperResources", []):
+            present.add(r["format"])
+    ordered = [f for f in FORMAT_ORDER if f in present]
+    buttons = ['<button class="filter-btn" aria-pressed="true" data-filter="all" '
+               'aria-describedby="filter-label">All</button>']
+    for f in ordered:
+        buttons.append(f'<button class="filter-btn" aria-pressed="false" data-filter="{f}" '
+                       f'aria-describedby="filter-label">{f.title()}</button>')
+    return ('<nav class="filters" aria-label="Filter resources by format">'
+            '<span class="filters-label" id="filter-label">Show:</span>'
+            + "".join(buttons) + "</nav>")
+
+
 def related_modules_html(course, mod):
     manifest = {m["id"]: m for m in course["modules"]}
     parts = []
@@ -473,6 +493,10 @@ def render_module_page(course, mod):
     books_old = re.search(r'<div class="books-section">.*?</aside>', shell, re.S)
     if books_old:
         shell = shell[:books_old.start()] + "</aside>" + shell[books_old.end():]
+
+    # Filters follow the formats this module carries; no zero-match buttons.
+    nav_old = re.search(r'<nav class="filters".*?</nav>', shell, re.S).group(0)
+    shell = shell.replace(nav_old, filter_nav(mod), 1)
 
     # Status banner
     banner = ""
