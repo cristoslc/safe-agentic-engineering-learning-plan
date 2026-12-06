@@ -42,7 +42,7 @@
       "id": "agentic-architecture",
       "title": "Agentic Architecture",
       "kind": "architecture",
-      "status": "planned",
+      "status": "live",
       "summary": "The TL-plan branch: review gates that don't depend on attention, trust boundaries between agent and CI, provenance. Builds on the rubric.",
       "scores": {}
     },
@@ -134,6 +134,16 @@
       }
     }
   ],
-  "build_order": ["safe-agentic-foundations", "scoring-rubric", "csharp", "typescript", "agentic-architecture", "rust", "filemaker-adk", "truss", "python"],
+  "build_order": [
+    "safe-agentic-foundations",
+    "scoring-rubric",
+    "csharp",
+    "typescript",
+    "agentic-architecture",
+    "rust",
+    "filemaker-adk",
+    "truss",
+    "python"
+  ],
   "build_order_note": "User-set sequence: spine + rubric first, then C# track, then TS track, then the rest as suggested. Architecture module follows the spine per fractal design (it branches from the TL learning plan)."
 }

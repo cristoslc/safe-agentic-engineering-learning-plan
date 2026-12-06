@@ -1,0 +1,305 @@
+{
+  "$schema": "./module.schema.json",
+  "id": "agentic-architecture",
+  "version": "0.1.0",
+  "updated": "2026-12-05",
+  "kind": "architecture",
+  "status": {
+    "maturity": "stable",
+    "caveats": [
+      "Documents this course's own architecture as shipped in December 2026. The DevMaxx-class app named here is the declared future consumer of the JSON; it does not exist yet, so every portability claim is a design constraint being kept, not a measured fact.",
+      "The merge gate described here is automated-only by operator ruling. Provenance (SLSA attestations, two-party review) is the adopted target direction, not an implemented control in this repository."
+    ]
+  },
+  "title": "Agentic Architecture",
+  "summary": "The architecture the whole course runs on, stated as content: one fractal course, a schema-first JSON contract, a disposable renderer, one declared edge list, and merge gates that do not depend on anyone's attention. Every artifact described here is real and linked, so the module doubles as the course's architecture design doc.",
+  "overview": "This module inside the course. It states the architecture the course itself runs on, the way a design doc states a system: the manifest is course.json, the contract is module.schema.json, the renderer is a disposable shell, module-to-module navigation is derived from declared edges, and the merge gate is mechanical. It builds on the rubric, applies the foundations definition at the pipeline level, and names the shape all five language tracks fit into. The subject is also the example: the page you are reading was shipped by exactly the gate it describes.",
+  "role_in_course": {
+    "gateway": false,
+    "relates_to": [
+      "safe-agentic-foundations",
+      "scoring-rubric",
+      "typescript",
+      "csharp",
+      "rust",
+      "filemaker-adk",
+      "truss"
+    ],
+    "relationship_text": "Builds on the rubric's five dimensions and states the architecture every track fits into: schema-first content, a disposable renderer, derived navigation, and mechanical merge gates instead of attention-based review."
+  },
+  "graph": {
+    "steps": [
+      {"kind": "capability", "id": "fractal-shape", "tone": "blue"},
+      {"kind": "capability", "id": "schema-contract", "tone": "teal"},
+      {"kind": "capability", "id": "data-not-pages", "tone": "green"},
+      {"kind": "capability", "id": "edge-list", "tone": "indigo"},
+      {"kind": "capability", "id": "gates-not-attention", "tone": "plum"},
+      {"kind": "capability", "id": "measurement-loop", "tone": "amber"}
+    ]
+  },
+  "bridge": {
+    "label": "The module is its subject",
+    "lead": "This is the course describing itself, from artifacts that are all public.",
+    "text": "Everything named in this module exists and is linked: the manifest, the schema, the renderer, the shell, the UAT harness, the deploy. The architecture is not proposed here; it is evidenced. That is also why the sources are mostly this repository and the standards it adopts — a design document is best sourced from the artifacts it describes."
+  },
+  "capabilities": [
+    {
+      "id": "fractal-shape",
+      "short_label": "One Course, Fractal",
+      "cls": "c1",
+      "title": "Know the Fractal Shape",
+      "situation": "A course that grows by agent contributions needs a fixed surface, or every addition invents its own layout. This course has three layers and never breaks them. The manifest, course.json, lists the modules and their claims. Each module is a dataset in modules/. The rendered site under docs/ is derived from both. The design language is the fractal capability map shared with the sister projects: one course map at the top, and every module is itself a capability map with its own graph, cards, and role in the whole. The module-to-module navigation is not drawn by hand per page; the overview relates the modules from data.",
+      "changes": "You can name the three layers — manifest, module datasets, derived site — and point at each artifact by URL. You know the overview page is a rendering of course.json, not a hand-written page, and that a module page is a rendering of one dataset through one vendored shell. You recognize the fractal for what it buys: the surface area of any change is one JSON file, and navigation comes along for free.",
+      "ready": "You can walk a newcomer through the three layers in two minutes. You can say what breaks if a module becomes a hand-written static page: it stops being data, its navigation rots, and the next renderer cannot read it.",
+      "practice": "Open the deployed overview and count the module cards. Pick one module page and find its graph and its related-modules rail. Then open the module's dataset in the public repository and find the same objects as JSON: the graph steps, the capability cards, the relates_to list. You have now seen both sides of the fractal — the rendered map and the data that generates it — and the second side is the only side agents ever edit.",
+      "agentic": "The fractal shape is what makes agentic contribution cheap. An agent dispatched to grow this course lands on the same three layers every time: read the manifest, edit one dataset, re-render, and let the gates speak. There is no second path — no sidebar to patch, no cross-page link to remember — so there is nothing for a rushed agent to get structurally wrong.",
+      "startResources": [
+        {
+          "title": "Safe Agentic Engineering — deployed overview",
+          "author": "This course",
+          "url": "https://cristoslc.github.io/safe-agentic-engineering-learning-plan/",
+          "format": "reference",
+          "time": "10 min",
+          "desc": "The rendered course map: module cards, build order, and the module graph, all derived from the manifest. The first layer, as shipped."
+        },
+        {
+          "title": "safe-agentic-engineering-learning-plan (public repository)",
+          "author": "cristoslc",
+          "url": "https://github.com/cristoslc/safe-agentic-engineering-learning-plan",
+          "format": "reference",
+          "time": "15 min",
+          "desc": "The whole corpus as data: course.json, modules/, module.schema.json, the shell, and the harness. The second layer, visible without a clone."
+        }
+      ],
+      "deeperResources": [
+        {
+          "title": "tl-learning-plan",
+          "author": "cristoslc",
+          "url": "https://github.com/cristoslc/tl-learning-plan",
+          "format": "reference",
+          "time": "varies",
+          "desc": "The sister project this course's fractal capability-map design descends from: same architecture, different subject."
+        },
+        {
+          "title": "rails-capability-map",
+          "author": "cristoslc",
+          "url": "https://github.com/cristoslc/rails-capability-map",
+          "format": "reference",
+          "time": "varies",
+          "desc": "The pattern applied to a technology domain instead of a learning program. Same design language, independent renderer."
+        },
+        {
+          "title": "ruby-capability-map",
+          "author": "cristoslc",
+          "url": "https://github.com/cristoslc/ruby-capability-map",
+          "format": "reference",
+          "time": "varies",
+          "desc": "The same shape again. Three siblings confirm the architecture transfers without the JSON needing to change."
+        }
+      ]
+    },
+    {
+      "id": "schema-contract",
+      "short_label": "Schema Is the Contract",
+      "cls": "c2",
+      "title": "Make the Schema the Contract",
+      "situation": "A corpus that agents may edit needs a boundary the editor cannot cross. Here the boundary is module.schema.json and course.schema.json, and both carry additionalProperties false: a JSON object is valid or it is nothing. Two rules follow, and both were learned by failure. First, schema-first ordering — a new field enters the schema before any data uses it. Second, the validator runs before every render-write, so an invalid dataset stops the build, not the browser. In the foundations module, a dimensions field was rejected by the validator until the schema learned it; the contract caught the invention before it shipped.",
+      "changes": "You treat a schema like a compiler contract for content. You can explain what additionalProperties false rejects and why undeclared fields are banned even when they look harmless: an undeclared field is unread by every renderer and unenforced by every gate, so it is guaranteed drift. You know the correct change order — schema, then data, then renderer — and never the reverse.",
+      "ready": "Given a proposed content field, you can say which of the three artifacts must change first and what proves the change is legal. You can explain the difference between a validator rejection, which is cheap and immediate, and a reviewer disagreement, which is slow and attention-priced.",
+      "practice": "Open module.schema.json in the public repository and find the capability fields. Then invent a plausible field — say, an icon name — and try to add it to a module dataset without touching the schema. Run the validator command from the README and read the exact rejection. Now do it in the correct order: schema first, then the data. The two runs are the lesson; the failure on the first run is the boundary made visible.",
+      "agentic": "The schema is what lets agents merge unsupervised. A diff that validates is a legal change — the validator, not a human, is the reviewer at the write boundary, and a human attention is spent only for real judgment calls. This is trust boundary design, not documentation hygiene: the machine-checked surface is exactly the surface agents are trusted to touch.",
+      "startResources": [
+        {
+          "title": "module.schema.json (raw)",
+          "author": "cristoslc",
+          "url": "https://raw.githubusercontent.com/cristoslc/safe-agentic-engineering-learning-plan/main/module.schema.json",
+          "format": "reference",
+          "time": "30 min",
+          "desc": "The contract itself: every field a module may carry, its types, and the additionalProperties false that closes the surface. Written to outlive any renderer."
+        },
+        {
+          "title": "Getting Started Step by Step",
+          "author": "JSON Schema",
+          "url": "https://json-schema.org/learn/getting-started-step-by-step",
+          "format": "guide",
+          "time": "30 min",
+          "desc": "The standard behind the contract. Read enough to know what keywords like additionalProperties and required promise, so the schema reads like code rather than like ceremony."
+        }
+      ],
+      "deeperResources": [
+        {
+          "title": "course.json (raw)",
+          "author": "cristoslc",
+          "url": "https://raw.githubusercontent.com/cristoslc/safe-agentic-engineering-learning-plan/main/course.json",
+          "format": "reference",
+          "time": "15 min",
+          "desc": "The manifest the module schema's relatives resolve against: module ids, kinds, declared scores, and the build order. The single file every id reference must resolve in."
+        }
+      ]
+    },
+    {
+      "id": "data-not-pages",
+      "short_label": "Renderer Is Disposable",
+      "cls": "c3",
+      "title": "Treat the Renderer as Disposable",
+      "situation": "The repository has one iron rule: content is JSON, never pages. docs/ is generated output — never hand-edited, and the build is byte-reproducible, so git status empty after a render is a merge gate, not a nicety. The renderer, scripts/render.py, carries a numbered list of hard rules, and every one exists because something shipped broken: a nested CSS selector that swallowed a layout, a localStorage key that collided across sibling pages, a book list that leaked under a heading. Those rules are scars, and they live in the shell, not in the content. On top of regenerability sits portability: the schemas are designed so the same JSON can feed a future DevMaxx-class application without transformation.",
+      "changes": "You can name the product and the shell and say which is load-bearing. The product is the JSON; the renderer can be deleted, rewritten, or replaced by an application. You know why byte-reproducibility is a gate rather than a preference: it proves the rendered site tracks the data exactly, so no edit can hide between the two.",
+      "ready": "You can explain the 'content is JSON, never pages' rule and its reproducibility gate to a colleague in three sentences. You can name the asymmetry: content survives the loss of every rendered page, but rendered pages carry no content back.",
+      "practice": "Run the render twice in your clone, then run git status --porcelain: the second run must leave the tree empty, which is byte-reproducibility demonstrated. Then do the destructive half: delete docs/ entirely, re-render, and diff against the previous output. The content survived the loss of the pages; the pages can never resurrect lost content. That asymmetry is the portability claim, demonstrated instead of argued.",
+      "agentic": "The asymmetry decides what agents own. The shell and renderer are safe agent territory because regeneration is proven identical, so a mistake in the shell is a revert of code, not a loss of knowledge. Content is the reverse: nothing but the gates and a careful diff stands between a wrong dataset and a wrong published course, which is why the contract capability exists before this one.",
+      "startResources": [
+        {
+          "title": "scripts/render.py (raw)",
+          "author": "cristoslc",
+          "url": "https://raw.githubusercontent.com/cristoslc/safe-agentic-engineering-learning-plan/main/scripts/render.py",
+          "format": "reference",
+          "time": "45 min",
+          "desc": "The disposable shell-renderer: validation, URL checks, graph derivation, and the numbered hard rules that each exist because something shipped broken."
+        },
+        {
+          "title": "README — 'Material is data, not pages'",
+          "author": "cristoslc",
+          "url": "https://raw.githubusercontent.com/cristoslc/safe-agentic-engineering-learning-plan/main/README.md",
+          "format": "guide",
+          "time": "15 min",
+          "desc": "The rule stated as policy, with the render commands and the UAT harness description. The contract between content and shell, in one page."
+        }
+      ],
+      "deeperResources": [
+        {
+          "title": "shell/course-overview.html (raw)",
+          "author": "cristoslc",
+          "url": "https://raw.githubusercontent.com/cristoslc/safe-agentic-engineering-learning-plan/main/shell/course-overview.html",
+          "format": "reference",
+          "time": "30 min",
+          "desc": "The one vendored shell every page is emitted from. It is tracked in git precisely because losing it would make docs/ unregenerable — the one file the disposable layer cannot afford to lose."
+        }
+      ]
+    },
+    {
+      "id": "edge-list",
+      "short_label": "One Edge List",
+      "cls": "c4",
+      "title": "Keep One Edge List",
+      "situation": "Module-to-module navigation needs edges, and the cheap way to build navigation is hand-written links in prose. The failure ships later: two sources for the same fact drift. This course keeps a single machine-readable edge list, role_in_course.relates_to, in each module dataset. The renderer builds the related-modules rail from that list and fails the build on a dangling id — an edge naming a module absent from the manifest stops the render rather than shipping a dead link. This module carries the complete edge set it declares: the foundations spine, the rubric, and all five language tracks.",
+      "changes": "You can state the one-edge-list rule and name the one place module relationships live. You treat a second, hand-authored link list as drift to be moved into the data. You know the graph, the rail, and the overview links are three renderings of the same declared edges, not three facts to maintain.",
+      "ready": "Given any cross-module link on the deployed site, you can say which JSON field produced it. You can predict exactly what happens when an id in relates_to stops matching the manifest: the build fails, naming the module and the dangling id.",
+      "practice": "Open this module's dataset in the public repository, find role_in_course.relates_to, and follow one of its ids to the deployed module page. Then imagine the plausible typo — a slug with a suffix, the wrong dash — and run the render against the modified edge. Read the failure message. The argument for a single edge list is not a style preference; it is a named gate that produces a named error.",
+      "agentic": "Agents invent links confidently. A declared, build-checked edge list converts that confidence into a failure the agent must fix before merge, instead of a drifted navigation layer a human discovers after deploy. This is the same pattern as the schema: one place to write, one gate to pass, one error to read.",
+      "startResources": [
+        {
+          "title": "Safe Agentic Engineering — deployed overview",
+          "author": "This course",
+          "url": "https://cristoslc.github.io/safe-agentic-engineering-learning-plan/",
+          "format": "reference",
+          "time": "10 min",
+          "desc": "The edge rendering at course scale: the overview graph draws every module relation the manifest declares, with planned modules shown differently from live ones."
+        },
+        {
+          "title": "course.json (raw)",
+          "author": "cristoslc",
+          "url": "https://raw.githubusercontent.com/cristoslc/safe-agentic-engineering-learning-plan/main/course.json",
+          "format": "reference",
+          "time": "10 min",
+          "desc": "The id resolver: every relates_to entry in every module must name an id this manifest lists, or the render fails. One file, one namespace."
+        }
+      ],
+      "deeperResources": [
+        {
+          "title": "module.schema.json (raw)",
+          "author": "cristoslc",
+          "url": "https://raw.githubusercontent.com/cristoslc/safe-agentic-engineering-learning-plan/main/module.schema.json",
+          "format": "reference",
+          "time": "10 min",
+          "desc": "The declaration of the edge field itself: role_in_course carries relates_to, the renderer's only source for module-to-module navigation. Repeats from capability two on purpose — here you are reading it as the edge schema."
+        }
+      ]
+    },
+    {
+      "id": "gates-not-attention",
+      "short_label": "Gates Beat Attention",
+      "cls": "c5",
+      "title": "Design Merge Gates Instead of Relying on Attention",
+      "situation": "The foundations evidence says attention does not scale to agent volume: per-line defect rates are comparable while review depth collapses, scanners with a single tool catch most confirmed vulnerabilities through only one lens, and the detection gap between shallow and contextual analysis was 12 versus 88 percent. The architecture answer is a merge gate with properties, not a careful reviewer. This course's own gate is the worked example: the render must re-run and leave the tree byte-identical, every resource URL must resolve, the UAT harness must pass its assertions and pixel baselines at two viewports, and the assertion unit tests must pass. A module ships through that sequence, and no step in it depends on a human reading the diff.",
+      "changes": "You can design a mechanical gate: it fails loud, it is reproducible, it is fast, it is independent of reviewer attention, and it covers both content and presentation. You know the trust boundary of this repo: the writing agent authors content and branch, and a separate set of checks — validator, URL check, harness, unit tests — holds the gate. You also know the provenance layer that completes the design: SLSA attestations and two-party review with trusted-robot exceptions are where agent-authored provenance is heading, adopted here as direction rather than implemented control.",
+      "ready": "You can list the checks in this course's gate and say what failure each one exists to catch. You can explain why 'a human reviewed it' is not one of the checks, and what the SLSA layer would add: a signed, checkable answer to who produced what, that the gate itself can consume.",
+      "practice": "Inventory every check in a repository you work in. Classify each as mechanical or attention-based, writing the mechanical ones' failure mode next to it. Pick one attention-based check and convert it into a mechanical one that fails a build — a linter rule, an assertion, a reproducibility requirement. The conversion is the capability; one conversion changes how your agents ship.",
+      "agentic": "This is agentic engineering at the pipeline level: verification moved from the reviewer to the gate. The blast radius of an agent merge is exactly what the gate measures, so gate design is where architecture meets the rubric — a stronger gate does for the pipeline what a stronger type system does for the language, and the same five dimensions read across.",
+      "startResources": [
+        {
+          "title": "SLSA v1.2 specification",
+          "author": "SLSA",
+          "url": "https://slsa.dev/spec/v1.2/",
+          "format": "reference",
+          "time": "45 min",
+          "desc": "The provenance standard: signed attestations about how an artifact was built and by what. The mechanical answer to 'prove who produced this' that agent-heavy pipelines grow into."
+        },
+        {
+          "title": "OWASP AISVS 1.0 — main standard",
+          "author": "OWASP",
+          "url": "https://github.com/OWASP/AISVS",
+          "format": "reference",
+          "time": "30 min",
+          "desc": "The supply-chain framing this module adopts from the foundations module: agents have identity and authority, and the standard scores the controls around them, including review-bot hardening and self-approval prevention."
+        }
+      ],
+      "deeperResources": [
+        {
+          "title": "SLSA Source Track: two-party review with trusted-robot exceptions",
+          "author": "SLSA",
+          "url": "https://slsa.dev/blog/2025/11/announce-slsa-v1.2",
+          "format": "article",
+          "time": "25 min",
+          "desc": "The blog that names the shape this course's gate is growing toward: a reviewer attests what the agent produced. The 'trusted-robot' exception is designed for exactly the workflow this course runs."
+        },
+        {
+          "title": "Deployed foundations module — the evidence layer",
+          "author": "This course",
+          "url": "https://cristoslc.github.io/safe-agentic-engineering-learning-plan/#module-safe-agentic-foundations",
+          "format": "reference",
+          "time": "20 min",
+          "desc": "Why attention loses at agent volume: the review-collapse findings, the 12 vs 88 percent detection gap, and the 78 percent single-tool rule. The gate design here is the answer to those numbers."
+        }
+      ]
+    },
+    {
+      "id": "measurement-loop",
+      "short_label": "Claims Into Measurements",
+      "cls": "c6",
+      "title": "Close the Loop From Claims to Measurements",
+      "situation": "The rubric's language scores are claims, not measurements — the manifest says so, and the caveat lives on both the manifest and the rubric module. The architecture has a matching loop with the same shape. UAT baselines are measurements of the rendered pages, taken by screenshot diff at two viewports. The live smoke run measures the deployed build against the same assertions. The loop runs in one direction: claim, exercise or measurement, result, then update the claim or state why it stands. The re-anchor triggers are declared as data too — when AISVS revises, the scores anchored to it are re-anchored, and that obligation sits in status caveats.",
+      "changes": "You can tell a claim from a measurement in this course and in your own repos, and you know where each lives: claims in the manifest, measurements in reports. You know why the loop is architectural rather than procedural: the manifest is a hypothesis record, the UAT baselines are its falsification apparatus for pages, and the rubric practice exercises are it for scores.",
+      "ready": "You can name the loop for a rubric score and for a rendered page, and the artifact each step produces. You can name a re-anchor trigger — an AISVS revision — and say which files change when it fires.",
+      "practice": "Pick one rubric score for a language you actually use and run that module's Practice This exercise against your own stack. Write the measured number next to the manifest claim. If they disagree, the claim was wrong and the loop worked; if they agree, you have turned a claim into a measurement with one deliberate run. Either way, record it where your team reports quality.",
+      "agentic": "Agents run this loop cheaply: render, assert, diff screenshots against baselines, smoke the deploy — every step is an agent-runnable measurement. The operator's judgment enters only at what the gates may accept, which is the trust boundary drawn in the previous capability. The loop is what makes the whole course agent-maintainable without being agent-authenticated.",
+      "startResources": [
+        {
+          "title": "Deployed rubric module — the claims, stated once",
+          "author": "This course",
+          "url": "https://cristoslc.github.io/safe-agentic-engineering-learning-plan/#module-scoring-rubric",
+          "format": "reference",
+          "time": "20 min",
+          "desc": "Five dimensions with 0-5 scales per language and the research finding each responds to. The claims this capability's loop falsifies with practice data."
+        },
+        {
+          "title": "README — Automated UAT and live smoke",
+          "author": "cristoslc",
+          "url": "https://raw.githubusercontent.com/cristoslc/safe-agentic-engineering-learning-plan/main/README.md",
+          "format": "reference",
+          "time": "15 min",
+          "desc": "The measurement apparatus in its own words: what the harness asserts, what the pixel baselines are, and what the deployed-site smoke run checks after each deploy. Repeats from capability three on purpose — here you are reading it as the measurement layer."
+        }
+      ],
+      "deeperResources": [
+        {
+          "title": "OWASP AISVS 1.0 — main standard",
+          "author": "OWASP",
+          "url": "https://github.com/OWASP/AISVS",
+          "format": "reference",
+          "time": "30 min",
+          "desc": "The re-anchor source. When AISVS revises, the L1-L3 ladder and the scores anchored to it are re-anchored, and the caveats on the foundations and rubric modules record that obligation. Repeats from capability five on purpose — here it is the loop's clock."
+        }
+      ]
+    }
+  ]
+}
