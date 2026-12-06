@@ -66,11 +66,12 @@ npm run uat -- --update-baseline    # accept the current pixels as the baseline
 npm run test:uat                    # unit tests for the assertion functions
 ```
 
-Reports land in `reports/uat-report.md` and `reports/uat-report.json` (plus a
-commit-named copy, `reports/uat-report-<sha>.md`). Every assertion appears with
-its page, viewport, selector, expected value, actual value, and an evidence
-path; per-assertion JSON and screenshots live under
-`reports/artifacts/<sha>/`, and baselines under `reports/baselines/`.
+Each run writes under `reports/runs/<sha>/`: `uat-report.md`, `uat-report.json`,
+per-assertion JSON, and screenshots. That directory is gitignored, so a passing
+run leaves `git status` clean. Baselines stay tracked under
+`reports/baselines/`, and the harness PR's historical red and green reports
+live in `reports/evidence/`. Every assertion appears with its page, viewport,
+selector, expected value, actual value, and an evidence path.
 
 The Mermaid import is pinned to an exact version (`mermaid@11.17.2`) in
 `shell/course-overview.html`, because a floating `@11` lets a CDN minor release
@@ -79,9 +80,10 @@ is the preferred trade: the diagram keeps its pixel coverage instead of being
 masked, and a version bump is one line plus regenerated `docs/`.
 
 A first run against a site with known rendered-output defects is expected to
-fail. Run `--update-baseline` only when a pixel change is intended, and commit
-`reports/baselines/` with the change that caused it. Judgment calls that a
-script should not decide live in `tests/manual/*.yaml`.
+fail. Run `--update-baseline` only when a pixel change is intended; it is the
+only command that writes a tracked file, `reports/baselines/`, so commit it
+with the change that caused it. Judgment calls that a script should not decide
+live in `tests/manual/*.yaml`.
 
 ## Standing on AISVS, not beside it
 
