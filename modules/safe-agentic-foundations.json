@@ -168,7 +168,8 @@
           "typescript": "Most-but-escapable. strict + noUncheckedIndexedAccess catch most; any, casts, and runtime edges leak.",
           "filemaker": "Almost none. No compiler; schema constraints exist but calculation logic is unchecked until runtime.",
           "truss": "The entire class, by construction. requires/ensures/effects are machine-checked at compile time.",
-          "python": "Thin. The default pipeline checks nothing: no compile step, hints ignored at run time, every checker a project decision."
+          "python": "Thin. The default pipeline checks nothing: no compile step, hints ignored at run time, every checker a project decision.",
+          "ruby": "Thin. The interpreter checks nothing; a Rails app's guardrails are conventions wired by project decision."
         },
         {
           "name": "Locality of failure",
@@ -178,7 +179,8 @@
           "typescript": "At the edit for type-checked classes (if tsc runs in the loop); runtime otherwise.",
           "filemaker": "Runtime, in front of users. ADK adds an execution loop, not a static one.",
           "truss": "At the edit. A wrong postcondition is a source verification error before the program runs.",
-          "python": "Late. Without a build stage the failure timeline is CI when mypy or pytest runs, then production."
+          "python": "Late. Without a build stage the failure timeline is CI when mypy or pytest runs, then production.",
+          "ruby": "Late. Failures surface at CI when Brakeman or rspec runs, or in production; there is no build stage."
         },
         {
           "name": "Testability of intent",
@@ -188,7 +190,8 @@
           "typescript": "Strong where types-as-tests and fast-check property tests are used; weak if only snapshot tests.",
           "filemaker": "Weak. Behavior tests via the adk script runner exist but there is no mutation-testing tool.",
           "truss": "Strongest in principle — proofs are literal intent-checks — but contract review is still human.",
-          "python": "Good. pytest plus Hypothesis property tests are standard; without mutants the suite's bite is assumed."
+          "python": "Good. pytest plus Hypothesis property tests are standard; without mutants the suite's bite is assumed.",
+          "ruby": "Good. rspec plus property-style tests are standard; mutant exists but is not wired by default."
         },
         {
           "name": "Contract readability",
@@ -198,7 +201,8 @@
           "typescript": "Strong for types. Signatures are the contract; zod extends it to runtime boundaries.",
           "filemaker": "Weak. Intent lives in script names and comments; nothing machine-checks it.",
           "truss": "The entire point. The contract is the artifact: requires/ensures/effects in plain sight.",
-          "python": "Moderate. Hints state the promise and Pydantic checks the boundary, but the interpreter ignores hints at run time."
+          "python": "Moderate. Hints state the promise and Pydantic checks the boundary, but the interpreter ignores hints at run time.",
+          "ruby": "Strong. Rails conventions and strong parameters read as generated contracts at the boundary."
         },
         {
           "name": "Blast radius",
@@ -208,7 +212,8 @@
           "typescript": "Moderate. Sandbox escapes exist (SOCKS5 bypass class); npm supply chain is wide.",
           "filemaker": "Largest of the five. The filemaker command signs in with Full Access; MCP runs scripts under your live session. ADK's dual-account model is the live lesson.",
           "truss": "Small, but provable only in-so-far as the checker itself and host are trusted (per its own docs).",
-          "python": "Wide. pip invokes each package's build backend at install; the PyPI supply chain is the reach."
+          "python": "Wide. pip invokes each package's build backend at install; the PyPI supply chain is the reach.",
+          "ruby": "Wide. Gems run install-time code; bundler-audit catches known CVEs, and the supply chain is the reach."
         }
       ],
       "agentic": "The three criteria and five dimensions exist because each responds to a specific evidence failure: totality and locality respond to the 22.7% debt survival; testability of intent responds to hollow tests passing; contract readability responds to the Kimi narrower-contract case; blast radius responds to the agent-as-supply-chain-actor framing.",
