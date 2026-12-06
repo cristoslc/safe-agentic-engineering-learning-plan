@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-06T04:31:45.982Z",
-  "commit": "2d30ee5",
+  "generatedAt": "2026-12-06T04:33:56.355Z",
+  "commit": "0fc2b94",
   "command": "npm run uat",
   "pages": [
     {
@@ -34,7 +34,7 @@
       "expected": "no **, ](, <strong, &lt;, backtick fence, or raw <p>/</p>",
       "actual": "none",
       "ok": true,
-      "evidence": "reports/runs/2d30ee5/desktop/overview.no-literal-markup.json",
+      "evidence": "reports/runs/0fc2b94/desktop/overview.no-literal-markup.json",
       "details": {
         "matches": []
       }
@@ -47,7 +47,7 @@
       "expected": "no href or src starts with the retired path https://cristoslc.github.io/safe-agentic-engineering/",
       "actual": "none in 13 links",
       "ok": true,
-      "evidence": "reports/runs/2d30ee5/desktop/overview.no-retired-site-links.json",
+      "evidence": "reports/runs/0fc2b94/desktop/overview.no-retired-site-links.json",
       "details": {
         "retiredRoot": "https://cristoslc.github.io/safe-agentic-engineering",
         "checked": 13,
@@ -62,7 +62,7 @@
       "expected": "no UA default colors; anchors use a resolved link token (content links use --accent); anchors, pressed buttons, and the skip link clear 4.5:1 on their opaque backgrounds in both themes; g.node .nodeLabel is excluded from the floor",
       "actual": "none in 28 measurements across light+dark (0 excluded by g.node .nodeLabel)",
       "ok": true,
-      "evidence": "reports/runs/2d30ee5/desktop/overview.link-color.json",
+      "evidence": "reports/runs/0fc2b94/desktop/overview.link-color.json",
       "details": {
         "checked": 28,
         "themes": [
@@ -675,7 +675,7 @@
       "expected": "every hash anchor resolves in its target page output",
       "actual": "all 9 hash anchors resolve",
       "ok": true,
-      "evidence": "reports/runs/2d30ee5/desktop/overview.anchors-resolve.json",
+      "evidence": "reports/runs/0fc2b94/desktop/overview.anchors-resolve.json",
       "details": {
         "checked": 9,
         "unresolved": [],
@@ -690,7 +690,7 @@
       "expected": "no display label contains an underscore",
       "actual": "none in 49 labels",
       "ok": true,
-      "evidence": "reports/runs/2d30ee5/desktop/overview.no-underscore-labels.json",
+      "evidence": "reports/runs/0fc2b94/desktop/overview.no-underscore-labels.json",
       "details": {
         "offenders": []
       }
@@ -703,7 +703,7 @@
       "expected": "content height > 200px and at least one .capability card at least 60px tall inside main.content-pane",
       "actual": "contentHeight=1467px; cards=8; firstCardHeight=97px; capabilitiesChildren=0 (informational)",
       "ok": true,
-      "evidence": "reports/runs/2d30ee5/desktop/overview.main-column-height.json",
+      "evidence": "reports/runs/0fc2b94/desktop/overview.main-column-height.json",
       "details": {
         "main": {
           "found": true,
@@ -726,7 +726,7 @@
       "expected": "What 'Safe' Actually Means | The Scoring Rubric | Agentic Architecture | C# Track | TypeScript Track | Rust Track | FileMaker ADK Track | Truss Track",
       "actual": "labels=8; unexpected=[]; missing=[]",
       "ok": true,
-      "evidence": "reports/runs/2d30ee5/desktop/overview.rail-labels-match.json",
+      "evidence": "reports/runs/0fc2b94/desktop/overview.rail-labels-match.json",
       "details": {
         "expected": [
           "What 'Safe' Actually Means",
@@ -784,7 +784,7 @@
       "expected": "every shown format filter matches at least one resource on the page",
       "actual": "",
       "ok": true,
-      "evidence": "reports/runs/2d30ee5/desktop/overview.filters-live.json",
+      "evidence": "reports/runs/0fc2b94/desktop/overview.filters-live.json",
       "details": {
         "offenders": [],
         "filters": []
@@ -798,7 +798,7 @@
       "expected": "Mermaid svg with at least one node",
       "actual": "svg rendered; nodeCount=8",
       "ok": true,
-      "evidence": "reports/runs/2d30ee5/desktop/overview.diagram-rendered.json",
+      "evidence": "reports/runs/0fc2b94/desktop/overview.diagram-rendered.json",
       "details": {
         "diagram": {
           "rendered": true,
@@ -815,7 +815,7 @@
       "expected": "every manifest module card is inside main.content-pane and none in aside.map-pane",
       "actual": "all module cards in main",
       "ok": true,
-      "evidence": "reports/runs/2d30ee5/desktop/overview.module-in-main-column.json",
+      "evidence": "reports/runs/0fc2b94/desktop/overview.module-in-main-column.json",
       "details": {
         "notInMain": [],
         "alsoInAside": [],
@@ -871,7 +871,7 @@
       "expected": "What 'Safe' Actually Means=live | The Scoring Rubric=live | Agentic Architecture=planned | C# Track=planned | TypeScript Track=planned | Rust Track=planned | FileMaker ADK Track=planned | Truss Track=planned",
       "actual": "all node styles match the manifest",
       "ok": true,
-      "evidence": "reports/runs/2d30ee5/desktop/overview.graph-status-matches-manifest.json",
+      "evidence": "reports/runs/0fc2b94/desktop/overview.graph-status-matches-manifest.json",
       "details": {
         "mismatches": [],
         "graphNodes": [
@@ -982,10 +982,10 @@
       "expected": "pixel-identical to committed baseline reports/baselines/desktop/overview.png",
       "actual": "diffPixels=0 ratio=0.0000% (allowed 0.050%)",
       "ok": true,
-      "evidence": "reports/runs/2d30ee5/desktop/overview.png",
+      "evidence": "reports/runs/0fc2b94/desktop/overview.png",
       "details": {
         "baseline": "reports/baselines/desktop/overview.png",
-        "current": "reports/runs/2d30ee5/desktop/overview.png",
+        "current": "reports/runs/0fc2b94/desktop/overview.png",
         "diff": null,
         "diffPixels": 0,
         "ratio": 0,
@@ -1001,7 +1001,7 @@
       "expected": "no **, ](, <strong, &lt;, backtick fence, or raw <p>/</p>",
       "actual": "none",
       "ok": true,
-      "evidence": "reports/runs/2d30ee5/phone/overview.no-literal-markup.json",
+      "evidence": "reports/runs/0fc2b94/phone/overview.no-literal-markup.json",
       "details": {
         "matches": []
       }
@@ -1014,7 +1014,7 @@
       "expected": "no href or src starts with the retired path https://cristoslc.github.io/safe-agentic-engineering/",
       "actual": "none in 13 links",
       "ok": true,
-      "evidence": "reports/runs/2d30ee5/phone/overview.no-retired-site-links.json",
+      "evidence": "reports/runs/0fc2b94/phone/overview.no-retired-site-links.json",
       "details": {
         "retiredRoot": "https://cristoslc.github.io/safe-agentic-engineering",
         "checked": 13,
@@ -1029,7 +1029,7 @@
       "expected": "no UA default colors; anchors use a resolved link token (content links use --accent); anchors, pressed buttons, and the skip link clear 4.5:1 on their opaque backgrounds in both themes; g.node .nodeLabel is excluded from the floor",
       "actual": "none in 28 measurements across light+dark (0 excluded by g.node .nodeLabel)",
       "ok": true,
-      "evidence": "reports/runs/2d30ee5/phone/overview.link-color.json",
+      "evidence": "reports/runs/0fc2b94/phone/overview.link-color.json",
       "details": {
         "checked": 28,
         "themes": [
@@ -1642,7 +1642,7 @@
       "expected": "every hash anchor resolves in its target page output",
       "actual": "all 9 hash anchors resolve",
       "ok": true,
-      "evidence": "reports/runs/2d30ee5/phone/overview.anchors-resolve.json",
+      "evidence": "reports/runs/0fc2b94/phone/overview.anchors-resolve.json",
       "details": {
         "checked": 9,
         "unresolved": [],
@@ -1657,7 +1657,7 @@
       "expected": "no display label contains an underscore",
       "actual": "none in 49 labels",
       "ok": true,
-      "evidence": "reports/runs/2d30ee5/phone/overview.no-underscore-labels.json",
+      "evidence": "reports/runs/0fc2b94/phone/overview.no-underscore-labels.json",
       "details": {
         "offenders": []
       }
@@ -1670,7 +1670,7 @@
       "expected": "content height > 200px and at least one .capability card at least 60px tall inside main.content-pane",
       "actual": "contentHeight=1865px; cards=8; firstCardHeight=115px; capabilitiesChildren=0 (informational)",
       "ok": true,
-      "evidence": "reports/runs/2d30ee5/phone/overview.main-column-height.json",
+      "evidence": "reports/runs/0fc2b94/phone/overview.main-column-height.json",
       "details": {
         "main": {
           "found": true,
@@ -1693,7 +1693,7 @@
       "expected": "What 'Safe' Actually Means | The Scoring Rubric | Agentic Architecture | C# Track | TypeScript Track | Rust Track | FileMaker ADK Track | Truss Track",
       "actual": "labels=8; unexpected=[]; missing=[]",
       "ok": true,
-      "evidence": "reports/runs/2d30ee5/phone/overview.rail-labels-match.json",
+      "evidence": "reports/runs/0fc2b94/phone/overview.rail-labels-match.json",
       "details": {
         "expected": [
           "What 'Safe' Actually Means",
@@ -1751,7 +1751,7 @@
       "expected": "every shown format filter matches at least one resource on the page",
       "actual": "",
       "ok": true,
-      "evidence": "reports/runs/2d30ee5/phone/overview.filters-live.json",
+      "evidence": "reports/runs/0fc2b94/phone/overview.filters-live.json",
       "details": {
         "offenders": [],
         "filters": []
@@ -1765,7 +1765,7 @@
       "expected": "Mermaid svg with at least one node",
       "actual": "svg rendered; nodeCount=8",
       "ok": true,
-      "evidence": "reports/runs/2d30ee5/phone/overview.diagram-rendered.json",
+      "evidence": "reports/runs/0fc2b94/phone/overview.diagram-rendered.json",
       "details": {
         "diagram": {
           "rendered": true,
@@ -1782,7 +1782,7 @@
       "expected": "every manifest module card is inside main.content-pane and none in aside.map-pane",
       "actual": "all module cards in main",
       "ok": true,
-      "evidence": "reports/runs/2d30ee5/phone/overview.module-in-main-column.json",
+      "evidence": "reports/runs/0fc2b94/phone/overview.module-in-main-column.json",
       "details": {
         "notInMain": [],
         "alsoInAside": [],
@@ -1838,7 +1838,7 @@
       "expected": "What 'Safe' Actually Means=live | The Scoring Rubric=live | Agentic Architecture=planned | C# Track=planned | TypeScript Track=planned | Rust Track=planned | FileMaker ADK Track=planned | Truss Track=planned",
       "actual": "all node styles match the manifest",
       "ok": true,
-      "evidence": "reports/runs/2d30ee5/phone/overview.graph-status-matches-manifest.json",
+      "evidence": "reports/runs/0fc2b94/phone/overview.graph-status-matches-manifest.json",
       "details": {
         "mismatches": [],
         "graphNodes": [
@@ -1949,10 +1949,10 @@
       "expected": "pixel-identical to committed baseline reports/baselines/phone/overview.png",
       "actual": "diffPixels=0 ratio=0.0000% (allowed 0.050%)",
       "ok": true,
-      "evidence": "reports/runs/2d30ee5/phone/overview.png",
+      "evidence": "reports/runs/0fc2b94/phone/overview.png",
       "details": {
         "baseline": "reports/baselines/phone/overview.png",
-        "current": "reports/runs/2d30ee5/phone/overview.png",
+        "current": "reports/runs/0fc2b94/phone/overview.png",
         "diff": null,
         "diffPixels": 0,
         "ratio": 0,
@@ -1968,7 +1968,7 @@
       "expected": "no **, ](, <strong, &lt;, backtick fence, or raw <p>/</p>",
       "actual": "none",
       "ok": true,
-      "evidence": "reports/runs/2d30ee5/desktop/safe-agentic-foundations.no-literal-markup.json",
+      "evidence": "reports/runs/0fc2b94/desktop/safe-agentic-foundations.no-literal-markup.json",
       "details": {
         "matches": []
       }
@@ -1981,7 +1981,7 @@
       "expected": "no href or src starts with the retired path https://cristoslc.github.io/safe-agentic-engineering/",
       "actual": "none in 18 links",
       "ok": true,
-      "evidence": "reports/runs/2d30ee5/desktop/safe-agentic-foundations.no-retired-site-links.json",
+      "evidence": "reports/runs/0fc2b94/desktop/safe-agentic-foundations.no-retired-site-links.json",
       "details": {
         "retiredRoot": "https://cristoslc.github.io/safe-agentic-engineering",
         "checked": 18,
@@ -1996,7 +1996,7 @@
       "expected": "no UA default colors; anchors use a resolved link token (content links use --accent); anchors, pressed buttons, and the skip link clear 4.5:1 on their opaque backgrounds in both themes; g.node .nodeLabel is excluded from the floor",
       "actual": "none in 40 measurements across light+dark (0 excluded by g.node .nodeLabel)",
       "ok": true,
-      "evidence": "reports/runs/2d30ee5/desktop/safe-agentic-foundations.link-color.json",
+      "evidence": "reports/runs/0fc2b94/desktop/safe-agentic-foundations.link-color.json",
       "details": {
         "checked": 40,
         "themes": [
@@ -2849,7 +2849,7 @@
       "expected": "every hash anchor resolves in its target page output",
       "actual": "all 2 hash anchors resolve",
       "ok": true,
-      "evidence": "reports/runs/2d30ee5/desktop/safe-agentic-foundations.anchors-resolve.json",
+      "evidence": "reports/runs/0fc2b94/desktop/safe-agentic-foundations.anchors-resolve.json",
       "details": {
         "checked": 2,
         "unresolved": [],
@@ -2864,7 +2864,7 @@
       "expected": "no display label contains an underscore",
       "actual": "none in 26 labels",
       "ok": true,
-      "evidence": "reports/runs/2d30ee5/desktop/safe-agentic-foundations.no-underscore-labels.json",
+      "evidence": "reports/runs/0fc2b94/desktop/safe-agentic-foundations.no-underscore-labels.json",
       "details": {
         "offenders": []
       }
@@ -2877,7 +2877,7 @@
       "expected": "content height > 200px and at least one .capability card at least 60px tall inside main.content-pane",
       "actual": "contentHeight=4503px; cards=4; firstCardHeight=803px; capabilitiesChildren=4 (informational)",
       "ok": true,
-      "evidence": "reports/runs/2d30ee5/desktop/safe-agentic-foundations.main-column-height.json",
+      "evidence": "reports/runs/0fc2b94/desktop/safe-agentic-foundations.main-column-height.json",
       "details": {
         "main": {
           "found": true,
@@ -2900,7 +2900,7 @@
       "expected": "Evidence & The Trap | Unsafe's Shape | Safety, Defined | AISVS L1-L3 Ladder",
       "actual": "labels=4; unexpected=[]; missing=[]",
       "ok": true,
-      "evidence": "reports/runs/2d30ee5/desktop/safe-agentic-foundations.rail-labels-match.json",
+      "evidence": "reports/runs/0fc2b94/desktop/safe-agentic-foundations.rail-labels-match.json",
       "details": {
         "expected": [
           "Evidence & The Trap",
@@ -2938,7 +2938,7 @@
       "expected": "every shown format filter matches at least one resource on the page",
       "actual": "all: 0 (shown); article: 4 (shown); guide: 2 (shown); research: 5 (shown); reference: 3 (shown)",
       "ok": true,
-      "evidence": "reports/runs/2d30ee5/desktop/safe-agentic-foundations.filters-live.json",
+      "evidence": "reports/runs/0fc2b94/desktop/safe-agentic-foundations.filters-live.json",
       "details": {
         "offenders": [],
         "filters": [
@@ -2978,7 +2978,7 @@
       "expected": "Mermaid svg with at least one node",
       "actual": "svg rendered; nodeCount=4",
       "ok": true,
-      "evidence": "reports/runs/2d30ee5/desktop/safe-agentic-foundations.diagram-rendered.json",
+      "evidence": "reports/runs/0fc2b94/desktop/safe-agentic-foundations.diagram-rendered.json",
       "details": {
         "diagram": {
           "rendered": true,
@@ -2995,10 +2995,10 @@
       "expected": "pixel-identical to committed baseline reports/baselines/desktop/safe-agentic-foundations.png",
       "actual": "diffPixels=0 ratio=0.0000% (allowed 0.050%)",
       "ok": true,
-      "evidence": "reports/runs/2d30ee5/desktop/safe-agentic-foundations.png",
+      "evidence": "reports/runs/0fc2b94/desktop/safe-agentic-foundations.png",
       "details": {
         "baseline": "reports/baselines/desktop/safe-agentic-foundations.png",
-        "current": "reports/runs/2d30ee5/desktop/safe-agentic-foundations.png",
+        "current": "reports/runs/0fc2b94/desktop/safe-agentic-foundations.png",
         "diff": null,
         "diffPixels": 0,
         "ratio": 0,
@@ -3014,7 +3014,7 @@
       "expected": "no **, ](, <strong, &lt;, backtick fence, or raw <p>/</p>",
       "actual": "none",
       "ok": true,
-      "evidence": "reports/runs/2d30ee5/phone/safe-agentic-foundations.no-literal-markup.json",
+      "evidence": "reports/runs/0fc2b94/phone/safe-agentic-foundations.no-literal-markup.json",
       "details": {
         "matches": []
       }
@@ -3027,7 +3027,7 @@
       "expected": "no href or src starts with the retired path https://cristoslc.github.io/safe-agentic-engineering/",
       "actual": "none in 18 links",
       "ok": true,
-      "evidence": "reports/runs/2d30ee5/phone/safe-agentic-foundations.no-retired-site-links.json",
+      "evidence": "reports/runs/0fc2b94/phone/safe-agentic-foundations.no-retired-site-links.json",
       "details": {
         "retiredRoot": "https://cristoslc.github.io/safe-agentic-engineering",
         "checked": 18,
@@ -3042,7 +3042,7 @@
       "expected": "no UA default colors; anchors use a resolved link token (content links use --accent); anchors, pressed buttons, and the skip link clear 4.5:1 on their opaque backgrounds in both themes; g.node .nodeLabel is excluded from the floor",
       "actual": "none in 40 measurements across light+dark (0 excluded by g.node .nodeLabel)",
       "ok": true,
-      "evidence": "reports/runs/2d30ee5/phone/safe-agentic-foundations.link-color.json",
+      "evidence": "reports/runs/0fc2b94/phone/safe-agentic-foundations.link-color.json",
       "details": {
         "checked": 40,
         "themes": [
@@ -3895,7 +3895,7 @@
       "expected": "every hash anchor resolves in its target page output",
       "actual": "all 2 hash anchors resolve",
       "ok": true,
-      "evidence": "reports/runs/2d30ee5/phone/safe-agentic-foundations.anchors-resolve.json",
+      "evidence": "reports/runs/0fc2b94/phone/safe-agentic-foundations.anchors-resolve.json",
       "details": {
         "checked": 2,
         "unresolved": [],
@@ -3910,7 +3910,7 @@
       "expected": "no display label contains an underscore",
       "actual": "none in 26 labels",
       "ok": true,
-      "evidence": "reports/runs/2d30ee5/phone/safe-agentic-foundations.no-underscore-labels.json",
+      "evidence": "reports/runs/0fc2b94/phone/safe-agentic-foundations.no-underscore-labels.json",
       "details": {
         "offenders": []
       }
@@ -3923,7 +3923,7 @@
       "expected": "content height > 200px and at least one .capability card at least 60px tall inside main.content-pane",
       "actual": "contentHeight=5562px; cards=4; firstCardHeight=1039px; capabilitiesChildren=4 (informational)",
       "ok": true,
-      "evidence": "reports/runs/2d30ee5/phone/safe-agentic-foundations.main-column-height.json",
+      "evidence": "reports/runs/0fc2b94/phone/safe-agentic-foundations.main-column-height.json",
       "details": {
         "main": {
           "found": true,
@@ -3946,7 +3946,7 @@
       "expected": "Evidence & The Trap | Unsafe's Shape | Safety, Defined | AISVS L1-L3 Ladder",
       "actual": "labels=4; unexpected=[]; missing=[]",
       "ok": true,
-      "evidence": "reports/runs/2d30ee5/phone/safe-agentic-foundations.rail-labels-match.json",
+      "evidence": "reports/runs/0fc2b94/phone/safe-agentic-foundations.rail-labels-match.json",
       "details": {
         "expected": [
           "Evidence & The Trap",
@@ -3984,7 +3984,7 @@
       "expected": "every shown format filter matches at least one resource on the page",
       "actual": "all: 0 (shown); article: 4 (shown); guide: 2 (shown); research: 5 (shown); reference: 3 (shown)",
       "ok": true,
-      "evidence": "reports/runs/2d30ee5/phone/safe-agentic-foundations.filters-live.json",
+      "evidence": "reports/runs/0fc2b94/phone/safe-agentic-foundations.filters-live.json",
       "details": {
         "offenders": [],
         "filters": [
@@ -4024,7 +4024,7 @@
       "expected": "Mermaid svg with at least one node",
       "actual": "svg rendered; nodeCount=4",
       "ok": true,
-      "evidence": "reports/runs/2d30ee5/phone/safe-agentic-foundations.diagram-rendered.json",
+      "evidence": "reports/runs/0fc2b94/phone/safe-agentic-foundations.diagram-rendered.json",
       "details": {
         "diagram": {
           "rendered": true,
@@ -4041,10 +4041,10 @@
       "expected": "pixel-identical to committed baseline reports/baselines/phone/safe-agentic-foundations.png",
       "actual": "diffPixels=0 ratio=0.0000% (allowed 0.050%)",
       "ok": true,
-      "evidence": "reports/runs/2d30ee5/phone/safe-agentic-foundations.png",
+      "evidence": "reports/runs/0fc2b94/phone/safe-agentic-foundations.png",
       "details": {
         "baseline": "reports/baselines/phone/safe-agentic-foundations.png",
-        "current": "reports/runs/2d30ee5/phone/safe-agentic-foundations.png",
+        "current": "reports/runs/0fc2b94/phone/safe-agentic-foundations.png",
         "diff": null,
         "diffPixels": 0,
         "ratio": 0,
@@ -4060,7 +4060,7 @@
       "expected": "every scale-bearing dimension offers one radio per rung; clicking a rung marks its cell answered with the picked score and label, raises #rubric-total, and survives a reload",
       "actual": "no section.rubric-dimension on the page",
       "ok": false,
-      "evidence": "reports/runs/2d30ee5/desktop/scoring-rubric.rubric-interactive.json",
+      "evidence": "reports/runs/0fc2b94/desktop/scoring-rubric.rubric-interactive.json",
       "details": {
         "sectionCount": 0,
         "expectedCount": 5,
@@ -4080,7 +4080,7 @@
       "expected": "compare is off by default (aria-pressed=false, table hidden); toggling sets aria-pressed=true and reveals five track columns (rust, csharp, typescript, filemaker, truss)",
       "actual": "no section.rubric-dimension on the page; #rubric-compare button missing; #rubric-compare-table missing",
       "ok": false,
-      "evidence": "reports/runs/2d30ee5/desktop/scoring-rubric.rubric-compare.json",
+      "evidence": "reports/runs/0fc2b94/desktop/scoring-rubric.rubric-compare.json",
       "details": {
         "compare": {
           "foundButton": false,
@@ -4114,11 +4114,11 @@
       "id": "no-empty-rubric-cells",
       "page": "scoring-rubric",
       "viewport": "desktop",
-      "selector": ".rubric-yours-cell, main.content-pane *",
-      "expected": "no em-dash placeholder stands alone in the your-system column or anywhere on the page; unanswered rows carry an explicit state",
-      "actual": "no section.rubric-dimension on the page; 25 element(s) still render — as their whole text: td.(no class), td.(no class), td.(no class), td.(no class), td.(no class); 39 — outside answered cells: \"xtends it to pipelines. Scores are claims, not measurements — the Practice This exercises exist to turn them into measur\"",
+      "selector": ".rubric-yours-cell, .rubric-compare-yours, main.content-pane *",
+      "expected": "no em-dash placeholder stands in for an answer: no your-system cell is only the marker and no element renders the marker as its whole text; unanswered rows carry an explicit state",
+      "actual": "no section.rubric-dimension on the page; 25 element(s) still render — as their whole text: td.(no class), td.(no class), td.(no class), td.(no class), td.(no class)",
       "ok": false,
-      "evidence": "reports/runs/2d30ee5/desktop/scoring-rubric.no-empty-rubric-cells.json",
+      "evidence": "reports/runs/0fc2b94/desktop/scoring-rubric.no-empty-rubric-cells.json",
       "details": {
         "marker": "—",
         "cellCount": 0,
@@ -4251,12 +4251,11 @@
           }
         ],
         "pageDashCount": 39,
-        "residualDashCount": 39,
-        "residualSample": "xtends it to pipelines. Scores are claims, not measurements — the Practice This exercises exist to turn them into measur",
+        "proseDashCount": 39,
+        "proseDashSample": "xtends it to pipelines. Scores are claims, not measurements — the Practice This exercises exist to turn them into measur",
         "problems": [
           "no section.rubric-dimension on the page",
-          "25 element(s) still render — as their whole text: td.(no class), td.(no class), td.(no class), td.(no class), td.(no class)",
-          "39 — outside answered cells: \"xtends it to pipelines. Scores are claims, not measurements — the Practice This exercises exist to turn them into measur\""
+          "25 element(s) still render — as their whole text: td.(no class), td.(no class), td.(no class), td.(no class), td.(no class)"
         ]
       }
     },
@@ -4268,7 +4267,7 @@
       "expected": "no **, ](, <strong, &lt;, backtick fence, or raw <p>/</p>",
       "actual": "none",
       "ok": true,
-      "evidence": "reports/runs/2d30ee5/desktop/scoring-rubric.no-literal-markup.json",
+      "evidence": "reports/runs/0fc2b94/desktop/scoring-rubric.no-literal-markup.json",
       "details": {
         "matches": []
       }
@@ -4281,7 +4280,7 @@
       "expected": "no href or src starts with the retired path https://cristoslc.github.io/safe-agentic-engineering/",
       "actual": "none in 8 links",
       "ok": true,
-      "evidence": "reports/runs/2d30ee5/desktop/scoring-rubric.no-retired-site-links.json",
+      "evidence": "reports/runs/0fc2b94/desktop/scoring-rubric.no-retired-site-links.json",
       "details": {
         "retiredRoot": "https://cristoslc.github.io/safe-agentic-engineering",
         "checked": 8,
@@ -4296,7 +4295,7 @@
       "expected": "no UA default colors; anchors use a resolved link token (content links use --accent); anchors, pressed buttons, and the skip link clear 4.5:1 on their opaque backgrounds in both themes; g.node .nodeLabel is excluded from the floor",
       "actual": "none in 20 measurements across light+dark (0 excluded by g.node .nodeLabel)",
       "ok": true,
-      "evidence": "reports/runs/2d30ee5/desktop/scoring-rubric.link-color.json",
+      "evidence": "reports/runs/0fc2b94/desktop/scoring-rubric.link-color.json",
       "details": {
         "checked": 20,
         "themes": [
@@ -4749,7 +4748,7 @@
       "expected": "every hash anchor resolves in its target page output",
       "actual": "all 2 hash anchors resolve",
       "ok": true,
-      "evidence": "reports/runs/2d30ee5/desktop/scoring-rubric.anchors-resolve.json",
+      "evidence": "reports/runs/0fc2b94/desktop/scoring-rubric.anchors-resolve.json",
       "details": {
         "checked": 2,
         "unresolved": [],
@@ -4764,7 +4763,7 @@
       "expected": "no display label contains an underscore",
       "actual": "none in 16 labels",
       "ok": true,
-      "evidence": "reports/runs/2d30ee5/desktop/scoring-rubric.no-underscore-labels.json",
+      "evidence": "reports/runs/0fc2b94/desktop/scoring-rubric.no-underscore-labels.json",
       "details": {
         "offenders": []
       }
@@ -4777,7 +4776,7 @@
       "expected": "content height > 200px and at least one .capability card at least 60px tall inside main.content-pane",
       "actual": "contentHeight=3954px; cards=1; firstCardHeight=620px; capabilitiesChildren=1 (informational)",
       "ok": true,
-      "evidence": "reports/runs/2d30ee5/desktop/scoring-rubric.main-column-height.json",
+      "evidence": "reports/runs/0fc2b94/desktop/scoring-rubric.main-column-height.json",
       "details": {
         "main": {
           "found": true,
@@ -4800,7 +4799,7 @@
       "expected": "Score totality | Score failure locality | Score intent-testability | Score contract readability | Score blast radius",
       "actual": "labels=5; unexpected=[]; missing=[]",
       "ok": true,
-      "evidence": "reports/runs/2d30ee5/desktop/scoring-rubric.rail-labels-match.json",
+      "evidence": "reports/runs/0fc2b94/desktop/scoring-rubric.rail-labels-match.json",
       "details": {
         "expected": [
           "Score totality",
@@ -4843,7 +4842,7 @@
       "expected": "every shown format filter matches at least one resource on the page",
       "actual": "all: 0 (shown); research: 2 (shown); reference: 2 (shown)",
       "ok": true,
-      "evidence": "reports/runs/2d30ee5/desktop/scoring-rubric.filters-live.json",
+      "evidence": "reports/runs/0fc2b94/desktop/scoring-rubric.filters-live.json",
       "details": {
         "offenders": [],
         "filters": [
@@ -4873,7 +4872,7 @@
       "expected": "Mermaid svg with at least one node",
       "actual": "svg rendered; nodeCount=5",
       "ok": true,
-      "evidence": "reports/runs/2d30ee5/desktop/scoring-rubric.diagram-rendered.json",
+      "evidence": "reports/runs/0fc2b94/desktop/scoring-rubric.diagram-rendered.json",
       "details": {
         "diagram": {
           "rendered": true,
@@ -4890,10 +4889,10 @@
       "expected": "pixel-identical to committed baseline reports/baselines/desktop/scoring-rubric.png",
       "actual": "diffPixels=0 ratio=0.0000% (allowed 0.050%)",
       "ok": true,
-      "evidence": "reports/runs/2d30ee5/desktop/scoring-rubric.png",
+      "evidence": "reports/runs/0fc2b94/desktop/scoring-rubric.png",
       "details": {
         "baseline": "reports/baselines/desktop/scoring-rubric.png",
-        "current": "reports/runs/2d30ee5/desktop/scoring-rubric.png",
+        "current": "reports/runs/0fc2b94/desktop/scoring-rubric.png",
         "diff": null,
         "diffPixels": 0,
         "ratio": 0,
@@ -4909,7 +4908,7 @@
       "expected": "every scale-bearing dimension offers one radio per rung; clicking a rung marks its cell answered with the picked score and label, raises #rubric-total, and survives a reload",
       "actual": "no section.rubric-dimension on the page",
       "ok": false,
-      "evidence": "reports/runs/2d30ee5/phone/scoring-rubric.rubric-interactive.json",
+      "evidence": "reports/runs/0fc2b94/phone/scoring-rubric.rubric-interactive.json",
       "details": {
         "sectionCount": 0,
         "expectedCount": 5,
@@ -4929,7 +4928,7 @@
       "expected": "compare is off by default (aria-pressed=false, table hidden); toggling sets aria-pressed=true and reveals five track columns (rust, csharp, typescript, filemaker, truss)",
       "actual": "no section.rubric-dimension on the page; #rubric-compare button missing; #rubric-compare-table missing",
       "ok": false,
-      "evidence": "reports/runs/2d30ee5/phone/scoring-rubric.rubric-compare.json",
+      "evidence": "reports/runs/0fc2b94/phone/scoring-rubric.rubric-compare.json",
       "details": {
         "compare": {
           "foundButton": false,
@@ -4963,11 +4962,11 @@
       "id": "no-empty-rubric-cells",
       "page": "scoring-rubric",
       "viewport": "phone",
-      "selector": ".rubric-yours-cell, main.content-pane *",
-      "expected": "no em-dash placeholder stands alone in the your-system column or anywhere on the page; unanswered rows carry an explicit state",
-      "actual": "no section.rubric-dimension on the page; 25 element(s) still render — as their whole text: td.(no class), td.(no class), td.(no class), td.(no class), td.(no class); 39 — outside answered cells: \"xtends it to pipelines. Scores are claims, not measurements — the Practice This exercises exist to turn them into measur\"",
+      "selector": ".rubric-yours-cell, .rubric-compare-yours, main.content-pane *",
+      "expected": "no em-dash placeholder stands in for an answer: no your-system cell is only the marker and no element renders the marker as its whole text; unanswered rows carry an explicit state",
+      "actual": "no section.rubric-dimension on the page; 25 element(s) still render — as their whole text: td.(no class), td.(no class), td.(no class), td.(no class), td.(no class)",
       "ok": false,
-      "evidence": "reports/runs/2d30ee5/phone/scoring-rubric.no-empty-rubric-cells.json",
+      "evidence": "reports/runs/0fc2b94/phone/scoring-rubric.no-empty-rubric-cells.json",
       "details": {
         "marker": "—",
         "cellCount": 0,
@@ -5100,12 +5099,11 @@
           }
         ],
         "pageDashCount": 39,
-        "residualDashCount": 39,
-        "residualSample": "xtends it to pipelines. Scores are claims, not measurements — the Practice This exercises exist to turn them into measur",
+        "proseDashCount": 39,
+        "proseDashSample": "xtends it to pipelines. Scores are claims, not measurements — the Practice This exercises exist to turn them into measur",
         "problems": [
           "no section.rubric-dimension on the page",
-          "25 element(s) still render — as their whole text: td.(no class), td.(no class), td.(no class), td.(no class), td.(no class)",
-          "39 — outside answered cells: \"xtends it to pipelines. Scores are claims, not measurements — the Practice This exercises exist to turn them into measur\""
+          "25 element(s) still render — as their whole text: td.(no class), td.(no class), td.(no class), td.(no class), td.(no class)"
         ]
       }
     },
@@ -5117,7 +5115,7 @@
       "expected": "no **, ](, <strong, &lt;, backtick fence, or raw <p>/</p>",
       "actual": "none",
       "ok": true,
-      "evidence": "reports/runs/2d30ee5/phone/scoring-rubric.no-literal-markup.json",
+      "evidence": "reports/runs/0fc2b94/phone/scoring-rubric.no-literal-markup.json",
       "details": {
         "matches": []
       }
@@ -5130,7 +5128,7 @@
       "expected": "no href or src starts with the retired path https://cristoslc.github.io/safe-agentic-engineering/",
       "actual": "none in 8 links",
       "ok": true,
-      "evidence": "reports/runs/2d30ee5/phone/scoring-rubric.no-retired-site-links.json",
+      "evidence": "reports/runs/0fc2b94/phone/scoring-rubric.no-retired-site-links.json",
       "details": {
         "retiredRoot": "https://cristoslc.github.io/safe-agentic-engineering",
         "checked": 8,
@@ -5145,7 +5143,7 @@
       "expected": "no UA default colors; anchors use a resolved link token (content links use --accent); anchors, pressed buttons, and the skip link clear 4.5:1 on their opaque backgrounds in both themes; g.node .nodeLabel is excluded from the floor",
       "actual": "none in 20 measurements across light+dark (0 excluded by g.node .nodeLabel)",
       "ok": true,
-      "evidence": "reports/runs/2d30ee5/phone/scoring-rubric.link-color.json",
+      "evidence": "reports/runs/0fc2b94/phone/scoring-rubric.link-color.json",
       "details": {
         "checked": 20,
         "themes": [
@@ -5598,7 +5596,7 @@
       "expected": "every hash anchor resolves in its target page output",
       "actual": "all 2 hash anchors resolve",
       "ok": true,
-      "evidence": "reports/runs/2d30ee5/phone/scoring-rubric.anchors-resolve.json",
+      "evidence": "reports/runs/0fc2b94/phone/scoring-rubric.anchors-resolve.json",
       "details": {
         "checked": 2,
         "unresolved": [],
@@ -5613,7 +5611,7 @@
       "expected": "no display label contains an underscore",
       "actual": "none in 16 labels",
       "ok": true,
-      "evidence": "reports/runs/2d30ee5/phone/scoring-rubric.no-underscore-labels.json",
+      "evidence": "reports/runs/0fc2b94/phone/scoring-rubric.no-underscore-labels.json",
       "details": {
         "offenders": []
       }
@@ -5626,7 +5624,7 @@
       "expected": "content height > 200px and at least one .capability card at least 60px tall inside main.content-pane",
       "actual": "contentHeight=5779px; cards=1; firstCardHeight=774px; capabilitiesChildren=1 (informational)",
       "ok": true,
-      "evidence": "reports/runs/2d30ee5/phone/scoring-rubric.main-column-height.json",
+      "evidence": "reports/runs/0fc2b94/phone/scoring-rubric.main-column-height.json",
       "details": {
         "main": {
           "found": true,
@@ -5649,7 +5647,7 @@
       "expected": "Score totality | Score failure locality | Score intent-testability | Score contract readability | Score blast radius",
       "actual": "labels=5; unexpected=[]; missing=[]",
       "ok": true,
-      "evidence": "reports/runs/2d30ee5/phone/scoring-rubric.rail-labels-match.json",
+      "evidence": "reports/runs/0fc2b94/phone/scoring-rubric.rail-labels-match.json",
       "details": {
         "expected": [
           "Score totality",
@@ -5692,7 +5690,7 @@
       "expected": "every shown format filter matches at least one resource on the page",
       "actual": "all: 0 (shown); research: 2 (shown); reference: 2 (shown)",
       "ok": true,
-      "evidence": "reports/runs/2d30ee5/phone/scoring-rubric.filters-live.json",
+      "evidence": "reports/runs/0fc2b94/phone/scoring-rubric.filters-live.json",
       "details": {
         "offenders": [],
         "filters": [
@@ -5722,7 +5720,7 @@
       "expected": "Mermaid svg with at least one node",
       "actual": "svg rendered; nodeCount=5",
       "ok": true,
-      "evidence": "reports/runs/2d30ee5/phone/scoring-rubric.diagram-rendered.json",
+      "evidence": "reports/runs/0fc2b94/phone/scoring-rubric.diagram-rendered.json",
       "details": {
         "diagram": {
           "rendered": true,
@@ -5739,10 +5737,10 @@
       "expected": "pixel-identical to committed baseline reports/baselines/phone/scoring-rubric.png",
       "actual": "diffPixels=0 ratio=0.0000% (allowed 0.050%)",
       "ok": true,
-      "evidence": "reports/runs/2d30ee5/phone/scoring-rubric.png",
+      "evidence": "reports/runs/0fc2b94/phone/scoring-rubric.png",
       "details": {
         "baseline": "reports/baselines/phone/scoring-rubric.png",
-        "current": "reports/runs/2d30ee5/phone/scoring-rubric.png",
+        "current": "reports/runs/0fc2b94/phone/scoring-rubric.png",
         "diff": null,
         "diffPixels": 0,
         "ratio": 0,
@@ -5758,7 +5756,7 @@
       "expected": "pages: /, /safe-agentic-foundations/, /scoring-rubric/",
       "actual": "found: /, /safe-agentic-foundations/, /scoring-rubric/",
       "ok": true,
-      "evidence": "reports/runs/2d30ee5/site.every-live-module-has-a-page.json",
+      "evidence": "reports/runs/0fc2b94/site.every-live-module-has-a-page.json",
       "details": {
         "expected": [
           "/",

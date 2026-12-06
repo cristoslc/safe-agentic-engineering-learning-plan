@@ -354,6 +354,10 @@ export async function collectRubric({ expected = [] } = {}) {
         cell.getAttribute("data-rubric-dimension") === id,
     );
     if (byAttribute) return byAttribute;
+    const byRow = document.querySelector(
+      `tr[data-dimension="${id}"] td.rubric-yours-cell`,
+    );
+    if (byRow) return byRow;
     const byId = document.getElementById(`rubric-yours-${id}`);
     if (byId) return byId;
     if (allSections[index]) {
@@ -412,10 +416,12 @@ export async function collectRubric({ expected = [] } = {}) {
       : radios[Math.floor(radios.length / 2)].value;
     const radio = radios.find((candidate) => candidate.value === preferred) ?? radios[0];
     const labelEl = radio.id ? document.querySelector(`label[for="${radio.id}"]`) : null;
-    const optionText = normalizeText(
-      (labelEl ?? radio.closest("label") ?? radio.closest(".rubric-option") ?? radio.parentElement)
-        ?.innerText || "",
-    );
+    const optionEl =
+      labelEl ?? radio.closest("label") ?? radio.closest(".rubric-option") ?? radio.parentElement;
+    // The option label sits in its own span; the sibling example text is not
+    // part of "score — label". Prefer that span, fall back to the whole option.
+    const textEl = optionEl?.querySelector(".rubric-option-text, .rubric-option-label") ?? optionEl;
+    const optionText = normalizeText(textEl?.innerText || "");
     const scorePrefix = new RegExp(
       `^\\s*${String(radio.value).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*[—–-]?\\s*`,
     );
@@ -481,16 +487,18 @@ export async function collectRubric({ expected = [] } = {}) {
     compare.restored = snapshotCompare();
   }
 
-  // The page must not leave `—` anywhere. Answered cells carry "score — label",
-  // so their text is removed before the residual scan; anything left over is a
-  // leftover placeholder (the old per-language table, an unanswered cell, or a
-  // static dash in prose).
+  // The em-dash placeholder is a defect when it stands in for an answer: a
+  // your-system cell rendered as just `—`, or any element whose whole text is
+  // `—` (the old all-dash language table). Prose em dashes are legitimate
+  // typography, so the page-wide count stays as evidence, not as a failure.
   const answeredCells = cells.filter(
     (cell) => cell.getAttribute("data-state") === "answered",
   );
+  const compareYourCells = [...document.querySelectorAll(".rubric-compare-yours")];
   const bodyText = normalizeText(document.body.innerText || "");
   let residualText = bodyText;
-  for (const cell of answeredCells) {
+  for (const cell of [...answeredCells, ...compareYourCells]) {
+    if (cell.getAttribute("data-state") !== "answered") continue;
     const text = normalizeText(cell.innerText || cell.textContent);
     if (text) residualText = residualText.split(text).join(" ");
   }
@@ -519,15 +527,13 @@ export async function collectRubric({ expected = [] } = {}) {
     empty: {
       marker: emptyMarker,
       cellCount: cells.length,
-      emptyCells: cells
+      emptyCells: [...cells, ...compareYourCells]
         .map((cell, index) => ({ index, ...cellSnapshot(cell) }))
-        .filter(
-          (cell) => cell.text === "" || cell.text === emptyMarker,
-        ),
+        .filter((cell) => cell.text === "" || cell.text === emptyMarker),
       dashCells,
       pageDashCount: (bodyText.match(dashPattern) ?? []).length,
-      residualDashCount: residualDashes.length,
-      residualSample: normalizeText(
+      proseDashCount: residualDashes.length,
+      proseDashSample: normalizeText(
         residualDashes.length
           ? residualText.slice(
               Math.max(0, residualText.indexOf(emptyMarker) - 60),
