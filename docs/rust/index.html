@@ -712,6 +712,19 @@
     .course-strip-empty { display: none; }
   }
 
+  /* Rail scoreboard: the track's five claims, own language first. */
+  .rail-scores { margin: 1rem 0 0.4rem; }
+  .rail-scores h3 { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-secondary); margin: 0 0 0.45rem; }
+  .rail-scores-head, .rail-score { display: grid; grid-template-columns: minmax(5rem, 1.15fr) repeat(5, 1fr); gap: 0.25rem; align-items: center; }
+  .rail-scores-head { font-size: 0.6rem; text-transform: uppercase; letter-spacing: 0.02em; color: var(--text-secondary); padding: 0 0.4rem 0.3rem; }
+  .rail-scores-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.2rem; }
+  .rail-score { padding: 0.35rem 0.4rem; border-radius: var(--radius); font-size: 0.8rem; text-decoration: none; color: var(--accent); }
+  .rail-score.own { background: var(--accent-light); color: var(--accent); border-left: 3px solid var(--accent); font-weight: 700; }
+  .rail-score:not(.own):hover { background: var(--accent-light); }
+  .rail-score-value { text-align: center; font-variant-numeric: tabular-nums; }
+  .rail-score.planned { color: var(--text-secondary); }
+  .rail-scores .planned-badge { background: var(--c7-light); color: var(--c7-on-light); font-size: 0.58rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; padding: 0.08rem 0.35rem; border-radius: 999px; white-space: nowrap; }
+
 </style>
 </head>
 <body>
@@ -782,6 +795,7 @@ graph TD
 </svg>
     </div>
 
+    <div class="rail-scores"><h3>Where the tracks sit</h3><div class="rail-scores-head" aria-hidden="true"><span>Language</span><span>Totality</span><span>Locality of failure</span><span>Testability of intent</span><span>Contract readability</span><span>Blast radius</span></div><ul class="rail-scores-list"><li><a class="rail-score own" href="../rust/" aria-label="Rust: Totality 5, Locality of failure 5, Testability of intent 4, Contract readability 2, Blast radius 3"><span class="rail-score-name">Rust</span><span class="rail-score-value">5</span><span class="rail-score-value">5</span><span class="rail-score-value">4</span><span class="rail-score-value">2</span><span class="rail-score-value">3</span></a></li><li><a class="rail-score" href="../csharp/" aria-label="Csharp: Totality 3, Locality of failure 3, Testability of intent 3, Contract readability 4, Blast radius 2"><span class="rail-score-name">Csharp</span><span class="rail-score-value">3</span><span class="rail-score-value">3</span><span class="rail-score-value">3</span><span class="rail-score-value">4</span><span class="rail-score-value">2</span></a></li><li><a class="rail-score" href="../typescript/" aria-label="Typescript: Totality 2, Locality of failure 3, Testability of intent 2, Contract readability 3, Blast radius 2"><span class="rail-score-name">Typescript</span><span class="rail-score-value">2</span><span class="rail-score-value">3</span><span class="rail-score-value">2</span><span class="rail-score-value">3</span><span class="rail-score-value">2</span></a></li><li><a class="rail-score" href="../filemaker-adk/" aria-label="FileMaker: Totality 1, Locality of failure 1, Testability of intent 1, Contract readability 1, Blast radius 1"><span class="rail-score-name">FileMaker</span><span class="rail-score-value">1</span><span class="rail-score-value">1</span><span class="rail-score-value">1</span><span class="rail-score-value">1</span><span class="rail-score-value">1</span></a></li><li><a class="rail-score" href="../truss/" aria-label="Truss: Totality 4, Locality of failure 4, Testability of intent 5, Contract readability 5, Blast radius 3"><span class="rail-score-name">Truss</span><span class="rail-score-value">4</span><span class="rail-score-value">4</span><span class="rail-score-value">5</span><span class="rail-score-value">5</span><span class="rail-score-value">3</span></a></li><li><a class="rail-score" href="../python/" aria-label="Python: Totality 1, Locality of failure 2, Testability of intent 3, Contract readability 2, Blast radius 2"><span class="rail-score-name">Python</span><span class="rail-score-value">1</span><span class="rail-score-value">2</span><span class="rail-score-value">3</span><span class="rail-score-value">2</span><span class="rail-score-value">2</span></a></li><li><a class="rail-score" href="../ruby/" aria-label="Ruby: Totality 1, Locality of failure 2, Testability of intent 3, Contract readability 3, Blast radius 2"><span class="rail-score-name">Ruby</span><span class="rail-score-value">1</span><span class="rail-score-value">2</span><span class="rail-score-value">3</span><span class="rail-score-value">3</span><span class="rail-score-value">2</span></a></li></ul></div>
     <div class="map-legend">This module reports totality 5, locality 5, testability 4, readability 2, blast radius 3 against the rubric, with the mechanism and the honest cost behind each number. The architecture module holds the privilege split the compiler cannot.</div>
 
     </aside>

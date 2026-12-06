@@ -42,6 +42,7 @@ TRACKS = [
     ("filemaker-adk", "filemaker", "FileMaker"),
     ("truss", "truss", "Truss"),
     ("python", "python", "Python"),
+    ("ruby", "ruby", "Ruby"),
 ]
 # Language display names for the per-language note tables (foundations).
 NOTES_LANGS = [
@@ -51,6 +52,7 @@ NOTES_LANGS = [
     ("filemaker", "Filemaker"),
     ("truss", "Truss"),
     ("python", "Python"),
+    ("ruby", "Ruby"),
 ]
 SELF_SITE = "https://cristoslc.github.io/safe-agentic-engineering-learning-plan/"
 RETIRED_SITE = "https://cristoslc.github.io/safe-agentic-engineering/"
@@ -335,6 +337,50 @@ def rubric_labels(modules):
     return index
 
 
+def rubric_dimensions(modules):
+    """The rubric's scale-bearing dimensions in their declared order: the
+    column order the grid and the scoreboard both use."""
+    rubric = modules.get("scoring-rubric")
+    if rubric is None:
+        sys.exit("FAIL: no scoring-rubric module to take the dimension order from")
+    dims = [d for d in rubric.get("dimensions", []) if d.get("scale")]
+    if not dims:
+        sys.exit("FAIL: scoring-rubric has no scale-bearing dimensions")
+    return dims
+
+
+def rail_scoreboard_html(course, modules, mod):
+    """The rail's compact track scoreboard: this page's language first and
+    highlighted, every other track below in TRACKS order, one row per language
+    with its five claims. Planned tracks render inert with a badge."""
+    dims = rubric_dimensions(modules)
+    scores = track_scores(course, dims)
+    manifest = {m["id"]: m for m in course["modules"]}
+    entries = sorted(TRACKS, key=lambda t: 0 if t[0] == mod["id"] else 1)
+    head = "".join(f"<span>{esc(d['name'])}</span>" for d in dims)
+    rows = []
+    for module_id, lang, label in entries:
+        m = manifest[module_id]
+        values = "".join(
+            f'<span class="rail-score-value">{scores[lang][d["id"]]}</span>' for d in dims)
+        aria = ", ".join(f"{d['name']} {scores[lang][d['id']]}" for d in dims)
+        name = f'<span class="rail-score-name">{esc(label)}</span>'
+        if m["status"] == "live":
+            own = " own" if module_id == mod["id"] else ""
+            rows.append(f'<li><a class="rail-score{own}" href="../{module_id}/" '
+                        f'aria-label="{esc(label)}: {esc(aria)}">{name}{values}</a></li>')
+        else:
+            rows.append(f'<li><span class="rail-score planned" '
+                        f'aria-label="{esc(label)} (planned): {esc(aria)}">'
+                        f'<span class="rail-score-name">{esc(label)} '
+                        '<span class="planned-badge">Planned</span></span>'
+                        f'{values}</span></li>')
+    return ('<div class="rail-scores">'
+            '<h3>Where the tracks sit</h3>'
+            f'<div class="rail-scores-head" aria-hidden="true"><span>Language</span>{head}</div>'
+            f'<ul class="rail-scores-list">{"".join(rows)}</ul></div>')
+
+
 def track_claim_html(course, mod, labels):
     """A language track shows where it sits, not a second ladder: the claim
     comes from course.json, the rung wording from the rubric module, and the
@@ -559,6 +605,19 @@ DIM_TABLE_CSS = """
     .course-strip-link.next, .course-strip-home { text-align: left; }
     .course-strip-empty { display: none; }
   }
+
+  /* Rail scoreboard: the track's five claims, own language first. */
+  .rail-scores { margin: 1rem 0 0.4rem; }
+  .rail-scores h3 { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-secondary); margin: 0 0 0.45rem; }
+  .rail-scores-head, .rail-score { display: grid; grid-template-columns: minmax(5rem, 1.15fr) repeat(5, 1fr); gap: 0.25rem; align-items: center; }
+  .rail-scores-head { font-size: 0.6rem; text-transform: uppercase; letter-spacing: 0.02em; color: var(--text-secondary); padding: 0 0.4rem 0.3rem; }
+  .rail-scores-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.2rem; }
+  .rail-score { padding: 0.35rem 0.4rem; border-radius: var(--radius); font-size: 0.8rem; text-decoration: none; color: var(--accent); }
+  .rail-score.own { background: var(--accent-light); color: var(--accent); border-left: 3px solid var(--accent); font-weight: 700; }
+  .rail-score:not(.own):hover { background: var(--accent-light); }
+  .rail-score-value { text-align: center; font-variant-numeric: tabular-nums; }
+  .rail-score.planned { color: var(--text-secondary); }
+  .rail-scores .planned-badge { background: var(--c7-light); color: var(--c7-on-light); font-size: 0.58rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; padding: 0.08rem 0.35rem; border-radius: 999px; white-space: nowrap; }
 """
 
 
@@ -990,6 +1049,12 @@ def render_module_page(course, mod, modules):
         books_old = re.search(r'<div class="books-section">.*?</aside>', shell, re.S)
         if books_old:
             shell = shell[:books_old.start()] + "</aside>" + shell[books_old.end():]
+        if mod.get("kind") == "language":
+            marker = '<div class="map-legend">'
+            if marker not in shell:
+                sys.exit(f"FAIL: {mod['id']}: no rail legend marker for the scoreboard")
+            shell = shell.replace(marker, rail_scoreboard_html(course, modules, mod)
+                                  + "\n    " + marker, 1)
     else:
         aside_old = re.search(r'<aside class="map-pane".*?</aside>', shell, re.S)
         if not aside_old:
