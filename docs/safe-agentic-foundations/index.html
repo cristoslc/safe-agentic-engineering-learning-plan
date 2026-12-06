@@ -151,6 +151,12 @@
     min-height: 100vh;
   }
 
+  /* Base anchor color. UA blue/purple fails contrast in both themes; the
+     class-scoped rules below (.resource-title a, .github-link, etc.) still
+     win on specificity. */
+  a { color: var(--accent); }
+  a:visited { color: var(--accent); }
+
   /* Focus visible for all interactive elements */
   :focus-visible {
     outline: 3px solid var(--focus);
