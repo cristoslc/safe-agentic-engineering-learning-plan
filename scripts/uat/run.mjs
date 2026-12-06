@@ -427,7 +427,10 @@ async function compareBaseline({
   const expected = `pixel-identical to committed baseline ${baselineRel}`;
 
   if (updateBaseline) {
-    if (!diagramRendered) {
+    // Issue #52: a rubric-kind page drops the map pane, so there is no diagram
+    // to wait for. The guard below exists to stop a baseline being captured
+    // mid-render; it must not fire on pages that never render one.
+    if (!diagramRendered && pageDef.expectDiagram !== false) {
       return {
         ok: false,
         selector,
