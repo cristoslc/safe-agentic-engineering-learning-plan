@@ -84,7 +84,11 @@ rewrite it.
     without a scale keep the per-language note table, transposed like the
     rubric grid (dimensions as columns, one row per language with notes); a
     language with no notes renders no row and `dimension_table()` fails when
-    no language has notes at all. The format-filter listener is scoped to
+    no language has notes at all. A language page's rail adds a scoreboard
+    under the graph: the page's own language first and highlighted, the other
+    tracks in TRACKS order, every row an anchor to its track page (a planned
+    row is inert with a badge), all from `course.json` `scores` and TRACKS.
+    The format-filter listener is scoped to
     `.filters` so the compare toggle shares `.filter-btn` styling without
     driving `formatFilter`.
 
