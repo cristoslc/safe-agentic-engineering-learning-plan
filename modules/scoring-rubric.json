@@ -208,7 +208,7 @@
         {
           "score": 4,
           "label": "Privilege split + explicit grants",
-          "example": "FileMaker ADK: filemaker (schema, Full Access) vs MCP (data, live-session account) — two sign-ins, two decisions."
+          "example": "FileMaker ADK: a 4 would be the two-account split (the filemaker command on Full Access for schema, MCP on a live-session account for data), while the track as shipped runs one account at 1."
         },
         {
           "score": 3,
