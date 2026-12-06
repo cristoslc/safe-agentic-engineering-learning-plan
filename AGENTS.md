@@ -23,6 +23,8 @@ Read README.md first. The invariants that keep this repo honest:
    self-references pre-deploy. Anything else fails the render.
 5. `books_old` regex must consume through `</aside>` — an earlier version stopped
    at an inner `</div>` and left the TL book list rendered under "Build order".
+6. The page template is tracked at `shell/course-overview.html`; never gitignore
+   it again — `docs/` cannot be regenerated without it.
 
 ## Module conventions
 
