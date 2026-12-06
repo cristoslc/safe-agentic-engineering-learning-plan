@@ -119,6 +119,53 @@ def esc(s):
              .replace('"', "&quot;"))
 
 
+def module_status(course):
+    return {m["id"]: m["status"] for m in course["modules"]}
+
+
+def derive_graph(course, graph):
+    """Status is one derived fact: drop hand-authored class/style directives
+    that encode status, then emit the planned class from each module's status."""
+    nodes = course["graph"]["graph_nodes"]
+    status = module_status(course)
+    graph = re.sub(r"^\s*class\s+[^\n]*\n?", "", graph, flags=re.M)
+    planned = [nid for nid, mid in nodes.items() if status.get(mid) == "planned"]
+    for nid in planned:
+        # A `style` line beats a classDef in Mermaid, so a planned node must not
+        # keep one or it renders solid despite its class.
+        graph = re.sub(rf"^\s*style\s+{re.escape(nid)}\s+[^\n]*\n?", "", graph, flags=re.M)
+    if planned:
+        graph = graph.rstrip() + "\n    class " + ",".join(planned) + " planned\n"
+    return graph
+
+
+def validate_graph_status(course, graph):
+    """Fail the build when a node's class has drifted from its module's status."""
+    nodes = course["graph"]["graph_nodes"]
+    status = module_status(course)
+    planned_in_graph = set()
+    for m in re.finditer(r"^\s*class\s+([^\n]+?)\s+planned\s*$", graph, re.M):
+        planned_in_graph.update(n.strip() for n in m.group(1).split(",") if n.strip())
+    styled = set(re.findall(r"^\s*style\s+(\w+)\s", graph, re.M))
+    problems = []
+    for mid in status:
+        if mid not in nodes.values():
+            problems.append(f"module {mid} has no graph node in graph_nodes")
+    for nid, mid in nodes.items():
+        if mid not in status:
+            problems.append(f"graph node {nid} maps to unknown module {mid}")
+            continue
+        st = status[mid]
+        if st == "planned" and nid not in planned_in_graph:
+            problems.append(f"planned module {mid} node {nid} is not class planned")
+        if st == "live" and nid in planned_in_graph:
+            problems.append(f"live module {mid} node {nid} is class planned")
+        if st == "planned" and nid in styled:
+            problems.append(f"planned module {mid} node {nid} has a style override")
+    if problems:
+        sys.exit("FAIL: graph status drift:\n  " + "\n  ".join(problems))
+
+
 def resource_html(r):
     s = (f'<div class="resource"><span class="format-badge {esc(r["format"])}">'
          f'{esc(r["format"])}</span><div class="resource-info">'
@@ -175,6 +222,11 @@ DIM_TABLE_CSS = """
   .status-banner { background: var(--c7-light); color: var(--c7-on-light); border-left: 3px solid var(--c7); padding: 0.5rem 0.8rem; border-radius: 0 var(--radius) var(--radius) 0; font-size: 0.82rem; margin: 0.5rem 0; }
   .planned { opacity: 0.55; }
   .overview .module-list { display: flex; flex-direction: column; }
+  .overview .cap-title a { color: var(--accent); text-decoration: none; }
+  .overview .cap-title a:hover { text-decoration: underline; }
+  .overview .status-badge { display: inline-block; font-size: 0.66rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; padding: 0.12rem 0.5rem; border-radius: 999px; white-space: nowrap; }
+  .overview .status-badge.badge-live { background: var(--c6-light); color: var(--c6-on-light); }
+  .overview .status-badge.badge-planned { background: var(--c7-light); color: var(--c7-on-light); }
 """
 
 
@@ -196,10 +248,12 @@ def render_course_overview(course, modules):
     if key_hits != 2:
         sys.exit(f"FAIL: expected 2 progress-key refs, found {key_hits}")
 
-    # Course graph
+    # Course graph: node status is derived from module status, then validated.
+    graph = derive_graph(course, course["graph"]["mermaid"])
+    validate_graph_status(course, graph)
     i = shell.index('<pre class="mermaid">')
     j = shell.index("</pre>", i) + len("</pre>")
-    shell = shell[:i] + '<pre class="mermaid">\n' + course["graph"]["mermaid"] + "</pre>" + shell[j:]
+    shell = shell[:i] + '<pre class="mermaid">\n' + graph + "</pre>" + shell[j:]
 
     # Module cards are the page's main content, not the right rail's legend.
     cards = []
@@ -207,6 +261,8 @@ def render_course_overview(course, modules):
         live = m["status"] == "live"
         href = f"{m['id']}/" if live else None
         link = (f'<a href="{href}">{esc(m["title"])}</a>' if live else esc(m["title"]))
+        badge = ('<span class="status-badge badge-live">Live</span>' if live
+                 else '<span class="status-badge badge-planned">Planned</span>')
         st = ('<span class="score-pills">'
               + "".join(f'<span class="score-chip">{esc(k.title())} <b>{v}/5</b></span>'
                         for k, v in m["scores"].items()) + "</span>") if m["scores"] else ""
@@ -214,7 +270,7 @@ def render_course_overview(course, modules):
         cards.append(f'<article class="capability{" planned" if not live else ""}" id="module-{m["id"]}">'
                      f'<div class="cap-header"><div class="cap-number c1" aria-hidden="true">'
                      f'{"✓" if live else "…"}</div><div class="cap-header-content">'
-                     f'<div class="cap-title-row"><h3 class="cap-title">{link}</h3></div>'
+                     f'<div class="cap-title-row"><h3 class="cap-title">{link}</h3>{badge}</div>'
                      f'<p class="prose" style="margin:0.15rem 0 0.2rem">{esc(m["summary"])}</p>'
                      f'{st}{note}</div></div></article>')
     caps_anchor = '<div id="capabilities" role="list" aria-label="Capabilities"></div>'
@@ -227,7 +283,8 @@ def render_course_overview(course, modules):
     # Right rail keeps the diagram and the build order; the legend is a status key.
     legend_old = re.search(r'<div class="map-legend">.*?</div>', shell, re.S).group(0)
     legend_key = ('<div class="map-legend"><strong>Status key:</strong> '
-                  'Live module is available &middot; Planned module is in the build order</div>')
+                  '<span class="status-badge badge-live">Live</span> module is available '
+                  '&middot; <span class="status-badge badge-planned">Planned</span> module is in the build order</div>')
     shell = shell.replace(legend_old, legend_key, 1)
 
     # Books section -> build order

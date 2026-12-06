@@ -16,9 +16,16 @@
     "overview_text": {"type": "string"},
     "graph": {
       "type": "object",
-      "required": ["mermaid"],
+      "required": ["mermaid", "graph_nodes"],
       "additionalProperties": false,
-      "properties": {"mermaid": {"type": "string"}}
+      "properties": {
+        "mermaid": {"type": "string"},
+        "graph_nodes": {
+          "type": "object",
+          "description": "Mermaid node id -> module id. The renderer derives each node's status class from the module's status; this map is the only join between the graph and the manifest.",
+          "additionalProperties": {"type": "string"}
+        }
+      }
     },
     "modules": {
       "type": "array",
