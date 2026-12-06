@@ -324,6 +324,33 @@ class GlossaryBox:
         return "".join(out)
 
 
+def glossary_section_html(mod):
+    """The readable glossary, after the last numbered capability box.
+
+    The in-box wrap defines a term where it first appears; this section is where
+    a visitor can see the module's vocabulary in one place and learn the page
+    has a glossary at all. One definition-list row per declared term, the term
+    in the wrap's dotted link color, the definition as plain prose. A module
+    with no glossary renders no section (the planned architecture page).
+    """
+    entries = mod.get("glossary") or []
+    if not entries:
+        return ""
+    rows = "".join(
+        '<div class="glossary-row">'
+        f'<dt class="glossary-term">{esc(entry["term"])}</dt>'
+        f'<dd class="glossary-def">{esc(entry["definition"])}</dd>'
+        "</div>"
+        for entry in entries
+    )
+    return (
+        '<section class="glossary" id="glossary" aria-labelledby="glossary-heading">'
+        '<div class="section-label" id="glossary-heading">Glossary</div>'
+        f'<dl class="glossary-list">{rows}</dl>'
+        "</section>"
+    )
+
+
 def score_label(key):
     """Display label for a score key: blast_radius -> 'Blast radius'.
 
@@ -549,6 +576,14 @@ GLOSSARY_CSS = """
   .gl-term:hover .gl-tip, .gl-term:focus .gl-tip, .gl-term.is-open .gl-tip { display: block; }
   .gl-tip-term { display: block; font-weight: 700; color: var(--accent); margin-bottom: 0.2rem; }
   .gl-tip-def { display: block; }
+  /* The readable glossary: one row per declared term, after the last capability
+     box. The term keeps the in-box wrap's dotted underline and link color so
+     the two readings of one declaration look like the same thing. */
+  #glossary { margin: 1.1rem 0 0; }
+  .glossary-list { margin: 0.35rem 0 0; }
+  .glossary-row + .glossary-row { margin-top: 0.7rem; }
+  .glossary-term { display: inline-block; color: var(--accent); border-bottom: 1px dotted var(--accent); font-weight: 700; line-height: 1.35; }
+  .glossary-def { margin: 0.2rem 0 0; font-size: 0.9rem; line-height: 1.6; }
 """
 
 
@@ -1346,6 +1381,15 @@ def render_module_page(course, mod, modules):
         inject = f'<div class="cap-body" style="border-bottom:1px solid var(--border); margin-bottom:0.9rem">{bridge_html}{dims_html}</div>'
         shell = shell.replace(anchor, inject + "\n    " + anchor, 1)
 
+    # Readable glossary: the same declarations as one section, after the last
+    # numbered box (the cards render into the container just above it).
+    glossary_html = glossary_section_html(mod)
+    if glossary_html:
+        anchor = '<div id="capabilities" role="list" aria-label="Capabilities"></div>'
+        if anchor not in shell:
+            sys.exit(f"FAIL: {mod['id']}: no capabilities container for the glossary section")
+        shell = shell.replace(anchor, anchor + "\n\n    " + glossary_html, 1)
+
     # Every emitted node id must resolve on the page it is drawn on: the
     # dimension anchors are static HTML, the capability cards are built from DATA.
     problems = []
@@ -1397,7 +1441,7 @@ def render_module_page(course, mod, modules):
         if not mermaid_script:
             sys.exit(f"FAIL: {mod['id']}: no mermaid script block to drop")
         shell = shell[:mermaid_script.start()] + shell[mermaid_script.end():]
-    validate_css(shell, required=(".gl-term", ".gl-tip") if weaver.entries else ())
+    validate_css(shell, required=(".gl-term", ".gl-tip", ".glossary-term") if weaver.entries else ())
 
     out_dir = DOCS / mod["id"]
     out_dir.mkdir(parents=True, exist_ok=True)

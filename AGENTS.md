@@ -113,7 +113,13 @@ rewrite it.
     tooltip's unique id. The CSS opens the card on hover and focus, and the
     script only places it: an inline term that breaks across lines gives an
     absolute card the first line fragment as its containing block, which would
-    start the card mid-paragraph and overflow.
+    start the card mid-paragraph and overflow. Every module page that declares a
+    glossary also renders it as a readable section after the last numbered box
+    (`glossary_section_html()`): `section#glossary`, a `div.section-label` heading,
+    and a `dl.glossary-list` with one `div.glossary-row` per declared term
+    (`dt.glossary-term` in the wrap's dotted link color, `dd.glossary-def` as
+    plain prose). It is derived from the same data, one row per term, never
+    padded; a module with no glossary renders no section.
 
 ## Module conventions
 

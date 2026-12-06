@@ -736,6 +736,14 @@
   .gl-term:hover .gl-tip, .gl-term:focus .gl-tip, .gl-term.is-open .gl-tip { display: block; }
   .gl-tip-term { display: block; font-weight: 700; color: var(--accent); margin-bottom: 0.2rem; }
   .gl-tip-def { display: block; }
+  /* The readable glossary: one row per declared term, after the last capability
+     box. The term keeps the in-box wrap's dotted underline and link color so
+     the two readings of one declaration look like the same thing. */
+  #glossary { margin: 1.1rem 0 0; }
+  .glossary-list { margin: 0.35rem 0 0; }
+  .glossary-row + .glossary-row { margin-top: 0.7rem; }
+  .glossary-term { display: inline-block; color: var(--accent); border-bottom: 1px dotted var(--accent); font-weight: 700; line-height: 1.35; }
+  .glossary-def { margin: 0.2rem 0 0; font-size: 0.9rem; line-height: 1.6; }
 
 </style>
 </head>
@@ -764,6 +772,8 @@
 
     <div class="cap-body" style="border-bottom:1px solid var(--border); margin-bottom:0.9rem"><div class="section-label">Why this is the gateway</div><div class="bridge-box"><strong>Before any language, one fact has to land: AI-generated code does not fail randomly.</strong> It fails in specific, statistically stable, and mechanically catchable ways, but catching them is the job of the language's enforcement systems, not the reviewer's attention. The research is unambiguous on the second half: humans cannot review their way out of this volume. The course exists to build the mechanical half.</div></div>
     <div id="capabilities" role="list" aria-label="Capabilities"></div>
+
+    <section class="glossary" id="glossary" aria-labelledby="glossary-heading"><div class="section-label" id="glossary-heading">Glossary</div><dl class="glossary-list"><div class="glossary-row"><dt class="glossary-term">SSRF</dt><dd class="glossary-def">Server-side request forgery: an attacker makes the server send a request to a destination of their choosing, which turns your app into a proxy into its own network.</dd></div><div class="glossary-row"><dt class="glossary-term">SAST</dt><dd class="glossary-def">Static application security testing: scanners that read source code without running it, good at known flaw shapes and weak on broken access control and business logic.</dd></div><div class="glossary-row"><dt class="glossary-term">blast radius</dt><dd class="glossary-def">How far one wrong action reaches before something stops it: the files, credentials, and systems an agent's tools can touch, measured against the trust you place in those tools.</dd></div></dl></section>
 
     <footer>
       <span>What 'Safe' Actually Means &mdash; Safe Agentic Engineering &middot; <a href="../" style="color: var(--accent);">← Course overview</a></span>

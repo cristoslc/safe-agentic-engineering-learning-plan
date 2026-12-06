@@ -736,6 +736,14 @@
   .gl-term:hover .gl-tip, .gl-term:focus .gl-tip, .gl-term.is-open .gl-tip { display: block; }
   .gl-tip-term { display: block; font-weight: 700; color: var(--accent); margin-bottom: 0.2rem; }
   .gl-tip-def { display: block; }
+  /* The readable glossary: one row per declared term, after the last capability
+     box. The term keeps the in-box wrap's dotted underline and link color so
+     the two readings of one declaration look like the same thing. */
+  #glossary { margin: 1.1rem 0 0; }
+  .glossary-list { margin: 0.35rem 0 0; }
+  .glossary-row + .glossary-row { margin-top: 0.7rem; }
+  .glossary-term { display: inline-block; color: var(--accent); border-bottom: 1px dotted var(--accent); font-weight: 700; line-height: 1.35; }
+  .glossary-def { margin: 0.2rem 0 0; font-size: 0.9rem; line-height: 1.6; }
 
 </style>
 </head>
@@ -764,6 +772,8 @@
 
     <div class="cap-body" style="border-bottom:1px solid var(--border); margin-bottom:0.9rem"><div class="section-label">Why the framework changes the scores without changing the language</div><div class="bridge-box"><strong>Ruby's guardrails are almost all borrowed: the interpreter checks almost nothing, and Rails does most of the checking the language leaves undone.</strong> Ruby has no compile step and no type syntax: a broken call is a NoMethodError at run time, in front of whoever triggered it, which is why the manifest scores totality 1, the same rung as Python and one below TypeScript, whose checker ships in every modern template. Sorbet is the production checker and, like mypy, it is a project decision: per-file strictness sigils, sig blocks, and RBI files that bridge a gem ecosystem which mostly ships without signatures. The difference from Python is the framework. Rails enforces what the language does not: strong parameters make unpermitted mass assignment an exception instead of a silent privilege escalation, production boot eager-loads the whole app so load-order failures surface before the first request, Brakeman scans for exactly the injection patterns agents write, and the naming conventions generate readable contracts, with the router deriving URLs from resource names and db/schema.rb compiling migration history into a picture you can read in under a minute. What holds the scores down is the wiring, every gate remains a decision the repo either made or did not, and the gem channel, whose install-time build code and Node-class supply story keep blast radius at 2 with bundler-audit as the partial gate.</div></div>
     <div id="capabilities" role="list" aria-label="Capabilities"></div>
+
+    <section class="glossary" id="glossary" aria-labelledby="glossary-heading"><div class="section-label" id="glossary-heading">Glossary</div><dl class="glossary-list"><div class="glossary-row"><dt class="glossary-term">sigil</dt><dd class="glossary-def">The per-file comment Sorbet reads to set strictness, such as typed: strict, which is how a Ruby project opts a file into checking.</dd></div><div class="glossary-row"><dt class="glossary-term">strong parameters</dt><dd class="glossary-def">Rails' request-boundary guard: a controller must permit each parameter by name, so an unexpected key raises instead of reaching the model.</dd></div><div class="glossary-row"><dt class="glossary-term">migration</dt><dd class="glossary-def">A versioned schema change Rails runs in order, compiled into db/schema.rb so the database picture can be read from one file.</dd></div></dl></section>
 
     <footer>
       <span>Ruby on Rails Track &mdash; Safe Agentic Engineering &middot; <a href="../" style="color: var(--accent);">← Course overview</a></span>

@@ -736,6 +736,14 @@
   .gl-term:hover .gl-tip, .gl-term:focus .gl-tip, .gl-term.is-open .gl-tip { display: block; }
   .gl-tip-term { display: block; font-weight: 700; color: var(--accent); margin-bottom: 0.2rem; }
   .gl-tip-def { display: block; }
+  /* The readable glossary: one row per declared term, after the last capability
+     box. The term keeps the in-box wrap's dotted underline and link color so
+     the two readings of one declaration look like the same thing. */
+  #glossary { margin: 1.1rem 0 0; }
+  .glossary-list { margin: 0.35rem 0 0; }
+  .glossary-row + .glossary-row { margin-top: 0.7rem; }
+  .glossary-term { display: inline-block; color: var(--accent); border-bottom: 1px dotted var(--accent); font-weight: 700; line-height: 1.35; }
+  .glossary-def { margin: 0.2rem 0 0; font-size: 0.9rem; line-height: 1.6; }
 
 </style>
 </head>
@@ -764,6 +772,8 @@
 
     <div class="cap-body" style="border-bottom:1px solid var(--border); margin-bottom:0.9rem"><div class="section-label">Why this track scores the top of the rubric</div><div class="bridge-box"><strong>Rust is the one mainstream language where entire bug classes are unrepresentable, not merely unlikely.</strong> In safe Rust, use-after-free and data races are not defects you find in testing; they are program states the build refuses. Result propagation with exhaustive matching localizes failure at the edit, which is the locality claim. The same compiler system carries the honest costs, and the rubric prices them: contract readability sits at 2 because doc comments are the contract and nothing machine-checks them, and unsafe is opt-in but real, which is blast radius 3. This module walks the mechanism behind each number, ends with the audit surface, and hands you the instruments to turn the claims into measurements on your own project.</div></div>
     <div id="capabilities" role="list" aria-label="Capabilities"></div>
+
+    <section class="glossary" id="glossary" aria-labelledby="glossary-heading"><div class="section-label" id="glossary-heading">Glossary</div><dl class="glossary-list"><div class="glossary-row"><dt class="glossary-term">unsafe</dt><dd class="glossary-def">Rust's opt-out keyword: inside an unsafe block the compiler stops checking memory and thread safety, and the author upholds the guarantees instead.</dd></div><div class="glossary-row"><dt class="glossary-term">ownership</dt><dd class="glossary-def">The rule that each value has exactly one owner and can be moved or borrowed, never aliased mutably, which is what makes use-after-free and data races unrepresentable in safe code.</dd></div><div class="glossary-row"><dt class="glossary-term">hollow test</dt><dd class="glossary-def">A test suite that is green whether or not the code is correct: it would pass against a broken implementation too, so it proves nothing.</dd></div></dl></section>
 
     <footer>
       <span>Rust Track &mdash; Safe Agentic Engineering &middot; <a href="../" style="color: var(--accent);">← Course overview</a></span>

@@ -736,6 +736,14 @@
   .gl-term:hover .gl-tip, .gl-term:focus .gl-tip, .gl-term.is-open .gl-tip { display: block; }
   .gl-tip-term { display: block; font-weight: 700; color: var(--accent); margin-bottom: 0.2rem; }
   .gl-tip-def { display: block; }
+  /* The readable glossary: one row per declared term, after the last capability
+     box. The term keeps the in-box wrap's dotted underline and link color so
+     the two readings of one declaration look like the same thing. */
+  #glossary { margin: 1.1rem 0 0; }
+  .glossary-list { margin: 0.35rem 0 0; }
+  .glossary-row + .glossary-row { margin-top: 0.7rem; }
+  .glossary-term { display: inline-block; color: var(--accent); border-bottom: 1px dotted var(--accent); font-weight: 700; line-height: 1.35; }
+  .glossary-def { margin: 0.2rem 0 0; font-size: 0.9rem; line-height: 1.6; }
 
 </style>
 </head>
@@ -764,6 +772,8 @@
 
     <div class="cap-body" style="border-bottom:1px solid var(--border); margin-bottom:0.9rem"><div class="section-label">Why C# is the first language track</div><div class="bridge-box"><strong>C# is the first place the rubric's middle band gets real: enforcement strong enough to bet on, escapes visible enough to audit.</strong> The track walks the enforcement chain in order. The nullable flow catches most of the null class (totality 3). Analyzers and architecture tests decide where failures surface (locality 3). Mutation scoring prices what the test suite actually bites (testability 3). Records, required members, and nullable annotations put the contract on the signature where the compiler can see it (readability 4). And the escape hatches (unsafe, reflection, dynamic, #nullable disable) are what keep the score at 3 and what set blast radius at 2: every one of them is searchable, and this module teaches you to search.</div></div>
     <div id="capabilities" role="list" aria-label="Capabilities"></div>
+
+    <section class="glossary" id="glossary" aria-labelledby="glossary-heading"><div class="section-label" id="glossary-heading">Glossary</div><dl class="glossary-list"><div class="glossary-row"><dt class="glossary-term">nullable reference types</dt><dd class="glossary-def">The compiler's flow analysis for null: it tracks every assignment, branch, and return, and warns wherever a null can reach a non-nullable reference.</dd></div><div class="glossary-row"><dt class="glossary-term">reflection</dt><dd class="glossary-def">Code that inspects and constructs types at run time, outside the compiler's checks, so an object can be built without its constructor's guards.</dd></div><div class="glossary-row"><dt class="glossary-term">mutation score</dt><dd class="glossary-def">The share of deliberately injected defects, the mutants, that the test suite catches; a low score means the code can change without a test noticing.</dd></div></dl></section>
 
     <footer>
       <span>C# Track &mdash; Safe Agentic Engineering &middot; <a href="../" style="color: var(--accent);">← Course overview</a></span>
