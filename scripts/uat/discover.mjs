@@ -79,6 +79,32 @@ export function moduleRailLabels(module, { shortLabelDeclared }) {
   });
 }
 
+/**
+ * Issue #53: the course strip is reading order from build_order, not an edge
+ * list. A planned neighbor points at its overview card and carries a badge; it
+ * never points at a page that does not exist.
+ */
+export function stripExpectation(course, module) {
+  const order = course.build_order ?? [];
+  if (!order.includes(module.id)) return null;
+  const manifest = new Map(course.modules.map((entry) => [entry.id, entry]));
+  const neighbor = (index) => {
+    const id = order[index];
+    if (!id) return null;
+    const entry = manifest.get(id);
+    if (!entry) {
+      throw new Error(`build_order names ${id}, which is not a declared module`);
+    }
+    return { id, title: entry.title, status: entry.status };
+  };
+  const position = order.indexOf(module.id);
+  return {
+    pagePath: `/${module.id}/`,
+    prev: neighbor(position - 1),
+    next: neighbor(position + 1),
+  };
+}
+
 export async function discoverSite(root) {
   const course = JSON.parse(await readFile(join(root, "course.json"), "utf8"));
   const courseSchema = JSON.parse(await readFile(join(root, "course.schema.json"), "utf8"));
@@ -122,6 +148,7 @@ export async function discoverSite(root) {
       moduleIds: course.modules.map((entry) => entry.id),
       rubric: false,
       rubricExpectation: [],
+      courseStripExpectation: null,
       expectDiagram: true,
       expectRail: true,
     },
@@ -155,6 +182,7 @@ export async function discoverSite(root) {
         moduleKind: module.kind,
         expectDiagram: !isRubric,
         expectRail: !isRubric,
+        courseStripExpectation: stripExpectation(course, module),
         rubric: isRubric,
         rubricExpectation: scaledDimensions.map((dimension) => ({
           id: dimension.id,
