@@ -140,6 +140,11 @@ export async function collectFacts({ moduleIds = [], sitePrefix = "" } = {}) {
   };
 
   const prefix = sitePrefix.replace(/\/$/, "");
+  // Absolute self-links name the deployed base path. On the deployed site that
+  // path is real; on a local copy served at /, map it back to the local root so
+  // the check still tests the build under review instead of the public site.
+  const deployedBase = prefix ? new URL(`${prefix}/`).pathname : "/";
+  const onDeployedSite = window.location.pathname.startsWith(deployedBase);
   for (const link of document.querySelectorAll("a[href]")) {
     const href = link.getAttribute("href");
     if (!href || !href.includes("#")) continue;
@@ -154,9 +159,11 @@ export async function collectFacts({ moduleIds = [], sitePrefix = "" } = {}) {
         found: Boolean(document.getElementById(hash)),
       });
     } else if (prefix && href.startsWith(prefix)) {
-      const rest = href.slice(prefix.length);
-      const [pathPart] = rest.split("#");
-      const path = pathPart && pathPart.startsWith("/") ? pathPart : `/${pathPart ?? ""}`;
+      const targetUrl = new URL(href);
+      let path = targetUrl.pathname;
+      if (!onDeployedSite && path.startsWith(deployedBase)) {
+        path = `/${path.slice(deployedBase.length)}`;
+      }
       addAnchor({
         href,
         kind: "cross",

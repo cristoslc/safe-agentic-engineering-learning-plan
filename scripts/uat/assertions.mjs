@@ -295,6 +295,50 @@ export function checkGraphStatus(facts, expected) {
   };
 }
 
+/**
+ * The deployed page must be the page this commit builds. A stale deploy or a
+ * partial upload shows up as a hash mismatch; both hashes land in the evidence
+ * so a reader does not have to re-fetch either side to see what happened.
+ */
+export function checkServesCurrentBuild({
+  page,
+  localSha256,
+  liveSha256,
+  url,
+}) {
+  const ok = Boolean(localSha256) && localSha256 === liveSha256;
+  return {
+    ok,
+    selector: `sha256(${url}) vs sha256(${page})`,
+    expected: "live HTML is byte-identical to the local docs/ page",
+    actual: ok
+      ? `live ${liveSha256} = local ${localSha256}`
+      : `live ${liveSha256 ?? "(missing)"} != local ${localSha256 ?? "(missing)"}`,
+    details: {
+      page,
+      url,
+      localSha256: localSha256 ?? null,
+      liveSha256: liveSha256 ?? null,
+    },
+  };
+}
+
+/** Every live module in the manifest must answer 200 at its deployed path. */
+export function checkLiveModuleResponses(responses) {
+  const list = responses ?? [];
+  const offenders = list.filter((entry) => entry.status !== 200);
+  const ok = list.length > 0 && offenders.length === 0;
+  return {
+    ok,
+    selector: "GET /<module-id>/ on the deployed site",
+    expected: "every live module path returns HTTP 200",
+    actual: list.length
+      ? list.map((entry) => `${entry.id}: ${entry.status ?? "error"}`).join("; ")
+      : "no live modules declared",
+    details: { responses: list, offenders },
+  };
+}
+
 export function checkPages({ filesystemPages, liveModuleIds, manifestModuleIds }) {
   const expected = new Set([
     "/",

@@ -63,6 +63,7 @@ screenshot compared with a committed baseline through `pixelmatch`.
 npm install
 npm run uat                         # assert + screenshot-diff the build in docs/
 npm run uat -- --update-baseline    # accept the current pixels as the baseline
+npm run live-smoke                  # content checks against the deployed Pages site
 npm run test:uat                    # unit tests for the assertion functions
 ```
 
@@ -72,6 +73,22 @@ run leaves `git status` clean. Baselines stay tracked under
 `reports/baselines/`, and the harness PR's historical red and green reports
 live in `reports/evidence/`. Every assertion appears with its page, viewport,
 selector, expected value, actual value, and an evidence path.
+
+### Live smoke
+
+`npm run live-smoke` targets
+`https://cristoslc.github.io/safe-agentic-engineering-learning-plan/` by
+default; pass `--url <target>` to point it elsewhere. It reuses the same fact
+collector and content assertions as `npm run uat`, and adds two checks: each
+deployed page's SHA-256 must equal the local `docs/` page's SHA-256
+(`serves-current-build`, with both hashes in the failure evidence), and every
+live module path in `course.json` must return HTTP 200. It writes
+`reports/runs/<sha>/live-smoke-report.md` and `.json`.
+
+It does not compare pixels. Remote rendering depends on CDN latency and cache,
+so a pixel diff against a local baseline is noise; the content assertions cover
+the same defect classes (literal markup, labels, layout height, filters,
+anchors, graph labels and status, retired links).
 
 The Mermaid import is pinned to an exact version (`mermaid@11.17.2`) in
 `shell/course-overview.html`, because a floating `@11` lets a CDN minor release

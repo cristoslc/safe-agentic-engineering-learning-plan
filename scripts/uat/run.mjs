@@ -17,7 +17,6 @@
  * defects, and this harness fixes none of them.
  */
 
-import { execFileSync } from "node:child_process";
 import { access, copyFile, mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -29,6 +28,7 @@ import { PNG } from "pngjs";
 import { startStaticServer } from "./server.mjs";
 import { discoverSite } from "./discover.mjs";
 import { collectFacts } from "./collect.mjs";
+import { gitShortSha } from "./git.mjs";
 import { renderMarkdown, truncate } from "./report.mjs";
 import {
   checkAnchors,
@@ -74,22 +74,11 @@ if (unknownArgs.length > 0) {
 }
 const updateBaseline = args.includes("--update-baseline");
 
-function gitShortSha() {
-  try {
-    return execFileSync("git", ["rev-parse", "--short", "HEAD"], {
-      cwd: ROOT,
-      encoding: "utf8",
-    }).trim();
-  } catch {
-    return "unknown";
-  }
-}
-
 const shortError = (error) =>
   String(error?.message ?? error).split("\n")[0].slice(0, 240);
 
 async function main() {
-  const sha = gitShortSha();
+  const sha = gitShortSha(ROOT);
   const generatedAt = new Date().toISOString();
   // Every run artifact lives under reports/runs/<sha>/, which is gitignored.
   // A passing run must leave the working tree clean; only --update-baseline
