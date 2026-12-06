@@ -28,8 +28,11 @@ Read README.md first. The invariants that keep this repo honest:
 7. Text fields carry prose, never markup. `load_all()` fails on `**`, `](`, or an
    HTML tag in overview/bridge/capability/dimension text; emphasis is `bridge.lead`.
 8. Graph labels are derived, not hand-written. `graph.steps` references a
-   capability/dimension id and `mermaid_graph()` reads that entity's `short_label`; a
-   missing ref or missing `short_label` fails the build.
+   capability/dimension id and `mermaid_graph()` reads that entity's
+   `short_label`; a missing ref or missing `short_label` fails the build.
+   Node ids encode their target (`C_capability_<n>`, `D_dimension_<slug>`);
+   the shell binds only nodes whose target exists, and the renderer fails if
+   an emitted node's target is not on the page.
 9. `role_in_course.relates_to` must name real `course.json` module ids; the
    renderer builds the module header's related links from it and fails on a
    dangling id. It is the only edge list — do not add a second one.
