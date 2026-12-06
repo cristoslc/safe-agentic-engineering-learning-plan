@@ -618,6 +618,276 @@ export function checkPages({ filesystemPages, liveModuleIds, manifestModuleIds }
   };
 }
 
+// --- Interactive rubric (issue #36) -----------------------------------------
+
+/** The marker that must never stand in for an answer. */
+export const RUBRIC_EMPTY_MARKER = "—";
+
+/** The five declared comparison tracks. */
+export const RUBRIC_TRACKS = ["rust", "csharp", "typescript", "filemaker", "truss"];
+
+const TRACK_ALIASES = {
+  rust: ["rust"],
+  csharp: ["csharp", "c"],
+  typescript: ["typescript", "ts"],
+  filemaker: ["filemaker", "filemakeradk", "filemakerserver"],
+  truss: ["truss"],
+};
+
+/** Map a header or data-track value to one of the five canonical track keys. */
+export function rubricTrackKey(label) {
+  const key = normalize(label).toLowerCase().replace(/[^a-z0-9]/g, "");
+  if (!key) return null;
+  for (const [track, aliases] of Object.entries(TRACK_ALIASES)) {
+    if (aliases.includes(key)) return track;
+  }
+  return null;
+}
+
+/**
+ * An answered cell renders the picked rung as "score — label". Accept `-` and
+ * `–` as separators too, because the separator is presentation; the score and
+ * the rung label are the contract.
+ */
+function scoreLabelMatches(text, score, label) {
+  const value = normalize(text);
+  if (!value) return false;
+  const marker = String(score ?? "").trim();
+  if (!marker) return false;
+  const scorePattern = new RegExp(`(^|\\D)${marker.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(\\D|$)`);
+  if (!scorePattern.test(value)) return false;
+  const expectedLabel = normalize(label);
+  if (!expectedLabel) return true;
+  return value.toLowerCase().includes(expectedLabel.toLowerCase());
+}
+
+/**
+ * Issue #36: the rubric must let the reader pick one rung per scale-bearing
+ * dimension, write the picked "score — label" into the your-system cell, raise
+ * the running total, and keep the answer across a reload.
+ */
+export function checkRubricInteractive(facts) {
+  const problems = [];
+  const dimensions = facts.dimensions ?? [];
+  const expectedCount = facts.expectedCount ?? 0;
+
+  if (!facts.present) problems.push("no section.rubric-dimension on the page");
+  if (facts.present) {
+    if (dimensions.length !== expectedCount) {
+      problems.push(
+        `${dimensions.length} section.rubric-dimension rendered, ${expectedCount} scale-bearing dimensions declared`,
+      );
+    }
+    for (const dimension of dimensions) {
+      const rungs = [...(dimension.expectedRungs ?? [])].sort();
+      const options = [...(dimension.optionValues ?? [])].sort();
+      if (
+        dimension.optionCount !== rungs.length ||
+        options.join(",") !== rungs.join(",")
+      ) {
+        problems.push(
+          `${dimension.id}: ${dimension.optionCount} options [${options.join(",")}], expected one per rung [${rungs.join(",")}]`,
+        );
+      }
+      if ((dimension.groupNames ?? []).length !== 1) {
+        problems.push(
+          `${dimension.id}: radio group names ${JSON.stringify(dimension.groupNames)}, expected exactly one name per dimension`,
+        );
+      }
+      if (!dimension.cell?.found) {
+        problems.push(`${dimension.id}: no td.rubric-yours-cell for this dimension`);
+      }
+    }
+  }
+
+  const probe = facts.probe ?? null;
+  if (facts.present && !probe) {
+    problems.push("no rung could be clicked: no radio input inside section.rubric-dimension");
+  }
+  if (probe) {
+    if (!probe.checked) problems.push(`clicking rung ${probe.value} left its radio unchecked`);
+    if (!probe.cellAfter?.found) {
+      problems.push(`no td.rubric-yours-cell after clicking rung ${probe.value}`);
+    } else {
+      if (probe.cellAfter.state !== "answered") {
+        problems.push(
+          `cell data-state=${JSON.stringify(probe.cellAfter.state)} after clicking ${probe.value}, expected "answered"`,
+        );
+      }
+      if (!scoreLabelMatches(probe.cellAfter.text, probe.value, probe.labelText)) {
+        problems.push(
+          `cell text ${JSON.stringify(probe.cellAfter.text)} does not carry the picked score ${probe.value} and label ${JSON.stringify(probe.labelText)}`,
+        );
+      }
+      if (normalize(probe.cellBefore?.text) === normalize(probe.cellAfter.text)) {
+        problems.push("cell text did not change when the rung was clicked");
+      }
+    }
+    const before = probe.totalBefore?.value ?? null;
+    const after = probe.totalAfter?.value ?? null;
+    if (before === null) problems.push("#rubric-total carries no number before the click");
+    if (after === null) problems.push("#rubric-total carries no number after the click");
+    if (before !== null && after !== null && after !== before + Number(probe.value)) {
+      problems.push(
+        `#rubric-total went ${before} -> ${after}, expected ${before + Number(probe.value)} after picking ${probe.value}`,
+      );
+    }
+    const persisted = facts.persisted ?? null;
+    if (!persisted || !persisted.cellFound) {
+      problems.push(`answered cell for ${probe.dimensionId} not found after reload`);
+    } else {
+      if (persisted.cellState !== "answered") {
+        problems.push(
+          `after reload data-state=${JSON.stringify(persisted.cellState)}, expected "answered"`,
+        );
+      }
+      if (normalize(persisted.cellText) !== normalize(probe.cellAfter?.text)) {
+        problems.push(
+          `after reload cell text ${JSON.stringify(persisted.cellText)} differs from ${JSON.stringify(probe.cellAfter?.text)}`,
+        );
+      }
+      if (persisted.totalValue !== after) {
+        problems.push(
+          `after reload #rubric-total is ${persisted.totalValue}, expected ${after}`,
+        );
+      }
+    }
+  }
+
+  const ok = problems.length === 0;
+  return {
+    ok,
+    selector: "section.rubric-dimension input[type=radio], td.rubric-yours-cell, #rubric-total",
+    expected:
+      "every scale-bearing dimension offers one radio per rung; clicking a rung marks its cell answered with the picked score and label, raises #rubric-total, and survives a reload",
+    actual: ok
+      ? `${dimensions.length} dimensions, ${dimensions.reduce((sum, d) => sum + d.optionCount, 0)} options; picked ${probe?.dimensionId}=${probe?.value} "${probe?.cellAfter?.text}" total ${probe?.totalBefore?.value}->${probe?.totalAfter?.value}, persisted after reload`
+      : problems.join("; "),
+    details: {
+      sectionCount: facts.sectionCount ?? 0,
+      expectedCount,
+      dimensions,
+      probe,
+      persisted: facts.persisted ?? null,
+      problems,
+    },
+  };
+}
+
+/**
+ * Issue #36: the compare toggle is a pressed button. Off by default, it flips
+ * `aria-pressed` and reveals the five declared tracks out of
+ * #rubric-compare-table, then hides them again.
+ */
+export function checkRubricCompare(facts) {
+  const problems = [];
+  const compare = facts.compare ?? {};
+  const before = compare.before ?? {};
+  const after = compare.after ?? {};
+  if (!facts.present) problems.push("no section.rubric-dimension on the page");
+  if (!compare.foundButton) problems.push("#rubric-compare button missing");
+  if (!compare.foundTable) problems.push("#rubric-compare-table missing");
+
+  if (compare.foundButton && compare.foundTable) {
+    if (before.pressed !== "false") {
+      problems.push(
+        `#rubric-compare aria-pressed=${JSON.stringify(before.pressed)} by default, expected "false"`,
+      );
+    }
+    if (before.hidden !== true) {
+      problems.push("#rubric-compare-table is not hidden by default");
+    }
+    if (after.pressed !== "true") {
+      problems.push(
+        `#rubric-compare aria-pressed=${JSON.stringify(after.pressed)} after the toggle, expected "true"`,
+      );
+    }
+    if (after.hidden !== false) {
+      problems.push("#rubric-compare-table still carries hidden after the toggle");
+    }
+    if (after.visible !== true) {
+      problems.push("#rubric-compare-table is not visible after the toggle");
+    }
+    const found = new Set(
+      [
+        ...(compare.headerLabels ?? []).map(rubricTrackKey),
+        ...(compare.dataTracks ?? []).map(
+          (track) => rubricTrackKey(track) ?? normalize(track).toLowerCase(),
+        ),
+      ].filter(Boolean),
+    );
+    const missing = RUBRIC_TRACKS.filter((track) => !found.has(track));
+    if (missing.length > 0) {
+      problems.push(
+        `compare columns missing ${missing.join(", ")}; headers [${(compare.headerLabels ?? []).join(" | ")}], data-tracks [${(compare.dataTracks ?? []).join(", ")}]`,
+      );
+    }
+    if (!((compare.rowCount ?? 0) >= (facts.expectedCount ?? 0))) {
+      problems.push(
+        `compare table has ${compare.rowCount ?? 0} rows, expected at least ${facts.expectedCount ?? 0}`,
+      );
+    }
+  }
+
+  const ok = problems.length === 0;
+  return {
+    ok,
+    selector: "#rubric-compare[aria-pressed], #rubric-compare-table",
+    expected:
+      "compare is off by default (aria-pressed=false, table hidden); toggling sets aria-pressed=true and reveals five track columns (rust, csharp, typescript, filemaker, truss)",
+    actual: ok
+      ? `hidden by default; toggled to aria-pressed=${after.pressed}, visible=${after.visible}, tracks=${RUBRIC_TRACKS.join(",")}; restored to aria-pressed=${compare.restored?.pressed}`
+      : problems.join("; "),
+    details: {
+      compare,
+      expectedTracks: RUBRIC_TRACKS,
+      problems,
+    },
+  };
+}
+
+/**
+ * Issue #36: unanswered is an explicit state, never the em-dash placeholder.
+ * Answered cells legitimately read "score — label", so their text is removed
+ * from the page scan before counting leftover dashes.
+ */
+export function checkNoEmptyRubricCells(facts) {
+  const problems = [];
+  const empty = facts.empty ?? {};
+  if (!facts.present) problems.push("no section.rubric-dimension on the page");
+  if ((empty.emptyCells ?? []).length > 0) {
+    problems.push(
+      `${empty.emptyCells.length} .rubric-yours-cell(s) render the empty marker ${RUBRIC_EMPTY_MARKER}`,
+    );
+  }
+  if ((empty.dashCells ?? []).length > 0) {
+    const sample = empty.dashCells
+      .slice(0, 5)
+      .map((cell) => `${cell.tag}.${cell.className || "(no class)"}`)
+      .join(", ");
+    problems.push(
+      `${empty.dashCells.length} element(s) still render ${RUBRIC_EMPTY_MARKER} as their whole text: ${sample}`,
+    );
+  }
+  if ((empty.residualDashCount ?? 0) > 0) {
+    problems.push(
+      `${empty.residualDashCount} ${RUBRIC_EMPTY_MARKER} outside answered cells: "${truncate(empty.residualSample, 160)}"`,
+    );
+  }
+
+  const ok = problems.length === 0;
+  return {
+    ok,
+    selector: ".rubric-yours-cell, main.content-pane *",
+    expected:
+      "no em-dash placeholder stands alone in the your-system column or anywhere on the page; unanswered rows carry an explicit state",
+    actual: ok
+      ? `${empty.cellCount ?? 0} your-system cells; 0 empty markers in ${empty.pageDashCount ?? 0} page dashes (answered cells excluded)`
+      : problems.join("; "),
+    details: { ...empty, problems },
+  };
+}
+
 function truncate(text, max) {
   const value = String(text ?? "");
   return value.length <= max ? value : `${value.slice(0, max - 1)}…`;

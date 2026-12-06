@@ -27,7 +27,7 @@ import { PNG } from "pngjs";
 
 import { startStaticServer } from "./server.mjs";
 import { discoverSite } from "./discover.mjs";
-import { collectFacts } from "./collect.mjs";
+import { collectFacts, collectRubric, readRubricPersisted } from "./collect.mjs";
 import { gitShortSha } from "./git.mjs";
 import { renderMarkdown, truncate } from "./report.mjs";
 import {
@@ -39,9 +39,12 @@ import {
   checkLiteralMarkup,
   checkMainColumn,
   checkModuleInMain,
+  checkNoEmptyRubricCells,
   checkPages,
   checkRailLabels,
   checkRetiredSiteLinks,
+  checkRubricCompare,
+  checkRubricInteractive,
   checkUnderscoreLabels,
 } from "./assertions.mjs";
 
@@ -208,8 +211,44 @@ async function main() {
             animations: "disabled",
           });
 
-          await addResult("no-literal-markup", checkLiteralMarkup(facts));
-          await addResult(
+          // Issue #36: the rubric interactions are exercised after the
+          // screenshot, so clicking a rung or toggling compare cannot move the
+          // pixels under review. The reload proves the answer persisted.
+          if (pageDef.rubric) {
+            const rubricFacts = await page.evaluate(collectRubric, {
+              expected: pageDef.rubricExpectation,
+            });
+            let persisted = null;
+            if (rubricFacts.probe) {
+              await page.reload({ waitUntil: "domcontentloaded" });
+              try {
+                await page.waitForFunction(
+                  ({ dimensionId }) => {
+                    const cell = document.querySelector(
+                      `td.rubric-yours-cell[data-dimension="${dimensionId}"]`,
+                    );
+                    return Boolean(cell && cell.getAttribute("data-state") === "answered");
+                  },
+                  { dimensionId: rubricFacts.probe.dimensionId },
+                  { timeout: 3_000 },
+                );
+              } catch {
+                // The read below records what the reload produced; the
+                // assertion reports a missing or unanswered cell.
+              }
+              persisted = await page.evaluate(readRubricPersisted, {
+                dimensionId: rubricFacts.probe.dimensionId,
+              });
+            }
+            await addResult(
+              "rubric-interactive",
+              checkRubricInteractive({ ...rubricFacts, persisted }),
+            );
+            await addResult("rubric-compare", checkRubricCompare(rubricFacts));
+            await addResult("no-empty-rubric-cells", checkNoEmptyRubricCells(rubricFacts));
+          }
+
+          await addResult("no-literal-markup", checkLiteralMarkup(facts));          await addResult(
             "no-retired-site-links",
             checkRetiredSiteLinks(facts, RETIRED_SITE_PREFIX),
           );

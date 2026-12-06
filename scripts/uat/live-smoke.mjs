@@ -22,7 +22,7 @@ import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 
 import { discoverSite } from "./discover.mjs";
-import { collectFacts } from "./collect.mjs";
+import { collectFacts, collectRubric, readRubricPersisted } from "./collect.mjs";
 import { gitShortSha } from "./git.mjs";
 import { renderMarkdown, truncate } from "./report.mjs";
 import {
@@ -35,8 +35,11 @@ import {
   checkLinkColor,
   checkMainColumn,
   checkModuleInMain,
+  checkNoEmptyRubricCells,
   checkRailLabels,
   checkRetiredSiteLinks,
+  checkRubricCompare,
+  checkRubricInteractive,
   checkServesCurrentBuild,
   checkUnderscoreLabels,
 } from "./assertions.mjs";
@@ -299,6 +302,42 @@ async function main() {
 
           for (const [id, check] of contentChecks) {
             await addResult({ id, pageDef, viewport: viewport.name, check });
+          }
+
+          // Issue #36: same interaction sweep as the local harness, against the
+          // deployed page. The reload proves localStorage persistence live.
+          if (pageDef.rubric) {
+            const rubricFacts = await page.evaluate(collectRubric, {
+              expected: pageDef.rubricExpectation,
+            });
+            let persisted = null;
+            if (rubricFacts.probe) {
+              await page.reload({ waitUntil: "domcontentloaded" });
+              try {
+                await page.waitForFunction(
+                  ({ dimensionId }) => {
+                    const cell = document.querySelector(
+                      `td.rubric-yours-cell[data-dimension="${dimensionId}"]`,
+                    );
+                    return Boolean(cell && cell.getAttribute("data-state") === "answered");
+                  },
+                  { dimensionId: rubricFacts.probe.dimensionId },
+                  { timeout: 3_000 },
+                );
+              } catch {
+                // Recorded below; a missing or unanswered cell fails the check.
+              }
+              persisted = await page.evaluate(readRubricPersisted, {
+                dimensionId: rubricFacts.probe.dimensionId,
+              });
+            }
+            for (const [id, check] of [
+              ["rubric-interactive", checkRubricInteractive({ ...rubricFacts, persisted })],
+              ["rubric-compare", checkRubricCompare(rubricFacts)],
+              ["no-empty-rubric-cells", checkNoEmptyRubricCells(rubricFacts)],
+            ]) {
+              await addResult({ id, pageDef, viewport: viewport.name, check });
+            }
           }
         } catch (error) {
           await addResult({
