@@ -1,0 +1,50 @@
+# Operator-assisted UAT: are the diagram's short labels understandable
+# without the capability headings?
+#
+# The automated suite requires each label to equal a declared short label or
+# the declared title, so it can prove a label is *declared*. It cannot prove a
+# label is *understandable*. A reader who sees "1. Evidence & The Trap" in the
+# graph should know which section it opens without reading every heading first.
+#
+# Run: npm run uat, then open a module page by hand and read only the graph.
+
+suite: diagram-labels
+harness:
+  entry: npm run uat
+  pages: ["/safe-agentic-foundations/", "/scoring-rubric/"]
+defaults:
+  viewport: { width: 1440, height: 900 }
+
+steps:
+  - id: foundations-labels-stand-alone
+    title: The four foundations labels can be matched to their sections by name
+    goto: "/safe-agentic-foundations/"
+    expect:
+      - Each graph node reads as a short name for one capability below it.
+      - The numbers in the nodes match the numbers on the capability cards.
+      - No node is an unexplained abbreviation.
+    pass_when:
+      - Given a node label, you can point to its section without reading the section bodies.
+      - The numbering is the same in the graph and in the cards.
+      - You would not rename more than one label to make the graph clear.
+
+  - id: rubric-labels-stand-alone
+    title: The five rubric steps read as a sequence without the dimension headings
+    goto: "/scoring-rubric/"
+    expect:
+      - The graph reads as an ordered five-step scoring procedure.
+      - Each label names the dimension it scores, not just "score it".
+    pass_when:
+      - You can state the procedure from the graph alone.
+      - Each label can be paired with exactly one dimension table.
+      - No two labels are easy to confuse.
+
+  - id: graph-direction-is-unambiguous
+    title: The arrows say which way the reading order runs
+    goto: "/safe-agentic-foundations/"
+    expect:
+      - Arrows point from the earlier capability to the later one.
+      - The top node is the entry point the page tells you to read first.
+    pass_when:
+      - You never have to guess whether an arrow means "feeds" or "follows".
+      - The graph's first node agrees with the page's first capability.

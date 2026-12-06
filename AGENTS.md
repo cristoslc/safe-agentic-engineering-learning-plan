@@ -11,6 +11,23 @@ Read README.md first. The invariants that keep this repo honest:
   then use it — the validator will stop you otherwise. This bit once already: the
   foundations module's `dimensions` field was rejected until the schema learned it.
 
+## Test command
+
+The site build stays `python3 scripts/render.py --no-net`; the rendered-output
+UAT harness is Node and read-only against `docs/`.
+
+```bash
+npm run uat        # serve docs/, assert every page at 1440x900 and 390x844, diff screenshots
+npm run test:uat   # unit tests for the assertion functions (good fixture / bad fixture)
+```
+
+`npm run uat` exits non-zero on any assertion or pixel-mismatch failure and
+writes `reports/uat-report.md` / `.json`. A pixel change is accepted only with
+`npm run uat -- --update-baseline`, which rewrites `reports/baselines/`. Reports
+and baselines are committed; per-run artifacts under `reports/artifacts/` are
+gitignored (the red-run evidence for the harness pull request is force-added
+once).
+
 ## The renderer's hard rules (each exists because something broke)
 
 1. Live modules must have data files; planned ones must not need them.

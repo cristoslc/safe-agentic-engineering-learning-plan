@@ -1,0 +1,52 @@
+# Operator-assisted UAT: is the right rail worth the space it takes on a
+# module page?
+#
+# A module page gives the rail the same column it gets on the overview, but the
+# rail there still shows the capability graph, a narrative legend, and a books
+# list. The automated suite catches a leaked eleven-item rail and labels that
+# match no declaration; it cannot decide whether the surviving rail earns its
+# width. That is the judgment this suite records.
+#
+# Run: npm run uat, then open /safe-agentic-foundations/ by hand.
+
+suite: rail-value
+harness:
+  entry: npm run uat
+  pages: ["/safe-agentic-foundations/", "/scoring-rubric/"]
+defaults:
+  viewport: { width: 1440, height: 900 }
+
+steps:
+  - id: rail-earns-its-column
+    title: The right rail helps orient a reader who lands mid-page
+    goto: "/safe-agentic-foundations/"
+    expect:
+      - The rail's graph mirrors the page's own capabilities, not another course's modules.
+      - The legend text names things the page actually contains.
+      - The books list is relevant to this module, or is absent.
+    pass_when:
+      - Every label in the rail can be found somewhere in the module's own content.
+      - You would not describe the rail as "left over from another site".
+      - Collapsing the rail would lose orientation, not just clutter.
+
+  - id: rail-does-not-crowd-the-reading-column
+    title: The rail leaves the main column enough room at 1440px
+    goto: "/scoring-rubric/"
+    expect:
+      - The five dimension tables are readable without horizontal scrolling.
+      - The rail does not wrap its own labels into unreadable fragments.
+    pass_when:
+      - The tables' Question column stays wide enough to read a full question.
+      - No rail label breaks mid-word.
+      - You would keep the rail at this width rather than hide it.
+
+  - id: rail-on-a-phone
+    title: The phone layout puts the module content where a reader expects it
+    goto: "/safe-agentic-foundations/"
+    viewport: { width: 390, height: 844 }
+    expect:
+      - The header comes first, then the rail, then the capability content.
+      - The reader can tell the rail is reference material, not the lesson.
+    pass_when:
+      - You can reach the first capability without scrolling past every rail item, or you judge the current order acceptable for a reference-first page.
+      - Nothing in the rail looks like the page's primary action.

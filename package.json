@@ -1,0 +1,17 @@
+{
+  "name": "safe-agentic-engineering-site",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Automated UAT harness for the generated static course site. The site build itself stays Python (scripts/render.py).",
+  "scripts": {
+    "uat": "node scripts/uat/run.mjs",
+    "test:uat": "node --test tests/uat/*.test.mjs"
+  },
+  "devDependencies": {
+    "pixelmatch": "^7.1.0",
+    "playwright": "^1.58.0",
+    "pngjs": "^7.0.0",
+    "yaml": "^2.8.0"
+  }
+}
