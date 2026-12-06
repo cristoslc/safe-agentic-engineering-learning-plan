@@ -35,6 +35,7 @@ import {
   checkDiagram,
   checkFilters,
   checkGraphStatus,
+  checkLinkColor,
   checkLiteralMarkup,
   checkMainColumn,
   checkModuleInMain,
@@ -212,6 +213,7 @@ async function main() {
             "no-retired-site-links",
             checkRetiredSiteLinks(facts, RETIRED_SITE_PREFIX),
           );
+          await addResult("link-color", checkLinkColor(facts));
           await addResult("anchors-resolve", checkAnchors(facts));
           await addResult("no-underscore-labels", checkUnderscoreLabels(facts));
           await addResult("main-column-height", checkMainColumn(facts));

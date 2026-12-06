@@ -10,6 +10,66 @@
 
 const normalize = (value) => String(value ?? "").replace(/\s+/g, " ").trim();
 
+/** The UA default link colors that mean "the stylesheet never colored this". */
+const UA_DEFAULT_COLORS = new Map([
+  ["0,0,238", "UA link blue"],
+  ["85,26,139", "UA visited purple"],
+]);
+
+/** Declared link tokens. Content links must resolve to `accent`. */
+export const LINK_TOKENS = ["accent", "text", "textSecondary"];
+
+/** Sections whose anchors are content links and must use `--accent`. */
+export const CONTENT_LINK_SECTIONS = new Set(["book-list", "related-modules"]);
+
+/** WCAG AA floor for normal text (13px, weight 400). */
+export const MIN_LINK_CONTRAST = 4.5;
+
+function parseColor(value) {
+  const match = String(value ?? "").match(
+    /rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:[,\s/]+([\d.]+))?\s*\)/i,
+  );
+  if (!match) return null;
+  const [r, g, b] = [match[1], match[2], match[3]].map(Number);
+  if ([r, g, b].some((n) => Number.isNaN(n))) return null;
+  return { r, g, b, a: match[4] === undefined ? 1 : Number(match[4]) };
+}
+
+const srgbChannel = (channel) => {
+  const value = channel / 255;
+  return value <= 0.03928
+    ? value / 12.92
+    : ((value + 0.055) / 1.055) ** 2.4;
+};
+
+function relativeLuminance({ r, g, b }) {
+  return (
+    0.2126 * srgbChannel(r) +
+    0.7152 * srgbChannel(g) +
+    0.0722 * srgbChannel(b)
+  );
+}
+
+/**
+ * WCAG contrast ratio between two `rgb(...)` strings. Returns null when either
+ * value cannot be parsed, so an unparseable color cannot quietly count as pass.
+ */
+export function contrastRatio(foreground, background) {
+  const fg = parseColor(foreground);
+  const bg = parseColor(background);
+  if (!fg || !bg) return null;
+  const a = relativeLuminance(fg);
+  const b = relativeLuminance(bg);
+  return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+}
+
+function uaDefaultName(value) {
+  const parsed = parseColor(value);
+  if (!parsed) return null;
+  return UA_DEFAULT_COLORS.get(`${parsed.r},${parsed.g},${parsed.b}`) ?? null;
+}
+
+
 /** The literal-markup tokens the renderer must never leak into the text layer. */
 export const LITERAL_PATTERNS = [
   { pattern: "**", re: /\*\*/g },
@@ -204,6 +264,166 @@ export function checkRetiredSiteLinks(facts, retiredRoot) {
       retiredRoot: root,
       checked: facts.links?.length ?? 0,
       offenders,
+    },
+  };
+}
+
+/**
+ * Issue #28: links have to be themed deliberately, not merely be "not the UA
+ * default". The assertion enforces three things in both themes:
+ *
+ *   1. No anchor computes to the UA default blue or visited purple.
+ *   2. Content links (anchors inside .book-list or .related-modules) compute
+ *      to the resolved --accent of that theme. The collector resolves the
+ *      token, so this compares rgb() to rgb() instead of hardcoding palette
+ *      values.
+ *   3. Every anchor clears 4.5:1 against its nearest opaque background.
+ *      Resource titles may stay --text and the GitHub link may stay
+ *      --text-secondary; both pass the floor.
+ *
+ * The focus-only skip link is an anchor too, so the floor applies to it. On
+ * 7ed644b it is white on the dark accent (2.62:1). That is issue #31, fixed by
+ * the skip-link palette change, and details.counts.contrastOnly keeps it
+ * separate from the UA-default offenders.
+ *
+ * The collector measures each anchor in both themes. Offenders dedupe by
+ * section+href+text and carry the per-theme color, background, ratio, token
+ * match, and problems.
+ */
+export function checkLinkColor(facts) {
+  const measurements = facts.anchorColors ?? [];
+  const themeTokens = new Map(
+    (facts.themeTokens ?? []).map((entry) => [entry.theme, entry]),
+  );
+  const themes = [...new Set(measurements.map((entry) => entry.theme))];
+  const colorKey = (value) => {
+    const parsed = parseColor(value);
+    return parsed ? `${parsed.r},${parsed.g},${parsed.b}` : null;
+  };
+
+  const annotated = measurements.map((entry) => {
+    const tokens = themeTokens.get(entry.theme) ?? null;
+    const key = colorKey(entry.color);
+    const accent = tokens?.accent ?? null;
+    const accentKey = accent ? colorKey(accent) : null;
+    const token =
+      tokens && key
+        ? (LINK_TOKENS.find((name) => colorKey(tokens[name]) === key) ?? null)
+        : null;
+    const ua = uaDefaultName(entry.color);
+    const ratio = contrastRatio(entry.color, entry.background);
+    const problems = [];
+    if (!accentKey) problems.push("no-accent-context");
+    if (ua) problems.push("ua-default-color");
+    if (
+      CONTENT_LINK_SECTIONS.has(entry.section) &&
+      (!accentKey || key !== accentKey)
+    ) {
+      problems.push("content-link-not-accent");
+    }
+    if (ratio === null) {
+      problems.push("contrast-unknown");
+    } else if (ratio < MIN_LINK_CONTRAST) {
+      problems.push(`contrast-${ratio.toFixed(2)}-below-${MIN_LINK_CONTRAST}`);
+    }
+    return {
+      ...entry,
+      accent,
+      token,
+      ua,
+      ratio: ratio === null ? null : Number(ratio.toFixed(2)),
+      problems,
+    };
+  });
+
+  const byAnchor = new Map();
+  for (const entry of annotated) {
+    if (entry.problems.length === 0) continue;
+    const key = `${entry.section}|${entry.href}|${entry.text}`;
+    const offender = byAnchor.get(key) ?? {
+      section: entry.section,
+      tag: entry.tag,
+      href: entry.href,
+      text: entry.text,
+      themes: [],
+    };
+    offender.themes.push({
+      theme: entry.theme,
+      color: entry.color,
+      background: entry.background,
+      ratio: entry.ratio,
+      accent: entry.accent,
+      token: entry.token,
+      ua: entry.ua,
+      fontSize: entry.fontSize,
+      fontWeight: entry.fontWeight,
+      visible: entry.visible,
+      problems: entry.problems,
+    });
+    byAnchor.set(key, offender);
+  }
+
+  const offenders = [...byAnchor.values()];
+  const uaDefaultOffenders = offenders.filter((offender) =>
+    offender.themes.some((entry) => entry.problems.includes("ua-default-color")),
+  );
+  const notAccentOffenders = offenders.filter((offender) =>
+    offender.themes.some((entry) =>
+      entry.problems.includes("content-link-not-accent"),
+    ),
+  );
+  // Contrast failures that are not already counted as UA-default offenders.
+  // On 7ed644b these are the three dark skip links tracked by issue #31.
+  const contrastOnlyOffenders = offenders.filter(
+    (offender) =>
+      !offender.themes.some((entry) =>
+        entry.problems.includes("ua-default-color"),
+      ) &&
+      offender.themes.some((entry) =>
+        entry.problems.some((problem) => problem.startsWith("contrast-")),
+      ),
+  );
+
+  const ok = measurements.length > 0 && offenders.length === 0;
+  const describe = (offender) => {
+    const label = offender.text ? `"${offender.text}"` : offender.href;
+    const ua = offender.themes.find((entry) => entry.ua)?.ua;
+    const seen = offender.themes
+      .map(
+        (entry) =>
+          `${entry.theme} ${entry.color} on ${entry.background} ${
+            entry.ratio ?? "?"
+          }:1 ${entry.problems.join(",")}`,
+      )
+      .join(" / ");
+    return `${label} [${offender.section}]${ua ? ` ${ua}` : ""} (${seen})`;
+  };
+
+  return {
+    ok,
+    selector: "a",
+    expected:
+      "no anchor uses a UA default link color; content links in .book-list or .related-modules use the resolved --accent; every anchor clears 4.5:1 on its opaque background in both themes",
+    actual:
+      measurements.length === 0
+        ? "no anchor color measurements collected"
+        : ok
+          ? `none in ${measurements.length} anchor measurements across ${themes.join("+")}`
+          : `${offenders.length} offenders (${uaDefaultOffenders.length} UA default, ${notAccentOffenders.length} not accent, ${contrastOnlyOffenders.length} contrast-only): ${offenders.map(describe).join("; ")}`,
+    details: {
+      checked: measurements.length,
+      themes,
+      minContrast: MIN_LINK_CONTRAST,
+      linkTokens: LINK_TOKENS,
+      themeTokens: [...themeTokens.values()],
+      counts: {
+        offenders: offenders.length,
+        uaDefault: uaDefaultOffenders.length,
+        notAccent: notAccentOffenders.length,
+        contrastOnly: contrastOnlyOffenders.length,
+      },
+      offenders,
+      measurements: annotated,
     },
   };
 }

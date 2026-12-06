@@ -192,6 +192,89 @@ export async function collectFacts({ moduleIds = [], sitePrefix = "" } = {}) {
     value: el.getAttribute(el.hasAttribute("href") ? "href" : "src") ?? "",
   }));
 
+  // --- Link colors, measured in both themes ---------------------------------
+  // A link with no color rule falls back to the UA default (#0000EE blue,
+  // #551A8B visited). That is a contrast failure in dark mode, and the light
+  // pass alone hides it. Record the resolved link tokens, then every anchor's
+  // computed color, nearest opaque ancestor background, and the section marker
+  // (`book-list`, `related-modules`, `other`) that decides whether it must be
+  // `--accent`. Repeat under the other theme. The shell's 0.25s color
+  // transition is why the toggle waits before reading.
+  const parseRgb = (value) => {
+    const match = String(value ?? "").match(
+      /rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:[,\s/]+([\d.]+))?\s*\)/i,
+    );
+    if (!match) return null;
+    const [r, g, b] = [match[1], match[2], match[3]].map(Number);
+    if ([r, g, b].some((n) => Number.isNaN(n))) return null;
+    return { r, g, b, a: match[4] === undefined ? 1 : Number(match[4]) };
+  };
+  const formatRgb = ({ r, g, b }) => `rgb(${r}, ${g}, ${b})`;
+  const nearestOpaqueBackground = (el) => {
+    let node = el;
+    while (node && node.nodeType === 1) {
+      const parsed = parseRgb(getComputedStyle(node).backgroundColor);
+      if (parsed && parsed.a >= 1) return formatRgb(parsed);
+      node = node.parentElement;
+    }
+    // Nothing in the ancestor chain paints: the canvas is white.
+    return "rgb(255, 255, 255)";
+  };
+  // A probe resolves `var(--token)` to the same rgb() string the anchor
+  // reports, so the assertion compares apples to apples instead of parsing hex.
+  const resolveToken = (name) => {
+    const probe = document.createElement("span");
+    probe.style.color = `var(${name})`;
+    document.body.appendChild(probe);
+    const value = getComputedStyle(probe).color;
+    probe.remove();
+    return value;
+  };
+  const measureTokens = (theme) => ({
+    theme,
+    accent: resolveToken("--accent"),
+    text: resolveToken("--text"),
+    textSecondary: resolveToken("--text-secondary"),
+  });
+  const anchorSection = (el) => {
+    if (el.closest(".book-list")) return "book-list";
+    if (el.closest(".related-modules")) return "related-modules";
+    return "other";
+  };
+  const measureAnchors = (theme) =>
+    [...document.querySelectorAll("a")].map((el) => {
+      const style = getComputedStyle(el);
+      return {
+        theme,
+        section: anchorSection(el),
+        tag: el.tagName.toLowerCase(),
+        href: el.getAttribute("href") ?? "",
+        text: normalize(el.innerText || el.textContent).slice(0, 140),
+        color: style.color,
+        background: nearestOpaqueBackground(el),
+        fontSize: style.fontSize,
+        fontWeight: style.fontWeight,
+        visible:
+          el.getClientRects().length > 0 &&
+          style.display !== "none" &&
+          style.visibility !== "hidden",
+      };
+    });
+
+  const root = document.documentElement;
+  const initialTheme = root.getAttribute("data-theme") || "light";
+  const alternateTheme = initialTheme === "dark" ? "light" : "dark";
+  const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+  const themeTokens = [measureTokens(initialTheme)];
+  const anchorColors = measureAnchors(initialTheme);
+  root.setAttribute("data-theme", alternateTheme);
+  await wait(350); // past the 0.25s color transition
+  themeTokens.push(measureTokens(alternateTheme));
+  anchorColors.push(...measureAnchors(alternateTheme));
+  // Restore before the caller screenshots the page.
+  root.setAttribute("data-theme", initialTheme);
+  await wait(350);
+
   return {
     url: window.location.pathname,
     title: document.title,
@@ -214,5 +297,7 @@ export async function collectFacts({ moduleIds = [], sitePrefix = "" } = {}) {
     graphNodes,
     anchors,
     links,
+    anchorColors,
+    themeTokens,
   };
 }
