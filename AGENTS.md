@@ -64,18 +64,19 @@ rewrite it.
 10. Module filter buttons are generated from the formats that module's
     resources actually use (`filter_nav()`); a hard-coded format list ships
     dead controls and hides formats the data carries.
-11. On a rubric-kind module, scale-bearing dimensions render the interactive
-    rubric (radios, a live "Your system" table, the on-demand language
-    comparison); other modules keep the static rung list, because language
-    tracks carry abridged scales (the rungs that language occupies) and a
-    3-rung quiz would report a meaningless total. Dimensions without a scale
-    keep the per-language table, and `dimension_table()` fails the build when
-    every cell would be `—`. The comparison columns are `course.json` `scores`
-    claims read through `score_key()` (`blast-radius` -> `blast_radius`), so a
-    track missing a claim stops the render. Rubric answers persist under
-    `scoring-rubric-v1`, which must appear exactly twice like the progress key;
-    the format-filter listener is scoped to `.filters` so the compare toggle
-    shares `.filter-btn` styling without driving `formatFilter`.
+11. The interactive self-assessment is the rubric-kind module's feature,
+    single-homed. A language track renders one read-only claim per dimension
+    (score from `course.json`, rung wording from the rubric module) and links
+    to the rubric page; its own `scale` data stays inert. Other modules keep
+    the static rung list. Dimensions without a scale keep the per-language
+    table, and `dimension_table()` fails the build when every cell would be
+    `—` (a column no dimension fills is dropped for the same reason). The
+    comparison columns are `course.json` `scores` claims read through
+    `score_key()` (`blast-radius` -> `blast_radius`), so a track missing a
+    claim stops the render. Rubric answers persist under
+    `scoring-rubric-v1`, which must appear exactly twice and only on the rubric
+    page; the format-filter listener is scoped to `.filters` so the compare
+    toggle shares `.filter-btn` styling without driving `formatFilter`.
 
 ## Module conventions
 

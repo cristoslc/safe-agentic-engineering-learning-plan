@@ -291,6 +291,66 @@ def cap_body(cap):
     return "\n".join(out)
 
 
+def rubric_labels(modules):
+    """Rubric dimension id -> {score: label}: the single home for rung wording.
+    Track pages state a claim and borrow the rubric's words for it."""
+    rubric = modules.get("scoring-rubric")
+    if rubric is None:
+        sys.exit("FAIL: no scoring-rubric module to borrow rung labels from")
+    index = {}
+    for d in rubric.get("dimensions", []):
+        if d.get("scale"):
+            index[d["id"]] = {s["score"]: s["label"] for s in d["scale"]}
+    if not index:
+        sys.exit("FAIL: scoring-rubric has no scale-bearing dimensions")
+    return index
+
+
+def track_claim_html(course, mod, labels):
+    """A language track shows where it sits, not a second ladder: the claim
+    comes from course.json, the rung wording from the rubric module, and the
+    self-assessment lives on the rubric page only. Any per-track scale data
+    stays inert."""
+    manifest = {m["id"]: m for m in course["modules"]}
+    claims = (manifest.get(mod["id"]) or {}).get("scores") or {}
+    out = ['<div class="track-claims">']
+    for d in mod.get("dimensions", []):
+        if not d.get("scale"):
+            continue
+        dim_id = d["id"]
+        score = claims.get(score_key(dim_id))
+        if score is None:
+            sys.exit(f"FAIL: {mod['id']} dimension {dim_id} has no score claim in course.json")
+        rung = labels.get(dim_id, {}).get(score)
+        if rung is None:
+            sys.exit(f"FAIL: {mod['id']} claims {dim_id}={score}, "
+                     "but the rubric has no rung at that score")
+        out.append(
+            f'<div class="track-dimension" id="dimension-{esc(dim_id)}">'
+            f'<div class="section-label">{esc(d["name"])}</div>'
+            f'<p class="prose track-question">{esc(d["question"])}</p>'
+            f'<p class="track-claim"><span class="track-score">{score}</span> '
+            f'{esc(rung)}</p>'
+            f'<p class="prose track-responds"><em>{esc(d.get("responds_to", ""))}</em></p>'
+            "</div>")
+    out.append('<p class="track-rubric-link">These are the track&rsquo;s claims, not your '
+               'score. <a href="../scoring-rubric/">Score your own system on The Scoring '
+               "Rubric</a>.</p>")
+    out.append("</div>")
+    return "".join(out)
+
+
+TRACK_CLAIM_CSS = """
+  /* Language-track claims (read-only; the rubric owns the ladder) */
+  .track-dimension { margin: 0.9rem 0 0; }
+  .track-question { margin: 0.2rem 0 0.3rem; }
+  .track-claim { font-size: 0.95rem; font-weight: 600; margin: 0.1rem 0 0.3rem; }
+  .track-score { display: inline-block; min-width: 1.4rem; text-align: center; background: var(--accent); color: var(--on-accent); border-radius: 999px; padding: 0.05rem 0.4rem; font-weight: 800; }
+  .track-responds { color: var(--text-secondary); font-size: 0.82rem; }
+  .track-rubric-link { margin: 0.8rem 0 0.2rem; font-size: 0.85rem; }
+"""
+
+
 def dimension_table(dims):
     if not dims:
         return ""
@@ -817,7 +877,7 @@ def render_course_overview(course, modules):
     (DOCS / "index.html").write_text(shell, encoding="utf-8")
 
 
-def render_module_page(course, mod):
+def render_module_page(course, mod, modules):
     shell = SHELL.read_text(encoding="utf-8")
     shell = shell.replace("<title>TL Capability Map</title>", f"<title>{esc(mod['title'])} — Safe Agentic Engineering</title>")
     shell = shell.replace("<h1>TL Capability Map", f"<h1>{esc(mod['title'])}")
@@ -866,16 +926,19 @@ def render_module_page(course, mod):
         bridge_html = (f'<div class="section-label">{esc(mod["bridge"]["label"])}</div>'
                        f'<div class="bridge-box">{lead_html}{esc(mod["bridge"]["text"])}</div>')
 
-    # Dimensions: a rubric-kind module turns its scale dimensions into the
-    # interactive self-assessment; other modules keep the static rung list
-    # (language tracks carry abridged scales), and anything without a scale
-    # keeps the per-language comparison table.
+    # Dimensions: the interactive self-assessment is the rubric page's feature,
+    # single-homed. A language track states its claim per dimension and links to
+    # the rubric; other scale-bearing modules keep the static reference list;
+    # anything without a scale keeps the per-language comparison table.
     all_dims = mod.get("dimensions", [])
     scaled_dims = [d for d in all_dims if d.get("scale")]
     interactive = bool(scaled_dims) and mod.get("kind") == "rubric"
+    track_claims = bool(scaled_dims) and mod.get("kind") == "language"
     dims_html = dimension_table([d for d in all_dims if not d.get("scale")])
     if interactive:
         dims_html += rubric_html(course, scaled_dims)
+    elif track_claims:
+        dims_html += track_claim_html(course, mod, rubric_labels(modules))
     else:
         dims_html += "".join(scale_list_html(d) for d in scaled_dims)
 
@@ -925,6 +988,8 @@ def render_module_page(course, mod):
         sys.exit(f"FAIL: {mod['id']} graph nodes have no target: {problems}")
 
     shell = shell.replace("</style>", DIM_TABLE_CSS + "\n</style>", 1)
+    if track_claims:
+        shell = shell.replace("</style>", TRACK_CLAIM_CSS + "\n</style>", 1)
     if interactive:
         shell = shell.replace("</style>", RUBRIC_CSS + "\n</style>", 1)
         rubric_js = RUBRIC_JS.replace("__RUBRIC_KEY__", RUBRIC_KEY)
@@ -950,7 +1015,7 @@ def main():
         check_urls(modules)
     render_course_overview(course, modules)
     for mid in [m["id"] for m in course["modules"] if m["status"] == "live"]:
-        render_module_page(course, modules[mid])
+        render_module_page(course, modules[mid], modules)
     live = sum(1 for m in course["modules"] if m["status"] == "live")
     print(f"OK: overview + {live} module pages -> docs/ ({', '.join(sorted(modules))})")
     print("note: self-references (module links) skipped pre-deploy; re-check after Pages is live")
