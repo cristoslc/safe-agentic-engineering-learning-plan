@@ -269,6 +269,63 @@ DIM_TABLE_CSS = """
 """
 
 
+GRAPH_INIT = """%%{init: {
+  'theme': 'base',
+  'themeVariables': {
+    'primaryColor': '#eef0fa',
+    'primaryBorderColor': '#00049E',
+    'primaryTextColor': '#00049E',
+    'lineColor': '#706F6F',
+    'fontSize': '13px',
+    'fontFamily': 'Arial, sans-serif',
+    'edgeLabelBackground': '#ffffff'
+  }
+}}%%"""
+
+# fill, stroke, text — the palette the hand-written graphs used.
+GRAPH_TONES = {
+    "blue": ("#eef0fa", "#00049E", "#00049E"),
+    "teal": ("#e6f7f7", "#006b6b", "#005555"),
+    "green": ("#edf7f1", "#2d7a4a", "#1f6338"),
+    "indigo": ("#ededfc", "#1a1f99", "#1a1f99"),
+    "plum": ("#f8edf4", "#7a2d5a", "#5e1d45"),
+    "amber": ("#fef3e6", "#8a4500", "#6b3600"),
+}
+GRAPH_TONE_CYCLE = ["blue", "teal", "green", "indigo", "plum", "amber"]
+
+
+def mermaid_graph(mod):
+    """Build the graph from declared steps. Labels come from the referenced
+    capability/dimension `short`; node ids stay C1..Cn for the shell's
+    click-to-jump handler."""
+    steps = (mod.get("graph") or {}).get("steps")
+    if not steps:
+        sys.exit(f"FAIL: {mod['id']} has no graph steps")
+    caps = {c["id"]: c for c in mod["capabilities"]}
+    dims = {d.get("id"): d for d in mod.get("dimensions", [])}
+    lines = [GRAPH_INIT, f"graph {(mod['graph'].get('direction') or 'TD')}"]
+    styles = []
+    for i, step in enumerate(steps, 1):
+        entity = (caps if step["kind"] == "capability" else dims).get(step["id"])
+        if entity is None:
+            sys.exit(f"FAIL: {mod['id']} graph step {step['kind']}:{step['id']} resolves to nothing")
+        short = entity.get("short")
+        if not short:
+            sys.exit(f"FAIL: {mod['id']} graph step {step['kind']}:{step['id']} has no declared short label")
+        if '"' in short:
+            sys.exit(f"FAIL: {mod['id']} graph label contains a quote: {short!r}")
+        label = f"{i}. {short}"
+        lines.append(f'    C{i}["{label}"]')
+        tone = step.get("tone") or GRAPH_TONE_CYCLE[(i - 1) % len(GRAPH_TONE_CYCLE)]
+        fill, stroke, color = GRAPH_TONES[tone]
+        styles.append(f"    style C{i} fill:{fill},stroke:{stroke},color:{color}")
+    lines.append("    " + " --> ".join(f"C{i}" for i in range(1, len(steps) + 1)))
+    lines.append("    classDef default fill:#eef0fa,stroke:#00049E,stroke-width:2px,"
+                 "color:#00049E,font-weight:700,rx:20,ry:20")
+    lines.extend(styles)
+    return "\n".join(lines) + "\n"
+
+
 def render_course_overview(course, modules):
     shell = SHELL.read_text(encoding="utf-8")
 
@@ -377,11 +434,10 @@ def render_module_page(course, mod):
     if shell.count(f"'{PROGRESS_KEY}-{mod['id']}'") != 2:
         sys.exit(f"FAIL: progress key hits wrong in {mod['id']}")
 
-    # Mermaid graph
-    if mod.get("graph", {}).get("mermaid"):
-        i = shell.index('<pre class="mermaid">')
-        j = shell.index("</pre>", i) + len("</pre>")
-        shell = shell[:i] + '<pre class="mermaid">\n' + mod["graph"]["mermaid"] + "</pre>" + shell[j:]
+    # Mermaid graph, derived from declared steps
+    i = shell.index('<pre class="mermaid">')
+    j = shell.index("</pre>", i) + len("</pre>")
+    shell = shell[:i] + '<pre class="mermaid">\n' + mermaid_graph(mod) + "</pre>" + shell[j:]
 
     # Right rail: this module's own relationship, not the vendored sister legend.
     legend_old = re.search(r'<div class="map-legend">.*?</div>', shell, re.S).group(0)
