@@ -368,7 +368,8 @@ def rubric_html(course, dims):
 
     rows = "".join(
         f'<tr data-dimension="{esc(d["id"])}"><th scope="row">{esc(d["name"])}</th>'
-        '<td class="rubric-yours-cell" data-state="unanswered">Not scored</td></tr>'
+        f'<td class="rubric-yours-cell" data-dimension="{esc(d["id"])}" '
+        'data-state="unanswered">Not scored</td></tr>'
         for d in dims)
 
     head = "".join(f"<th>{esc(label)}</th>" for _mid, _lang, label in TRACKS)
@@ -377,7 +378,8 @@ def rubric_html(course, dims):
         cells = "".join(f"<td>{scores[lang][d['id']]}</td>" for _mid, lang, _l in TRACKS)
         compare_rows.append(
             f'<tr data-dimension="{esc(d["id"])}"><th scope="row">{esc(d["name"])}</th>'
-            '<td class="rubric-compare-yours" data-state="unanswered">Not scored</td>'
+            f'<td class="rubric-compare-yours" data-dimension="{esc(d["id"])}" '
+            'data-state="unanswered">Not scored</td>'
             + cells + "</tr>")
 
     return (
