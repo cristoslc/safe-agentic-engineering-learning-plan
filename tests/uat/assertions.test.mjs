@@ -1192,6 +1192,27 @@ test("course-strip passes live prev and planned next in build_order", () => {
   assert.match(result.actual, /next=agentic-architecture \(planned\)/);
 });
 
+test("course-strip passes live neighbors on both sides", () => {
+  const prev = stripSlot({
+    className: "course-strip-link prev",
+    href: "../scoring-rubric/",
+    label: "The Scoring Rubric",
+  });
+  const next = stripSlot({
+    className: "course-strip-link next",
+    href: "../typescript/",
+    label: "TypeScript Track",
+  });
+  const facts = stripFacts({ prev, next });
+  const result = checkCourseStrip(facts, {
+    pagePath: "/csharp/",
+    prev: { id: "scoring-rubric", title: "The Scoring Rubric", status: "live" },
+    next: { id: "typescript", title: "TypeScript Track", status: "live" },
+  });
+  assert.equal(result.ok, true);
+  assert.match(result.actual, /prev=scoring-rubric; next=typescript/);
+});
+
 test("course-strip passes an empty placeholder at the start of build_order", () => {
   const next = stripSlot({
     className: "course-strip-link next",
