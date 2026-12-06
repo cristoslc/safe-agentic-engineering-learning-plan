@@ -62,7 +62,10 @@ rewrite it.
    an emitted node's target is not on the page.
 9. `role_in_course.relates_to` must name real `course.json` module ids; the
    renderer builds the module header's related links from it and fails on a
-   dangling id. It is the only edge list — do not add a second one.
+   dangling id. It is the only edge list — do not add a second one. The course
+   strip (prev / home / next) is reading order from `course.json` `build_order`,
+   not an edge list; a planned neighbor links to its overview card with a
+   badge, never to a page that does not exist.
 10. Module filter buttons are generated from the formats that module's
     resources actually use (`filter_nav()`); a hard-coded format list ships
     dead controls and hides formats the data carries.
