@@ -109,18 +109,27 @@ const claimScores = (entry) => {
 
 /** Issue #56: dimensions are columns, one row per language that has notes. */
 export function chartExpectation(module) {
+  const languageKeys = (capability) => {
+    const keys = new Set();
+    for (const dimension of capability.dimensions) {
+      for (const [key, value] of Object.entries(dimension)) {
+        if (key === "id" || key === "name" || key === "question") continue;
+        if (typeof value === "string" && value.trim()) keys.add(key);
+      }
+    }
+    return [...keys];
+  };
+  // A single-language dimension table (a track's scorecard) stays a track
+  // table. Only the multi-language chart pivots to dimensions-as-columns.
   const capability = (module.capabilities ?? []).find(
-    (candidate) => Array.isArray(candidate.dimensions) && candidate.dimensions.length > 0,
+    (candidate) =>
+      Array.isArray(candidate.dimensions) &&
+      candidate.dimensions.length > 0 &&
+      languageKeys(candidate).length >= 2,
   );
   if (!capability) return null;
   const dimensions = capability.dimensions.map((dimension) => dimension.name);
-  const languages = new Set();
-  for (const dimension of capability.dimensions) {
-    for (const [key, value] of Object.entries(dimension)) {
-      if (key === "name" || key === "question") continue;
-      if (typeof value === "string" && value.trim()) languages.add(key);
-    }
-  }
+  const languages = languageKeys(capability);
   return {
     dimensions,
     languages: [...languages].map((key) => ({
