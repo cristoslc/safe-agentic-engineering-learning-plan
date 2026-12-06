@@ -175,10 +175,20 @@ def module_status(course):
 
 
 def derive_graph(course, graph):
-    """Status is one derived fact: drop hand-authored class/style directives
-    that encode status, then emit the planned class from each module's status."""
+    """Status and labels are derived facts: drop hand-authored class/style
+    directives that encode status, emit the planned class from each module's
+    status, and rewrite each node label from the manifest title."""
     nodes = course["graph"]["graph_nodes"]
+    manifest = {m["id"]: m for m in course["modules"]}
     status = module_status(course)
+    for nid, mid in nodes.items():
+        title = manifest[mid]["title"]
+        if '"' in title:
+            sys.exit(f"FAIL: graph node {nid} title contains a quote: {title!r}")
+        graph, hits = re.subn(rf'^(\s*){re.escape(nid)}\["[^"]*"\]',
+                              lambda m: f'{m.group(1)}{nid}["{title}"]', graph, flags=re.M)
+        if not hits:
+            sys.exit(f"FAIL: graph node {nid} has no definition in course.json graph.mermaid")
     graph = re.sub(r"^\s*class\s+[^\n]*\n?", "", graph, flags=re.M)
     planned = [nid for nid, mid in nodes.items() if status.get(mid) == "planned"]
     for nid in planned:
@@ -188,6 +198,21 @@ def derive_graph(course, graph):
     if planned:
         graph = graph.rstrip() + "\n    class " + ",".join(planned) + " planned\n"
     return graph
+
+
+def validate_graph_labels(course, graph):
+    """Fail the build when a graph label has drifted from its module title."""
+    manifest = {m["id"]: m for m in course["modules"]}
+    problems = []
+    for nid, mid in course["graph"]["graph_nodes"].items():
+        m = re.search(rf'^\s*{re.escape(nid)}\["([^"]*)"\]', graph, re.M)
+        if not m:
+            problems.append(f"graph node {nid} has no label definition")
+        elif m.group(1) != manifest[mid]["title"]:
+            problems.append(f"graph node {nid} label {m.group(1)!r} != "
+                            f"module title {manifest[mid]['title']!r}")
+    if problems:
+        sys.exit("FAIL: graph label drift:\n  " + "\n  ".join(problems))
 
 
 def validate_graph_status(course, graph):
@@ -440,7 +465,9 @@ def render_course_overview(course, modules):
         sys.exit(f"FAIL: expected 2 progress-key refs, found {key_hits}")
 
     # Course graph: node status is derived from module status, then validated.
-    graph = derive_graph(course, course["graph"]["mermaid"])
+    graph = course["graph"]["mermaid"]
+    validate_graph_labels(course, graph)
+    graph = derive_graph(course, graph)
     validate_graph_status(course, graph)
     validate_build_order(course)
     i = shell.index('<pre class="mermaid">')
