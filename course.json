@@ -92,7 +92,7 @@
       "id": "filemaker-adk",
       "title": "FileMaker ADK Track",
       "kind": "language",
-      "status": "planned",
+      "status": "live",
       "status_note": "ADK early access: macOS-only as of Dec 2, 2026 (DB Services); Developer Preview expires Feb 2027 (Claris).",
       "summary": "The from-FileMaker course you asked for: the two-tool model, the privilege split, and testing scripts the agent just wrote.",
       "scores": {

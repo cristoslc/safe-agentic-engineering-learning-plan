@@ -1,0 +1,1292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FileMaker ADK Track — Safe Agentic Engineering</title>
+<script>
+// FOUC prevention: apply theme before paint
+(function() {
+  var pref = localStorage.getItem('theme-preference') || 'auto';
+  var theme = pref === 'night' ? 'dark' : pref === 'day' ? 'light' : window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  document.documentElement.setAttribute('data-theme', theme);
+  document.documentElement.setAttribute('data-theme-preference', pref);
+})();
+</script>
+<style>
+  :root {
+    /*
+     * Visual Identity — WCAG AAA adapted
+     * Reference blue: #00049E | Grey: #706F6F | Black: #000000
+     * Secondary: #2C32FF #00B0F0 #00B4C4 #82CA9C #9185BE #B9BAFF
+     * Typography: Arial
+     */
+    --bg: #f4f4f4;
+    --surface: #ffffff;
+    --border: #d0d0cf;
+    --text: #000000;           /* 21:1 on --surface */
+    --text-secondary: #4a4a49; /* 7.7:1 on --surface */
+    --accent: #00049E;         /* 14.5:1 on --surface */
+    --on-accent: #fff;         /* 13.9:1 on --accent */
+    --accent-light: #eef0fa;
+    --accent-on-light: #00049E;/* 13.2:1 on --accent-light */
+    --c1: #00049E;
+    --c1-light: #eef0fa;
+    --c1-on-light: #00049E;
+    --c2: #006b6b;             /* darkened teal for AAA — from #00B4C4 */
+    --c2-light: #e6f7f7;
+    --c2-on-light: #005555;
+    --c3: #1a1f99;             /* darkened vivid blue — from #2C32FF */
+    --c3-light: #ededfc;
+    --c3-on-light: #1a1f99;
+    --c4: #5a4a8a;             /* darkened purple — from #9185BE */
+    --c4-light: #f2f0f8;
+    --c4-on-light: #4a3d75;
+    --c5: #00698f;             /* darkened sky blue — from #00B0F0 */
+    --c5-light: #e6f4fa;
+    --c5-on-light: #005a7a;
+    --c6: #2d7a4a;             /* darkened green — from #82CA9C */
+    --c6-light: #edf7f1;
+    --c6-on-light: #1f6338;
+    --c7: #8a4500;             /* darkened amber — distinctive from other caps */
+    --c7-light: #fef3e6;
+    --c7-on-light: #6b3600;
+    --c8: #2d7a4a;             /* green — Design from Business */
+    --c8-light: #edf7f1;
+    --c8-on-light: #1f6338;
+    --c9: #7a2d5a;             /* plum — Write to Drive Decisions */
+    --c9-light: #f8edf4;
+    --c9-on-light: #5e1d45;
+    --c10: #8a4500;            /* amber — Lead the Conversation */
+    --c10-light: #fef3e6;
+    --c10-on-light: #6b3600;
+    --green: #1f6338;          /* check color */
+    --green-light: #edf7f1;
+    --green-on-light: #1f6338;
+    --focus: #00049E;
+    --bv-grey: #706F6F;
+    --radius: 6px;
+    --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
+  }
+
+  [data-theme="dark"] {
+    --bg: #161616;
+    --surface: #1e1e1e;
+    --border: #333333;
+    --text: #e0e0e0;
+    --text-secondary: #a0a0a0;
+    --accent: #6b9fff;
+    --on-accent: #161616;      /* 6.92:1 on --accent */
+    --accent-light: #1a2433;
+    --accent-on-light: #8bb5ff;
+    --c1: #6b9fff; --c1-light: #1a2433; --c1-on-light: #8bb5ff;
+    --c2: #4dc9c0; --c2-light: #122928; --c2-on-light: #6dd8d0;
+    --c3: #7b88f0; --c3-light: #1a1d33; --c3-on-light: #99a4f5;
+    --c4: #b0a0d8; --c4-light: #221e30; --c4-on-light: #c8bbe5;
+    --c5: #50b8d8; --c5-light: #122530; --c5-on-light: #70c8e5;
+    --c6: #6db88a; --c6-light: #152a1c; --c6-on-light: #8dcc9f;
+    --c7: #d89048; --c7-light: #2a1f12; --c7-on-light: #e5a868;
+    --c8: #6db88a; --c8-light: #152a1c; --c8-on-light: #8dcc9f;
+    --c9: #cc88b5; --c9-light: #2a1525; --c9-on-light: #dda0cc;
+    --c10: #d89048; --c10-light: #2a1f12; --c10-on-light: #e5a868;
+    --green: #6db88a; --green-light: #152a1c; --green-on-light: #8dcc9f;
+    --focus: #6b9fff;
+    --bv-grey: #909090;
+    --shadow: 0 1px 3px rgba(0,0,0,0.5);
+  }
+
+  [data-theme="dark"] .mermaid svg { filter: invert(0.88) hue-rotate(180deg) saturate(0.8); }
+
+  .transitions-enabled, .transitions-enabled * {
+    transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+  }
+
+  /* Theme toggle */
+  .theme-toggle {
+    display: inline-flex;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .theme-toggle button {
+    background: var(--surface);
+    color: var(--text-secondary);
+    border: none;
+    padding: 0.3rem 0.7rem;
+    font-size: 0.8rem;
+    font-family: inherit;
+    cursor: pointer;
+    border-right: 1px solid var(--border);
+  }
+  .theme-toggle button:last-child { border-right: none; }
+  .theme-toggle button[aria-pressed="true"] {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+  .theme-toggle button:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: -2px;
+  }
+
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  /* Skip link */
+  .skip-link {
+    position: absolute;
+    top: -100%;
+    left: 1rem;
+    background: var(--accent);
+    color: var(--on-accent);
+    padding: 0.5rem 1rem;
+    border-radius: var(--radius);
+    z-index: 1000;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .skip-link:focus { top: 1rem; }
+
+  body {
+    font-family: Arial, Helvetica, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* Base anchor color. UA blue/purple fails contrast in both themes; the
+     class-scoped rules below (.resource-title a, .github-link, etc.) still
+     win on specificity. */
+  a { color: var(--accent); }
+  a:visited { color: var(--accent); }
+
+  /* Focus visible for all interactive elements */
+  :focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+
+  /* --- Layout: header + two equal panes --- */
+  .layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto 1fr;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  .page-header {
+    grid-column: 1 / -1;
+    padding: 1.5rem 1.75rem 0;
+    margin-bottom: 0;
+  }
+
+  .content-pane {
+    overflow-y: auto;
+    padding: 1rem 1.75rem 1.5rem;
+    min-width: 0;
+  }
+
+  .map-pane {
+    background: var(--surface);
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    padding: 1.5rem 1.75rem;
+    box-shadow: -6px 0 16px rgba(0,0,0,0.04);
+  }
+  [data-theme="dark"] .map-pane {
+    box-shadow: -6px 0 16px rgba(0,0,0,0.2);
+  }
+
+  @media (max-width: 960px) {
+    .layout {
+      grid-template-columns: 1fr;
+      grid-template-rows: auto auto 1fr;
+      height: auto;
+    }
+    .page-header { order: 1; }
+    .map-pane {
+      order: 2;
+      max-height: none;
+      overflow-y: visible;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.04), 0 -4px 12px rgba(0,0,0,0.04);
+    }
+    [data-theme="dark"] .map-pane {
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2), 0 -4px 12px rgba(0,0,0,0.2);
+    }
+    .content-pane { order: 3; overflow-y: visible; }
+  }
+
+  /* --- Header --- */
+  .page-header p {
+    color: var(--text-secondary);
+    font-size: 0.85rem;
+    margin-top: 0.3rem;
+  }
+
+  .page-header h1 { font-size: 1.35rem; font-weight: 700; }
+
+  .page-header h1 { display: flex; align-items: center; gap: 0.4rem; }
+
+  .page-header {
+    border-bottom: 3px solid var(--accent);
+    padding-bottom: 1rem;
+    margin-bottom: 0;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+    z-index: 10;
+    position: relative;
+  }
+  [data-theme="dark"] .page-header {
+    box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+  }
+
+
+  /* --- Filters + theme toggle row --- */
+  .page-header .filters {
+    margin-bottom: 0;
+  }
+  .filters-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 0.75rem;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+  .filters {
+    display: flex;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .filters-label {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    font-weight: 600;
+    margin-right: 0.25rem;
+  }
+
+  .filter-btn {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 0.3rem 0.7rem;
+    font-size: 0.78rem;
+    cursor: pointer;
+    transition: all 0.15s;
+    color: var(--text-secondary);
+    font-weight: 500;
+  }
+
+  .filter-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .filter-btn[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+
+  /* --- GitHub link --- */
+  .github-link {
+    color: var(--text-secondary);
+    transition: color 0.15s;
+    vertical-align: middle;
+    margin-left: 0.4rem;
+  }
+  .github-link:hover { color: var(--accent); }
+  .github-link svg { display: inline-block; vertical-align: middle; }
+
+  /* --- Map pane content --- */
+  .map-pane h2 {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-secondary);
+    margin-bottom: 0.75rem;
+    font-weight: 700;
+    padding-bottom: 0.5rem;
+    border-bottom: 3px solid var(--accent);
+    border-bottom-width: 3px;
+    display: inline-block;
+  }
+
+  .map-pane h2::after {
+    content: '';
+    display: block;
+  }
+
+  .map-graph {
+    flex: 0 0 auto;
+    min-height: 420px;
+  }
+
+  .map-graph .mermaid {
+    display: flex;
+    justify-content: center;
+  }
+
+  .map-graph .mermaid svg {
+    max-width: 100%;
+    height: auto;
+  }
+
+  .map-graph .mermaid .nodeLabel {
+    font-family: Arial, sans-serif !important;
+    font-weight: 700 !important;
+    font-size: 12px !important;
+  }
+
+  .map-legend {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    line-height: 1.55;
+    margin: 1rem 0;
+    padding: 0.75rem 1rem;
+    background: var(--bg);
+    border-radius: var(--radius);
+  }
+
+  .map-legend strong { color: var(--text); }
+
+  /* --- Books section in map pane --- */
+  .books-section {
+    border-top: 1px solid var(--border);
+    padding-top: 1rem;
+    margin-top: auto;
+  }
+
+  .book-list { list-style: none; font-size: 0.82rem; }
+
+  .book-list li {
+    padding: 0.35rem 0;
+    border-bottom: 1px solid var(--border);
+    line-height: 1.4;
+  }
+
+  .book-list li:last-child { border-bottom: none; }
+
+  .book-short { font-weight: 700; color: var(--text); }
+  .book-caps { font-size: 0.72rem; color: var(--text-secondary); }
+
+  /* --- Capability Cards --- */
+  .capability {
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 0.75rem;
+    box-shadow: var(--shadow);
+    scroll-margin-top: 1.15rem;
+    position: relative;
+  }
+
+  .capability.completed { border-color: var(--c6); }
+
+  @keyframes capability-target-glow {
+    0% {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 0 rgba(0, 4, 158, 0), 0 0 0 0 rgba(0, 4, 158, 0), var(--shadow);
+      background: var(--surface);
+    }
+    20% {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 4px rgba(0, 4, 158, 0.12), 0 0 28px rgba(0, 4, 158, 0.2), var(--shadow);
+      background: rgba(0, 4, 158, 0.03);
+    }
+    100% {
+      border-color: var(--border);
+      box-shadow: var(--shadow);
+      background: var(--surface);
+    }
+  }
+
+  .capability.completed.is-jump-target {
+    animation: capability-target-glow 3.2s ease-out;
+  }
+
+  .capability.is-jump-target {
+    animation: capability-target-glow 3.2s ease-out;
+  }
+
+  /* Card header — always visible */
+  .cap-header {
+    display: flex;
+    align-items: flex-start;
+    padding: 1rem 1.15rem;
+    gap: 0.75rem;
+  }
+
+  .cap-number {
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 0.85rem;
+    flex-shrink: 0;
+    margin-top: 0.1rem;
+  }
+
+  .cap-number.c1 { background: var(--c1-light); color: var(--c1-on-light); }
+  .cap-number.c2 { background: var(--c2-light); color: var(--c2-on-light); }
+  .cap-number.c3 { background: var(--c3-light); color: var(--c3-on-light); }
+  .cap-number.c4 { background: var(--c4-light); color: var(--c4-on-light); }
+  .cap-number.c5 { background: var(--c5-light); color: var(--c5-on-light); }
+  .cap-number.c6 { background: var(--c6-light); color: var(--c6-on-light); }
+  .cap-number.c7 { background: var(--c7-light); color: var(--c7-on-light); }
+  .cap-number.c8 { background: var(--c8-light); color: var(--c8-on-light); }
+  .cap-number.c9 { background: var(--c9-light); color: var(--c9-on-light); }
+  .cap-number.c10 { background: var(--c10-light); color: var(--c10-on-light); }
+  .cap-number.c0 { background: var(--bg); color: var(--text-secondary); border: 1.5px solid var(--border); }
+
+  .cap-header-content { flex-grow: 1; min-width: 0; }
+
+  .cap-title-row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .cap-title {
+    font-weight: 700;
+    font-size: 1.05rem;
+    flex-grow: 1;
+  }
+
+  /* Checkbox */
+  .cap-check {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 1.3rem;
+    height: 1.3rem;
+    border: 2px solid var(--border);
+    border-radius: 4px;
+    cursor: pointer;
+    flex-shrink: 0;
+    position: relative;
+    background: var(--surface);
+  }
+
+  .cap-check:hover { border-color: var(--c6); }
+
+  .cap-check:checked {
+    background: var(--c6);
+    border-color: var(--c6);
+  }
+
+  .cap-check:checked::after {
+    content: '';
+    position: absolute;
+    left: 4px;
+    top: 1px;
+    width: 5px;
+    height: 9px;
+    border: solid #fff;
+    border-width: 0 2.5px 2.5px 0;
+    transform: rotate(45deg);
+  }
+
+  /* Card body — situation, changes, ready — always visible */
+  .cap-body {
+    padding: 0 1.15rem 0.75rem;
+    padding-left: calc(1.15rem + 2rem + 0.75rem); /* align with text after number */
+  }
+
+  .section-label {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-secondary);
+    font-weight: 700;
+    margin: 0.75rem 0 0.3rem;
+  }
+
+  .section-label:first-child { margin-top: 0; }
+
+  .prose { font-size: 0.9rem; line-height: 1.6; }
+
+  .ready-box {
+    background: var(--green-light);
+    border-left: 3px solid var(--c6);
+    padding: 0.6rem 0.85rem;
+    border-radius: 0 var(--radius) var(--radius) 0;
+    font-size: 0.88rem;
+    color: var(--c6-on-light);
+    margin-top: 0.5rem;
+  }
+
+  /* --- Collapsible subsections --- */
+  .subsection { border-top: 1px solid var(--border); }
+
+  .subsection-toggle {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    padding: 0.65rem 1.15rem;
+    padding-left: calc(1.15rem + 2rem + 0.75rem);
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    gap: 0.4rem;
+    text-align: left;
+  }
+
+  .subsection-toggle:hover { color: var(--text); }
+
+  .subsection-chevron {
+    width: 1rem;
+    height: 1rem;
+    flex-shrink: 0;
+    transition: transform 0.15s;
+    fill: currentColor;
+  }
+
+  .subsection[aria-expanded="true"] .subsection-chevron { transform: rotate(90deg); }
+
+  .subsection-count {
+    font-weight: 500;
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    margin-left: auto;
+  }
+
+  .subsection-body {
+    display: none;
+    padding: 0 1.15rem 0.85rem;
+    padding-left: calc(1.15rem + 2rem + 0.75rem);
+  }
+
+  .subsection[aria-expanded="true"] .subsection-body { display: block; }
+
+  /* --- Resource Cards --- */
+  .resources { display: flex; flex-direction: column; gap: 0.4rem; }
+
+  .resource {
+    display: flex;
+    gap: 0.65rem;
+    padding: 0.65rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    align-items: flex-start;
+  }
+
+  .resource:hover { border-color: var(--accent); }
+  .resource.hidden { display: none; }
+
+  .format-badge {
+    font-size: 0.68rem;
+    font-weight: 700;
+    padding: 0.15rem 0.45rem;
+    border-radius: 999px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    flex-shrink: 0;
+    margin-top: 0.15rem;
+  }
+
+  .format-badge.video { background: var(--c1-light); color: var(--c1-on-light); }
+  .format-badge.article { background: var(--c6-light); color: var(--c6-on-light); }
+  .format-badge.podcast { background: var(--c4-light); color: var(--c4-on-light); }
+  .format-badge.guide { background: var(--c5-light); color: var(--c5-on-light); }
+  .format-badge.research { background: var(--c2-light); color: var(--c2-on-light); }
+  .format-badge.book { background: var(--c3-light); color: var(--c3-on-light); }
+
+  .resource-info { flex-grow: 1; min-width: 0; }
+
+  .resource-title { font-weight: 600; font-size: 0.88rem; }
+
+  .resource-title a { color: var(--text); text-decoration: underline; text-decoration-color: var(--border); text-underline-offset: 2px; }
+  .resource-title a:hover { text-decoration-color: var(--accent); color: var(--accent); }
+
+  .resource-author { font-size: 0.78rem; color: var(--text-secondary); }
+  .resource-desc { font-size: 0.82rem; color: var(--text-secondary); margin-top: 0.2rem; }
+  .resource-time { font-size: 0.75rem; color: var(--text-secondary); flex-shrink: 0; white-space: nowrap; margin-top: 0.15rem; }
+
+  /* --- Practice box --- */
+  .practice-box {
+    background: var(--accent-light);
+    border-left: 3px solid var(--accent);
+    padding: 0.6rem 0.85rem;
+    border-radius: 0 var(--radius) var(--radius) 0;
+    font-size: 0.88rem;
+    color: var(--accent-on-light);
+  }
+
+  /* --- Footer --- */
+  footer {
+    margin-top: 1.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.78rem;
+    color: var(--text-secondary);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .reset-btn {
+    background: none;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 0.3rem 0.7rem;
+    font-size: 0.72rem;
+    cursor: pointer;
+    color: var(--text-secondary);
+    font-weight: 500;
+  }
+
+  .reset-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  @media (max-width: 640px) {
+    .content-pane { padding: 0.75rem; }
+    .map-pane { padding: 1rem; }
+    .cap-body, .subsection-toggle, .subsection-body { padding-left: 0.75rem; }
+    .resource { flex-wrap: wrap; }
+    .resource-time { width: 100%; margin-top: 0.2rem; }
+    .page-header h1 { font-size: 1.15rem; }
+    .page-header p { font-size: 0.8rem; }
+    .page-header { padding: 0.75rem 0.75rem 0; }
+    .filters { gap: 0.3rem; }
+    .filter-btn { padding: 0.25rem 0.55rem; font-size: 0.72rem; }
+    .theme-toggle button { padding: 0.25rem 0.55rem; font-size: 0.72rem; }
+    .cap-header { gap: 0.5rem; }
+    .cap-number { width: 32px; height: 32px; font-size: 0.85rem; }
+    .cap-title { font-size: 0.95rem; }
+    .section-label { font-size: 0.65rem; }
+    .prose { font-size: 0.85rem; }
+    .subsection-toggle { font-size: 0.8rem; }
+    footer { font-size: 0.7rem; flex-wrap: wrap; gap: 0.5rem; }
+    .github-link svg { width: 18px; height: 18px; }
+  }
+
+  .dim-table { border-collapse: collapse; width: 100%; font-size: 0.78rem; }
+  .dim-table th, .dim-table td { border: 1px solid var(--border); padding: 0.35rem 0.5rem; text-align: left; vertical-align: top; }
+  .dim-table thead th { background: var(--accent-light); color: var(--accent-on-light); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; }
+  .dim-table .dim-q { font-style: italic; color: var(--text-secondary); min-width: 14rem; }
+  .score-pills { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.4rem 0 0.2rem; }
+  .score-chip { background: var(--accent-light); color: var(--accent-on-light); border-radius: 999px; padding: 0.12rem 0.55rem; font-size: 0.72rem; font-weight: 600; white-space: nowrap; }
+  .score-chip b { font-weight: 800; }
+  .status-banner { background: var(--c7-light); color: var(--c7-on-light); border-left: 3px solid var(--c7); padding: 0.5rem 0.8rem; border-radius: 0 var(--radius) var(--radius) 0; font-size: 0.82rem; margin: 0.5rem 0; }
+  .planned { opacity: 0.55; }
+  .overview .module-list { display: flex; flex-direction: column; }
+  .overview .cap-title a { color: var(--accent); text-decoration: none; }
+  .overview .cap-title a:hover { text-decoration: underline; }
+  .overview .status-badge { display: inline-block; font-size: 0.66rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; padding: 0.12rem 0.5rem; border-radius: 999px; white-space: nowrap; }
+  .overview .status-badge.badge-live { background: var(--c6-light); color: var(--c6-on-light); }
+  .overview .status-badge.badge-planned { background: var(--c7-light); color: var(--c7-on-light); }
+  .overview .filters-row { justify-content: flex-end; }
+  .related-modules { font-size: 0.78rem; color: var(--text-secondary); margin: 0.15rem 0 0; }
+  .related-modules .related-label { font-weight: 600; color: var(--text); }
+  .related-modules .planned-ref { opacity: 0.65; }
+  .bridge-box strong { font-weight: 700; }
+
+</style>
+</head>
+<body>
+
+<a href="#main-content" class="skip-link">Skip to main content</a>
+
+<div class="layout">
+  <header class="page-header" id="main-content">
+    <h1>FileMaker ADK Track <a href="https://github.com/cristoslc/safe-agentic-engineering" class="github-link" aria-label="View source on GitHub" title="View source on GitHub"><svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a></h1>
+    <p>This module inside the course. It is the language track for the platform the course's operator runs on daily: Claris FileMaker, plus the Agentic Development Kit (ADK) Claris opened to early access on Dec 2, 2026. It measures FileMaker-plus-ADK against the five dimensions from the scoring rubric and makes the manifest's five 1s true on the page: no compiler, field-level validation that catches format errors at data entry only, a script runner but no mutation tool, intent in script names rather than a contract, and an agent that works under your live session by default. The module's content is the verification discipline that fills that gap, not a promise the gap will close itself.</p>
+    <p class="related-modules"><span class="related-label">Related modules:</span> <a href="../safe-agentic-foundations/">What 'Safe' Actually Means</a> &middot; <a href="../scoring-rubric/">The Scoring Rubric</a> &middot; <span class="planned-ref">Agentic Architecture (planned)</span></p>
+    <div class="status-banner">ADK early access: macOS-only as of Dec 2, 2026 (DB Services); Developer Preview expires Feb 2027 (Claris).</div><div class="status-banner">The account model is preview-stage behavior: the filemaker command's Full Access sign-in and the session-account script runner are documented for the Developer Preview and may change before the expected general availability in early 2027.</div>
+    <div class="filters-row">
+      <nav class="filters" aria-label="Filter resources by format"><span class="filters-label" id="filter-label">Show:</span><button class="filter-btn" aria-pressed="true" data-filter="all" aria-describedby="filter-label">All</button><button class="filter-btn" aria-pressed="false" data-filter="article" aria-describedby="filter-label">Article</button><button class="filter-btn" aria-pressed="false" data-filter="guide" aria-describedby="filter-label">Guide</button><button class="filter-btn" aria-pressed="false" data-filter="reference" aria-describedby="filter-label">Reference</button></nav>
+      <div class="theme-toggle" role="group" aria-label="Theme preference">
+        <button data-theme-btn="day" aria-pressed="false">Day</button>
+        <button data-theme-btn="night" aria-pressed="false">Night</button>
+        <button data-theme-btn="auto" aria-pressed="true">Auto</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="content-pane" role="main">
+
+    <div class="cap-body" style="border-bottom:1px solid var(--border); margin-bottom:0.9rem"><div class="section-label">The floor, stated once</div><div class="bridge-box"><strong>All five FileMaker scores on the rubric are 1, and that is the most useful sentence in this module.</strong> It is not an apology; it is the starting measurement. There is no compiler, so nothing rejects a whole class of bug. Field-level validation catches format errors at data entry, not logic errors. There is a script runner, but no mutation-testing tool. The promise a script makes lives in its name and its comments, and nothing machine-checks either. The agent signs in with whatever account you hand it, and by default that is your seat. What FileMaker with the ADK does have is two tools and two accounts, both new as of December 2026, and both structural: a write path and an observe path that can be separated. This module teaches what to verify through them, and practices it, instead of waiting for a compiler that is not coming.</div></div>
+    <div id="capabilities" role="list" aria-label="Capabilities"></div>
+
+    <footer>
+      <span>FileMaker ADK Track &mdash; Safe Agentic Engineering &middot; <a href="../" style="color: var(--accent);">← Course overview</a></span>
+      <button class="reset-btn" onclick="resetProgress()" aria-label="Reset all progress">Reset progress</button>
+    </footer>
+  </main>
+
+  <aside class="map-pane" aria-label="Capability map and reference">
+    <h2>How they connect</h2>
+    <div class="map-graph" id="capability-graph">
+<pre class="mermaid">
+%%{init: {
+  'theme': 'base',
+  'themeVariables': {
+    'primaryColor': '#eef0fa',
+    'primaryBorderColor': '#00049E',
+    'primaryTextColor': '#00049E',
+    'lineColor': '#706F6F',
+    'fontSize': '13px',
+    'fontFamily': 'Arial, sans-serif',
+    'edgeLabelBackground': '#ffffff'
+  }
+}}%%
+graph TD
+    C_capability_1["1. Two-Tool Model"]
+    C_capability_2["2. Privilege Split"]
+    C_capability_3["3. Totality Floor"]
+    C_capability_4["4. Agent's Own Tests"]
+    C_capability_5["5. Score the Floor"]
+    C_capability_1 --> C_capability_2 --> C_capability_3 --> C_capability_4 --> C_capability_5
+    classDef default fill:#eef0fa,stroke:#00049E,stroke-width:2px,color:#00049E,font-weight:700,rx:20,ry:20
+    style C_capability_1 fill:#eef0fa,stroke:#00049E,color:#00049E
+    style C_capability_2 fill:#e6f7f7,stroke:#006b6b,color:#005555
+    style C_capability_3 fill:#edf7f1,stroke:#2d7a4a,color:#1f6338
+    style C_capability_4 fill:#ededfc,stroke:#1a1f99,color:#1a1f99
+    style C_capability_5 fill:#f8edf4,stroke:#7a2d5a,color:#5e1d45
+</pre>
+<!-- old SVG nodes removed - Mermaid handles rendering now -->
+</svg>
+    </div>
+
+    <div class="map-legend">The rubric's row of 1s for FileMaker is this module's subject: each score is argued from the platform's own controls, and the practice exercises turn the claims into measurements on your files.</div>
+
+    </aside>
+</div>
+
+<script>
+const DATA =
+[
+  {
+    "id": 1,
+    "short_label": "Two-Tool Model",
+    "cls": "c1",
+    "title": "Know the Two-Tool Model: ADK Writes, MCP Observes",
+    "situation": "Before the ADK, an AI agent could not reach a FileMaker solution directly at all: no compiler artifact, no text file of source, nothing for Claude Code or Cursor to edit. Claris's Agentic Development Kit, in early access since Dec 2, 2026, gives the agent two doors, and they are different kinds of door. The filemaker command is the development door: it signs in with a Full Access account and can change schema, layouts, and scripts. The MCP connection to your open FileMaker Pro session is the runtime door: it reads records, creates sample records, and executes scripts, under whichever account you are signed in with, and it can verify behavior and watch privilege restrictions do their work.",
+    "changes": "You can route work to the right door: structural writes through the filemaker command, observation and behavior checks through the MCP session. You know what the project setup produces (an adk.json that records the target file and account names, an AGENTS.md for the agent, and git files for change tracking) and that passwords never go into adk.json. You know the tool setup that the ADK installs beside FileMaker Pro, not inside it.<div class=\"section-label\" style=\"margin-top:0.55rem\">Agentic interaction</div><p class=\"prose\">The two-tool model is a trust boundary drawn twice, which is more structure than most agentic stacks you run get: one door that edits the world and one that watches it. The agentic failure to avoid is using the write door for everything because it is faster; the observe door is also the audit surface.</p>",
+    "ready": "Given a task such as 'add a validation rule' or 'check what this script does to the found set', you can name the tool, the account, and the blast radius before the agent starts. Given a fresh project folder, you can run the connectivity check and confirm which door is which.",
+    "practice": "On a copy of a real file, not the original, set up an ADK project and run the connectivity prompt Claris suggests: 'Check this ADK project and verify that my FileMaker file is ready.' Then write a two-column inventory on paper: for each of the two tools, the exact list of operations you can drive through it, and which account each runs under. Keep the list; the next capability refines it into a privilege map.",
+    "agentic": "The two-tool model is a trust boundary drawn twice, which is more structure than most agentic stacks you run get: one door that edits the world and one that watches it. The agentic failure to avoid is using the write door for everything because it is faster; the observe door is also the audit surface.",
+    "startResources": [
+      {
+        "title": "FileMaker Agentic Development (official page)",
+        "author": "Claris",
+        "url": "https://www.claris.com/filemaker/agentic-development/",
+        "format": "reference",
+        "time": "20 min",
+        "desc": "The official early-access page: Developer Preview installer (installs alongside your current FileMaker Pro), technical requirements, and the stated expiry of February 2027. Source for the preview's dates and the alongside-install model."
+      },
+      {
+        "title": "FileMaker Agentic Development Kit: How It Works",
+        "author": "Soliant Consulting",
+        "url": "https://www.soliantconsulting.com/blog/filemaker-agentic-development-kit/",
+        "format": "article",
+        "time": "25 min",
+        "desc": "A Claris partner's tour of the two tools and the account decision: the filemaker command's Full Access read-everything reach versus the adk command's session-account script execution. The clearest published account of the development/observe split."
+      }
+    ],
+    "deeperResources": [
+      {
+        "title": "Getting Started with the FileMaker Agentic Development Kit",
+        "author": "Soliant Consulting",
+        "url": "https://www.soliantconsulting.com/blog/filemaker-agentic-development-kit-getting-started/",
+        "format": "guide",
+        "time": "35 min",
+        "desc": "The 15-minute hands-on setup: what downloads automatically, when the Full Access account gets entered, and the first connectivity prompt. Use this as the practice walkthrough."
+      },
+      {
+        "title": "Claris FileMaker Agentic Development Kit",
+        "author": "DB Services",
+        "url": "https://dbservices.com/blog/claris-filemaker-agentic-development-kit",
+        "format": "article",
+        "time": "15 min",
+        "desc": "Another Claris partner's overview, and the source that pins the early-access shape to Dec 2026: macOS-only during preview, with broader access planned around late February 2027."
+      }
+    ]
+  },
+  {
+    "id": 2,
+    "short_label": "Privilege Split",
+    "cls": "c2",
+    "title": "Read the Privilege Split: Layout, Script, Data",
+    "situation": "FileMaker's enforcement system, where one exists, is the privilege set: FileMaker checks access to layouts, access to scripts (run-only versus editable), and access to data (records and fields) as separate controls. The ADK puts a binary choice on top of that three-way split. The filemaker command signs in with a Full Access account and crosses every boundary at once: schema, layouts, scripts, and all records. The MCP session signs in with whatever account you hand the open Pro window, so a limited account turns the agent's data edits into loud boundary errors instead of silent successes. Two tools, two sign-ins, and the agent's reach in each case is exactly the privilege set of the account you chose.",
+    "changes": "You can say, for each operation the agent attempts, which boundary governs it and which account the tool used. You know the blast-radius reality the manifest records as 1: by default a FileMaker agent runs under one live local account with no grants and no separate audit, which is full-trust execution, and the two-account setup is the platform's structural control — the documented climb from that 1.<div class=\"section-label\" style=\"margin-top:0.55rem\">Agentic interaction</div><p class=\"prose\">This is least-privilege thinking with the scaffolding removed: the platform gives you the boundary objects (privilege sets) and an agent that will happily work under either a scalpel account or an anvil account. The capability the agent cannot supply is the decision about which account it deserves.</p>",
+    "ready": "Given an account name and a tool, you can name what that combination can and cannot do: layouts, scripts, and data, each answered separately. Given a task, you can predict which boundary it hits and what a refusal looks like.",
+    "practice": "Create a limited privilege set on your copy: data entry and script execution allowed, script editing denied, layouts restricted. Sign the Pro session in under it and ask the agent, through the MCP connection, to attempt a data write, a script edit, and a layout change. Record which attempts are refused and which the platform cannot refuse at all. That refusal map, not your intentions, is your actual enforcement system today.",
+    "agentic": "This is least-privilege thinking with the scaffolding removed: the platform gives you the boundary objects (privilege sets) and an agent that will happily work under either a scalpel account or an anvil account. The capability the agent cannot supply is the decision about which account it deserves.",
+    "startResources": [
+      {
+        "title": "Define privilege sets",
+        "author": "Claris FileMaker Security Guide",
+        "url": "https://help.claris.com/en/security-guide/content/define-privilege-sets.html",
+        "format": "reference",
+        "time": "25 min",
+        "desc": "The official statement that all clients and tools respect privilege sets, and that a denied field is denied through every access path. The platform-level document behind the privilege split."
+      },
+      {
+        "title": "Using the predefined privilege sets",
+        "author": "Claris FileMaker Pro Help",
+        "url": "https://help.claris.com/en/pro-help/content/predefined-privilege-sets.html",
+        "format": "reference",
+        "time": "15 min",
+        "desc": "The two poles the ADK account decision moves between: Full Access, which permits accessing and changing everything in the file, and the restricted presets such as Data Entry Only."
+      }
+    ],
+    "deeperResources": [
+      {
+        "title": "Creating and editing privilege sets",
+        "author": "Claris FileMaker Pro Help",
+        "url": "https://help.claris.com/en/pro-help/content/creating-editing-privilege-sets.html",
+        "format": "guide",
+        "time": "30 min",
+        "desc": "The procedure for the limited account this capability's practice builds: the privilege-set tab where layout, script, and data controls live and get configured separately."
+      },
+      {
+        "title": "FileMaker Agentic Development Kit: How It Works (account section)",
+        "author": "Soliant Consulting",
+        "url": "https://www.soliantconsulting.com/blog/filemaker-agentic-development-kit/",
+        "format": "article",
+        "time": "15 min",
+        "desc": "Re-read just the account material: the same session signed in with a different account changes what the agent's script runs can touch, which is the practice exercise in published form."
+      }
+    ]
+  },
+  {
+    "id": 3,
+    "short_label": "Totality Floor",
+    "cls": "c3",
+    "title": "Accept the Totality-1 Floor and Verify Around It",
+    "situation": "There is no compiler. The one automated check FileMaker applies to agent output is field-level validation, and it rejects format errors at data entry only: a bad date is stopped at the field; a calc that sums the wrong field, a script branch that reverses a found set, and a layout that behaves differently in Browse and Find modes are all unchecked until something executes them. The failure mode is not 'at the edit' — it is runtime, catchable, which is the rubric's locality-1 example, and often in front of the first user who needs the feature. That total absence of a static layer is what the manifest's totality 1 means, and it is the reason the 22.7 percent debt-survival finding from the foundations module bites hardest on this track.",
+    "changes": "You can state precisely what the one static check does and does not reject, and you stop describing FileMaker files as 'mostly fine' or 'hopeless'; both are wrong. You know the three verification targets that replace compilation: script logic exercised on a copy, calculation regressions recomputed on sample data, and layout behavior checked per mode. The ADK's script runner gives the agent a live loop to see failures after they exist; the floor means the loop starts later than it does on any compiled track.<div class=\"section-label\" style=\"margin-top:0.55rem\">Agentic interaction</div><p class=\"prose\">The trust trap's mechanics are purest here: nothing in the file's tooling will ever stop the agent mid-implementation, so whatever debt the agent creates survives until something you built — a behavior test, a copy-based run, a diff review — catches it. This is the foundations module's 22.7 percent with the enforcement layer removed entirely.</p>",
+    "ready": "Given a proposed change from the agent, you can classify every check the change passes through as entry-time, runtime, or attention-based, and name the failure class that reaches the user if only the first two exist. You can explain why an ADK file with strong field validation still scores totality 1.",
+    "practice": "Ask the agent, through the write door, to change one field's validation options on your copy. Before letting anything execute, write the three-column classification for every check the change touches: field validation, script error capture via Get(LastError), and your own review. Then state, in one sentence per column, which failure class survives if that column is the only check. The sentence you cannot write cleanly is your real gap.",
+    "agentic": "The trust trap's mechanics are purest here: nothing in the file's tooling will ever stop the agent mid-implementation, so whatever debt the agent creates survives until something you built — a behavior test, a copy-based run, a diff review — catches it. This is the foundations module's 22.7 percent with the enforcement layer removed entirely.",
+    "startResources": [
+      {
+        "title": "Automating tasks with scripts",
+        "author": "Claris FileMaker Pro Help",
+        "url": "https://help.claris.com/en/pro-help/content/scripts.html",
+        "format": "guide",
+        "time": "20 min",
+        "desc": "Official guidance that predates the ADK and still governs it: define and test scripts on a copy to preserve the original data, use the Script Debugger, and capture Get(LastError). The runtime discipline the floor's verification is built on."
+      },
+      {
+        "title": "Script steps reference",
+        "author": "Claris FileMaker Pro Help",
+        "url": "https://help.claris.com/en/pro-help/content/script-steps-reference.html",
+        "format": "reference",
+        "time": "varies",
+        "desc": "The complete step catalog. With no compiler and no static analysis, this reference plus a copy of the file is the whole semantic surface you and the agent can verify against."
+      }
+    ],
+    "deeperResources": [
+      {
+        "title": "Creating and editing scripts",
+        "author": "Claris FileMaker Pro Help",
+        "url": "https://help.claris.com/en/pro-help/content/creating-editing-scripts.html",
+        "format": "guide",
+        "time": "25 min",
+        "desc": "The Script Workspace's syntax coloring, which flags lines with problems such as missing options and deliberately notes that not every problem can be detected. The platform's own admission of where the static layer ends."
+      },
+      {
+        "title": "FileMaker Agentic Development (official page)",
+        "author": "Claris",
+        "url": "https://www.claris.com/filemaker/agentic-development/",
+        "format": "reference",
+        "time": "10 min",
+        "desc": "Re-read for what the kit claims it adds: agents that create or change components such as layouts and scripts. Note what is absent from the claims: no new static checking of the things they produce. The totality floor survives the ADK."
+      }
+    ]
+  },
+  {
+    "id": 4,
+    "short_label": "Agent's Own Tests",
+    "cls": "c4",
+    "title": "Test Scripts the Agent Wrote",
+    "situation": "The MCP session can execute any script with parameters, under the account signed into Pro, and observe the result. That makes automated behavior tests possible on a platform whose default verification is layout-driven click-through — the rubric's testability-1 example. The agent that wrote the script can also write and run the tests for it, which is the course's first real verification loop on this track. The honest limit stands next to it: there is no mutation-testing tool, no property-testing framework, and no static analysis, so a suite the agent wrote can be hollow — checks that pass whether or not the script does what you asked — and nothing in the platform will tell you.",
+    "changes": "You can build a behavior test from runtime observation alone: prepare sample records, execute the script through the MCP session, and assert on the found set, the field values, and Get(LastError). You know how to measure a suite's bite without a mutation score: seeded failure, deliberately introduced, one at a time, with the suite required to catch each.<div class=\"section-label\" style=\"margin-top:0.55rem\">Agentic interaction</div><p class=\"prose\">The testability-1 verdict is about the default, not the ceiling: behavior tests through the script runner move a FileMaker project above click-through, and the seeded-failure measurement keeps the agent's own tests honest against the classic agent failure of hollow tests passing. What you cannot get this track to report is a mutation score, so say that in your measurement notes instead of pretending.</p>",
+    "ready": "Given a script the agent wrote, you can state its observable contract in one sentence and name the three observations any test of it must make. Given the test suite the agent proposes, you can tell whether it would notice a seeded bug before trusting it.",
+    "practice": "Have the agent write one script and its tests on your copy: something with a real branch, such as applying a discount only for orders under a threshold. Then, by hand, seed three bugs one at a time (flip the branch condition, rename a field, reverse the found-set sort), re-running the suite after each. Any seed that survives is a hollow test, and the count of caught seeds out of three is this platform's stand-in for the mutation score other tracks report.",
+    "agentic": "The testability-1 verdict is about the default, not the ceiling: behavior tests through the script runner move a FileMaker project above click-through, and the seeded-failure measurement keeps the agent's own tests honest against the classic agent failure of hollow tests passing. What you cannot get this track to report is a mutation score, so say that in your measurement notes instead of pretending.",
+    "startResources": [
+      {
+        "title": "Tools guide",
+        "author": "Claris MCP Help",
+        "url": "https://help.claris.com/en/claris-mcp-help/content/tools-guide.html",
+        "format": "reference",
+        "time": "25 min",
+        "desc": "The official tool surface the tests run through: one script-execution tool generated per script, plus table tools for find, create, update, and delete that a behavior test uses to stage and assert on sample records."
+      },
+      {
+        "title": "Getting Started with the FileMaker Agentic Development Kit",
+        "author": "Soliant Consulting",
+        "url": "https://www.soliantconsulting.com/blog/filemaker-agentic-development-kit-getting-started/",
+        "format": "guide",
+        "time": "20 min",
+        "desc": "Re-read the sections after setup: the connection to the open Pro session is the piece the practice loop runs over, and the getting-started tour shows where it lives."
+      }
+    ],
+    "deeperResources": [
+      {
+        "title": "Automating tasks with scripts",
+        "author": "Claris FileMaker Pro Help",
+        "url": "https://help.claris.com/en/pro-help/content/scripts.html",
+        "format": "guide",
+        "time": "15 min",
+        "desc": "The platform-native test hygiene the agent should follow and you should check: test on a copy, run the Script Debugger, handle empty found sets and other error conditions explicitly via Get(LastError)."
+      },
+      {
+        "title": "Script steps reference",
+        "author": "Claris FileMaker Pro Help",
+        "url": "https://help.claris.com/en/pro-help/content/script-steps-reference.html",
+        "format": "reference",
+        "time": "varies",
+        "desc": "Where each assertion comes from: the step catalog that defines what Set Field, Perform Find, Get(LastError), and friends actually promise, so the test's expected values are grounded in documented behavior."
+      }
+    ]
+  },
+  {
+    "id": 5,
+    "short_label": "Score the Floor",
+    "cls": "c5",
+    "title": "State the Five Scores and the One Climb",
+    "situation": "The manifest scores this track 1 on all five dimensions, and each 1 names a specific missing control — no compiler (totality), runtime-only failure (locality), a script runner with no mutation tool (testability), intent in script names with nothing machine-checking it (readability), and one live account doing all the work (blast radius). The ADK adds a second tool and a second sign-in; it does not add any of the five missing controls. What it does add, hosted separately in the Claris MCP context model, is a lifecycle you climb by construction: Editing, Testing, Deployed, where the developer tools are removed from the context at the Testing transition. The floor and the climb are both real, and the honest posture is to state both.",
+    "changes": "You can defend each of the five scores with the specific control the platform lacks, in one sentence each, and you can name the two climbs the platform offers and what each is worth: the second account (the privilege-split discipline from earlier in this module) for the blast-radius score, and the hosted context lifecycle (developer tools drop out at Testing) as the emerging structural version of the same idea.<div class=\"section-label\" style=\"margin-top:0.55rem\">Agentic interaction</div><p class=\"prose\">The module closes the measurement loop the course runs on: these scores are claims until your practices turn them into measurements, and when the preview crosses into general availability with an expected change in account behavior (the caveat is stated at the top of this page), the scores get re-measured on evidence, not on release notes. The two-hosts pattern — one write path, one test path — is also the architecture module's trust-boundary problem in miniature.</p>",
+    "ready": "You can score a real FileMaker file on all five dimensions with the evidence in one line per score, and your weakest dimension is the same as the manifest's, with a climb named. You can explain to a colleague why the scores are 1 and the module is still worth completing.",
+    "practice": "Run the rubric exercise from the scoring-rubric module on your primary FileMaker file: one line of evidence per dimension, using the inventory, refusal map, test suite, and seeded-bug count you produced in this module's earlier practices. Then write the single change that moves one score off the floor — for most files, the second account, so the MCP session no longer runs under Full Access. Implement that one change on the copy before closing the module.",
+    "agentic": "The module closes the measurement loop the course runs on: these scores are claims until your practices turn them into measurements, and when the preview crosses into general availability with an expected change in account behavior (the caveat is stated at the top of this page), the scores get re-measured on evidence, not on release notes. The two-hosts pattern — one write path, one test path — is also the architecture module's trust-boundary problem in miniature.",
+    "startResources": [
+      {
+        "title": "Safe Agentic Engineering — The Scoring Rubric (this course)",
+        "author": "Safe Agentic Engineering, Scoring Rubric module",
+        "url": "https://cristoslc.github.io/safe-agentic-engineering-learning-plan/#module-scoring-rubric",
+        "format": "reference",
+        "time": "10 min",
+        "desc": "The five dimensions and their 0-5 scales, including the FileMaker examples the scores anchor to. The module's scores are measured against these definitions, not vibes."
+      },
+      {
+        "title": "FileMaker Agentic Development (official page)",
+        "author": "Claris",
+        "url": "https://www.claris.com/filemaker/agentic-development/",
+        "format": "reference",
+        "time": "10 min",
+        "desc": "The dates that govern re-measurement: Developer Preview expiring February 2027, with the ADK continuing on the current FileMaker release after it. Re-run this module's practices when that boundary moves."
+      }
+    ],
+    "deeperResources": [
+      {
+        "title": "Tools guide (context lifecycle)",
+        "author": "Claris MCP Help",
+        "url": "https://help.claris.com/en/claris-mcp-help/content/tools-guide.html",
+        "format": "reference",
+        "time": "15 min",
+        "desc": "Re-read the lifecycle table: developer tools removed at Testing, context locked at Deployed, generated tools only. A hosted version of the write/observe split this module builds by hand."
+      },
+      {
+        "title": "FileMaker Agentic Development Kit: How It Works",
+        "author": "Soliant Consulting",
+        "url": "https://www.soliantconsulting.com/blog/filemaker-agentic-development-kit/",
+        "format": "article",
+        "time": "15 min",
+        "desc": "The partner-level view of the same climb: what a team changes when it moves from testing under Full Access to running the agent under a limited session account. The blast-radius climb, described end to end."
+      }
+    ]
+  }
+];
+
+const CHEVRON_SVG = '<svg class="subsection-chevron" viewBox="0 0 20 20" aria-hidden="true"><path fill-rule="evenodd" d="M7.21 14.77a.75.75 0 01.02-1.06L11.168 10 7.23 6.29a.75.75 0 111.04-1.08l4.5 4.25a.75.75 0 010 1.08l-4.5 4.25a.75.75 0 01-1.06-.02z"/></svg>';
+
+let progress = JSON.parse(localStorage.getItem('sae-progress-filemaker-adk') || '{}');
+let formatFilter = 'all';
+
+function saveProgress() { localStorage.setItem('sae-progress-filemaker-adk', JSON.stringify(progress)); }
+
+function resetProgress() {
+  if (confirm('Reset all progress?')) {
+    progress = {};
+    saveProgress();
+    render();
+  }
+}
+
+function resourceHTML(r) {
+  const hidden = formatFilter !== 'all' && r.format !== formatFilter;
+  return `<div class="resource${hidden ? ' hidden' : ''}" data-format="${r.format}">
+    <span class="format-badge ${r.format}">${r.format}</span>
+    <div class="resource-info">
+      <div class="resource-title"><a href="${r.url}" target="_blank" rel="noopener">${r.title}</a>${r.summaryUrl ? ` (<a href="${r.summaryUrl}" target="_blank" rel="noopener">summary</a>)` : ''}</div>
+      <div class="resource-author">${r.author}</div>
+      <div class="resource-desc">${r.desc}</div>
+    </div>
+    <span class="resource-time">${r.time}</span>
+  </div>`;
+}
+
+function subsection(id, label, count, content) {
+  return `<div class="subsection" aria-expanded="false" id="${id}">
+    <button class="subsection-toggle" aria-controls="${id}-body" aria-expanded="false" onclick="toggleSub('${id}')">
+      ${CHEVRON_SVG}
+      ${label}
+      <span class="subsection-count">${count}</span>
+    </button>
+    <div class="subsection-body" id="${id}-body" role="region" aria-labelledby="${id}">
+      ${content}
+    </div>
+  </div>`;
+}
+
+function getCapabilityCard(id) {
+  return document.getElementById(`capability-${id}`);
+}
+
+const capabilityGlowTimers = new WeakMap();
+const capabilityJumpOffset = 20;
+
+function highlightCapabilityCard(card) {
+  const priorTimer = capabilityGlowTimers.get(card);
+  if (priorTimer) window.clearTimeout(priorTimer);
+
+  card.classList.remove('is-jump-target');
+  void card.offsetWidth;
+  card.classList.add('is-jump-target');
+
+  const timer = window.setTimeout(function() {
+    card.classList.remove('is-jump-target');
+    capabilityGlowTimers.delete(card);
+  }, 3400);
+
+  capabilityGlowTimers.set(card, timer);
+}
+
+function scrollCapabilityCardIntoView(card) {
+  const container = document.querySelector('.content-pane');
+
+  if (!container || !container.contains(card)) {
+    card.scrollIntoView({ behavior: 'smooth', block: 'start', inline: 'nearest' });
+    return;
+  }
+
+  const containerRect = container.getBoundingClientRect();
+  const cardRect = card.getBoundingClientRect();
+  const targetTop = container.scrollTop + (cardRect.top - containerRect.top) - capabilityJumpOffset;
+
+  container.scrollTo({
+    top: Math.max(targetTop, 0),
+    behavior: 'smooth'
+  });
+}
+
+function jumpToTarget(target) {
+  const el = document.getElementById(target);
+  if (!el) return false;
+
+  scrollCapabilityCardIntoView(el);
+  el.setAttribute('tabindex', '-1');
+  el.focus({ preventScroll: true });
+  if (el.classList.contains('capability')) highlightCapabilityCard(el);
+
+  if (window.history && window.history.replaceState) {
+    window.history.replaceState(null, '', `#${target}`);
+  }
+
+  return true;
+}
+
+function jumpToCapability(id) {
+  return jumpToTarget(`capability-${id}`);
+}
+
+function graphNodeTarget(node) {
+  // Node ids encode their target: C_capability_1 / D_dimension_blast_radius.
+  // Mermaid appends -<index> to the DOM id.
+  const match = node.id.match(/flowchart-[CD]_([A-Za-z0-9_]+)-\d+$/);
+  return match ? match[1].replace(/_/g, '-') : null;
+}
+
+function bindMermaidNodeJumps() {
+  const nodes = document.querySelectorAll('#capability-graph svg g.node[id*="flowchart-"]');
+  if (!nodes.length) return false;
+
+  nodes.forEach(node => {
+    if (node.dataset.jumpBound === 'true') return;
+
+    const target = graphNodeTarget(node);
+    if (!target) return;
+
+    // A node without a destination is never presented as a link.
+    if (!document.getElementById(target)) return;
+
+    node.dataset.jumpBound = 'true';
+    node.classList.add('clickable');
+    node.setAttribute('role', 'link');
+    node.setAttribute('tabindex', '0');
+    node.setAttribute('aria-label', `Jump to ${(node.textContent || target).trim()}`);
+
+    node.addEventListener('click', function() {
+      jumpToTarget(target);
+    });
+
+    node.addEventListener('keydown', function(event) {
+      if (event.key !== 'Enter' && event.key !== ' ') return;
+      event.preventDefault();
+      jumpToTarget(target);
+    });
+  });
+
+  return true;
+}
+
+function watchMermaidNodeJumps() {
+  const graph = document.getElementById('capability-graph');
+  if (!graph) return;
+
+  const tryBind = function() {
+    return bindMermaidNodeJumps();
+  };
+
+  if (tryBind()) return;
+
+  const observer = new MutationObserver(function() {
+    if (!tryBind()) return;
+    observer.disconnect();
+  });
+
+  observer.observe(graph, { childList: true, subtree: true });
+}
+
+function render() {
+  const container = document.getElementById('capabilities');
+  container.innerHTML = DATA.slice().sort((a, b) => a.id - b.id).map(cap => {
+    const isDone = progress[cap.id];
+    const startCount = cap.startResources.filter(r => formatFilter === 'all' || r.format === formatFilter).length;
+    const deeperCount = cap.deeperResources.filter(r => formatFilter === 'all' || r.format === formatFilter).length;
+
+    const startHTML = `<div class="resources">${cap.startResources.map(resourceHTML).join('')}</div>`;
+    const deeperHTML = `<div class="resources">${cap.deeperResources.map(resourceHTML).join('')}</div>`;
+    const practiceHTML = `<div class="practice-box">${cap.practice}</div>`;
+
+    const capLabel = `Capability ${cap.id}`;
+    const capNum = cap.id;
+
+    return `<article id="capability-${cap.id}" class="capability${isDone ? ' completed' : ''}" role="listitem" aria-label="${capLabel}: ${cap.title}" data-capability-id="${cap.id}">
+      <div class="cap-header">
+        <div class="cap-number ${cap.cls}" aria-hidden="true">${capNum}</div>
+        <div class="cap-header-content">
+          <div class="cap-title-row">
+            <h3 class="cap-title">${cap.title}</h3>
+            <input type="checkbox" class="cap-check" aria-label="Mark ${capLabel} as complete" ${isDone ? 'checked' : ''} onchange="toggleCheck(${cap.id}, this.checked)">
+          </div>
+        </div>
+      </div>
+      <div class="cap-body">
+        <div class="section-label">The situation</div>
+        <p class="prose">${cap.situation}</p>
+        <div class="section-label">What changes</div>
+        <p class="prose">${cap.changes}</p>
+        <div class="section-label">You're ready when</div>
+        <div class="ready-box">${cap.ready}</div>
+      </div>
+      ${subsection(`cap${cap.id}-start`, 'Start here', startCount + ' resource' + (startCount !== 1 ? 's' : ''), startHTML)}
+      ${subsection(`cap${cap.id}-deeper`, 'Go deeper', deeperCount + ' resource' + (deeperCount !== 1 ? 's' : ''), deeperHTML)}
+      ${subsection(`cap${cap.id}-practice`, 'Practice This', '', practiceHTML)}
+    </article>`;
+  }).join('');
+}
+
+function toggleSub(id) {
+  const el = document.getElementById(id);
+  const expanded = el.getAttribute('aria-expanded') === 'true';
+  el.setAttribute('aria-expanded', !expanded);
+  el.querySelector('.subsection-toggle').setAttribute('aria-expanded', !expanded);
+}
+
+function toggleCheck(id, checked) {
+  progress[id] = checked;
+  saveProgress();
+  // Update border without full re-render
+  const capLabel = `Capability ${id}`;
+  const card = document.querySelector(`[aria-label="${capLabel}: ${DATA.find(c=>c.id===id).title}"]`);
+  if (card) card.classList.toggle('completed', checked);
+}
+
+// --- Filters ---
+document.querySelectorAll('.filter-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    formatFilter = btn.dataset.filter;
+    document.querySelectorAll('.filter-btn').forEach(b => b.setAttribute('aria-pressed', 'false'));
+    btn.setAttribute('aria-pressed', 'true');
+    render();
+  });
+});
+
+render();
+
+// --- Theme toggle ---
+(function() {
+  var pref = localStorage.getItem('theme-preference') || 'auto';
+  var mq = window.matchMedia('(prefers-color-scheme: dark)');
+
+  function applyTheme(p) {
+    pref = p;
+    var theme = p === 'night' ? 'dark' : p === 'day' ? 'light' : mq.matches ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', theme);
+    document.documentElement.setAttribute('data-theme-preference', p);
+    localStorage.setItem('theme-preference', p);
+    document.querySelectorAll('[data-theme-btn]').forEach(function(b) {
+      var val = b.getAttribute('data-theme-btn');
+      b.setAttribute('aria-pressed', val === (p === 'day' ? 'day' : p === 'night' ? 'night' : 'auto') ? 'true' : 'false');
+    });
+  }
+
+  applyTheme(pref);
+
+  document.querySelectorAll('[data-theme-btn]').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      applyTheme(btn.getAttribute('data-theme-btn'));
+    });
+  });
+
+  mq.addEventListener('change', function() {
+    if (pref === 'auto') applyTheme('auto');
+  });
+
+  requestAnimationFrame(function() {
+    requestAnimationFrame(function() {
+      document.documentElement.classList.add('transitions-enabled');
+    });
+  });
+})();
+</script>
+<script type="module">
+import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11.17.2/dist/mermaid.esm.min.mjs';
+mermaid.initialize({
+  startOnLoad: false,
+  securityLevel: 'loose',
+  flowchart: {
+    curve: 'basis',
+    padding: 18,
+    htmlLabels: false,
+    nodeSpacing: 24,
+    rankSpacing: 36,
+    useMaxWidth: true
+  }
+});
+
+await mermaid.run({
+  querySelector: '#capability-graph .mermaid'
+});
+
+watchMermaidNodeJumps();
+</script>
+</body>
+</html>
