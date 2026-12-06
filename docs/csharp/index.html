@@ -1,0 +1,1341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>C# Track — Safe Agentic Engineering</title>
+<script>
+// FOUC prevention: apply theme before paint
+(function() {
+  var pref = localStorage.getItem('theme-preference') || 'auto';
+  var theme = pref === 'night' ? 'dark' : pref === 'day' ? 'light' : window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  document.documentElement.setAttribute('data-theme', theme);
+  document.documentElement.setAttribute('data-theme-preference', pref);
+})();
+</script>
+<style>
+  :root {
+    /*
+     * Visual Identity — WCAG AAA adapted
+     * Reference blue: #00049E | Grey: #706F6F | Black: #000000
+     * Secondary: #2C32FF #00B0F0 #00B4C4 #82CA9C #9185BE #B9BAFF
+     * Typography: Arial
+     */
+    --bg: #f4f4f4;
+    --surface: #ffffff;
+    --border: #d0d0cf;
+    --text: #000000;           /* 21:1 on --surface */
+    --text-secondary: #4a4a49; /* 7.7:1 on --surface */
+    --accent: #00049E;         /* 14.5:1 on --surface */
+    --on-accent: #fff;         /* 13.9:1 on --accent */
+    --accent-light: #eef0fa;
+    --accent-on-light: #00049E;/* 13.2:1 on --accent-light */
+    --c1: #00049E;
+    --c1-light: #eef0fa;
+    --c1-on-light: #00049E;
+    --c2: #006b6b;             /* darkened teal for AAA — from #00B4C4 */
+    --c2-light: #e6f7f7;
+    --c2-on-light: #005555;
+    --c3: #1a1f99;             /* darkened vivid blue — from #2C32FF */
+    --c3-light: #ededfc;
+    --c3-on-light: #1a1f99;
+    --c4: #5a4a8a;             /* darkened purple — from #9185BE */
+    --c4-light: #f2f0f8;
+    --c4-on-light: #4a3d75;
+    --c5: #00698f;             /* darkened sky blue — from #00B0F0 */
+    --c5-light: #e6f4fa;
+    --c5-on-light: #005a7a;
+    --c6: #2d7a4a;             /* darkened green — from #82CA9C */
+    --c6-light: #edf7f1;
+    --c6-on-light: #1f6338;
+    --c7: #8a4500;             /* darkened amber — distinctive from other caps */
+    --c7-light: #fef3e6;
+    --c7-on-light: #6b3600;
+    --c8: #2d7a4a;             /* green — Design from Business */
+    --c8-light: #edf7f1;
+    --c8-on-light: #1f6338;
+    --c9: #7a2d5a;             /* plum — Write to Drive Decisions */
+    --c9-light: #f8edf4;
+    --c9-on-light: #5e1d45;
+    --c10: #8a4500;            /* amber — Lead the Conversation */
+    --c10-light: #fef3e6;
+    --c10-on-light: #6b3600;
+    --green: #1f6338;          /* check color */
+    --green-light: #edf7f1;
+    --green-on-light: #1f6338;
+    --focus: #00049E;
+    --bv-grey: #706F6F;
+    --radius: 6px;
+    --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
+  }
+
+  [data-theme="dark"] {
+    --bg: #161616;
+    --surface: #1e1e1e;
+    --border: #333333;
+    --text: #e0e0e0;
+    --text-secondary: #a0a0a0;
+    --accent: #6b9fff;
+    --on-accent: #161616;      /* 6.92:1 on --accent */
+    --accent-light: #1a2433;
+    --accent-on-light: #8bb5ff;
+    --c1: #6b9fff; --c1-light: #1a2433; --c1-on-light: #8bb5ff;
+    --c2: #4dc9c0; --c2-light: #122928; --c2-on-light: #6dd8d0;
+    --c3: #7b88f0; --c3-light: #1a1d33; --c3-on-light: #99a4f5;
+    --c4: #b0a0d8; --c4-light: #221e30; --c4-on-light: #c8bbe5;
+    --c5: #50b8d8; --c5-light: #122530; --c5-on-light: #70c8e5;
+    --c6: #6db88a; --c6-light: #152a1c; --c6-on-light: #8dcc9f;
+    --c7: #d89048; --c7-light: #2a1f12; --c7-on-light: #e5a868;
+    --c8: #6db88a; --c8-light: #152a1c; --c8-on-light: #8dcc9f;
+    --c9: #cc88b5; --c9-light: #2a1525; --c9-on-light: #dda0cc;
+    --c10: #d89048; --c10-light: #2a1f12; --c10-on-light: #e5a868;
+    --green: #6db88a; --green-light: #152a1c; --green-on-light: #8dcc9f;
+    --focus: #6b9fff;
+    --bv-grey: #909090;
+    --shadow: 0 1px 3px rgba(0,0,0,0.5);
+  }
+
+  [data-theme="dark"] .mermaid svg { filter: invert(0.88) hue-rotate(180deg) saturate(0.8); }
+
+  .transitions-enabled, .transitions-enabled * {
+    transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+  }
+
+  /* Theme toggle */
+  .theme-toggle {
+    display: inline-flex;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .theme-toggle button {
+    background: var(--surface);
+    color: var(--text-secondary);
+    border: none;
+    padding: 0.3rem 0.7rem;
+    font-size: 0.8rem;
+    font-family: inherit;
+    cursor: pointer;
+    border-right: 1px solid var(--border);
+  }
+  .theme-toggle button:last-child { border-right: none; }
+  .theme-toggle button[aria-pressed="true"] {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+  .theme-toggle button:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: -2px;
+  }
+
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  /* Skip link */
+  .skip-link {
+    position: absolute;
+    top: -100%;
+    left: 1rem;
+    background: var(--accent);
+    color: var(--on-accent);
+    padding: 0.5rem 1rem;
+    border-radius: var(--radius);
+    z-index: 1000;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .skip-link:focus { top: 1rem; }
+
+  body {
+    font-family: Arial, Helvetica, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* Base anchor color. UA blue/purple fails contrast in both themes; the
+     class-scoped rules below (.resource-title a, .github-link, etc.) still
+     win on specificity. */
+  a { color: var(--accent); }
+  a:visited { color: var(--accent); }
+
+  /* Focus visible for all interactive elements */
+  :focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+
+  /* --- Layout: header + two equal panes --- */
+  .layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto 1fr;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  .page-header {
+    grid-column: 1 / -1;
+    padding: 1.5rem 1.75rem 0;
+    margin-bottom: 0;
+  }
+
+  .content-pane {
+    overflow-y: auto;
+    padding: 1rem 1.75rem 1.5rem;
+    min-width: 0;
+  }
+
+  .map-pane {
+    background: var(--surface);
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    padding: 1.5rem 1.75rem;
+    box-shadow: -6px 0 16px rgba(0,0,0,0.04);
+  }
+  [data-theme="dark"] .map-pane {
+    box-shadow: -6px 0 16px rgba(0,0,0,0.2);
+  }
+
+  @media (max-width: 960px) {
+    .layout {
+      grid-template-columns: 1fr;
+      grid-template-rows: auto auto 1fr;
+      height: auto;
+    }
+    .page-header { order: 1; }
+    .map-pane {
+      order: 2;
+      max-height: none;
+      overflow-y: visible;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.04), 0 -4px 12px rgba(0,0,0,0.04);
+    }
+    [data-theme="dark"] .map-pane {
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2), 0 -4px 12px rgba(0,0,0,0.2);
+    }
+    .content-pane { order: 3; overflow-y: visible; }
+  }
+
+  /* --- Header --- */
+  .page-header p {
+    color: var(--text-secondary);
+    font-size: 0.85rem;
+    margin-top: 0.3rem;
+  }
+
+  .page-header h1 { font-size: 1.35rem; font-weight: 700; }
+
+  .page-header h1 { display: flex; align-items: center; gap: 0.4rem; }
+
+  .page-header {
+    border-bottom: 3px solid var(--accent);
+    padding-bottom: 1rem;
+    margin-bottom: 0;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+    z-index: 10;
+    position: relative;
+  }
+  [data-theme="dark"] .page-header {
+    box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+  }
+
+
+  /* --- Filters + theme toggle row --- */
+  .page-header .filters {
+    margin-bottom: 0;
+  }
+  .filters-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 0.75rem;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+  .filters {
+    display: flex;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .filters-label {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    font-weight: 600;
+    margin-right: 0.25rem;
+  }
+
+  .filter-btn {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 0.3rem 0.7rem;
+    font-size: 0.78rem;
+    cursor: pointer;
+    transition: all 0.15s;
+    color: var(--text-secondary);
+    font-weight: 500;
+  }
+
+  .filter-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .filter-btn[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+
+  /* --- GitHub link --- */
+  .github-link {
+    color: var(--text-secondary);
+    transition: color 0.15s;
+    vertical-align: middle;
+    margin-left: 0.4rem;
+  }
+  .github-link:hover { color: var(--accent); }
+  .github-link svg { display: inline-block; vertical-align: middle; }
+
+  /* --- Map pane content --- */
+  .map-pane h2 {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-secondary);
+    margin-bottom: 0.75rem;
+    font-weight: 700;
+    padding-bottom: 0.5rem;
+    border-bottom: 3px solid var(--accent);
+    border-bottom-width: 3px;
+    display: inline-block;
+  }
+
+  .map-pane h2::after {
+    content: '';
+    display: block;
+  }
+
+  .map-graph {
+    flex: 0 0 auto;
+    min-height: 420px;
+  }
+
+  .map-graph .mermaid {
+    display: flex;
+    justify-content: center;
+  }
+
+  .map-graph .mermaid svg {
+    max-width: 100%;
+    height: auto;
+  }
+
+  .map-graph .mermaid .nodeLabel {
+    font-family: Arial, sans-serif !important;
+    font-weight: 700 !important;
+    font-size: 12px !important;
+  }
+
+  .map-legend {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    line-height: 1.55;
+    margin: 1rem 0;
+    padding: 0.75rem 1rem;
+    background: var(--bg);
+    border-radius: var(--radius);
+  }
+
+  .map-legend strong { color: var(--text); }
+
+  /* --- Books section in map pane --- */
+  .books-section {
+    border-top: 1px solid var(--border);
+    padding-top: 1rem;
+    margin-top: auto;
+  }
+
+  .book-list { list-style: none; font-size: 0.82rem; }
+
+  .book-list li {
+    padding: 0.35rem 0;
+    border-bottom: 1px solid var(--border);
+    line-height: 1.4;
+  }
+
+  .book-list li:last-child { border-bottom: none; }
+
+  .book-short { font-weight: 700; color: var(--text); }
+  .book-caps { font-size: 0.72rem; color: var(--text-secondary); }
+
+  /* --- Capability Cards --- */
+  .capability {
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 0.75rem;
+    box-shadow: var(--shadow);
+    scroll-margin-top: 1.15rem;
+    position: relative;
+  }
+
+  .capability.completed { border-color: var(--c6); }
+
+  @keyframes capability-target-glow {
+    0% {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 0 rgba(0, 4, 158, 0), 0 0 0 0 rgba(0, 4, 158, 0), var(--shadow);
+      background: var(--surface);
+    }
+    20% {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 4px rgba(0, 4, 158, 0.12), 0 0 28px rgba(0, 4, 158, 0.2), var(--shadow);
+      background: rgba(0, 4, 158, 0.03);
+    }
+    100% {
+      border-color: var(--border);
+      box-shadow: var(--shadow);
+      background: var(--surface);
+    }
+  }
+
+  .capability.completed.is-jump-target {
+    animation: capability-target-glow 3.2s ease-out;
+  }
+
+  .capability.is-jump-target {
+    animation: capability-target-glow 3.2s ease-out;
+  }
+
+  /* Card header — always visible */
+  .cap-header {
+    display: flex;
+    align-items: flex-start;
+    padding: 1rem 1.15rem;
+    gap: 0.75rem;
+  }
+
+  .cap-number {
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 0.85rem;
+    flex-shrink: 0;
+    margin-top: 0.1rem;
+  }
+
+  .cap-number.c1 { background: var(--c1-light); color: var(--c1-on-light); }
+  .cap-number.c2 { background: var(--c2-light); color: var(--c2-on-light); }
+  .cap-number.c3 { background: var(--c3-light); color: var(--c3-on-light); }
+  .cap-number.c4 { background: var(--c4-light); color: var(--c4-on-light); }
+  .cap-number.c5 { background: var(--c5-light); color: var(--c5-on-light); }
+  .cap-number.c6 { background: var(--c6-light); color: var(--c6-on-light); }
+  .cap-number.c7 { background: var(--c7-light); color: var(--c7-on-light); }
+  .cap-number.c8 { background: var(--c8-light); color: var(--c8-on-light); }
+  .cap-number.c9 { background: var(--c9-light); color: var(--c9-on-light); }
+  .cap-number.c10 { background: var(--c10-light); color: var(--c10-on-light); }
+  .cap-number.c0 { background: var(--bg); color: var(--text-secondary); border: 1.5px solid var(--border); }
+
+  .cap-header-content { flex-grow: 1; min-width: 0; }
+
+  .cap-title-row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .cap-title {
+    font-weight: 700;
+    font-size: 1.05rem;
+    flex-grow: 1;
+  }
+
+  /* Checkbox */
+  .cap-check {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 1.3rem;
+    height: 1.3rem;
+    border: 2px solid var(--border);
+    border-radius: 4px;
+    cursor: pointer;
+    flex-shrink: 0;
+    position: relative;
+    background: var(--surface);
+  }
+
+  .cap-check:hover { border-color: var(--c6); }
+
+  .cap-check:checked {
+    background: var(--c6);
+    border-color: var(--c6);
+  }
+
+  .cap-check:checked::after {
+    content: '';
+    position: absolute;
+    left: 4px;
+    top: 1px;
+    width: 5px;
+    height: 9px;
+    border: solid #fff;
+    border-width: 0 2.5px 2.5px 0;
+    transform: rotate(45deg);
+  }
+
+  /* Card body — situation, changes, ready — always visible */
+  .cap-body {
+    padding: 0 1.15rem 0.75rem;
+    padding-left: calc(1.15rem + 2rem + 0.75rem); /* align with text after number */
+  }
+
+  .section-label {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-secondary);
+    font-weight: 700;
+    margin: 0.75rem 0 0.3rem;
+  }
+
+  .section-label:first-child { margin-top: 0; }
+
+  .prose { font-size: 0.9rem; line-height: 1.6; }
+
+  .ready-box {
+    background: var(--green-light);
+    border-left: 3px solid var(--c6);
+    padding: 0.6rem 0.85rem;
+    border-radius: 0 var(--radius) var(--radius) 0;
+    font-size: 0.88rem;
+    color: var(--c6-on-light);
+    margin-top: 0.5rem;
+  }
+
+  /* --- Collapsible subsections --- */
+  .subsection { border-top: 1px solid var(--border); }
+
+  .subsection-toggle {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    padding: 0.65rem 1.15rem;
+    padding-left: calc(1.15rem + 2rem + 0.75rem);
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    gap: 0.4rem;
+    text-align: left;
+  }
+
+  .subsection-toggle:hover { color: var(--text); }
+
+  .subsection-chevron {
+    width: 1rem;
+    height: 1rem;
+    flex-shrink: 0;
+    transition: transform 0.15s;
+    fill: currentColor;
+  }
+
+  .subsection[aria-expanded="true"] .subsection-chevron { transform: rotate(90deg); }
+
+  .subsection-count {
+    font-weight: 500;
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    margin-left: auto;
+  }
+
+  .subsection-body {
+    display: none;
+    padding: 0 1.15rem 0.85rem;
+    padding-left: calc(1.15rem + 2rem + 0.75rem);
+  }
+
+  .subsection[aria-expanded="true"] .subsection-body { display: block; }
+
+  /* --- Resource Cards --- */
+  .resources { display: flex; flex-direction: column; gap: 0.4rem; }
+
+  .resource {
+    display: flex;
+    gap: 0.65rem;
+    padding: 0.65rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    align-items: flex-start;
+  }
+
+  .resource:hover { border-color: var(--accent); }
+  .resource.hidden { display: none; }
+
+  .format-badge {
+    font-size: 0.68rem;
+    font-weight: 700;
+    padding: 0.15rem 0.45rem;
+    border-radius: 999px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    flex-shrink: 0;
+    margin-top: 0.15rem;
+  }
+
+  .format-badge.video { background: var(--c1-light); color: var(--c1-on-light); }
+  .format-badge.article { background: var(--c6-light); color: var(--c6-on-light); }
+  .format-badge.podcast { background: var(--c4-light); color: var(--c4-on-light); }
+  .format-badge.guide { background: var(--c5-light); color: var(--c5-on-light); }
+  .format-badge.research { background: var(--c2-light); color: var(--c2-on-light); }
+  .format-badge.book { background: var(--c3-light); color: var(--c3-on-light); }
+
+  .resource-info { flex-grow: 1; min-width: 0; }
+
+  .resource-title { font-weight: 600; font-size: 0.88rem; }
+
+  .resource-title a { color: var(--text); text-decoration: underline; text-decoration-color: var(--border); text-underline-offset: 2px; }
+  .resource-title a:hover { text-decoration-color: var(--accent); color: var(--accent); }
+
+  .resource-author { font-size: 0.78rem; color: var(--text-secondary); }
+  .resource-desc { font-size: 0.82rem; color: var(--text-secondary); margin-top: 0.2rem; }
+  .resource-time { font-size: 0.75rem; color: var(--text-secondary); flex-shrink: 0; white-space: nowrap; margin-top: 0.15rem; }
+
+  /* --- Practice box --- */
+  .practice-box {
+    background: var(--accent-light);
+    border-left: 3px solid var(--accent);
+    padding: 0.6rem 0.85rem;
+    border-radius: 0 var(--radius) var(--radius) 0;
+    font-size: 0.88rem;
+    color: var(--accent-on-light);
+  }
+
+  /* --- Footer --- */
+  footer {
+    margin-top: 1.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.78rem;
+    color: var(--text-secondary);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .reset-btn {
+    background: none;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 0.3rem 0.7rem;
+    font-size: 0.72rem;
+    cursor: pointer;
+    color: var(--text-secondary);
+    font-weight: 500;
+  }
+
+  .reset-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  @media (max-width: 640px) {
+    .content-pane { padding: 0.75rem; }
+    .map-pane { padding: 1rem; }
+    .cap-body, .subsection-toggle, .subsection-body { padding-left: 0.75rem; }
+    .resource { flex-wrap: wrap; }
+    .resource-time { width: 100%; margin-top: 0.2rem; }
+    .page-header h1 { font-size: 1.15rem; }
+    .page-header p { font-size: 0.8rem; }
+    .page-header { padding: 0.75rem 0.75rem 0; }
+    .filters { gap: 0.3rem; }
+    .filter-btn { padding: 0.25rem 0.55rem; font-size: 0.72rem; }
+    .theme-toggle button { padding: 0.25rem 0.55rem; font-size: 0.72rem; }
+    .cap-header { gap: 0.5rem; }
+    .cap-number { width: 32px; height: 32px; font-size: 0.85rem; }
+    .cap-title { font-size: 0.95rem; }
+    .section-label { font-size: 0.65rem; }
+    .prose { font-size: 0.85rem; }
+    .subsection-toggle { font-size: 0.8rem; }
+    footer { font-size: 0.7rem; flex-wrap: wrap; gap: 0.5rem; }
+    .github-link svg { width: 18px; height: 18px; }
+  }
+
+  .dim-table { border-collapse: collapse; width: 100%; font-size: 0.78rem; }
+  .dim-table th, .dim-table td { border: 1px solid var(--border); padding: 0.35rem 0.5rem; text-align: left; vertical-align: top; }
+  .dim-table thead th { background: var(--accent-light); color: var(--accent-on-light); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; }
+  .dim-table .dim-q { font-style: italic; color: var(--text-secondary); min-width: 14rem; }
+  .score-pills { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.4rem 0 0.2rem; }
+  .score-chip { background: var(--accent-light); color: var(--accent-on-light); border-radius: 999px; padding: 0.12rem 0.55rem; font-size: 0.72rem; font-weight: 600; white-space: nowrap; }
+  .score-chip b { font-weight: 800; }
+  .status-banner { background: var(--c7-light); color: var(--c7-on-light); border-left: 3px solid var(--c7); padding: 0.5rem 0.8rem; border-radius: 0 var(--radius) var(--radius) 0; font-size: 0.82rem; margin: 0.5rem 0; }
+  .planned { opacity: 0.55; }
+  .overview .module-list { display: flex; flex-direction: column; }
+  .overview .cap-title a { color: var(--accent); text-decoration: none; }
+  .overview .cap-title a:hover { text-decoration: underline; }
+  .overview .status-badge { display: inline-block; font-size: 0.66rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; padding: 0.12rem 0.5rem; border-radius: 999px; white-space: nowrap; }
+  .overview .status-badge.badge-live { background: var(--c6-light); color: var(--c6-on-light); }
+  .overview .status-badge.badge-planned { background: var(--c7-light); color: var(--c7-on-light); }
+  .overview .filters-row { justify-content: flex-end; }
+  .related-modules { font-size: 0.78rem; color: var(--text-secondary); margin: 0.15rem 0 0; }
+  .related-modules .related-label { font-weight: 600; color: var(--text); }
+  .related-modules .planned-ref { opacity: 0.65; }
+  .bridge-box strong { font-weight: 700; }
+
+</style>
+</head>
+<body>
+
+<a href="#main-content" class="skip-link">Skip to main content</a>
+
+<div class="layout">
+  <header class="page-header" id="main-content">
+    <h1>C# Track <a href="https://github.com/cristoslc/safe-agentic-engineering" class="github-link" aria-label="View source on GitHub" title="View source on GitHub"><svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a></h1>
+    <p>This module inside the course. Safe Agentic Engineering is one course with fractal structure: this page is a module and itself a capability map. The rubric claims for C# are totality 3, locality 3, testability 3, readability 4, and blast radius 2, and every score below is backed by a capability with its own evidence and practice exercise. The later language tracks (TypeScript, Rust, FileMaker/ADK, Truss) compare against this middle band.</p>
+    <p class="related-modules"><span class="related-label">Related modules:</span> <a href="../safe-agentic-foundations/">What 'Safe' Actually Means</a> &middot; <a href="../scoring-rubric/">The Scoring Rubric</a> &middot; <span class="planned-ref">TypeScript Track (planned)</span> &middot; <span class="planned-ref">Rust Track (planned)</span> &middot; <span class="planned-ref">FileMaker ADK Track (planned)</span> &middot; <span class="planned-ref">Truss Track (planned)</span></p>
+    <div class="status-banner">Scores are claims about the language, not measurements of your codebase. The rubric module's Practice This exists to turn them into measurements, and this track's final capability does it for C#.</div><div class="status-banner">Nullable reference types are a flow analysis, not a proof: Microsoft documents the places the analysis can be fooled (arrays, delegates, interop, unsound generic variance). Track the known-pitfalls list as the compiler evolves.</div>
+    <div class="filters-row">
+      <nav class="filters" aria-label="Filter resources by format"><span class="filters-label" id="filter-label">Show:</span><button class="filter-btn" aria-pressed="true" data-filter="all" aria-describedby="filter-label">All</button><button class="filter-btn" aria-pressed="false" data-filter="article" aria-describedby="filter-label">Article</button><button class="filter-btn" aria-pressed="false" data-filter="guide" aria-describedby="filter-label">Guide</button><button class="filter-btn" aria-pressed="false" data-filter="reference" aria-describedby="filter-label">Reference</button></nav>
+      <div class="theme-toggle" role="group" aria-label="Theme preference">
+        <button data-theme-btn="day" aria-pressed="false">Day</button>
+        <button data-theme-btn="night" aria-pressed="false">Night</button>
+        <button data-theme-btn="auto" aria-pressed="true">Auto</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="content-pane" role="main">
+
+    <div class="cap-body" style="border-bottom:1px solid var(--border); margin-bottom:0.9rem"><div class="section-label">Why C# is the first language track</div><div class="bridge-box"><strong>C# is the first place the rubric's middle band gets real: enforcement strong enough to bet on, escapes visible enough to audit.</strong> The track walks the enforcement chain in order. The nullable flow catches most of the null class (totality 3). Analyzers and architecture tests decide where failures surface (locality 3). Mutation scoring prices what the test suite actually bites (testability 3). Records, required members, and nullable annotations put the contract on the signature where the compiler can see it (readability 4). And the escape hatches — unsafe, reflection, dynamic, #nullable disable — are what keep the score at 3 and what set blast radius at 2: every one of them is searchable, and this module teaches you to search.</div></div>
+    <div id="capabilities" role="list" aria-label="Capabilities"></div>
+
+    <footer>
+      <span>C# Track &mdash; Safe Agentic Engineering &middot; <a href="../" style="color: var(--accent);">← Course overview</a></span>
+      <button class="reset-btn" onclick="resetProgress()" aria-label="Reset all progress">Reset progress</button>
+    </footer>
+  </main>
+
+  <aside class="map-pane" aria-label="Capability map and reference">
+    <h2>How they connect</h2>
+    <div class="map-graph" id="capability-graph">
+<pre class="mermaid">
+%%{init: {
+  'theme': 'base',
+  'themeVariables': {
+    'primaryColor': '#eef0fa',
+    'primaryBorderColor': '#00049E',
+    'primaryTextColor': '#00049E',
+    'lineColor': '#706F6F',
+    'fontSize': '13px',
+    'fontFamily': 'Arial, sans-serif',
+    'edgeLabelBackground': '#ffffff'
+  }
+}}%%
+graph TD
+    C_capability_1["1. The Nullable Flow"]
+    C_capability_2["2. The Escape Hatches"]
+    C_capability_3["3. Analyzers Fail the Build"]
+    C_capability_4["4. Contracts on the Signatures"]
+    C_capability_5["5. Score the Suite's Bite"]
+    C_capability_6["6. Score Your C# Project"]
+    C_capability_1 --> C_capability_2 --> C_capability_3 --> C_capability_4 --> C_capability_5 --> C_capability_6
+    classDef default fill:#eef0fa,stroke:#00049E,stroke-width:2px,color:#00049E,font-weight:700,rx:20,ry:20
+    style C_capability_1 fill:#eef0fa,stroke:#00049E,color:#00049E
+    style C_capability_2 fill:#e6f7f7,stroke:#006b6b,color:#005555
+    style C_capability_3 fill:#edf7f1,stroke:#2d7a4a,color:#1f6338
+    style C_capability_4 fill:#ededfc,stroke:#1a1f99,color:#1a1f99
+    style C_capability_5 fill:#f8edf4,stroke:#7a2d5a,color:#5e1d45
+    style C_capability_6 fill:#fef3e6,stroke:#8a4500,color:#6b3600
+</pre>
+<!-- old SVG nodes removed - Mermaid handles rendering now -->
+</svg>
+    </div>
+
+    <div class="map-legend">The first language track: it instantiates the scoring rubric's middle band, and the remaining tracks measure their guardrails against these scores.</div>
+
+    </aside>
+</div>
+
+<script>
+const DATA =
+[
+  {
+    "id": 1,
+    "short_label": "The Nullable Flow",
+    "cls": "c1",
+    "title": "Read the Nullable Flow as an Enforcement Story",
+    "situation": "An agent writing C# produces a method that returns null on one branch, and somewhere downstream a NullReferenceException ships. Reviewers miss it, tests miss it, and production does not. Since C# 8 the compiler can find that bug at the edit: enable nullable reference types and the compiler's flow analysis tracks every assignment, branch, and return, warning wherever a null can get through to a non-nullable reference. The class of bug does not disappear, but it moves out of the customer's stack trace and into the agent's build output.",
+    "changes": "You know the enforcement mechanics: nullable is set per project (and per file), analysis is flow-based, and the compiler re-evaluates a variable's null state after every assignment and null check. You know the second half that makes it enforcement rather than advice — warnings must fail the build, so you can fold nullable warnings into treat-warnings-as-errors. And you know the honest boundary: the analysis is heuristic, not a proof. Arrays of reference types, unsound generic variance, delegate scenarios, and interop are the documented places the analysis can be fooled, and that documented gap list is exactly why the totality score is 3 and not 5.<div class=\"section-label\" style=\"margin-top:0.55rem\">Agentic interaction</div><p class=\"prose\">For an agent, the flow analysis is the first reviewer that never tires: the nullable complaint arrives inside the agent's edit loop, before any human review, and the agent iterates against the compiler instead of against your attention. Wiring the warnings into the build is what converts that loop from 'reviewer might notice' to 'build refuses', which is what this course means by locality.</p>",
+    "ready": "You can explain which null bugs the compiler rejects and which it cannot see, name two entries from the official known-pitfalls list, and point at the project configuration where nullable is enabled and the configuration where its warnings become build errors.",
+    "practice": "Pick one real C# project. Enable nullable, treat all warnings as errors, and build your current main branch. Every error that lights up is durable null debt — the exact instances the flow would have caught had it been on when the code was written. Record the count and the two worst files; that inventory is the baseline for the totality row of the scorecard you build in the final capability.",
+    "agentic": "For an agent, the flow analysis is the first reviewer that never tires: the nullable complaint arrives inside the agent's edit loop, before any human review, and the agent iterates against the compiler instead of against your attention. Wiring the warnings into the build is what converts that loop from 'reviewer might notice' to 'build refuses', which is what this course means by locality.",
+    "startResources": [
+      {
+        "title": "Nullable reference types",
+        "author": "Microsoft Learn",
+        "url": "https://learn.microsoft.com/en-us/dotnet/csharp/nullable-references",
+        "format": "article",
+        "time": "20 min",
+        "desc": "The canonical statement of the flow: non-nullable by default, the warning states, and the known-pitfalls section that keeps this track's totality claim at 3 instead of 5."
+      },
+      {
+        "title": "Nullable migration strategies",
+        "author": "Microsoft Learn",
+        "url": "https://learn.microsoft.com/en-us/dotnet/csharp/nullable-migration-strategies",
+        "format": "guide",
+        "time": "20 min",
+        "desc": "The enforcement wiring: per-file and project-wide enablement, and folding nullable warnings into treat-warnings-as-errors so the analysis gates the build."
+      },
+      {
+        "title": "Nullable Reference Types Proposal",
+        "author": "dotnet/csharplang design notes",
+        "url": "https://github.com/dotnet/csharplang/blob/main/proposals/csharp-8.0/nullable-reference-types.md",
+        "format": "guide",
+        "time": "45 min",
+        "desc": "The design specification behind the feature: what the compiler does and does not promise. The primary source for reading 'flow analysis, not a proof' as the honest phrasing."
+      }
+    ],
+    "deeperResources": [
+      {
+        "title": "#nullable directives",
+        "author": "Microsoft Learn",
+        "url": "https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/preprocessor-directives",
+        "format": "reference",
+        "time": "10 min",
+        "desc": "Per-file scope control, and the one-line opt-out the next capability prices: a single directive exempts one file from the flow, invisibly to project-wide configuration."
+      }
+    ]
+  },
+  {
+    "id": 2,
+    "short_label": "The Escape Hatches",
+    "cls": "c2",
+    "title": "Know the Opt-Out Surface and Its Price",
+    "situation": "Every totality score hides an escape-hatch list, and C#'s is unusually concrete: unsafe code, reflection, dynamic, and #nullable disable each take a class of bug back out of the compiler's reach. None of the four is rare. Serialization frameworks reach for reflection by default; dynamic appears wherever C# touches JavaScript or COM; unsafe shows up in the hot paths a performance-motivated agent loves; and #nullable disable is a single line that silently exempts one file from the entire flow.",
+    "changes": "You can enumerate the four opt-outs and name each one's price: unsafe permits pointer arithmetic and the memory-corruption class; reflection and dynamic move type, member, and null checks to runtime, where the failure is a customer's; and #nullable disable simply reverts a file. You know the interaction that makes this a blast-radius story: reflection constructs objects without running construction checks, so an opt-out in one file can void a contract another file relied on. Where the opt-outs hide is why this language's blast radius is 2 rather than smaller.<div class=\"section-label\" style=\"margin-top:0.55rem\">Agentic interaction</div><p class=\"prose\">Agents favor dynamic and reflection because both make 'it compiles' easy. The opt-out surface is the C# audit list for reviewing agent output: these four constructs mark the places the compiler was told to stop helping. Treat them the way the Rust track treats unsafe — visible, searchable, and worth a gate — and blast radius stays small in practice even while the escape hatches keep the honest ceiling on totality.</p>",
+    "ready": "Given an unfamiliar C# project, you can search for the opt-outs (unsafe, dynamic, reflection calls, the nullable directive) and estimate within minutes which contracts are enforced versus merely declared. You can explain why a reflection-based construction voids an upstream nullable contract.",
+    "practice": "Search your own codebase for the four opt-outs and count the sites. For each site decide three ways: needed, replaceable, or accidental. Accidental sites — dynamic chosen for convenience, a directive copied from a template — are the cheapest totality points a project can recover, and recovering them is the one-line change the score measures.",
+    "agentic": "Agents favor dynamic and reflection because both make 'it compiles' easy. The opt-out surface is the C# audit list for reviewing agent output: these four constructs mark the places the compiler was told to stop helping. Treat them the way the Rust track treats unsafe — visible, searchable, and worth a gate — and blast radius stays small in practice even while the escape hatches keep the honest ceiling on totality.",
+    "startResources": [
+      {
+        "title": "unsafe code, pointer types, and function pointers",
+        "author": "Microsoft Learn",
+        "url": "https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/unsafe-code",
+        "format": "guide",
+        "time": "30 min",
+        "desc": "The memory opt-out: what unsafe actually permits, why it compiles only with the unsafe flag, and how to keep its usage isolated to reviewable regions."
+      },
+      {
+        "title": "Reflection (C# advanced topics)",
+        "author": "Microsoft Learn",
+        "url": "https://learn.microsoft.com/en-us/dotnet/csharp/advanced-topics/reflection-and-attributes/",
+        "format": "guide",
+        "time": "25 min",
+        "desc": "The introspection surface an agent reaches for when frameworks need it: inspecting types and members beyond what the compiler checked at a given call site."
+      },
+      {
+        "title": "dynamic (C# reference)",
+        "author": "Microsoft Learn",
+        "url": "https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/dynamic",
+        "format": "reference",
+        "time": "10 min",
+        "desc": "The one-keyword opt-out: the dynamic type skips compile-time checking and defers every failure to runtime, where the customer, not the compiler, reports it."
+      }
+    ],
+    "deeperResources": [
+      {
+        "title": "#nullable directives (repeated deliberately)",
+        "author": "Microsoft Learn",
+        "url": "https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/preprocessor-directives",
+        "format": "reference",
+        "time": "10 min",
+        "desc": "Read again from this capability's side: the disable directive is the cheapest opt-out in the chain, and a diff that adds one is a review flag exactly like an unsafe block."
+      },
+      {
+        "title": "Nullable reference types (repeated deliberately)",
+        "author": "Microsoft Learn",
+        "url": "https://learn.microsoft.com/en-us/dotnet/csharp/nullable-references",
+        "format": "article",
+        "time": "20 min",
+        "desc": "The known-pitfalls list, reread as the place the opt-outs interoperate with the flow: unsound variance, delegate scenarios, and interop are where declared contracts quietly stop being enforced."
+      }
+    ]
+  },
+  {
+    "id": 3,
+    "short_label": "Analyzers Fail the Build",
+    "cls": "c3",
+    "title": "Make the Build Fail, Not the Reviewer",
+    "situation": "A warning the build passes with is not enforcement; it is a suggestion. The rubric says it plainly: a C# project whose nullable analysis is not wired into the build fails at test time, if tested, and that is locality 2, not locality 3. The upgrade is deliberately unglamorous: Roslyn analyzers run inside the compiler, their severity is configuration, and severity as error turns a finding into a failed build. On top of that sit two gates a reviewer used to carry by memory: a banned-API analyzer for forbidden functions, and architecture tests for layering rules.",
+    "changes": "You can wire three gates into a build: nullable warnings as errors, the banned-API analyzer with a symbols text file fed by your review findings, and architecture tests (NetArchTest or ArchUnitNET) that fail when a layer depends on one it must not touch. You know the honest reading of the locality score: this is 'fails at build or CI, if wired' — the gate exists and lands inside the agent's loop, but nothing stops the agent from editing the gate itself, which is why the score is 3 and nothing higher.<div class=\"section-label\" style=\"margin-top:0.55rem\">Agentic interaction</div><p class=\"prose\">This capability is the entire content of the locality score. A wired gate is where the agent meets consequence: banned-API usage or a dependency violation fails the build the agent is iterating against before any human sees the change. An unwired rule is documentation; a wired rule is enforcement, and the difference is one configuration line plus one test project.</p>",
+    "ready": "You can add a banned-API list and an architecture test to an existing solution, wire both into CI, and explain why a wired rule fails inside the agent's iteration loop where an unwired rule only waits for your review.",
+    "practice": "Take one rule your team enforces by reviewer memory — 'never serialize without settings', 'domain types must not reference infrastructure' — and encode it. Write it as a banned-API entry or an architecture test, set it as error, and run it in CI. Then ask the agent to attempt the violation on purpose and watch the gate catch it inside the agent's loop, in seconds, rather than at your review.",
+    "agentic": "This capability is the entire content of the locality score. A wired gate is where the agent meets consequence: banned-API usage or a dependency violation fails the build the agent is iterating against before any human sees the change. An unwired rule is documentation; a wired rule is enforcement, and the difference is one configuration line plus one test project.",
+    "startResources": [
+      {
+        "title": "Banned API Analyzers Roslyn documentation",
+        "author": "dotnet/roslyn-analyzers",
+        "url": "https://github.com/dotnet/roslyn-analyzers/blob/main/src/Microsoft.CodeAnalysis.BannedApiAnalyzers/Microsoft.CodeAnalysis.BannedApiAnalyzers.md",
+        "format": "guide",
+        "time": "20 min",
+        "desc": "The enforcement primitive: list forbidden APIs in a symbols text file and the analyzer raises an error at every call site, at build time."
+      },
+      {
+        "title": "NetArchTest.Rules",
+        "author": "Ben Morris",
+        "url": "https://github.com/BenMorris/NetArchTest",
+        "format": "reference",
+        "time": "30 min",
+        "desc": "Architecture tests as ordinary unit tests: a fluent rule expresses the layering constraint the reviewer used to carry, and the test suite fails it."
+      }
+    ],
+    "deeperResources": [
+      {
+        "title": "ArchUnitNET",
+        "author": "ArchUnitNET",
+        "url": "https://archunitnet.readthedocs.io/en/latest/",
+        "format": "reference",
+        "time": "30 min",
+        "desc": "The heavier alternative for the same gate: a larger rule vocabulary for when the layering rules outgrow the fluent basics."
+      },
+      {
+        "title": "Nullable migration strategies (repeated deliberately)",
+        "author": "Microsoft Learn",
+        "url": "https://learn.microsoft.com/en-us/dotnet/csharp/nullable-migration-strategies",
+        "format": "guide",
+        "time": "20 min",
+        "desc": "Read again its treat-warnings-as-errors wiring: that configuration is the moment the nullable analysis stops being advice and starts failing builds, which is the locality upgrade."
+      }
+    ]
+  },
+  {
+    "id": 4,
+    "short_label": "Contracts on the Signatures",
+    "cls": "c4",
+    "title": "Put Contracts Where the Types Are",
+    "situation": "A reviewer checking agent output asks one question first: what does this promise? C# has been steadily growing places to answer that the compiler can see. A record makes a type's shape its meaning. The required modifier (C# 11) makes the compiler reject any construction that skips a member, turning a written guard rail into a checked one. The nullable analysis attributes — NotNullWhen, MemberNotNull, DoesNotReturn and their siblings — carry the flow's conclusions across method boundaries, so the compiler enforces the null story in every caller.",
+    "changes": "You can read a C# signature as a machine-checked contract: records fix identity and shape, required fixes construction, and the attributes fix the null behavior at the boundary, so the compiler defends the contract in all callers. You know the precise level this earns on the readability scale — 'signatures plus enforced annotations', the score-4 anchor. And you know why not 5: the promise is checked, but nothing expresses richer behavioral conditions the way a requires-and-ensures language does, which is the Truss track's score-5 territory.<div class=\"section-label\" style=\"margin-top:0.55rem\">Agentic interaction</div><p class=\"prose\">Enforced annotations are the interface between the agent and the reviewer: the agent satisfies a compiler-checked shape, and the reviewer's job reduces to the contract-versus-intent half that the rubric warns is still human work. Signatures that read as contracts shrink the surface where a narrowed contract can hide — the exact failure mode the readability dimension exists to catch.</p>",
+    "ready": "You can state a record type's contract without reading a body, and you can pick the nullable attribute that encodes a given API behavior, such as 'null when the match fails, never otherwise'. You can explain to a reviewer why the required modifier is a contract and a comment asserting the same thing is not.",
+    "practice": "In the project from the first capability, convert one guarded class into a record with required members, delete the validation the modifier now replaces, and attempt a construction without the required members — the compiler should refuse. Then annotate one pattern-style API with the not-null-when attribute and delete the caller-side assertion it makes redundant.",
+    "agentic": "Enforced annotations are the interface between the agent and the reviewer: the agent satisfies a compiler-checked shape, and the reviewer's job reduces to the contract-versus-intent half that the rubric warns is still human work. Signatures that read as contracts shrink the surface where a narrowed contract can hide — the exact failure mode the readability dimension exists to catch.",
+    "startResources": [
+      {
+        "title": "Records (C# reference)",
+        "author": "Microsoft Learn",
+        "url": "https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/record",
+        "format": "reference",
+        "time": "15 min",
+        "desc": "The shape-as-contract type: value identity, init-only members, and readable output — a promise a reviewer can verify without reading a body."
+      },
+      {
+        "title": "required keyword (C# reference)",
+        "author": "Microsoft Learn",
+        "url": "https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/required",
+        "format": "reference",
+        "time": "10 min",
+        "desc": "Construction as a machine-checked contract: the compiler rejects any initializer that skips a required member, so the guard rail moves from code into the type."
+      },
+      {
+        "title": "Nullable analysis attributes",
+        "author": "Microsoft Learn",
+        "url": "https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/attributes/nullable-analysis",
+        "format": "reference",
+        "time": "25 min",
+        "desc": "The annotation vocabulary — allow-null, not-null-when, member-not-null, does-not-return — that carries the flow's conclusions across method boundaries as machine-checked promises."
+      }
+    ],
+    "deeperResources": [
+      {
+        "title": "Nullable Reference Types Proposal (repeated deliberately)",
+        "author": "dotnet/csharplang design notes",
+        "url": "https://github.com/dotnet/csharplang/blob/main/proposals/csharp-8.0/nullable-reference-types.md",
+        "format": "guide",
+        "time": "45 min",
+        "desc": "The same spec, focused here on the attribute semantics: read how the design distributes contract responsibility between the site, the callee, and the tooling."
+      }
+    ]
+  },
+  {
+    "id": 5,
+    "short_label": "Score the Suite's Bite",
+    "cls": "c5",
+    "title": "Test the Tests: Mutation and Property Tooling",
+    "situation": "A test suite an agent wrote can pass while stating nothing: assertion-free happy paths pass, coverage counts lines, and the suite never bites. The rubric gives C# 3 here — 'behavioral plus property tests available' — and pointedly not the 4 the Rust track earns, because the tooling exists and is standard, but nothing makes its use universal. Stryker.NET mutates your code and reports which mutants your tests kill; a break threshold turns the mutation score into a build gate. FsCheck generates the inputs you did not think to write and shrinks a failing case to a readable one.",
+    "changes": "You can state the exact difference between the C# level and the Rust level of this dimension: the difference is a mutation score someone actually runs, not a suite someone assumes. You know the Stryker.NET workflow — mutate, score, set the break threshold, fail the build under it — and the boundary Microsoft documents: when no valid mutants remain, the break check does not fail, so a CI mutation gate needs a companion check that a score was actually produced.<div class=\"section-label\" style=\"margin-top:0.55rem\">Agentic interaction</div><p class=\"prose\">Agent-written suites make mutation testing non-optional: coverage and a green run stop meaning anything when the suite was itself written to pass. The mutation score is the only mechanical answer to 'does this suite actually test the behavior', which is why this course treats Stryker output as the testability score's evidence rather than its garnish.</p>",
+    "ready": "You can run Stryker.NET on a solution, read a mutation report into a list of the most under-tested spots, wire a break threshold into CI, and name one property statement that captures an intent a bag of example-based tests would miss.",
+    "practice": "Run Stryker.NET on the project's core library against main. Record the mutation score — that number is the testability evidence, not the count of passing tests. Then wire it into CI with a break threshold two points below today's score so the suite's bite is enforced going forward, and write one property for the invariant you care about most with FsCheck generating and shrinking inputs.",
+    "agentic": "Agent-written suites make mutation testing non-optional: coverage and a green run stop meaning anything when the suite was itself written to pass. The mutation score is the only mechanical answer to 'does this suite actually test the behavior', which is why this course treats Stryker output as the testability score's evidence rather than its garnish.",
+    "startResources": [
+      {
+        "title": "Mutation testing in .NET",
+        "author": "Microsoft Learn",
+        "url": "https://learn.microsoft.com/en-us/dotnet/core/testing/mutation-testing",
+        "format": "guide",
+        "time": "25 min",
+        "desc": "Microsoft's Stryker.NET guide: configuration, the break threshold as a CI gate, and the no-valid-mutants boundary a mutation gate must handle."
+      },
+      {
+        "title": "Stryker.NET introduction",
+        "author": "Stryker",
+        "url": "https://stryker-mutator.io/docs/stryker-net/introduction/",
+        "format": "guide",
+        "time": "20 min",
+        "desc": "The tool's own documentation: the C# mutant operators, the report formats, and the incremental mode that keeps daily runs affordable."
+      },
+      {
+        "title": "FsCheck",
+        "author": "FsCheck",
+        "url": "https://fscheck.github.io/FsCheck/",
+        "format": "reference",
+        "time": "30 min",
+        "desc": "Property-based testing for .NET usable from C#: generated inputs, shrinking, and model-based testing — intent expressed as a property instead of a bag of examples."
+      }
+    ],
+    "deeperResources": [
+      {
+        "title": "Mutation testing in .NET (repeated deliberately)",
+        "author": "Microsoft Learn",
+        "url": "https://learn.microsoft.com/en-us/dotnet/core/testing/mutation-testing",
+        "format": "guide",
+        "time": "25 min",
+        "desc": "Read again for the CI half only: the break threshold wiring and the companion check for a produced score are what make the mutation number a gate instead of a poster."
+      }
+    ]
+  },
+  {
+    "id": 6,
+    "short_label": "Score Your C# Project",
+    "cls": "c6",
+    "title": "Score a Real C# Project on the Five Dimensions",
+    "situation": "The manifest claims totality 3, locality 3, testability 3, readability 4, and blast radius 2 for C#. Those are claims about the language, evidenced by the capabilities above. Your project inherits none of them automatically: an unwired nullable warning leaves locality at 2, a suite with no mutation score leaves testability at 2, and one file under #nullable disable hands a bug class back to the runtime. The measurement is the practice; the claim is only the anchor.",
+    "changes": "You can produce the five scores as measurements for one real codebase, each with a one-line evidence note and the pointer to the capability that supplied the instrument. You know which scores are cheap to move — locality by wiring warnings into the build, totality by auditing the opt-outs — and which are genuinely expensive, notably blast radius on a shared host where reflection-based frameworks are load-bearing.<div class=\"section-label\" style=\"margin-top:0.55rem\">Agentic interaction</div><p class=\"prose\">This is the measurement loop the fractal course runs on: language-level scores are claims, project-level scorecards are measurements, and the distance between them is what the practice work closes. When the model underneath your agent changes, re-run the measurements instead of trusting release notes — that is how this course stays current.</p>",
+    "ready": "You can justify a five-dimension scorecard for your project where every score cites either the rubric's scale or a measurement you ran this week, and you can defend at least one score that differs from the language-level claim.",
+    "practice": "Score your primary C# project on all five dimensions. Use the tools from this module as the instruments: the nullable-debt build for totality and locality, the opt-out search for the boundary conditions, the Stryker score for testability, a record-with-required conversion for readability, and the reflection and dynamic audit for blast radius. Publish the scorecard where the team works, and re-score after the next agent-heavy month — the loop is the point.",
+    "agentic": "This is the measurement loop the fractal course runs on: language-level scores are claims, project-level scorecards are measurements, and the distance between them is what the practice work closes. When the model underneath your agent changes, re-run the measurements instead of trusting release notes — that is how this course stays current.",
+    "startResources": [
+      {
+        "title": "The Scoring Rubric (this course)",
+        "author": "Safe Agentic Engineering, rubric module",
+        "url": "https://cristoslc.github.io/safe-agentic-engineering-learning-plan/#module-scoring-rubric",
+        "format": "reference",
+        "time": "15 min",
+        "desc": "The five scales with their C# anchor examples: the definitions every score on your card must cite."
+      },
+      {
+        "title": "Mutation testing in .NET (repeated deliberately)",
+        "author": "Microsoft Learn",
+        "url": "https://learn.microsoft.com/en-us/dotnet/core/testing/mutation-testing",
+        "format": "guide",
+        "time": "25 min",
+        "desc": "The instrument for the testability row: the mutation score is the one number on the card that is a measurement rather than a judgement."
+      }
+    ],
+    "deeperResources": [
+      {
+        "title": "What 'Safe' Actually Means (this course)",
+        "author": "Safe Agentic Engineering, foundations module",
+        "url": "https://cristoslc.github.io/safe-agentic-engineering-learning-plan/#module-safe-agentic-foundations",
+        "format": "reference",
+        "time": "15 min",
+        "desc": "The three safety criteria behind the five dimensions, for the moment a project's story and its scores diverge."
+      }
+    ]
+  }
+];
+
+const CHEVRON_SVG = '<svg class="subsection-chevron" viewBox="0 0 20 20" aria-hidden="true"><path fill-rule="evenodd" d="M7.21 14.77a.75.75 0 01.02-1.06L11.168 10 7.23 6.29a.75.75 0 111.04-1.08l4.5 4.25a.75.75 0 010 1.08l-4.5 4.25a.75.75 0 01-1.06-.02z"/></svg>';
+
+let progress = JSON.parse(localStorage.getItem('sae-progress-csharp') || '{}');
+let formatFilter = 'all';
+
+function saveProgress() { localStorage.setItem('sae-progress-csharp', JSON.stringify(progress)); }
+
+function resetProgress() {
+  if (confirm('Reset all progress?')) {
+    progress = {};
+    saveProgress();
+    render();
+  }
+}
+
+function resourceHTML(r) {
+  const hidden = formatFilter !== 'all' && r.format !== formatFilter;
+  return `<div class="resource${hidden ? ' hidden' : ''}" data-format="${r.format}">
+    <span class="format-badge ${r.format}">${r.format}</span>
+    <div class="resource-info">
+      <div class="resource-title"><a href="${r.url}" target="_blank" rel="noopener">${r.title}</a>${r.summaryUrl ? ` (<a href="${r.summaryUrl}" target="_blank" rel="noopener">summary</a>)` : ''}</div>
+      <div class="resource-author">${r.author}</div>
+      <div class="resource-desc">${r.desc}</div>
+    </div>
+    <span class="resource-time">${r.time}</span>
+  </div>`;
+}
+
+function subsection(id, label, count, content) {
+  return `<div class="subsection" aria-expanded="false" id="${id}">
+    <button class="subsection-toggle" aria-controls="${id}-body" aria-expanded="false" onclick="toggleSub('${id}')">
+      ${CHEVRON_SVG}
+      ${label}
+      <span class="subsection-count">${count}</span>
+    </button>
+    <div class="subsection-body" id="${id}-body" role="region" aria-labelledby="${id}">
+      ${content}
+    </div>
+  </div>`;
+}
+
+function getCapabilityCard(id) {
+  return document.getElementById(`capability-${id}`);
+}
+
+const capabilityGlowTimers = new WeakMap();
+const capabilityJumpOffset = 20;
+
+function highlightCapabilityCard(card) {
+  const priorTimer = capabilityGlowTimers.get(card);
+  if (priorTimer) window.clearTimeout(priorTimer);
+
+  card.classList.remove('is-jump-target');
+  void card.offsetWidth;
+  card.classList.add('is-jump-target');
+
+  const timer = window.setTimeout(function() {
+    card.classList.remove('is-jump-target');
+    capabilityGlowTimers.delete(card);
+  }, 3400);
+
+  capabilityGlowTimers.set(card, timer);
+}
+
+function scrollCapabilityCardIntoView(card) {
+  const container = document.querySelector('.content-pane');
+
+  if (!container || !container.contains(card)) {
+    card.scrollIntoView({ behavior: 'smooth', block: 'start', inline: 'nearest' });
+    return;
+  }
+
+  const containerRect = container.getBoundingClientRect();
+  const cardRect = card.getBoundingClientRect();
+  const targetTop = container.scrollTop + (cardRect.top - containerRect.top) - capabilityJumpOffset;
+
+  container.scrollTo({
+    top: Math.max(targetTop, 0),
+    behavior: 'smooth'
+  });
+}
+
+function jumpToTarget(target) {
+  const el = document.getElementById(target);
+  if (!el) return false;
+
+  scrollCapabilityCardIntoView(el);
+  el.setAttribute('tabindex', '-1');
+  el.focus({ preventScroll: true });
+  if (el.classList.contains('capability')) highlightCapabilityCard(el);
+
+  if (window.history && window.history.replaceState) {
+    window.history.replaceState(null, '', `#${target}`);
+  }
+
+  return true;
+}
+
+function jumpToCapability(id) {
+  return jumpToTarget(`capability-${id}`);
+}
+
+function graphNodeTarget(node) {
+  // Node ids encode their target: C_capability_1 / D_dimension_blast_radius.
+  // Mermaid appends -<index> to the DOM id.
+  const match = node.id.match(/flowchart-[CD]_([A-Za-z0-9_]+)-\d+$/);
+  return match ? match[1].replace(/_/g, '-') : null;
+}
+
+function bindMermaidNodeJumps() {
+  const nodes = document.querySelectorAll('#capability-graph svg g.node[id*="flowchart-"]');
+  if (!nodes.length) return false;
+
+  nodes.forEach(node => {
+    if (node.dataset.jumpBound === 'true') return;
+
+    const target = graphNodeTarget(node);
+    if (!target) return;
+
+    // A node without a destination is never presented as a link.
+    if (!document.getElementById(target)) return;
+
+    node.dataset.jumpBound = 'true';
+    node.classList.add('clickable');
+    node.setAttribute('role', 'link');
+    node.setAttribute('tabindex', '0');
+    node.setAttribute('aria-label', `Jump to ${(node.textContent || target).trim()}`);
+
+    node.addEventListener('click', function() {
+      jumpToTarget(target);
+    });
+
+    node.addEventListener('keydown', function(event) {
+      if (event.key !== 'Enter' && event.key !== ' ') return;
+      event.preventDefault();
+      jumpToTarget(target);
+    });
+  });
+
+  return true;
+}
+
+function watchMermaidNodeJumps() {
+  const graph = document.getElementById('capability-graph');
+  if (!graph) return;
+
+  const tryBind = function() {
+    return bindMermaidNodeJumps();
+  };
+
+  if (tryBind()) return;
+
+  const observer = new MutationObserver(function() {
+    if (!tryBind()) return;
+    observer.disconnect();
+  });
+
+  observer.observe(graph, { childList: true, subtree: true });
+}
+
+function render() {
+  const container = document.getElementById('capabilities');
+  container.innerHTML = DATA.slice().sort((a, b) => a.id - b.id).map(cap => {
+    const isDone = progress[cap.id];
+    const startCount = cap.startResources.filter(r => formatFilter === 'all' || r.format === formatFilter).length;
+    const deeperCount = cap.deeperResources.filter(r => formatFilter === 'all' || r.format === formatFilter).length;
+
+    const startHTML = `<div class="resources">${cap.startResources.map(resourceHTML).join('')}</div>`;
+    const deeperHTML = `<div class="resources">${cap.deeperResources.map(resourceHTML).join('')}</div>`;
+    const practiceHTML = `<div class="practice-box">${cap.practice}</div>`;
+
+    const capLabel = `Capability ${cap.id}`;
+    const capNum = cap.id;
+
+    return `<article id="capability-${cap.id}" class="capability${isDone ? ' completed' : ''}" role="listitem" aria-label="${capLabel}: ${cap.title}" data-capability-id="${cap.id}">
+      <div class="cap-header">
+        <div class="cap-number ${cap.cls}" aria-hidden="true">${capNum}</div>
+        <div class="cap-header-content">
+          <div class="cap-title-row">
+            <h3 class="cap-title">${cap.title}</h3>
+            <input type="checkbox" class="cap-check" aria-label="Mark ${capLabel} as complete" ${isDone ? 'checked' : ''} onchange="toggleCheck(${cap.id}, this.checked)">
+          </div>
+        </div>
+      </div>
+      <div class="cap-body">
+        <div class="section-label">The situation</div>
+        <p class="prose">${cap.situation}</p>
+        <div class="section-label">What changes</div>
+        <p class="prose">${cap.changes}</p>
+        <div class="section-label">You're ready when</div>
+        <div class="ready-box">${cap.ready}</div>
+      </div>
+      ${subsection(`cap${cap.id}-start`, 'Start here', startCount + ' resource' + (startCount !== 1 ? 's' : ''), startHTML)}
+      ${subsection(`cap${cap.id}-deeper`, 'Go deeper', deeperCount + ' resource' + (deeperCount !== 1 ? 's' : ''), deeperHTML)}
+      ${subsection(`cap${cap.id}-practice`, 'Practice This', '', practiceHTML)}
+    </article>`;
+  }).join('');
+}
+
+function toggleSub(id) {
+  const el = document.getElementById(id);
+  const expanded = el.getAttribute('aria-expanded') === 'true';
+  el.setAttribute('aria-expanded', !expanded);
+  el.querySelector('.subsection-toggle').setAttribute('aria-expanded', !expanded);
+}
+
+function toggleCheck(id, checked) {
+  progress[id] = checked;
+  saveProgress();
+  // Update border without full re-render
+  const capLabel = `Capability ${id}`;
+  const card = document.querySelector(`[aria-label="${capLabel}: ${DATA.find(c=>c.id===id).title}"]`);
+  if (card) card.classList.toggle('completed', checked);
+}
+
+// --- Filters ---
+document.querySelectorAll('.filter-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    formatFilter = btn.dataset.filter;
+    document.querySelectorAll('.filter-btn').forEach(b => b.setAttribute('aria-pressed', 'false'));
+    btn.setAttribute('aria-pressed', 'true');
+    render();
+  });
+});
+
+render();
+
+// --- Theme toggle ---
+(function() {
+  var pref = localStorage.getItem('theme-preference') || 'auto';
+  var mq = window.matchMedia('(prefers-color-scheme: dark)');
+
+  function applyTheme(p) {
+    pref = p;
+    var theme = p === 'night' ? 'dark' : p === 'day' ? 'light' : mq.matches ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', theme);
+    document.documentElement.setAttribute('data-theme-preference', p);
+    localStorage.setItem('theme-preference', p);
+    document.querySelectorAll('[data-theme-btn]').forEach(function(b) {
+      var val = b.getAttribute('data-theme-btn');
+      b.setAttribute('aria-pressed', val === (p === 'day' ? 'day' : p === 'night' ? 'night' : 'auto') ? 'true' : 'false');
+    });
+  }
+
+  applyTheme(pref);
+
+  document.querySelectorAll('[data-theme-btn]').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      applyTheme(btn.getAttribute('data-theme-btn'));
+    });
+  });
+
+  mq.addEventListener('change', function() {
+    if (pref === 'auto') applyTheme('auto');
+  });
+
+  requestAnimationFrame(function() {
+    requestAnimationFrame(function() {
+      document.documentElement.classList.add('transitions-enabled');
+    });
+  });
+})();
+</script>
+<script type="module">
+import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11.17.2/dist/mermaid.esm.min.mjs';
+mermaid.initialize({
+  startOnLoad: false,
+  securityLevel: 'loose',
+  flowchart: {
+    curve: 'basis',
+    padding: 18,
+    htmlLabels: false,
+    nodeSpacing: 24,
+    rankSpacing: 36,
+    useMaxWidth: true
+  }
+});
+
+await mermaid.run({
+  querySelector: '#capability-graph .mermaid'
+});
+
+watchMermaidNodeJumps();
+</script>
+</body>
+</html>

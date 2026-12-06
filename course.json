@@ -49,7 +49,7 @@
       "id": "csharp",
       "title": "C# Track",
       "kind": "language",
-      "status": "planned",
+      "status": "live",
       "summary": "NRT as enforced contract, Roslyn analyzers that fail the build, banned-API enforcement, architecture tests, Stryker.NET mutation testing.",
       "scores": {
         "totality": 3,
