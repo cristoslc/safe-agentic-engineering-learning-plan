@@ -31,6 +31,8 @@ MODULES_DIR = ROOT / "modules"
 DOCS = ROOT / "docs"
 SHELL = ROOT / "shell" / "course-overview.html"
 PROGRESS_KEY = "sae-progress"
+SELF_SITE = "https://cristoslc.github.io/safe-agentic-engineering-learning-plan/"
+RETIRED_SITE = "https://cristoslc.github.io/safe-agentic-engineering/"
 
 try:
     import jsonschema
@@ -90,6 +92,17 @@ def load_all():
     if bad_edges:
         sys.exit(f"FAIL: role_in_course.relates_to names unknown modules: {bad_edges}")
 
+    # The site moved; a self-link on the retired path is a 404 the URL check skips.
+    retired = []
+    for mid, d in modules.items():
+        for cap in d.get("capabilities", []):
+            for r in cap.get("startResources", []) + cap.get("deeperResources", []):
+                if r["url"].startswith(RETIRED_SITE):
+                    retired.append(f"{mid}: {r['url']}")
+    if retired:
+        sys.exit(f"FAIL: resource URLs use the retired site path ({RETIRED_SITE}); "
+                 f"use {SELF_SITE}: {retired}")
+
     return course, modules
 
 
@@ -121,9 +134,8 @@ def check_urls(modules, use_net=True):
             for r in cap.get("startResources", []) + cap.get("deeperResources", []):
                 urls.setdefault(r["url"], mid)
     bad = []
-    self_site = "https://cristoslc.github.io/safe-agentic-engineering"
     for u, mid in urls.items():
-        if u.startswith(self_site):
+        if u.startswith(SELF_SITE):
             continue  # self-references resolve once deployed; checked post-deploy
         try:
             r = subprocess.run(
