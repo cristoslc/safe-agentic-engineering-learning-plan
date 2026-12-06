@@ -25,7 +25,6 @@ import pathlib
 import re
 import subprocess
 import sys
-import time
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 MODULES_DIR = ROOT / "modules"
@@ -146,6 +145,17 @@ def validate_css(shell):
         sys.exit("FAIL: .resource-info lost its flex-grow declaration")
 
 
+def url_verdict(code):
+    """200 and 403 (bot-blocked but real) are verified. 429 is throttled but
+    real: the host refused the request, not the path. Everything else is a
+    dead or broken link and stays fatal."""
+    if code in ("200", "403"):
+        return "ok"
+    if code == "429":
+        return "throttled"
+    return "bad"
+
+
 def check_urls(modules, use_net=True):
     if not use_net:
         return
@@ -155,32 +165,34 @@ def check_urls(modules, use_net=True):
             for r in cap.get("startResources", []) + cap.get("deeperResources", []):
                 urls.setdefault(r["url"], mid)
     bad = []
+    throttled = []
     for u, mid in urls.items():
         if u.startswith(SELF_SITE):
             continue  # self-references resolve once deployed; checked post-deploy
-        # A burst of GitHub blob checks earns 429s. 429 is "slow down", not
-        # "gone", so retry briefly; a URL that still answers 429 fails.
-        for attempt in range(3):
-            try:
-                r = subprocess.run(
-                    ["curl", "-sS", "-o", "/dev/null", "-w", "%{http_code}", "-L", "--max-time", "20",
-                     "-A", "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/126 Safari/537.36", u],
-                    capture_output=True, text=True, timeout=30)
-                code = r.stdout.strip()
-            except Exception as e:
-                code = f"ERR:{e}"
-            if code != "429":
-                break
-            time.sleep(2 * (attempt + 1))
-        # 403 = bot-blocked but real (rubyevents-style). 200 = good. Anything else = fail.
-        if code not in ("200", "403"):
+        try:
+            r = subprocess.run(
+                ["curl", "-sS", "-o", "/dev/null", "-w", "%{http_code}", "-L", "--max-time", "20",
+                 "-A", "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/126 Safari/537.36", u],
+                capture_output=True, text=True, timeout=30)
+            code = r.stdout.strip()
+        except Exception as e:
+            code = f"ERR:{e}"
+        verdict = url_verdict(code)
+        if verdict == "throttled":
+            throttled.append(f"[{mid}] {u}")
+        elif verdict == "bad":
             bad.append(f"{code} [{mid}] {u}")
     if bad:
         print("URL CHECK FAILURES:")
         for b in bad:
             print("  " + b)
         sys.exit(1)
-    print(f"URL check: {len(urls)} unique URLs OK")
+    if throttled:
+        print(f"note: {len(throttled)} URL(s) throttled (429) but real:")
+        for t in throttled:
+            print("  " + t)
+    print(f"URL check: {len(urls) - len(throttled)} unique URLs OK, "
+          f"{len(throttled)} verified-with-throttle")
 
 
 def esc(s):

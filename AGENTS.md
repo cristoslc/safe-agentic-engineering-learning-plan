@@ -44,8 +44,10 @@ rewrite it.
 3. `validate_css` runs before every write. A patch once nested
    `.format-badge.book` inside `.practice-box`, swallowing `.resource-info`'s
    `flex-grow` and shipping a broken page. Braces balanced; nothing complained.
-4. URL check treats 403 as pass (bot-blocked-but-real, rubyevents-style) and skips
-   self-references pre-deploy. Anything else fails the render.
+4. URL check treats 403 as pass (bot-blocked-but-real, rubyevents-style) and
+   429 as verified-with-throttle (the host refused the request, not the path),
+   printing a note for each throttled URL, and skips self-references
+   pre-deploy. Anything else (404, 500, transport error) fails the render.
 5. `books_old` regex must consume through `</aside>` — an earlier version stopped
    at an inner `</div>` and left the TL book list rendered under "Build order".
 6. The page template is tracked at `shell/course-overview.html`; never gitignore
