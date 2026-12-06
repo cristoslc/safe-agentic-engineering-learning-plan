@@ -122,6 +122,8 @@ export async function discoverSite(root) {
       moduleIds: course.modules.map((entry) => entry.id),
       rubric: false,
       rubricExpectation: [],
+      expectDiagram: true,
+      expectRail: true,
     },
     ...live.map((entry) => {
       const module = modules[entry.id];
@@ -140,11 +142,19 @@ export async function discoverSite(root) {
         url: `/${entry.id}/`,
         file: join(docsDir, entry.id, "index.html"),
         title: module.title,
-        expectedRailLabels: moduleRailLabels(module, {
-          shortLabelDeclared: moduleShortLabelDeclared,
-        }),
+        // Issue #52: rubric-kind pages drop the map pane, so they carry
+        // neither a capability graph nor rail labels. Every other page keeps
+        // both. This mirrors the rubric sweep's kind gate.
+        expectedRailLabels: isRubric
+          ? []
+          : moduleRailLabels(module, {
+              shortLabelDeclared: moduleShortLabelDeclared,
+            }),
         graphStatus: [],
         moduleIds: [],
+        moduleKind: module.kind,
+        expectDiagram: !isRubric,
+        expectRail: !isRubric,
         rubric: isRubric,
         rubricExpectation: scaledDimensions.map((dimension) => ({
           id: dimension.id,
