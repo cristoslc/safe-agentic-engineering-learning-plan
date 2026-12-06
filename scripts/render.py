@@ -37,7 +37,15 @@ RETIRED_SITE = "https://cristoslc.github.io/safe-agentic-engineering/"
 try:
     import jsonschema
 except ImportError:
-    sys.exit("need jsonschema: pip install jsonschema")
+    # Homebrew Python is externally managed (PEP 668) and refuses pip installs,
+    # so point at the project venv rather than a command that cannot work.
+    sys.exit(
+        "need jsonschema, and system Python refuses pip installs (PEP 668).\n"
+        "Build inside the project venv:\n"
+        "  python3 -m venv .venv\n"
+        "  .venv/bin/pip install -r requirements.txt\n"
+        "  .venv/bin/python scripts/render.py --no-net"
+    )
 
 
 def load_all():
