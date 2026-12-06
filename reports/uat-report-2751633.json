@@ -1,0 +1,1524 @@
+{
+  "generatedAt": "2026-12-06T03:21:09.920Z",
+  "commit": "2751633",
+  "command": "npm run uat",
+  "pages": [
+    {
+      "id": "overview",
+      "url": "/"
+    },
+    {
+      "id": "safe-agentic-foundations",
+      "url": "/safe-agentic-foundations/"
+    },
+    {
+      "id": "scoring-rubric",
+      "url": "/scoring-rubric/"
+    }
+  ],
+  "viewports": [
+    "1440x900",
+    "390x844"
+  ],
+  "summary": {
+    "assertions": 59,
+    "passed": 59,
+    "failed": 0
+  },
+  "assertions": [
+    {
+      "id": "no-literal-markup",
+      "page": "overview",
+      "viewport": "desktop",
+      "selector": "document.body.innerText",
+      "expected": "no **, ](, <strong, &lt;, backtick fence, or raw <p>/</p>",
+      "actual": "none",
+      "ok": true,
+      "evidence": "reports/artifacts/2751633/desktop/overview.no-literal-markup.json",
+      "details": {
+        "matches": []
+      }
+    },
+    {
+      "id": "no-retired-site-links",
+      "page": "overview",
+      "viewport": "desktop",
+      "selector": "[href], [src]",
+      "expected": "no href or src starts with the retired path https://cristoslc.github.io/safe-agentic-engineering/",
+      "actual": "none in 13 links",
+      "ok": true,
+      "evidence": "reports/artifacts/2751633/desktop/overview.no-retired-site-links.json",
+      "details": {
+        "retiredRoot": "https://cristoslc.github.io/safe-agentic-engineering",
+        "checked": 13,
+        "offenders": []
+      }
+    },
+    {
+      "id": "anchors-resolve",
+      "page": "overview",
+      "viewport": "desktop",
+      "selector": "a[href^=\"#\"], a[href*=\"#\"] (external URLs excluded)",
+      "expected": "every hash anchor resolves in its target page output",
+      "actual": "all 9 hash anchors resolve",
+      "ok": true,
+      "evidence": "reports/artifacts/2751633/desktop/overview.anchors-resolve.json",
+      "details": {
+        "checked": 9,
+        "unresolved": [],
+        "externalSkipped": 0
+      }
+    },
+    {
+      "id": "no-underscore-labels",
+      "page": "overview",
+      "viewport": "desktop",
+      "selector": ".score-chip, .cap-title, .section-label, .filters-label, .book-list li, graph node text",
+      "expected": "no display label contains an underscore",
+      "actual": "none in 49 labels",
+      "ok": true,
+      "evidence": "reports/artifacts/2751633/desktop/overview.no-underscore-labels.json",
+      "details": {
+        "offenders": []
+      }
+    },
+    {
+      "id": "main-column-height",
+      "page": "overview",
+      "viewport": "desktop",
+      "selector": "main.content-pane; main.content-pane .capability",
+      "expected": "content height > 200px and at least one .capability card at least 60px tall inside main.content-pane",
+      "actual": "contentHeight=1467px; cards=8; firstCardHeight=97px; capabilitiesChildren=0 (informational)",
+      "ok": true,
+      "evidence": "reports/artifacts/2751633/desktop/overview.main-column-height.json",
+      "details": {
+        "main": {
+          "found": true,
+          "contentHeight": 1467,
+          "capabilitiesChildren": 0,
+          "cardCount": 8,
+          "firstCardTop": 180,
+          "firstCardHeight": 97,
+          "firstCardText": "✓What 'Safe' Actually MeansLiveThe research base and the three-part definition. Gateway module — read first.",
+          "fold": 1064
+        },
+        "problems": []
+      }
+    },
+    {
+      "id": "rail-labels-match",
+      "page": "overview",
+      "viewport": "desktop",
+      "selector": "#capability-graph svg g.node, .map-legend strong, .map-legend .cap-title",
+      "expected": "What 'Safe' Actually Means | The Scoring Rubric | Agentic Architecture | C# Track | TypeScript Track | Rust Track | FileMaker ADK Track | Truss Track",
+      "actual": "labels=8; unexpected=[]; missing=[]",
+      "ok": true,
+      "evidence": "reports/artifacts/2751633/desktop/overview.rail-labels-match.json",
+      "details": {
+        "expected": [
+          "What 'Safe' Actually Means",
+          "The Scoring Rubric",
+          "Agentic Architecture",
+          "C# Track",
+          "TypeScript Track",
+          "Rust Track",
+          "FileMaker ADK Track",
+          "Truss Track"
+        ],
+        "labels": [
+          {
+            "source": "graph",
+            "text": "What 'Safe' Actually Means"
+          },
+          {
+            "source": "graph",
+            "text": "The Scoring Rubric"
+          },
+          {
+            "source": "graph",
+            "text": "Agentic Architecture"
+          },
+          {
+            "source": "graph",
+            "text": "TypeScript Track"
+          },
+          {
+            "source": "graph",
+            "text": "C# Track"
+          },
+          {
+            "source": "graph",
+            "text": "Rust Track"
+          },
+          {
+            "source": "graph",
+            "text": "FileMaker ADK Track"
+          },
+          {
+            "source": "graph",
+            "text": "Truss Track"
+          }
+        ],
+        "missing": [],
+        "unexpected": []
+      }
+    },
+    {
+      "id": "filters-live",
+      "page": "overview",
+      "viewport": "desktop",
+      "selector": ".filter-btn[data-filter]:not([data-filter=\"all\"])",
+      "expected": "every shown format filter matches at least one resource on the page",
+      "actual": "",
+      "ok": true,
+      "evidence": "reports/artifacts/2751633/desktop/overview.filters-live.json",
+      "details": {
+        "offenders": [],
+        "filters": []
+      }
+    },
+    {
+      "id": "diagram-rendered",
+      "page": "overview",
+      "viewport": "desktop",
+      "selector": "#capability-graph svg g.node",
+      "expected": "Mermaid svg with at least one node",
+      "actual": "svg rendered; nodeCount=8",
+      "ok": true,
+      "evidence": "reports/artifacts/2751633/desktop/overview.diagram-rendered.json",
+      "details": {
+        "diagram": {
+          "rendered": true,
+          "nodeCount": 8,
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "module-in-main-column",
+      "page": "overview",
+      "viewport": "desktop",
+      "selector": "main.content-pane #module-<id> / aside.map-pane #module-<id>",
+      "expected": "every manifest module card is inside main.content-pane and none in aside.map-pane",
+      "actual": "all module cards in main",
+      "ok": true,
+      "evidence": "reports/artifacts/2751633/desktop/overview.module-in-main-column.json",
+      "details": {
+        "notInMain": [],
+        "alsoInAside": [],
+        "modules": [
+          {
+            "id": "safe-agentic-foundations",
+            "inMain": true,
+            "inAside": false
+          },
+          {
+            "id": "scoring-rubric",
+            "inMain": true,
+            "inAside": false
+          },
+          {
+            "id": "agentic-architecture",
+            "inMain": true,
+            "inAside": false
+          },
+          {
+            "id": "csharp",
+            "inMain": true,
+            "inAside": false
+          },
+          {
+            "id": "typescript",
+            "inMain": true,
+            "inAside": false
+          },
+          {
+            "id": "rust",
+            "inMain": true,
+            "inAside": false
+          },
+          {
+            "id": "filemaker-adk",
+            "inMain": true,
+            "inAside": false
+          },
+          {
+            "id": "truss",
+            "inMain": true,
+            "inAside": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "graph-status-matches-manifest",
+      "page": "overview",
+      "viewport": "desktop",
+      "selector": "#capability-graph svg g.node[class]",
+      "expected": "What 'Safe' Actually Means=live | The Scoring Rubric=live | Agentic Architecture=planned | C# Track=planned | TypeScript Track=planned | Rust Track=planned | FileMaker ADK Track=planned | Truss Track=planned",
+      "actual": "all node styles match the manifest",
+      "ok": true,
+      "evidence": "reports/artifacts/2751633/desktop/overview.graph-status-matches-manifest.json",
+      "details": {
+        "mismatches": [],
+        "graphNodes": [
+          {
+            "text": "What 'Safe' Actually Means",
+            "classList": [
+              "node",
+              "default"
+            ]
+          },
+          {
+            "text": "The Scoring Rubric",
+            "classList": [
+              "node",
+              "default"
+            ]
+          },
+          {
+            "text": "Agentic Architecture",
+            "classList": [
+              "node",
+              "default",
+              "planned"
+            ]
+          },
+          {
+            "text": "TypeScript Track",
+            "classList": [
+              "node",
+              "default",
+              "planned"
+            ]
+          },
+          {
+            "text": "C# Track",
+            "classList": [
+              "node",
+              "default",
+              "planned"
+            ]
+          },
+          {
+            "text": "Rust Track",
+            "classList": [
+              "node",
+              "default",
+              "planned"
+            ]
+          },
+          {
+            "text": "FileMaker ADK Track",
+            "classList": [
+              "node",
+              "default",
+              "planned"
+            ]
+          },
+          {
+            "text": "Truss Track",
+            "classList": [
+              "node",
+              "default",
+              "planned"
+            ]
+          }
+        ],
+        "expected": [
+          {
+            "label": "What 'Safe' Actually Means",
+            "status": "live"
+          },
+          {
+            "label": "The Scoring Rubric",
+            "status": "live"
+          },
+          {
+            "label": "Agentic Architecture",
+            "status": "planned"
+          },
+          {
+            "label": "C# Track",
+            "status": "planned"
+          },
+          {
+            "label": "TypeScript Track",
+            "status": "planned"
+          },
+          {
+            "label": "Rust Track",
+            "status": "planned"
+          },
+          {
+            "label": "FileMaker ADK Track",
+            "status": "planned"
+          },
+          {
+            "label": "Truss Track",
+            "status": "planned"
+          }
+        ]
+      }
+    },
+    {
+      "id": "screenshot-baseline",
+      "page": "overview",
+      "viewport": "desktop",
+      "selector": "full-page screenshot",
+      "expected": "pixel-identical to committed baseline reports/baselines/desktop/overview.png",
+      "actual": "diffPixels=0 ratio=0.0000% (allowed 0.050%)",
+      "ok": true,
+      "evidence": "reports/artifacts/2751633/desktop/overview.png",
+      "details": {
+        "baseline": "reports/baselines/desktop/overview.png",
+        "current": "reports/artifacts/2751633/desktop/overview.png",
+        "diff": null,
+        "diffPixels": 0,
+        "ratio": 0,
+        "pixelThreshold": 0.1,
+        "maxDiffRatio": 0.0005
+      }
+    },
+    {
+      "id": "no-literal-markup",
+      "page": "overview",
+      "viewport": "phone",
+      "selector": "document.body.innerText",
+      "expected": "no **, ](, <strong, &lt;, backtick fence, or raw <p>/</p>",
+      "actual": "none",
+      "ok": true,
+      "evidence": "reports/artifacts/2751633/phone/overview.no-literal-markup.json",
+      "details": {
+        "matches": []
+      }
+    },
+    {
+      "id": "no-retired-site-links",
+      "page": "overview",
+      "viewport": "phone",
+      "selector": "[href], [src]",
+      "expected": "no href or src starts with the retired path https://cristoslc.github.io/safe-agentic-engineering/",
+      "actual": "none in 13 links",
+      "ok": true,
+      "evidence": "reports/artifacts/2751633/phone/overview.no-retired-site-links.json",
+      "details": {
+        "retiredRoot": "https://cristoslc.github.io/safe-agentic-engineering",
+        "checked": 13,
+        "offenders": []
+      }
+    },
+    {
+      "id": "anchors-resolve",
+      "page": "overview",
+      "viewport": "phone",
+      "selector": "a[href^=\"#\"], a[href*=\"#\"] (external URLs excluded)",
+      "expected": "every hash anchor resolves in its target page output",
+      "actual": "all 9 hash anchors resolve",
+      "ok": true,
+      "evidence": "reports/artifacts/2751633/phone/overview.anchors-resolve.json",
+      "details": {
+        "checked": 9,
+        "unresolved": [],
+        "externalSkipped": 0
+      }
+    },
+    {
+      "id": "no-underscore-labels",
+      "page": "overview",
+      "viewport": "phone",
+      "selector": ".score-chip, .cap-title, .section-label, .filters-label, .book-list li, graph node text",
+      "expected": "no display label contains an underscore",
+      "actual": "none in 49 labels",
+      "ok": true,
+      "evidence": "reports/artifacts/2751633/phone/overview.no-underscore-labels.json",
+      "details": {
+        "offenders": []
+      }
+    },
+    {
+      "id": "main-column-height",
+      "page": "overview",
+      "viewport": "phone",
+      "selector": "main.content-pane; main.content-pane .capability",
+      "expected": "content height > 200px and at least one .capability card at least 60px tall inside main.content-pane",
+      "actual": "contentHeight=1865px; cards=8; firstCardHeight=115px; capabilitiesChildren=0 (informational)",
+      "ok": true,
+      "evidence": "reports/artifacts/2751633/phone/overview.main-column-height.json",
+      "details": {
+        "main": {
+          "found": true,
+          "contentHeight": 1865,
+          "capabilitiesChildren": 0,
+          "cardCount": 8,
+          "firstCardTop": 1243,
+          "firstCardHeight": 115,
+          "firstCardText": "✓What 'Safe' Actually MeansLiveThe research base and the three-part definition. Gateway module — read first.",
+          "fold": 2075
+        },
+        "problems": []
+      }
+    },
+    {
+      "id": "rail-labels-match",
+      "page": "overview",
+      "viewport": "phone",
+      "selector": "#capability-graph svg g.node, .map-legend strong, .map-legend .cap-title",
+      "expected": "What 'Safe' Actually Means | The Scoring Rubric | Agentic Architecture | C# Track | TypeScript Track | Rust Track | FileMaker ADK Track | Truss Track",
+      "actual": "labels=8; unexpected=[]; missing=[]",
+      "ok": true,
+      "evidence": "reports/artifacts/2751633/phone/overview.rail-labels-match.json",
+      "details": {
+        "expected": [
+          "What 'Safe' Actually Means",
+          "The Scoring Rubric",
+          "Agentic Architecture",
+          "C# Track",
+          "TypeScript Track",
+          "Rust Track",
+          "FileMaker ADK Track",
+          "Truss Track"
+        ],
+        "labels": [
+          {
+            "source": "graph",
+            "text": "What 'Safe' Actually Means"
+          },
+          {
+            "source": "graph",
+            "text": "The Scoring Rubric"
+          },
+          {
+            "source": "graph",
+            "text": "Agentic Architecture"
+          },
+          {
+            "source": "graph",
+            "text": "TypeScript Track"
+          },
+          {
+            "source": "graph",
+            "text": "C# Track"
+          },
+          {
+            "source": "graph",
+            "text": "Rust Track"
+          },
+          {
+            "source": "graph",
+            "text": "FileMaker ADK Track"
+          },
+          {
+            "source": "graph",
+            "text": "Truss Track"
+          }
+        ],
+        "missing": [],
+        "unexpected": []
+      }
+    },
+    {
+      "id": "filters-live",
+      "page": "overview",
+      "viewport": "phone",
+      "selector": ".filter-btn[data-filter]:not([data-filter=\"all\"])",
+      "expected": "every shown format filter matches at least one resource on the page",
+      "actual": "",
+      "ok": true,
+      "evidence": "reports/artifacts/2751633/phone/overview.filters-live.json",
+      "details": {
+        "offenders": [],
+        "filters": []
+      }
+    },
+    {
+      "id": "diagram-rendered",
+      "page": "overview",
+      "viewport": "phone",
+      "selector": "#capability-graph svg g.node",
+      "expected": "Mermaid svg with at least one node",
+      "actual": "svg rendered; nodeCount=8",
+      "ok": true,
+      "evidence": "reports/artifacts/2751633/phone/overview.diagram-rendered.json",
+      "details": {
+        "diagram": {
+          "rendered": true,
+          "nodeCount": 8,
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "module-in-main-column",
+      "page": "overview",
+      "viewport": "phone",
+      "selector": "main.content-pane #module-<id> / aside.map-pane #module-<id>",
+      "expected": "every manifest module card is inside main.content-pane and none in aside.map-pane",
+      "actual": "all module cards in main",
+      "ok": true,
+      "evidence": "reports/artifacts/2751633/phone/overview.module-in-main-column.json",
+      "details": {
+        "notInMain": [],
+        "alsoInAside": [],
+        "modules": [
+          {
+            "id": "safe-agentic-foundations",
+            "inMain": true,
+            "inAside": false
+          },
+          {
+            "id": "scoring-rubric",
+            "inMain": true,
+            "inAside": false
+          },
+          {
+            "id": "agentic-architecture",
+            "inMain": true,
+            "inAside": false
+          },
+          {
+            "id": "csharp",
+            "inMain": true,
+            "inAside": false
+          },
+          {
+            "id": "typescript",
+            "inMain": true,
+            "inAside": false
+          },
+          {
+            "id": "rust",
+            "inMain": true,
+            "inAside": false
+          },
+          {
+            "id": "filemaker-adk",
+            "inMain": true,
+            "inAside": false
+          },
+          {
+            "id": "truss",
+            "inMain": true,
+            "inAside": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "graph-status-matches-manifest",
+      "page": "overview",
+      "viewport": "phone",
+      "selector": "#capability-graph svg g.node[class]",
+      "expected": "What 'Safe' Actually Means=live | The Scoring Rubric=live | Agentic Architecture=planned | C# Track=planned | TypeScript Track=planned | Rust Track=planned | FileMaker ADK Track=planned | Truss Track=planned",
+      "actual": "all node styles match the manifest",
+      "ok": true,
+      "evidence": "reports/artifacts/2751633/phone/overview.graph-status-matches-manifest.json",
+      "details": {
+        "mismatches": [],
+        "graphNodes": [
+          {
+            "text": "What 'Safe' Actually Means",
+            "classList": [
+              "node",
+              "default"
+            ]
+          },
+          {
+            "text": "The Scoring Rubric",
+            "classList": [
+              "node",
+              "default"
+            ]
+          },
+          {
+            "text": "Agentic Architecture",
+            "classList": [
+              "node",
+              "default",
+              "planned"
+            ]
+          },
+          {
+            "text": "TypeScript Track",
+            "classList": [
+              "node",
+              "default",
+              "planned"
+            ]
+          },
+          {
+            "text": "C# Track",
+            "classList": [
+              "node",
+              "default",
+              "planned"
+            ]
+          },
+          {
+            "text": "Rust Track",
+            "classList": [
+              "node",
+              "default",
+              "planned"
+            ]
+          },
+          {
+            "text": "FileMaker ADK Track",
+            "classList": [
+              "node",
+              "default",
+              "planned"
+            ]
+          },
+          {
+            "text": "Truss Track",
+            "classList": [
+              "node",
+              "default",
+              "planned"
+            ]
+          }
+        ],
+        "expected": [
+          {
+            "label": "What 'Safe' Actually Means",
+            "status": "live"
+          },
+          {
+            "label": "The Scoring Rubric",
+            "status": "live"
+          },
+          {
+            "label": "Agentic Architecture",
+            "status": "planned"
+          },
+          {
+            "label": "C# Track",
+            "status": "planned"
+          },
+          {
+            "label": "TypeScript Track",
+            "status": "planned"
+          },
+          {
+            "label": "Rust Track",
+            "status": "planned"
+          },
+          {
+            "label": "FileMaker ADK Track",
+            "status": "planned"
+          },
+          {
+            "label": "Truss Track",
+            "status": "planned"
+          }
+        ]
+      }
+    },
+    {
+      "id": "screenshot-baseline",
+      "page": "overview",
+      "viewport": "phone",
+      "selector": "full-page screenshot",
+      "expected": "pixel-identical to committed baseline reports/baselines/phone/overview.png",
+      "actual": "diffPixels=0 ratio=0.0000% (allowed 0.050%)",
+      "ok": true,
+      "evidence": "reports/artifacts/2751633/phone/overview.png",
+      "details": {
+        "baseline": "reports/baselines/phone/overview.png",
+        "current": "reports/artifacts/2751633/phone/overview.png",
+        "diff": null,
+        "diffPixels": 0,
+        "ratio": 0,
+        "pixelThreshold": 0.1,
+        "maxDiffRatio": 0.0005
+      }
+    },
+    {
+      "id": "no-literal-markup",
+      "page": "safe-agentic-foundations",
+      "viewport": "desktop",
+      "selector": "document.body.innerText",
+      "expected": "no **, ](, <strong, &lt;, backtick fence, or raw <p>/</p>",
+      "actual": "none",
+      "ok": true,
+      "evidence": "reports/artifacts/2751633/desktop/safe-agentic-foundations.no-literal-markup.json",
+      "details": {
+        "matches": []
+      }
+    },
+    {
+      "id": "no-retired-site-links",
+      "page": "safe-agentic-foundations",
+      "viewport": "desktop",
+      "selector": "[href], [src]",
+      "expected": "no href or src starts with the retired path https://cristoslc.github.io/safe-agentic-engineering/",
+      "actual": "none in 18 links",
+      "ok": true,
+      "evidence": "reports/artifacts/2751633/desktop/safe-agentic-foundations.no-retired-site-links.json",
+      "details": {
+        "retiredRoot": "https://cristoslc.github.io/safe-agentic-engineering",
+        "checked": 18,
+        "offenders": []
+      }
+    },
+    {
+      "id": "anchors-resolve",
+      "page": "safe-agentic-foundations",
+      "viewport": "desktop",
+      "selector": "a[href^=\"#\"], a[href*=\"#\"] (external URLs excluded)",
+      "expected": "every hash anchor resolves in its target page output",
+      "actual": "all 2 hash anchors resolve",
+      "ok": true,
+      "evidence": "reports/artifacts/2751633/desktop/safe-agentic-foundations.anchors-resolve.json",
+      "details": {
+        "checked": 2,
+        "unresolved": [],
+        "externalSkipped": 0
+      }
+    },
+    {
+      "id": "no-underscore-labels",
+      "page": "safe-agentic-foundations",
+      "viewport": "desktop",
+      "selector": ".score-chip, .cap-title, .section-label, .filters-label, .book-list li, graph node text",
+      "expected": "no display label contains an underscore",
+      "actual": "none in 26 labels",
+      "ok": true,
+      "evidence": "reports/artifacts/2751633/desktop/safe-agentic-foundations.no-underscore-labels.json",
+      "details": {
+        "offenders": []
+      }
+    },
+    {
+      "id": "main-column-height",
+      "page": "safe-agentic-foundations",
+      "viewport": "desktop",
+      "selector": "main.content-pane; main.content-pane .capability",
+      "expected": "content height > 200px and at least one .capability card at least 60px tall inside main.content-pane",
+      "actual": "contentHeight=4503px; cards=4; firstCardHeight=803px; capabilitiesChildren=4 (informational)",
+      "ok": true,
+      "evidence": "reports/artifacts/2751633/desktop/safe-agentic-foundations.main-column-height.json",
+      "details": {
+        "main": {
+          "found": true,
+          "contentHeight": 4503,
+          "capabilitiesChildren": 4,
+          "cardCount": 4,
+          "firstCardTop": 478,
+          "firstCardHeight": 803,
+          "firstCardText": "1 Know the Evidence and the Trust Trap The situation You ask an agent for a function. It returns something that compiles",
+          "fold": 1158
+        },
+        "problems": []
+      }
+    },
+    {
+      "id": "rail-labels-match",
+      "page": "safe-agentic-foundations",
+      "viewport": "desktop",
+      "selector": "#capability-graph svg g.node, .map-legend strong, .map-legend .cap-title",
+      "expected": "Evidence & The Trap | Unsafe's Shape | Safety, Defined | AISVS L1-L3 Ladder",
+      "actual": "labels=4; unexpected=[]; missing=[]",
+      "ok": true,
+      "evidence": "reports/artifacts/2751633/desktop/safe-agentic-foundations.rail-labels-match.json",
+      "details": {
+        "expected": [
+          "Evidence & The Trap",
+          "Unsafe's Shape",
+          "Safety, Defined",
+          "AISVS L1-L3 Ladder"
+        ],
+        "labels": [
+          {
+            "source": "graph",
+            "text": "Evidence & The Trap"
+          },
+          {
+            "source": "graph",
+            "text": "Unsafe's Shape"
+          },
+          {
+            "source": "graph",
+            "text": "Safety, Defined"
+          },
+          {
+            "source": "graph",
+            "text": "AISVS L1-L3 Ladder"
+          }
+        ],
+        "missing": [],
+        "unexpected": []
+      }
+    },
+    {
+      "id": "filters-live",
+      "page": "safe-agentic-foundations",
+      "viewport": "desktop",
+      "selector": ".filter-btn[data-filter]:not([data-filter=\"all\"])",
+      "expected": "every shown format filter matches at least one resource on the page",
+      "actual": "all: 0 (shown); article: 4 (shown); guide: 2 (shown); research: 5 (shown); reference: 3 (shown)",
+      "ok": true,
+      "evidence": "reports/artifacts/2751633/desktop/safe-agentic-foundations.filters-live.json",
+      "details": {
+        "offenders": [],
+        "filters": [
+          {
+            "filter": "all",
+            "count": 0,
+            "hidden": false
+          },
+          {
+            "filter": "article",
+            "count": 4,
+            "hidden": false
+          },
+          {
+            "filter": "guide",
+            "count": 2,
+            "hidden": false
+          },
+          {
+            "filter": "research",
+            "count": 5,
+            "hidden": false
+          },
+          {
+            "filter": "reference",
+            "count": 3,
+            "hidden": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "diagram-rendered",
+      "page": "safe-agentic-foundations",
+      "viewport": "desktop",
+      "selector": "#capability-graph svg g.node",
+      "expected": "Mermaid svg with at least one node",
+      "actual": "svg rendered; nodeCount=4",
+      "ok": true,
+      "evidence": "reports/artifacts/2751633/desktop/safe-agentic-foundations.diagram-rendered.json",
+      "details": {
+        "diagram": {
+          "rendered": true,
+          "nodeCount": 4,
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "screenshot-baseline",
+      "page": "safe-agentic-foundations",
+      "viewport": "desktop",
+      "selector": "full-page screenshot",
+      "expected": "pixel-identical to committed baseline reports/baselines/desktop/safe-agentic-foundations.png",
+      "actual": "diffPixels=0 ratio=0.0000% (allowed 0.050%)",
+      "ok": true,
+      "evidence": "reports/artifacts/2751633/desktop/safe-agentic-foundations.png",
+      "details": {
+        "baseline": "reports/baselines/desktop/safe-agentic-foundations.png",
+        "current": "reports/artifacts/2751633/desktop/safe-agentic-foundations.png",
+        "diff": null,
+        "diffPixels": 0,
+        "ratio": 0,
+        "pixelThreshold": 0.1,
+        "maxDiffRatio": 0.0005
+      }
+    },
+    {
+      "id": "no-literal-markup",
+      "page": "safe-agentic-foundations",
+      "viewport": "phone",
+      "selector": "document.body.innerText",
+      "expected": "no **, ](, <strong, &lt;, backtick fence, or raw <p>/</p>",
+      "actual": "none",
+      "ok": true,
+      "evidence": "reports/artifacts/2751633/phone/safe-agentic-foundations.no-literal-markup.json",
+      "details": {
+        "matches": []
+      }
+    },
+    {
+      "id": "no-retired-site-links",
+      "page": "safe-agentic-foundations",
+      "viewport": "phone",
+      "selector": "[href], [src]",
+      "expected": "no href or src starts with the retired path https://cristoslc.github.io/safe-agentic-engineering/",
+      "actual": "none in 18 links",
+      "ok": true,
+      "evidence": "reports/artifacts/2751633/phone/safe-agentic-foundations.no-retired-site-links.json",
+      "details": {
+        "retiredRoot": "https://cristoslc.github.io/safe-agentic-engineering",
+        "checked": 18,
+        "offenders": []
+      }
+    },
+    {
+      "id": "anchors-resolve",
+      "page": "safe-agentic-foundations",
+      "viewport": "phone",
+      "selector": "a[href^=\"#\"], a[href*=\"#\"] (external URLs excluded)",
+      "expected": "every hash anchor resolves in its target page output",
+      "actual": "all 2 hash anchors resolve",
+      "ok": true,
+      "evidence": "reports/artifacts/2751633/phone/safe-agentic-foundations.anchors-resolve.json",
+      "details": {
+        "checked": 2,
+        "unresolved": [],
+        "externalSkipped": 0
+      }
+    },
+    {
+      "id": "no-underscore-labels",
+      "page": "safe-agentic-foundations",
+      "viewport": "phone",
+      "selector": ".score-chip, .cap-title, .section-label, .filters-label, .book-list li, graph node text",
+      "expected": "no display label contains an underscore",
+      "actual": "none in 26 labels",
+      "ok": true,
+      "evidence": "reports/artifacts/2751633/phone/safe-agentic-foundations.no-underscore-labels.json",
+      "details": {
+        "offenders": []
+      }
+    },
+    {
+      "id": "main-column-height",
+      "page": "safe-agentic-foundations",
+      "viewport": "phone",
+      "selector": "main.content-pane; main.content-pane .capability",
+      "expected": "content height > 200px and at least one .capability card at least 60px tall inside main.content-pane",
+      "actual": "contentHeight=5562px; cards=4; firstCardHeight=1039px; capabilitiesChildren=4 (informational)",
+      "ok": true,
+      "evidence": "reports/artifacts/2751633/phone/safe-agentic-foundations.main-column-height.json",
+      "details": {
+        "main": {
+          "found": true,
+          "contentHeight": 5562,
+          "capabilitiesChildren": 4,
+          "cardCount": 4,
+          "firstCardTop": 1423,
+          "firstCardHeight": 1039,
+          "firstCardText": "1 Know the Evidence and the Trust Trap The situation You ask an agent for a function. It returns something that compiles",
+          "fold": 1950
+        },
+        "problems": []
+      }
+    },
+    {
+      "id": "rail-labels-match",
+      "page": "safe-agentic-foundations",
+      "viewport": "phone",
+      "selector": "#capability-graph svg g.node, .map-legend strong, .map-legend .cap-title",
+      "expected": "Evidence & The Trap | Unsafe's Shape | Safety, Defined | AISVS L1-L3 Ladder",
+      "actual": "labels=4; unexpected=[]; missing=[]",
+      "ok": true,
+      "evidence": "reports/artifacts/2751633/phone/safe-agentic-foundations.rail-labels-match.json",
+      "details": {
+        "expected": [
+          "Evidence & The Trap",
+          "Unsafe's Shape",
+          "Safety, Defined",
+          "AISVS L1-L3 Ladder"
+        ],
+        "labels": [
+          {
+            "source": "graph",
+            "text": "Evidence & The Trap"
+          },
+          {
+            "source": "graph",
+            "text": "Unsafe's Shape"
+          },
+          {
+            "source": "graph",
+            "text": "Safety, Defined"
+          },
+          {
+            "source": "graph",
+            "text": "AISVS L1-L3 Ladder"
+          }
+        ],
+        "missing": [],
+        "unexpected": []
+      }
+    },
+    {
+      "id": "filters-live",
+      "page": "safe-agentic-foundations",
+      "viewport": "phone",
+      "selector": ".filter-btn[data-filter]:not([data-filter=\"all\"])",
+      "expected": "every shown format filter matches at least one resource on the page",
+      "actual": "all: 0 (shown); article: 4 (shown); guide: 2 (shown); research: 5 (shown); reference: 3 (shown)",
+      "ok": true,
+      "evidence": "reports/artifacts/2751633/phone/safe-agentic-foundations.filters-live.json",
+      "details": {
+        "offenders": [],
+        "filters": [
+          {
+            "filter": "all",
+            "count": 0,
+            "hidden": false
+          },
+          {
+            "filter": "article",
+            "count": 4,
+            "hidden": false
+          },
+          {
+            "filter": "guide",
+            "count": 2,
+            "hidden": false
+          },
+          {
+            "filter": "research",
+            "count": 5,
+            "hidden": false
+          },
+          {
+            "filter": "reference",
+            "count": 3,
+            "hidden": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "diagram-rendered",
+      "page": "safe-agentic-foundations",
+      "viewport": "phone",
+      "selector": "#capability-graph svg g.node",
+      "expected": "Mermaid svg with at least one node",
+      "actual": "svg rendered; nodeCount=4",
+      "ok": true,
+      "evidence": "reports/artifacts/2751633/phone/safe-agentic-foundations.diagram-rendered.json",
+      "details": {
+        "diagram": {
+          "rendered": true,
+          "nodeCount": 4,
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "screenshot-baseline",
+      "page": "safe-agentic-foundations",
+      "viewport": "phone",
+      "selector": "full-page screenshot",
+      "expected": "pixel-identical to committed baseline reports/baselines/phone/safe-agentic-foundations.png",
+      "actual": "diffPixels=0 ratio=0.0000% (allowed 0.050%)",
+      "ok": true,
+      "evidence": "reports/artifacts/2751633/phone/safe-agentic-foundations.png",
+      "details": {
+        "baseline": "reports/baselines/phone/safe-agentic-foundations.png",
+        "current": "reports/artifacts/2751633/phone/safe-agentic-foundations.png",
+        "diff": null,
+        "diffPixels": 0,
+        "ratio": 0,
+        "pixelThreshold": 0.1,
+        "maxDiffRatio": 0.0005
+      }
+    },
+    {
+      "id": "no-literal-markup",
+      "page": "scoring-rubric",
+      "viewport": "desktop",
+      "selector": "document.body.innerText",
+      "expected": "no **, ](, <strong, &lt;, backtick fence, or raw <p>/</p>",
+      "actual": "none",
+      "ok": true,
+      "evidence": "reports/artifacts/2751633/desktop/scoring-rubric.no-literal-markup.json",
+      "details": {
+        "matches": []
+      }
+    },
+    {
+      "id": "no-retired-site-links",
+      "page": "scoring-rubric",
+      "viewport": "desktop",
+      "selector": "[href], [src]",
+      "expected": "no href or src starts with the retired path https://cristoslc.github.io/safe-agentic-engineering/",
+      "actual": "none in 8 links",
+      "ok": true,
+      "evidence": "reports/artifacts/2751633/desktop/scoring-rubric.no-retired-site-links.json",
+      "details": {
+        "retiredRoot": "https://cristoslc.github.io/safe-agentic-engineering",
+        "checked": 8,
+        "offenders": []
+      }
+    },
+    {
+      "id": "anchors-resolve",
+      "page": "scoring-rubric",
+      "viewport": "desktop",
+      "selector": "a[href^=\"#\"], a[href*=\"#\"] (external URLs excluded)",
+      "expected": "every hash anchor resolves in its target page output",
+      "actual": "all 2 hash anchors resolve",
+      "ok": true,
+      "evidence": "reports/artifacts/2751633/desktop/scoring-rubric.anchors-resolve.json",
+      "details": {
+        "checked": 2,
+        "unresolved": [],
+        "externalSkipped": 0
+      }
+    },
+    {
+      "id": "no-underscore-labels",
+      "page": "scoring-rubric",
+      "viewport": "desktop",
+      "selector": ".score-chip, .cap-title, .section-label, .filters-label, .book-list li, graph node text",
+      "expected": "no display label contains an underscore",
+      "actual": "none in 16 labels",
+      "ok": true,
+      "evidence": "reports/artifacts/2751633/desktop/scoring-rubric.no-underscore-labels.json",
+      "details": {
+        "offenders": []
+      }
+    },
+    {
+      "id": "main-column-height",
+      "page": "scoring-rubric",
+      "viewport": "desktop",
+      "selector": "main.content-pane; main.content-pane .capability",
+      "expected": "content height > 200px and at least one .capability card at least 60px tall inside main.content-pane",
+      "actual": "contentHeight=3954px; cards=1; firstCardHeight=620px; capabilitiesChildren=1 (informational)",
+      "ok": true,
+      "evidence": "reports/artifacts/2751633/desktop/scoring-rubric.main-column-height.json",
+      "details": {
+        "main": {
+          "found": true,
+          "contentHeight": 3954,
+          "capabilitiesChildren": 1,
+          "cardCount": 1,
+          "firstCardTop": 3551,
+          "firstCardHeight": 620,
+          "firstCardText": "1 Apply the Rubric to Your Stack The situation You now have five dimensions and a 0-5 scale each. The obvious next quest",
+          "fold": 1181
+        },
+        "problems": []
+      }
+    },
+    {
+      "id": "rail-labels-match",
+      "page": "scoring-rubric",
+      "viewport": "desktop",
+      "selector": "#capability-graph svg g.node, .map-legend strong, .map-legend .cap-title",
+      "expected": "Score totality | Score failure locality | Score intent-testability | Score contract readability | Score blast radius",
+      "actual": "labels=5; unexpected=[]; missing=[]",
+      "ok": true,
+      "evidence": "reports/artifacts/2751633/desktop/scoring-rubric.rail-labels-match.json",
+      "details": {
+        "expected": [
+          "Score totality",
+          "Score failure locality",
+          "Score intent-testability",
+          "Score contract readability",
+          "Score blast radius"
+        ],
+        "labels": [
+          {
+            "source": "graph",
+            "text": "Score totality"
+          },
+          {
+            "source": "graph",
+            "text": "Score failure locality"
+          },
+          {
+            "source": "graph",
+            "text": "Score intent-testability"
+          },
+          {
+            "source": "graph",
+            "text": "Score contract readability"
+          },
+          {
+            "source": "graph",
+            "text": "Score blast radius"
+          }
+        ],
+        "missing": [],
+        "unexpected": []
+      }
+    },
+    {
+      "id": "filters-live",
+      "page": "scoring-rubric",
+      "viewport": "desktop",
+      "selector": ".filter-btn[data-filter]:not([data-filter=\"all\"])",
+      "expected": "every shown format filter matches at least one resource on the page",
+      "actual": "all: 0 (shown); research: 2 (shown); reference: 2 (shown)",
+      "ok": true,
+      "evidence": "reports/artifacts/2751633/desktop/scoring-rubric.filters-live.json",
+      "details": {
+        "offenders": [],
+        "filters": [
+          {
+            "filter": "all",
+            "count": 0,
+            "hidden": false
+          },
+          {
+            "filter": "research",
+            "count": 2,
+            "hidden": false
+          },
+          {
+            "filter": "reference",
+            "count": 2,
+            "hidden": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "diagram-rendered",
+      "page": "scoring-rubric",
+      "viewport": "desktop",
+      "selector": "#capability-graph svg g.node",
+      "expected": "Mermaid svg with at least one node",
+      "actual": "svg rendered; nodeCount=5",
+      "ok": true,
+      "evidence": "reports/artifacts/2751633/desktop/scoring-rubric.diagram-rendered.json",
+      "details": {
+        "diagram": {
+          "rendered": true,
+          "nodeCount": 5,
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "screenshot-baseline",
+      "page": "scoring-rubric",
+      "viewport": "desktop",
+      "selector": "full-page screenshot",
+      "expected": "pixel-identical to committed baseline reports/baselines/desktop/scoring-rubric.png",
+      "actual": "diffPixels=0 ratio=0.0000% (allowed 0.050%)",
+      "ok": true,
+      "evidence": "reports/artifacts/2751633/desktop/scoring-rubric.png",
+      "details": {
+        "baseline": "reports/baselines/desktop/scoring-rubric.png",
+        "current": "reports/artifacts/2751633/desktop/scoring-rubric.png",
+        "diff": null,
+        "diffPixels": 0,
+        "ratio": 0,
+        "pixelThreshold": 0.1,
+        "maxDiffRatio": 0.0005
+      }
+    },
+    {
+      "id": "no-literal-markup",
+      "page": "scoring-rubric",
+      "viewport": "phone",
+      "selector": "document.body.innerText",
+      "expected": "no **, ](, <strong, &lt;, backtick fence, or raw <p>/</p>",
+      "actual": "none",
+      "ok": true,
+      "evidence": "reports/artifacts/2751633/phone/scoring-rubric.no-literal-markup.json",
+      "details": {
+        "matches": []
+      }
+    },
+    {
+      "id": "no-retired-site-links",
+      "page": "scoring-rubric",
+      "viewport": "phone",
+      "selector": "[href], [src]",
+      "expected": "no href or src starts with the retired path https://cristoslc.github.io/safe-agentic-engineering/",
+      "actual": "none in 8 links",
+      "ok": true,
+      "evidence": "reports/artifacts/2751633/phone/scoring-rubric.no-retired-site-links.json",
+      "details": {
+        "retiredRoot": "https://cristoslc.github.io/safe-agentic-engineering",
+        "checked": 8,
+        "offenders": []
+      }
+    },
+    {
+      "id": "anchors-resolve",
+      "page": "scoring-rubric",
+      "viewport": "phone",
+      "selector": "a[href^=\"#\"], a[href*=\"#\"] (external URLs excluded)",
+      "expected": "every hash anchor resolves in its target page output",
+      "actual": "all 2 hash anchors resolve",
+      "ok": true,
+      "evidence": "reports/artifacts/2751633/phone/scoring-rubric.anchors-resolve.json",
+      "details": {
+        "checked": 2,
+        "unresolved": [],
+        "externalSkipped": 0
+      }
+    },
+    {
+      "id": "no-underscore-labels",
+      "page": "scoring-rubric",
+      "viewport": "phone",
+      "selector": ".score-chip, .cap-title, .section-label, .filters-label, .book-list li, graph node text",
+      "expected": "no display label contains an underscore",
+      "actual": "none in 16 labels",
+      "ok": true,
+      "evidence": "reports/artifacts/2751633/phone/scoring-rubric.no-underscore-labels.json",
+      "details": {
+        "offenders": []
+      }
+    },
+    {
+      "id": "main-column-height",
+      "page": "scoring-rubric",
+      "viewport": "phone",
+      "selector": "main.content-pane; main.content-pane .capability",
+      "expected": "content height > 200px and at least one .capability card at least 60px tall inside main.content-pane",
+      "actual": "contentHeight=5779px; cards=1; firstCardHeight=774px; capabilitiesChildren=1 (informational)",
+      "ok": true,
+      "evidence": "reports/artifacts/2751633/phone/scoring-rubric.main-column-height.json",
+      "details": {
+        "main": {
+          "found": true,
+          "contentHeight": 5779,
+          "capabilitiesChildren": 1,
+          "cardCount": 1,
+          "firstCardTop": 6036,
+          "firstCardHeight": 774,
+          "firstCardText": "1 Apply the Rubric to Your Stack The situation You now have five dimensions and a 0-5 scale each. The obvious next quest",
+          "fold": 1965
+        },
+        "problems": []
+      }
+    },
+    {
+      "id": "rail-labels-match",
+      "page": "scoring-rubric",
+      "viewport": "phone",
+      "selector": "#capability-graph svg g.node, .map-legend strong, .map-legend .cap-title",
+      "expected": "Score totality | Score failure locality | Score intent-testability | Score contract readability | Score blast radius",
+      "actual": "labels=5; unexpected=[]; missing=[]",
+      "ok": true,
+      "evidence": "reports/artifacts/2751633/phone/scoring-rubric.rail-labels-match.json",
+      "details": {
+        "expected": [
+          "Score totality",
+          "Score failure locality",
+          "Score intent-testability",
+          "Score contract readability",
+          "Score blast radius"
+        ],
+        "labels": [
+          {
+            "source": "graph",
+            "text": "Score totality"
+          },
+          {
+            "source": "graph",
+            "text": "Score failure locality"
+          },
+          {
+            "source": "graph",
+            "text": "Score intent-testability"
+          },
+          {
+            "source": "graph",
+            "text": "Score contract readability"
+          },
+          {
+            "source": "graph",
+            "text": "Score blast radius"
+          }
+        ],
+        "missing": [],
+        "unexpected": []
+      }
+    },
+    {
+      "id": "filters-live",
+      "page": "scoring-rubric",
+      "viewport": "phone",
+      "selector": ".filter-btn[data-filter]:not([data-filter=\"all\"])",
+      "expected": "every shown format filter matches at least one resource on the page",
+      "actual": "all: 0 (shown); research: 2 (shown); reference: 2 (shown)",
+      "ok": true,
+      "evidence": "reports/artifacts/2751633/phone/scoring-rubric.filters-live.json",
+      "details": {
+        "offenders": [],
+        "filters": [
+          {
+            "filter": "all",
+            "count": 0,
+            "hidden": false
+          },
+          {
+            "filter": "research",
+            "count": 2,
+            "hidden": false
+          },
+          {
+            "filter": "reference",
+            "count": 2,
+            "hidden": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "diagram-rendered",
+      "page": "scoring-rubric",
+      "viewport": "phone",
+      "selector": "#capability-graph svg g.node",
+      "expected": "Mermaid svg with at least one node",
+      "actual": "svg rendered; nodeCount=5",
+      "ok": true,
+      "evidence": "reports/artifacts/2751633/phone/scoring-rubric.diagram-rendered.json",
+      "details": {
+        "diagram": {
+          "rendered": true,
+          "nodeCount": 5,
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "screenshot-baseline",
+      "page": "scoring-rubric",
+      "viewport": "phone",
+      "selector": "full-page screenshot",
+      "expected": "pixel-identical to committed baseline reports/baselines/phone/scoring-rubric.png",
+      "actual": "diffPixels=0 ratio=0.0000% (allowed 0.050%)",
+      "ok": true,
+      "evidence": "reports/artifacts/2751633/phone/scoring-rubric.png",
+      "details": {
+        "baseline": "reports/baselines/phone/scoring-rubric.png",
+        "current": "reports/artifacts/2751633/phone/scoring-rubric.png",
+        "diff": null,
+        "diffPixels": 0,
+        "ratio": 0,
+        "pixelThreshold": 0.1,
+        "maxDiffRatio": 0.0005
+      }
+    },
+    {
+      "id": "every-live-module-has-a-page",
+      "page": "(site)",
+      "viewport": "(site)",
+      "selector": "docs/**/index.html",
+      "expected": "pages: /, /safe-agentic-foundations/, /scoring-rubric/",
+      "actual": "found: /, /safe-agentic-foundations/, /scoring-rubric/",
+      "ok": true,
+      "evidence": "reports/artifacts/2751633/site.every-live-module-has-a-page.json",
+      "details": {
+        "expected": [
+          "/",
+          "/safe-agentic-foundations/",
+          "/scoring-rubric/"
+        ],
+        "found": [
+          "/",
+          "/safe-agentic-foundations/",
+          "/scoring-rubric/"
+        ],
+        "missing": [],
+        "orphans": []
+      }
+    }
+  ]
+}
