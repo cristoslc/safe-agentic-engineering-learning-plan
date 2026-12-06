@@ -13,7 +13,7 @@
   },
   "title": "The Scoring Rubric",
   "summary": "Five dimensions, scored 0-5 per language, with the evidence behind each score. The rubric is the course's central artifact: it is what makes 'Rust is safer for agentic work than TypeScript' a checkable claim rather than a vibe.",
-  "overview": "**This module inside the course.** Operationalizes the [foundations module](#module-safe-agentic-foundations): the three safety criteria become five scorable dimensions, each anchored to the research finding it responds to. The language tracks score against this rubric, and the [architecture module](#module-agentic-architecture) extends it to pipelines. Scores are claims, not measurements — the Practice This exercises exist to turn them into measurements for your stack.",
+  "overview": "This module inside the course. Operationalizes the foundations module: the three safety criteria become five scorable dimensions, each anchored to the research finding it responds to. The language tracks score against this rubric, and the architecture module extends it to pipelines. Scores are claims, not measurements — the Practice This exercises exist to turn them into measurements for your stack.",
   "role_in_course": {
     "gateway": false,
     "relates_to": [

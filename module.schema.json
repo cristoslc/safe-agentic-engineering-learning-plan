@@ -22,7 +22,7 @@
     },
     "title": {"type": "string"},
     "summary": {"type": "string"},
-    "overview": {"type": "string", "description": "Fractal layer: how this module fits the larger course; may contain markdown links to other module anchors."},
+    "overview": {"type": "string", "description": "Fractal layer: how this module fits the larger course. Plain text only; the renderer builds links from role_in_course.relates_to."},
     "role_in_course": {
       "type": "object",
       "required": ["relates_to"],
@@ -47,7 +47,8 @@
       "additionalProperties": false,
       "properties": {
         "label": {"type": "string"},
-        "text": {"type": "string", "description": "May contain inline HTML (strong, em, code)."}
+        "lead": {"type": "string", "description": "The sentence rendered in bold before text. Plain text only."},
+        "text": {"type": "string", "description": "Plain text. Emphasis belongs in lead; no markup."}
       }
     },
     "scores": {
