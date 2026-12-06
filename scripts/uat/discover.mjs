@@ -79,6 +79,92 @@ export function moduleRailLabels(module, { shortLabelDeclared }) {
   });
 }
 
+// The renderer's fixed track order and display names (scripts/render.py TRACKS).
+// Ruby joins when its schema key lands; unknown future tracks are appended so a
+// new language adds a row instead of silently dropping out of the sweep.
+const TRACK_ORDER = [
+  "rust",
+  "csharp",
+  "typescript",
+  "filemaker-adk",
+  "truss",
+  "python",
+];
+const CHART_LANGUAGE_LABELS = {
+  rust: "Rust",
+  csharp: "Csharp",
+  typescript: "Typescript",
+  filemaker: "Filemaker",
+  truss: "Truss",
+  python: "Python",
+  ruby: "Ruby",
+};
+const SCORE_KEYS = ["totality", "locality", "testability", "readability", "blast_radius"];
+
+const claimScores = (entry) => {
+  if (!entry?.scores) return null;
+  if (!SCORE_KEYS.every((key) => typeof entry.scores[key] === "number")) return null;
+  return SCORE_KEYS.map((key) => entry.scores[key]);
+};
+
+/** Issue #56: dimensions are columns, one row per language that has notes. */
+export function chartExpectation(module) {
+  const languageKeys = (capability) => {
+    const keys = new Set();
+    for (const dimension of capability.dimensions) {
+      for (const [key, value] of Object.entries(dimension)) {
+        if (key === "id" || key === "name" || key === "question") continue;
+        if (typeof value === "string" && value.trim()) keys.add(key);
+      }
+    }
+    return [...keys];
+  };
+  // A single-language dimension table (a track's scorecard) stays a track
+  // table. Only the multi-language chart pivots to dimensions-as-columns.
+  const capability = (module.capabilities ?? []).find(
+    (candidate) =>
+      Array.isArray(candidate.dimensions) &&
+      candidate.dimensions.length > 0 &&
+      languageKeys(candidate).length >= 2,
+  );
+  if (!capability) return null;
+  const dimensions = capability.dimensions.map((dimension) => dimension.name);
+  const languages = languageKeys(capability);
+  return {
+    dimensions,
+    languages: [...languages].map((key) => ({
+      key,
+      label: CHART_LANGUAGE_LABELS[key] ?? key,
+    })),
+  };
+}
+
+/** Issue #58: fixed track order, statuses, and claim scores for the rail. */
+export function scoreboardExpectation(course, modules, ownEntry) {
+  const trackEntries = course.modules.filter(
+    (entry) => modules[entry.id]?.kind === "language",
+  );
+  const known = TRACK_ORDER.map((id) => trackEntries.find((entry) => entry.id === id)).filter(
+    Boolean,
+  );
+  const rest = trackEntries.filter((entry) => !TRACK_ORDER.includes(entry.id));
+  const ordered = [...known, ...rest];
+  const tracks = ordered.map((entry) => ({
+    id: entry.id,
+    title: entry.title,
+    status: entry.status,
+    scores: claimScores(entry),
+  }));
+  return {
+    own: {
+      id: ownEntry.id,
+      title: ownEntry.title,
+      scores: claimScores(ownEntry),
+    },
+    tracks,
+  };
+}
+
 /**
  * Issue #53: the course strip is reading order from build_order, not an edge
  * list. A planned neighbor points at its overview card and carries a badge; it
@@ -148,6 +234,8 @@ export async function discoverSite(root) {
       moduleIds: course.modules.map((entry) => entry.id),
       rubric: false,
       rubricExpectation: [],
+      chartExpectation: null,
+      scoreboardExpectation: null,
       courseStripExpectation: null,
       expectDiagram: true,
       expectRail: true,
@@ -182,6 +270,11 @@ export async function discoverSite(root) {
         moduleKind: module.kind,
         expectDiagram: !isRubric,
         expectRail: !isRubric,
+        chartExpectation: chartExpectation(module),
+        scoreboardExpectation:
+          module.kind === "language"
+            ? scoreboardExpectation(course, modules, entry)
+            : null,
         courseStripExpectation: stripExpectation(course, module),
         rubric: isRubric,
         rubricExpectation: scaledDimensions.map((dimension) => ({

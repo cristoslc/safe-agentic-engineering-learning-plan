@@ -14,6 +14,7 @@ import {
   checkAnchors,
   checkCourseStrip,
   checkDiagram,
+  checkDimensionChart,
   checkFilters,
   checkGraphStatus,
   checkLinkColor,
@@ -24,6 +25,7 @@ import {
   checkNoEmptyRubricCells,
   checkPages,
   checkRailLabels,
+  checkRailScoreboard,
   checkRetiredSiteLinks,
   checkRubricCompare,
   checkRubricInteractive,
@@ -1129,6 +1131,182 @@ test("rubricTrackKey maps the header spellings to the five canonical tracks", ()
   assert.equal(rubricTrackKey("filemaker-adk"), "filemaker");
   assert.equal(rubricTrackKey("TypeScript"), "typescript");
   assert.equal(rubricTrackKey("Your system"), null);
+});
+
+// --- Foundations chart (issue #56) -----------------------------------------
+
+const chartExpected = {
+  dimensions: [
+    "Totality",
+    "Locality of failure",
+    "Testability of intent",
+    "Contract readability",
+    "Blast radius",
+  ],
+  languages: [
+    { key: "rust", label: "Rust" },
+    { key: "csharp", label: "Csharp" },
+    { key: "typescript", label: "Typescript" },
+    { key: "filemaker", label: "Filemaker" },
+    { key: "truss", label: "Truss" },
+    { key: "python", label: "Python" },
+  ],
+};
+
+const chartGridFacts = (overrides) => ({
+  chart: {
+    found: true,
+    tables: [
+      {
+        headerLabels: [...chartExpected.dimensions],
+        rows: chartExpected.languages.map((language) => ({
+          label: language.label,
+          cells: ["note", "note", "note", "note", "note"],
+        })),
+      },
+    ],
+  },
+  ...overrides,
+});
+
+test("dimension-chart passes five dimension columns with one row per language", () => {
+  const result = checkDimensionChart(chartGridFacts(), chartExpected);
+  assert.equal(result.ok, true);
+  assert.match(result.actual, /5 dimension columns/);
+  assert.match(result.actual, /Python/);
+});
+
+test("dimension-chart fails the old orientation (dimensions as rows)", () => {
+  const facts = {
+    chart: {
+      found: true,
+      tables: [
+        {
+          headerLabels: ["Dimension", "Question", "Rust", "Csharp", "Typescript", "Filemaker", "Truss"],
+          rows: chartExpected.dimensions.map((label) => ({
+            label,
+            cells: ["question", "note", "note", "note", "note", "note"],
+          })),
+        },
+      ],
+    },
+  };
+  const result = checkDimensionChart(facts, chartExpected);
+  assert.equal(result.ok, false);
+  assert.match(result.actual, /no chart with the five dimensions as ordered columns/);
+});
+
+test("dimension-chart fails a missing Python row", () => {
+  const facts = chartGridFacts();
+  facts.chart.tables[0].rows = facts.chart.tables[0].rows.filter(
+    (row) => row.label !== "Python",
+  );
+  const result = checkDimensionChart(facts, chartExpected);
+  assert.equal(result.ok, false);
+  assert.match(result.actual, /no Python row/);
+});
+
+test("dimension-chart fails a row with an em-dash placeholder cell", () => {
+  const facts = chartGridFacts();
+  facts.chart.tables[0].rows[1].cells[2] = "—";
+  const result = checkDimensionChart(facts, chartExpected);
+  assert.equal(result.ok, false);
+  assert.match(result.actual, /Csharp row has 1 empty or placeholder cell/);
+});
+
+// --- Rail scoreboard (issue #58) -------------------------------------------
+
+const scoreboardTrack = (id, title, status, scores, extra = {}) => ({
+  id,
+  title,
+  status,
+  scores,
+  ...extra,
+});
+
+const scoreboardExpected = {
+  own: { id: "csharp", title: "C# Track", scores: [3, 3, 3, 4, 2] },
+  tracks: [
+    scoreboardTrack("rust", "Rust Track", "planned", [5, 5, 4, 2, 3]),
+    scoreboardTrack("csharp", "C# Track", "live", [3, 3, 3, 4, 2]),
+    scoreboardTrack("typescript", "TypeScript Track", "live", [2, 3, 2, 3, 2]),
+    scoreboardTrack("filemaker-adk", "FileMaker ADK Track", "live", [1, 1, 1, 1, 1]),
+    scoreboardTrack("truss", "Truss Track", "live", [4, 4, 5, 5, 3]),
+    scoreboardTrack("python", "Python Track", "live", [1, 2, 3, 2, 2]),
+  ],
+};
+
+const scoreboardFacts = (rows) => ({ scoreboard: { found: rows.length >= 3, rows } });
+
+const scoreboardRow = (label, href, numbers, extra = {}) => ({
+  label,
+  href,
+  numbers,
+  planned: false,
+  current: false,
+  text: label,
+  ...extra,
+});
+
+const scoreboardRows = () => [
+  scoreboardRow("Csharp", "../csharp/", [3, 3, 3, 4, 2], { current: true }),
+  scoreboardRow("Rust", null, [5, 5, 4, 2, 3], { planned: true }),
+  scoreboardRow("Typescript", "../typescript/", [2, 3, 2, 3, 2]),
+  scoreboardRow("FileMaker", "../filemaker-adk/", [1, 1, 1, 1, 1]),
+  scoreboardRow("Truss", "../truss/", [4, 4, 5, 5, 3]),
+  scoreboardRow("Python", "../python/", [1, 2, 3, 2, 2]),
+];
+
+test("rail-scoreboard passes own language first, fixed order, live links", () => {
+  const result = checkRailScoreboard(scoreboardFacts(scoreboardRows()), scoreboardExpected);
+  assert.equal(result.ok, true);
+  assert.match(result.actual, /own=C# Track first/);
+});
+
+test("rail-scoreboard fails when the own language is not first", () => {
+  const rows = scoreboardRows();
+  rows.unshift(rows.splice(1, 1)[0]);
+  const result = checkRailScoreboard(scoreboardFacts(rows), scoreboardExpected);
+  assert.equal(result.ok, false);
+  assert.match(result.actual, /expected the page's own language/);
+});
+
+test("rail-scoreboard fails when the own row is not highlighted", () => {
+  const rows = scoreboardRows();
+  rows[0].current = false;
+  const result = checkRailScoreboard(scoreboardFacts(rows), scoreboardExpected);
+  assert.equal(result.ok, false);
+  assert.match(result.actual, /not marked as the current language/);
+});
+
+test("rail-scoreboard fails a planned row that links to its own page", () => {
+  const rows = scoreboardRows();
+  rows[1].href = "../rust/";
+  const result = checkRailScoreboard(scoreboardFacts(rows), scoreboardExpected);
+  assert.equal(result.ok, false);
+  assert.match(result.actual, /Rust Track is planned but its row links to its own page/);
+});
+
+test("rail-scoreboard fails a live row without a link", () => {
+  const rows = scoreboardRows();
+  rows[4].href = null;
+  const result = checkRailScoreboard(scoreboardFacts(rows), scoreboardExpected);
+  assert.equal(result.ok, false);
+  assert.match(result.actual, /Truss Track is live but its row is not a link/);
+});
+
+test("rail-scoreboard fails scores that drift from the manifest claims", () => {
+  const rows = scoreboardRows();
+  rows[2].numbers = [2, 2, 2, 2, 2];
+  const result = checkRailScoreboard(scoreboardFacts(rows), scoreboardExpected);
+  assert.equal(result.ok, false);
+  assert.match(result.actual, /TypeScript Track row scores \[2,2,2,2,2\]/);
+});
+
+test("rail-scoreboard fails when the scoreboard is absent", () => {
+  const result = checkRailScoreboard({ scoreboard: { found: false, rows: [] } }, scoreboardExpected);
+  assert.equal(result.ok, false);
+  assert.match(result.actual, /no rail scoreboard/);
 });
 
 // --- Course strip (issue #53) ----------------------------------------------
