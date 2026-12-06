@@ -700,8 +700,7 @@ export async function collectRubric({ expected = [] } = {}) {
   };
 }
 
-/** Read the answered cell and running total after a reload. */
-export async function readRubricPersisted({ dimensionId } = {}) {
+/** Read the answered cell and running total after a reload. */export async function readRubricPersisted({ dimensionId } = {}) {
   const normalizeText = (value) => String(value ?? "").replace(/\s+/g, " ").trim();
   const sections = [...document.querySelectorAll("section.rubric-dimension")];
   const cells = [...document.querySelectorAll("td.rubric-yours-cell")];
@@ -730,5 +729,99 @@ export async function readRubricPersisted({ dimensionId } = {}) {
     cellState: cell ? cell.getAttribute("data-state") : null,
     totalText,
     totalValue: match ? Number(match[0]) : null,
+  };
+}
+
+// --- Glossary tooltips -------------------------------------------------------
+// Every module page defines a handful of terms on the spot: the first
+// occurrence of each term is a `.gl-term` span carrying a `.gl-tip` card.
+// `collectGlossary` reads every wrapped term as rendered (text, tooltip id and
+// text, computed underline and color, whether it sits in code or navigation);
+// `readGlossaryTip` is the probe run before, during, and after hover and focus
+// so the tooltip's visibility can be asserted from real interaction, not from
+// the selector alone. Both are passed to page.evaluate(), so they stay
+// self-contained.
+
+export async function collectGlossary() {
+  const normalize = (value) => String(value ?? "").replace(/\s+/g, " ").trim();
+  const resolveToken = (name) => {
+    const probe = document.createElement("span");
+    probe.style.color = `var(${name})`;
+    document.body.appendChild(probe);
+    const value = getComputedStyle(probe).color;
+    probe.remove();
+    return value;
+  };
+
+  const terms = [...document.querySelectorAll(".gl-term")].map((term) => {
+    const tip = term.querySelector(".gl-tip");
+    const clone = term.cloneNode(true);
+    for (const inner of clone.querySelectorAll(".gl-tip")) inner.remove();
+    const style = getComputedStyle(term);
+    const borderStyle = style.borderBottomStyle;
+    const borderWidth = Number.parseFloat(style.borderBottomWidth) || 0;
+    const decorationLine = style.textDecorationLine || "";
+    const decorationStyle = style.textDecorationStyle || "";
+    return {
+      text: normalize(clone.textContent),
+      tipFound: Boolean(tip),
+      tipId: tip?.getAttribute("id") ?? null,
+      tipRole: tip?.getAttribute("role") ?? null,
+      tipText: normalize(tip?.innerText || tip?.textContent || ""),
+      describedBy: term.getAttribute("aria-describedby"),
+      tabindex: term.getAttribute("tabindex"),
+      inCode: Boolean(term.closest("code, pre, kbd, samp")),
+      inNavigation: Boolean(term.closest("nav, aside, .course-strip, .rail-scores")),
+      underline: {
+        borderStyle,
+        borderWidth,
+        decorationLine,
+        decorationStyle,
+        color: style.borderBottomColor,
+      },
+      dotted:
+        (borderStyle === "dotted" && borderWidth > 0) ||
+        (decorationLine.includes("underline") && decorationStyle === "dotted"),
+      color: style.color,
+    };
+  });
+
+  return {
+    glossary: {
+      found: terms.length > 0,
+      accent: resolveToken("--accent"),
+      terms,
+    },
+  };
+}
+
+export async function readGlossaryTip() {
+  const normalize = (value) => String(value ?? "").replace(/\s+/g, " ").trim();
+  const term = document.querySelector(".gl-term");
+  if (!term) return { found: false };
+  const tip = term.querySelector(".gl-tip");
+  const clone = term.cloneNode(true);
+  for (const inner of clone.querySelectorAll(".gl-tip")) inner.remove();
+  const style = tip ? getComputedStyle(tip) : null;
+  const rect = tip ? tip.getBoundingClientRect() : null;
+  return {
+    found: true,
+    term: normalize(clone.textContent),
+    tipFound: Boolean(tip),
+    display: style?.display ?? null,
+    visibility: style?.visibility ?? null,
+    visible: Boolean(
+      style &&
+        style.display !== "none" &&
+        style.visibility !== "hidden" &&
+        rect &&
+        rect.width > 0 &&
+        rect.height > 0,
+    ),
+    text: normalize(tip?.innerText || tip?.textContent || ""),
+    focused: document.activeElement === term,
+    withinViewportWidth: rect
+      ? rect.left >= -1 && rect.right <= window.innerWidth + 1
+      : null,
   };
 }

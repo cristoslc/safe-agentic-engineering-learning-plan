@@ -66,6 +66,19 @@
         "text": {"type": "string", "description": "Plain text. Emphasis belongs in lead; no markup."}
       }
     },
+    "glossary": {
+      "type": "array",
+      "description": "Terms this module defines on the spot. The renderer wraps only the first occurrence of each term in the module page's prose, so every term must appear there; the build fails otherwise. Definitions are prose, no markup. Optional: a module with no jargon to define omits the field.",
+      "items": {
+        "type": "object",
+        "required": ["term", "definition"],
+        "additionalProperties": false,
+        "properties": {
+          "term": {"type": "string", "minLength": 2, "description": "Whole-word, case-sensitive, matched in the module page's prose after escaping. Avoid <, >, &, and quote characters so escaping cannot split the match."},
+          "definition": {"type": "string", "minLength": 20, "description": "One or two short sentences, plain text, rendered in the tooltip card."}
+        }
+      }
+    },
     "scores": {
       "type": "object",
       "description": "Rubric dimension scores, 0-5. Required for kind=language; empty for concept/rubric modules.",

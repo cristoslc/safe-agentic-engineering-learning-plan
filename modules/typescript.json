@@ -1,8 +1,8 @@
 {
   "$schema": "./module.schema.json",
   "id": "typescript",
-  "version": "0.1.0",
-  "updated": "2026-12-05",
+  "version": "0.2.0",
+  "updated": "2026-12-06",
   "kind": "language",
   "status": {
     "maturity": "draft",
@@ -14,6 +14,20 @@
   "title": "TypeScript Track",
   "summary": "The language your agents write most, scored honestly: what strict mode catches, where it leaks, and how to wire the type checker, lint rules, property tests, and mutation scores into the agent's loop. Totals the rubric at totality 2, locality 3, testability 2, readability 3, blast radius 2.",
   "overview": "This module inside the course. Safe Agentic Engineering is one course with fractal structure: this page is itself a capability map, scored against the gateway's definition and the rubric's five dimensions. The manifest declares TypeScript's scores as claims; this module teaches to them and shows the evidence, so the Practice This exercises can turn each claim into a measurement of your own stack. The C# track next scores the same dimensions at a different enforcement point.",
+  "glossary": [
+    {
+      "term": "Strict mode",
+      "definition": "The tsconfig family of checks TypeScript templates turn on by default: it catches the null and mismatch classes, and leaves the boundary flags outside it."
+    },
+    {
+      "term": "escape surface",
+      "definition": "The constructs that silence or bypass the checker: an any, an as-cast, or data arriving untyped across a runtime boundary."
+    },
+    {
+      "term": "discriminated union",
+      "definition": "A union of object types sharing a literal tag field, so a switch on the tag makes the compiler check that every case is handled."
+    }
+  ],
   "role_in_course": {
     "relates_to": [
       "safe-agentic-foundations",

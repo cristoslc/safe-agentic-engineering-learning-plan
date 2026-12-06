@@ -1,7 +1,7 @@
 {
   "$schema": "./module.schema.json",
   "id": "safe-agentic-foundations",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "updated": "2026-12-06",
   "kind": "concept",
   "status": {
@@ -13,6 +13,20 @@
   "title": "What 'Safe' Actually Means",
   "summary": "The course's ground floor: the evidence that AI-generated code fails in specific, repeatable ways, and the three-part definition of 'safe' the whole course scores against. Every language track cites back to this module.",
   "overview": "This module inside the course. Safe Agentic Engineering is one course with fractal structure: this overview page relates the modules, and every module is itself a capability map with its own graph and components. This module is the gateway: it fixes the definition of 'safe' and the scoring dimensions every other module measures against. The rubric operationalizes it; the language tracks (TypeScript, C#, Rust, FileMaker/ADK, and Truss) instantiate it; the architecture module applies it to pipelines and review gates. Read this one first or the rest is folklore.",
+  "glossary": [
+    {
+      "term": "SSRF",
+      "definition": "Server-side request forgery: an attacker makes the server send a request to a destination of their choosing, which turns your app into a proxy into its own network."
+    },
+    {
+      "term": "SAST",
+      "definition": "Static application security testing: scanners that read source code without running it, good at known flaw shapes and weak on broken access control and business logic."
+    },
+    {
+      "term": "blast radius",
+      "definition": "How far one wrong action reaches before something stops it: the files, credentials, and systems an agent's tools can touch, measured against the trust you place in those tools."
+    }
+  ],
   "role_in_course": {
     "gateway": true,
     "relates_to": [

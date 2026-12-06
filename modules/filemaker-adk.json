@@ -1,8 +1,8 @@
 {
   "$schema": "./module.schema.json",
   "id": "filemaker-adk",
-  "version": "0.1.0",
-  "updated": "2026-12-05",
+  "version": "0.2.0",
+  "updated": "2026-12-06",
   "kind": "language",
   "scores": {
     "totality": 1,
@@ -21,6 +21,20 @@
   "title": "FileMaker ADK Track",
   "summary": "The from-FileMaker course: the two-tool model (ADK writes, the MCP session observes), the privilege split (layout vs script vs data), and testing scripts the agent wrote, with every rubric score stated at 1 and the one climb the platform offers.",
   "overview": "This module inside the course. It is the language track for the platform the course's operator runs on daily: Claris FileMaker, plus the Agentic Development Kit (ADK) Claris opened to early access on Dec 2, 2026. It measures FileMaker-plus-ADK against the five dimensions from the scoring rubric and makes the manifest's five 1s true on the page: no compiler, field-level validation that catches format errors at data entry only, a script runner but no mutation tool, intent in script names rather than a contract, and an agent that works under your live session by default. The module's content is the verification discipline that fills that gap, not a promise the gap will close itself.",
+  "glossary": [
+    {
+      "term": "MCP",
+      "definition": "Model Context Protocol: here, the connection that lets an agent read records and run scripts inside your open FileMaker Pro session, under the account you are signed in with."
+    },
+    {
+      "term": "privilege set",
+      "definition": "FileMaker's access-control record: layout, script, and data access granted per account, each checked separately."
+    },
+    {
+      "term": "seeded failure",
+      "definition": "A bug planted on purpose to see whether the test suite catches it; with no mutation tool on the platform, the caught-seed count is the stand-in for a mutation score."
+    }
+  ],
   "role_in_course": {
     "gateway": false,
     "relates_to": [

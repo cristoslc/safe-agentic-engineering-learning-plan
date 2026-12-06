@@ -22,7 +22,7 @@ import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 
 import { discoverSite } from "./discover.mjs";
-import { collectFacts, collectRubric, readRubricPersisted } from "./collect.mjs";
+import { collectFacts, collectGlossary, collectRubric, readRubricPersisted } from "./collect.mjs";
 import { gitShortSha } from "./git.mjs";
 import { renderMarkdown, truncate } from "./report.mjs";
 import {
@@ -31,6 +31,7 @@ import {
   checkDiagram,
   checkDimensionChart,
   checkFilters,
+  checkGlossary,
   checkGraphStatus,
   checkLiteralMarkup,
   checkLiveModuleResponses,
@@ -310,6 +311,16 @@ async function main() {
             contentChecks.push([
               "rail-scoreboard",
               checkRailScoreboard(facts, pageDef.scoreboardExpectation),
+            ]);
+          }
+          // Glossary: content-only here (the terms, their styling and their
+          // tooltip text are in the DOM); the local harness also drives hover
+          // and focus. Live-smoke records the count and the definitions.
+          if (pageDef.glossaryExpectation) {
+            const glossaryFacts = await page.evaluate(collectGlossary);
+            contentChecks.push([
+              "glossary-terms",
+              checkGlossary(glossaryFacts, pageDef.glossaryExpectation),
             ]);
           }
           if (pageDef.kind === "overview") {
