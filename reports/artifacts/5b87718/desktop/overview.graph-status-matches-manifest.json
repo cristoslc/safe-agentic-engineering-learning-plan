@@ -1,0 +1,115 @@
+{
+  "assertion": "graph-status-matches-manifest",
+  "page": "overview",
+  "viewport": "desktop",
+  "ok": false,
+  "selector": "#capability-graph svg g.node[class]",
+  "expected": "What 'Safe' Actually Means=live | The Scoring Rubric=live | Agentic Architecture=planned | C# Track=planned | TypeScript Track=planned | Rust Track=planned | FileMaker ADK Track=planned | Truss Track=planned",
+  "actual": "What 'Safe' Actually Means: node not found; Agentic Architecture: drawn live, manifest planned; TypeScript Track: drawn live, manifest planned",
+  "screenshot": "reports/artifacts/5b87718/desktop/overview.png",
+  "details": {
+    "mismatches": [
+      "What 'Safe' Actually Means: node not found",
+      "Agentic Architecture: drawn live, manifest planned",
+      "TypeScript Track: drawn live, manifest planned"
+    ],
+    "graphNodes": [
+      {
+        "text": "Foundations: What 'Safe' Means",
+        "classList": [
+          "node",
+          "default"
+        ]
+      },
+      {
+        "text": "The Scoring Rubric",
+        "classList": [
+          "node",
+          "default"
+        ]
+      },
+      {
+        "text": "Agentic Architecture",
+        "classList": [
+          "node",
+          "default"
+        ]
+      },
+      {
+        "text": "TypeScript Track",
+        "classList": [
+          "node",
+          "default"
+        ]
+      },
+      {
+        "text": "C# Track",
+        "classList": [
+          "node",
+          "default",
+          "planned"
+        ]
+      },
+      {
+        "text": "Rust Track",
+        "classList": [
+          "node",
+          "default",
+          "planned"
+        ]
+      },
+      {
+        "text": "FileMaker ADK Track",
+        "classList": [
+          "node",
+          "default",
+          "planned"
+        ]
+      },
+      {
+        "text": "Truss Track",
+        "classList": [
+          "node",
+          "default",
+          "planned"
+        ]
+      }
+    ],
+    "expected": [
+      {
+        "label": "What 'Safe' Actually Means",
+        "status": "live"
+      },
+      {
+        "label": "The Scoring Rubric",
+        "status": "live"
+      },
+      {
+        "label": "Agentic Architecture",
+        "status": "planned"
+      },
+      {
+        "label": "C# Track",
+        "status": "planned"
+      },
+      {
+        "label": "TypeScript Track",
+        "status": "planned"
+      },
+      {
+        "label": "Rust Track",
+        "status": "planned"
+      },
+      {
+        "label": "FileMaker ADK Track",
+        "status": "planned"
+      },
+      {
+        "label": "Truss Track",
+        "status": "planned"
+      }
+    ]
+  },
+  "generatedAt": "2026-12-06T03:13:09.805Z",
+  "commit": "5b87718"
+}

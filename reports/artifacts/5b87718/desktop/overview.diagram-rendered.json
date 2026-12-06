@@ -1,0 +1,19 @@
+{
+  "assertion": "diagram-rendered",
+  "page": "overview",
+  "viewport": "desktop",
+  "ok": true,
+  "selector": "#capability-graph svg g.node",
+  "expected": "Mermaid svg with at least one node",
+  "actual": "svg rendered; nodeCount=8",
+  "screenshot": "reports/artifacts/5b87718/desktop/overview.png",
+  "details": {
+    "diagram": {
+      "rendered": true,
+      "nodeCount": 8,
+      "error": null
+    }
+  },
+  "generatedAt": "2026-12-06T03:13:09.805Z",
+  "commit": "5b87718"
+}

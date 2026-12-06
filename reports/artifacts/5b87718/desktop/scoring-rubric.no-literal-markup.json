@@ -1,0 +1,36 @@
+{
+  "assertion": "no-literal-markup",
+  "page": "scoring-rubric",
+  "viewport": "desktop",
+  "ok": false,
+  "selector": "document.body.innerText",
+  "expected": "no **, ](, <strong, &lt;, backtick fence, or raw <p>/</p>",
+  "actual": "** at 41: \"kip to main content The Scoring Rubric **This module inside the course.** Operati\" | ** at 73: \"Rubric **This module inside the course.** Operationalizes the [foundations module\" | ]( at 115: \"Operationalizes the [foundations module](#module-safe-agentic-foundations): the t\" | ]( at 340: \"his rubric, and the [architecture module](#module-agentic-architecture) extends it\"",
+  "screenshot": "reports/artifacts/5b87718/desktop/scoring-rubric.png",
+  "details": {
+    "matches": [
+      {
+        "pattern": "**",
+        "index": 41,
+        "sample": "kip to main content The Scoring Rubric **This module inside the course.** Operati"
+      },
+      {
+        "pattern": "**",
+        "index": 73,
+        "sample": "Rubric **This module inside the course.** Operationalizes the [foundations module"
+      },
+      {
+        "pattern": "](",
+        "index": 115,
+        "sample": "Operationalizes the [foundations module](#module-safe-agentic-foundations): the t"
+      },
+      {
+        "pattern": "](",
+        "index": 340,
+        "sample": "his rubric, and the [architecture module](#module-agentic-architecture) extends it"
+      }
+    ]
+  },
+  "generatedAt": "2026-12-06T03:13:09.805Z",
+  "commit": "5b87718"
+}

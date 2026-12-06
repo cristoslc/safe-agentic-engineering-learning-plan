@@ -1,0 +1,15 @@
+{
+  "assertion": "no-literal-markup",
+  "page": "overview",
+  "viewport": "phone",
+  "ok": true,
+  "selector": "document.body.innerText",
+  "expected": "no **, ](, <strong, &lt;, backtick fence, or raw <p>/</p>",
+  "actual": "none",
+  "screenshot": "reports/artifacts/5b87718/phone/overview.png",
+  "details": {
+    "matches": []
+  },
+  "generatedAt": "2026-12-06T03:13:09.805Z",
+  "commit": "5b87718"
+}

@@ -1,0 +1,27 @@
+{
+  "assertion": "main-column-height",
+  "page": "overview",
+  "viewport": "phone",
+  "ok": false,
+  "selector": "main.content-pane; #capabilities; first main .resource/.capability",
+  "expected": "content height > 200px, at least one #capabilities child, first card above the fold",
+  "actual": "contentHeight=103px; capabilitiesChildren=0; firstCardTop=none; fold=4127; content height 103px is not above 200px; #capabilities has no children; no card was rendered in the main column",
+  "screenshot": "reports/artifacts/5b87718/phone/overview.png",
+  "details": {
+    "main": {
+      "found": true,
+      "contentHeight": 103,
+      "capabilitiesChildren": 0,
+      "firstCardTop": null,
+      "firstCardText": null,
+      "fold": 4127
+    },
+    "problems": [
+      "content height 103px is not above 200px",
+      "#capabilities has no children",
+      "no card was rendered in the main column"
+    ]
+  },
+  "generatedAt": "2026-12-06T03:13:09.805Z",
+  "commit": "5b87718"
+}

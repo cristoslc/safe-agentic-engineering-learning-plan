@@ -1,0 +1,63 @@
+{
+  "assertion": "filters-live",
+  "page": "overview",
+  "viewport": "desktop",
+  "ok": false,
+  "selector": ".filter-btn[data-filter]:not([data-filter=\"all\"])",
+  "expected": "every shown format filter matches at least one resource on the page",
+  "actual": "all: 0 (shown); video: 0 (shown); article: 0 (shown); podcast: 0 (shown); book: 0 (shown)",
+  "screenshot": "reports/artifacts/5b87718/desktop/overview.png",
+  "details": {
+    "offenders": [
+      {
+        "filter": "video",
+        "count": 0,
+        "hidden": false
+      },
+      {
+        "filter": "article",
+        "count": 0,
+        "hidden": false
+      },
+      {
+        "filter": "podcast",
+        "count": 0,
+        "hidden": false
+      },
+      {
+        "filter": "book",
+        "count": 0,
+        "hidden": false
+      }
+    ],
+    "filters": [
+      {
+        "filter": "all",
+        "count": 0,
+        "hidden": false
+      },
+      {
+        "filter": "video",
+        "count": 0,
+        "hidden": false
+      },
+      {
+        "filter": "article",
+        "count": 0,
+        "hidden": false
+      },
+      {
+        "filter": "podcast",
+        "count": 0,
+        "hidden": false
+      },
+      {
+        "filter": "book",
+        "count": 0,
+        "hidden": false
+      }
+    ]
+  },
+  "generatedAt": "2026-12-06T03:13:09.805Z",
+  "commit": "5b87718"
+}

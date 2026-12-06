@@ -1,0 +1,19 @@
+{
+  "assertion": "diagram-rendered",
+  "page": "scoring-rubric",
+  "viewport": "desktop",
+  "ok": true,
+  "selector": "#capability-graph svg g.node",
+  "expected": "Mermaid svg with at least one node",
+  "actual": "svg rendered; nodeCount=5",
+  "screenshot": "reports/artifacts/5b87718/desktop/scoring-rubric.png",
+  "details": {
+    "diagram": {
+      "rendered": true,
+      "nodeCount": 5,
+      "error": null
+    }
+  },
+  "generatedAt": "2026-12-06T03:13:09.805Z",
+  "commit": "5b87718"
+}

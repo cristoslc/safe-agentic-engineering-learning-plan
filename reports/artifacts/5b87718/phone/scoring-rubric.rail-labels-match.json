@@ -1,0 +1,168 @@
+{
+  "assertion": "rail-labels-match",
+  "page": "scoring-rubric",
+  "viewport": "phone",
+  "ok": false,
+  "selector": "#capability-graph svg g.node, .map-legend strong, .map-legend .cap-title",
+  "expected": "Apply the Rubric to Your Stack",
+  "actual": "labels=18; unexpected=[graph: 1. Score totality; graph: 2. Score failure locality; graph: 3. Score intent-testability; graph: 4. Score contract readability; graph: 5. Score blast radius; legend: 1. Smell-Test Claims; legend: 2. Scope the Problem; legend: 3. Find Boundaries; legend: 4. Pressure-Test; legend: 5. Think in Production; legend: 6. Data Product Thinking; legend: 2. Scope the Problem; legend: 7. Strategic Map; legend: 8. Design from the Business; legend: 7. Strategic Map; legend: 9. Lead the Conversation; legend: 10. Write to Drive Decisions; legend: 11. AI Partner]; missing=[Apply the Rubric to Your Stack]",
+  "screenshot": "reports/artifacts/5b87718/phone/scoring-rubric.png",
+  "details": {
+    "expected": [
+      "Apply the Rubric to Your Stack"
+    ],
+    "labels": [
+      {
+        "source": "graph",
+        "text": "1. Score totality"
+      },
+      {
+        "source": "graph",
+        "text": "2. Score failure locality"
+      },
+      {
+        "source": "graph",
+        "text": "3. Score intent-testability"
+      },
+      {
+        "source": "graph",
+        "text": "4. Score contract readability"
+      },
+      {
+        "source": "graph",
+        "text": "5. Score blast radius"
+      },
+      {
+        "source": "legend",
+        "text": "1. Smell-Test Claims"
+      },
+      {
+        "source": "legend",
+        "text": "2. Scope the Problem"
+      },
+      {
+        "source": "legend",
+        "text": "3. Find Boundaries"
+      },
+      {
+        "source": "legend",
+        "text": "4. Pressure-Test"
+      },
+      {
+        "source": "legend",
+        "text": "5. Think in Production"
+      },
+      {
+        "source": "legend",
+        "text": "6. Data Product Thinking"
+      },
+      {
+        "source": "legend",
+        "text": "2. Scope the Problem"
+      },
+      {
+        "source": "legend",
+        "text": "7. Strategic Map"
+      },
+      {
+        "source": "legend",
+        "text": "8. Design from the Business"
+      },
+      {
+        "source": "legend",
+        "text": "7. Strategic Map"
+      },
+      {
+        "source": "legend",
+        "text": "9. Lead the Conversation"
+      },
+      {
+        "source": "legend",
+        "text": "10. Write to Drive Decisions"
+      },
+      {
+        "source": "legend",
+        "text": "11. AI Partner"
+      }
+    ],
+    "missing": [
+      "Apply the Rubric to Your Stack"
+    ],
+    "unexpected": [
+      {
+        "source": "graph",
+        "text": "1. Score totality"
+      },
+      {
+        "source": "graph",
+        "text": "2. Score failure locality"
+      },
+      {
+        "source": "graph",
+        "text": "3. Score intent-testability"
+      },
+      {
+        "source": "graph",
+        "text": "4. Score contract readability"
+      },
+      {
+        "source": "graph",
+        "text": "5. Score blast radius"
+      },
+      {
+        "source": "legend",
+        "text": "1. Smell-Test Claims"
+      },
+      {
+        "source": "legend",
+        "text": "2. Scope the Problem"
+      },
+      {
+        "source": "legend",
+        "text": "3. Find Boundaries"
+      },
+      {
+        "source": "legend",
+        "text": "4. Pressure-Test"
+      },
+      {
+        "source": "legend",
+        "text": "5. Think in Production"
+      },
+      {
+        "source": "legend",
+        "text": "6. Data Product Thinking"
+      },
+      {
+        "source": "legend",
+        "text": "2. Scope the Problem"
+      },
+      {
+        "source": "legend",
+        "text": "7. Strategic Map"
+      },
+      {
+        "source": "legend",
+        "text": "8. Design from the Business"
+      },
+      {
+        "source": "legend",
+        "text": "7. Strategic Map"
+      },
+      {
+        "source": "legend",
+        "text": "9. Lead the Conversation"
+      },
+      {
+        "source": "legend",
+        "text": "10. Write to Drive Decisions"
+      },
+      {
+        "source": "legend",
+        "text": "11. AI Partner"
+      }
+    ]
+  },
+  "generatedAt": "2026-12-06T03:13:09.805Z",
+  "commit": "5b87718"
+}

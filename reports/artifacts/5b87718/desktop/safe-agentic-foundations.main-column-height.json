@@ -1,0 +1,23 @@
+{
+  "assertion": "main-column-height",
+  "page": "safe-agentic-foundations",
+  "viewport": "desktop",
+  "ok": true,
+  "selector": "main.content-pane; #capabilities; first main .resource/.capability",
+  "expected": "content height > 200px, at least one #capabilities child, first card above the fold",
+  "actual": "contentHeight=4503px; capabilitiesChildren=4; firstCardTop=473; fold=1153",
+  "screenshot": "reports/artifacts/5b87718/desktop/safe-agentic-foundations.png",
+  "details": {
+    "main": {
+      "found": true,
+      "contentHeight": 4503,
+      "capabilitiesChildren": 4,
+      "firstCardTop": 473,
+      "firstCardText": "1 Know the Evidence and the Trust Trap The situation You ask an agent for a function. It returns something that compiles",
+      "fold": 1153
+    },
+    "problems": []
+  },
+  "generatedAt": "2026-12-06T03:13:09.805Z",
+  "commit": "5b87718"
+}

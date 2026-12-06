@@ -1,0 +1,19 @@
+{
+  "assertion": "diagram-rendered",
+  "page": "safe-agentic-foundations",
+  "viewport": "phone",
+  "ok": true,
+  "selector": "#capability-graph svg g.node",
+  "expected": "Mermaid svg with at least one node",
+  "actual": "svg rendered; nodeCount=4",
+  "screenshot": "reports/artifacts/5b87718/phone/safe-agentic-foundations.png",
+  "details": {
+    "diagram": {
+      "rendered": true,
+      "nodeCount": 4,
+      "error": null
+    }
+  },
+  "generatedAt": "2026-12-06T03:13:09.805Z",
+  "commit": "5b87718"
+}

@@ -1,0 +1,97 @@
+{
+  "assertion": "rail-labels-match",
+  "page": "overview",
+  "viewport": "desktop",
+  "ok": false,
+  "selector": "#capability-graph svg g.node, .map-legend strong, .map-legend .cap-title",
+  "expected": "What 'Safe' Actually Means | The Scoring Rubric | Agentic Architecture | C# Track | TypeScript Track | Rust Track | FileMaker ADK Track | Truss Track",
+  "actual": "labels=16; unexpected=[graph: Foundations: What 'Safe' Means]; missing=[]",
+  "screenshot": "reports/artifacts/5b87718/desktop/overview.png",
+  "details": {
+    "expected": [
+      "What 'Safe' Actually Means",
+      "The Scoring Rubric",
+      "Agentic Architecture",
+      "C# Track",
+      "TypeScript Track",
+      "Rust Track",
+      "FileMaker ADK Track",
+      "Truss Track"
+    ],
+    "labels": [
+      {
+        "source": "graph",
+        "text": "Foundations: What 'Safe' Means"
+      },
+      {
+        "source": "graph",
+        "text": "The Scoring Rubric"
+      },
+      {
+        "source": "graph",
+        "text": "Agentic Architecture"
+      },
+      {
+        "source": "graph",
+        "text": "TypeScript Track"
+      },
+      {
+        "source": "graph",
+        "text": "C# Track"
+      },
+      {
+        "source": "graph",
+        "text": "Rust Track"
+      },
+      {
+        "source": "graph",
+        "text": "FileMaker ADK Track"
+      },
+      {
+        "source": "graph",
+        "text": "Truss Track"
+      },
+      {
+        "source": "legend",
+        "text": "What 'Safe' Actually Means"
+      },
+      {
+        "source": "legend",
+        "text": "The Scoring Rubric"
+      },
+      {
+        "source": "legend",
+        "text": "Agentic Architecture"
+      },
+      {
+        "source": "legend",
+        "text": "C# Track"
+      },
+      {
+        "source": "legend",
+        "text": "TypeScript Track"
+      },
+      {
+        "source": "legend",
+        "text": "Rust Track"
+      },
+      {
+        "source": "legend",
+        "text": "FileMaker ADK Track"
+      },
+      {
+        "source": "legend",
+        "text": "Truss Track"
+      }
+    ],
+    "missing": [],
+    "unexpected": [
+      {
+        "source": "graph",
+        "text": "Foundations: What 'Safe' Means"
+      }
+    ]
+  },
+  "generatedAt": "2026-12-06T03:13:09.805Z",
+  "commit": "5b87718"
+}

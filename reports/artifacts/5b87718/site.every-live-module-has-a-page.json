@@ -1,0 +1,25 @@
+{
+  "assertion": "every-live-module-has-a-page",
+  "page": "(site)",
+  "viewport": "(site)",
+  "ok": true,
+  "selector": "docs/**/index.html",
+  "expected": "pages: /, /safe-agentic-foundations/, /scoring-rubric/",
+  "actual": "found: /, /safe-agentic-foundations/, /scoring-rubric/",
+  "details": {
+    "expected": [
+      "/",
+      "/safe-agentic-foundations/",
+      "/scoring-rubric/"
+    ],
+    "found": [
+      "/",
+      "/safe-agentic-foundations/",
+      "/scoring-rubric/"
+    ],
+    "missing": [],
+    "orphans": []
+  },
+  "generatedAt": "2026-12-06T03:13:09.805Z",
+  "commit": "5b87718"
+}

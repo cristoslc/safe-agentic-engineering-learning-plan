@@ -1,0 +1,2416 @@
+{
+  "generatedAt": "2026-12-06T03:13:09.805Z",
+  "commit": "5b87718",
+  "command": "npm run uat",
+  "pages": [
+    {
+      "id": "overview",
+      "url": "/"
+    },
+    {
+      "id": "safe-agentic-foundations",
+      "url": "/safe-agentic-foundations/"
+    },
+    {
+      "id": "scoring-rubric",
+      "url": "/scoring-rubric/"
+    }
+  ],
+  "viewports": [
+    "1440x900",
+    "390x844"
+  ],
+  "summary": {
+    "assertions": 53,
+    "passed": 29,
+    "failed": 24
+  },
+  "assertions": [
+    {
+      "id": "no-literal-markup",
+      "page": "overview",
+      "viewport": "desktop",
+      "selector": "document.body.innerText",
+      "expected": "no **, ](, <strong, &lt;, backtick fence, or raw <p>/</p>",
+      "actual": "none",
+      "ok": true,
+      "evidence": "reports/artifacts/5b87718/desktop/overview.no-literal-markup.json",
+      "details": {
+        "matches": []
+      }
+    },
+    {
+      "id": "anchors-resolve",
+      "page": "overview",
+      "viewport": "desktop",
+      "selector": "a[href^=\"#\"], a[href*=\"#\"] (external URLs excluded)",
+      "expected": "every hash anchor resolves in its target page output",
+      "actual": "all 1 hash anchors resolve",
+      "ok": true,
+      "evidence": "reports/artifacts/5b87718/desktop/overview.anchors-resolve.json",
+      "details": {
+        "checked": 1,
+        "unresolved": [],
+        "externalSkipped": 0
+      }
+    },
+    {
+      "id": "no-underscore-labels",
+      "page": "overview",
+      "viewport": "desktop",
+      "selector": ".score-chip, .cap-title, .section-label, .filters-label, .book-list li, graph node text",
+      "expected": "no display label contains an underscore",
+      "actual": ".score-chip: \"Blast_Radius 2/5\"; .score-chip: \"Blast_Radius 2/5\"; .score-chip: \"Blast_Radius 3/5\"; .score-chip: \"Blast_Radius 1/5\"; .score-chip: \"Blast_Radius 3/5\"",
+      "ok": false,
+      "evidence": "reports/artifacts/5b87718/desktop/overview.no-underscore-labels.json",
+      "details": {
+        "offenders": [
+          {
+            "selector": ".score-chip",
+            "text": "Blast_Radius 2/5"
+          },
+          {
+            "selector": ".score-chip",
+            "text": "Blast_Radius 2/5"
+          },
+          {
+            "selector": ".score-chip",
+            "text": "Blast_Radius 3/5"
+          },
+          {
+            "selector": ".score-chip",
+            "text": "Blast_Radius 1/5"
+          },
+          {
+            "selector": ".score-chip",
+            "text": "Blast_Radius 3/5"
+          }
+        ]
+      }
+    },
+    {
+      "id": "main-column-height",
+      "page": "overview",
+      "viewport": "desktop",
+      "selector": "main.content-pane; #capabilities; first main .resource/.capability",
+      "expected": "content height > 200px, at least one #capabilities child, first card above the fold",
+      "actual": "contentHeight=81px; capabilitiesChildren=0; firstCardTop=none; fold=1064; content height 81px is not above 200px; #capabilities has no children; no card was rendered in the main column",
+      "ok": false,
+      "evidence": "reports/artifacts/5b87718/desktop/overview.main-column-height.json",
+      "details": {
+        "main": {
+          "found": true,
+          "contentHeight": 81,
+          "capabilitiesChildren": 0,
+          "firstCardTop": null,
+          "firstCardText": null,
+          "fold": 1064
+        },
+        "problems": [
+          "content height 81px is not above 200px",
+          "#capabilities has no children",
+          "no card was rendered in the main column"
+        ]
+      }
+    },
+    {
+      "id": "rail-labels-match",
+      "page": "overview",
+      "viewport": "desktop",
+      "selector": "#capability-graph svg g.node, .map-legend strong, .map-legend .cap-title",
+      "expected": "What 'Safe' Actually Means | The Scoring Rubric | Agentic Architecture | C# Track | TypeScript Track | Rust Track | FileMaker ADK Track | Truss Track",
+      "actual": "labels=16; unexpected=[graph: Foundations: What 'Safe' Means]; missing=[]",
+      "ok": false,
+      "evidence": "reports/artifacts/5b87718/desktop/overview.rail-labels-match.json",
+      "details": {
+        "expected": [
+          "What 'Safe' Actually Means",
+          "The Scoring Rubric",
+          "Agentic Architecture",
+          "C# Track",
+          "TypeScript Track",
+          "Rust Track",
+          "FileMaker ADK Track",
+          "Truss Track"
+        ],
+        "labels": [
+          {
+            "source": "graph",
+            "text": "Foundations: What 'Safe' Means"
+          },
+          {
+            "source": "graph",
+            "text": "The Scoring Rubric"
+          },
+          {
+            "source": "graph",
+            "text": "Agentic Architecture"
+          },
+          {
+            "source": "graph",
+            "text": "TypeScript Track"
+          },
+          {
+            "source": "graph",
+            "text": "C# Track"
+          },
+          {
+            "source": "graph",
+            "text": "Rust Track"
+          },
+          {
+            "source": "graph",
+            "text": "FileMaker ADK Track"
+          },
+          {
+            "source": "graph",
+            "text": "Truss Track"
+          },
+          {
+            "source": "legend",
+            "text": "What 'Safe' Actually Means"
+          },
+          {
+            "source": "legend",
+            "text": "The Scoring Rubric"
+          },
+          {
+            "source": "legend",
+            "text": "Agentic Architecture"
+          },
+          {
+            "source": "legend",
+            "text": "C# Track"
+          },
+          {
+            "source": "legend",
+            "text": "TypeScript Track"
+          },
+          {
+            "source": "legend",
+            "text": "Rust Track"
+          },
+          {
+            "source": "legend",
+            "text": "FileMaker ADK Track"
+          },
+          {
+            "source": "legend",
+            "text": "Truss Track"
+          }
+        ],
+        "missing": [],
+        "unexpected": [
+          {
+            "source": "graph",
+            "text": "Foundations: What 'Safe' Means"
+          }
+        ]
+      }
+    },
+    {
+      "id": "filters-live",
+      "page": "overview",
+      "viewport": "desktop",
+      "selector": ".filter-btn[data-filter]:not([data-filter=\"all\"])",
+      "expected": "every shown format filter matches at least one resource on the page",
+      "actual": "all: 0 (shown); video: 0 (shown); article: 0 (shown); podcast: 0 (shown); book: 0 (shown)",
+      "ok": false,
+      "evidence": "reports/artifacts/5b87718/desktop/overview.filters-live.json",
+      "details": {
+        "offenders": [
+          {
+            "filter": "video",
+            "count": 0,
+            "hidden": false
+          },
+          {
+            "filter": "article",
+            "count": 0,
+            "hidden": false
+          },
+          {
+            "filter": "podcast",
+            "count": 0,
+            "hidden": false
+          },
+          {
+            "filter": "book",
+            "count": 0,
+            "hidden": false
+          }
+        ],
+        "filters": [
+          {
+            "filter": "all",
+            "count": 0,
+            "hidden": false
+          },
+          {
+            "filter": "video",
+            "count": 0,
+            "hidden": false
+          },
+          {
+            "filter": "article",
+            "count": 0,
+            "hidden": false
+          },
+          {
+            "filter": "podcast",
+            "count": 0,
+            "hidden": false
+          },
+          {
+            "filter": "book",
+            "count": 0,
+            "hidden": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "diagram-rendered",
+      "page": "overview",
+      "viewport": "desktop",
+      "selector": "#capability-graph svg g.node",
+      "expected": "Mermaid svg with at least one node",
+      "actual": "svg rendered; nodeCount=8",
+      "ok": true,
+      "evidence": "reports/artifacts/5b87718/desktop/overview.diagram-rendered.json",
+      "details": {
+        "diagram": {
+          "rendered": true,
+          "nodeCount": 8,
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "module-in-main-column",
+      "page": "overview",
+      "viewport": "desktop",
+      "selector": "main.content-pane #module-<id> / aside.map-pane #module-<id>",
+      "expected": "every manifest module card is inside main.content-pane and none in aside.map-pane",
+      "actual": "safe-agentic-foundations: not in main; scoring-rubric: not in main; agentic-architecture: not in main; csharp: not in main; typescript: not in main; rust: not in main; filemaker-adk: not in main; truss: not in main; safe-agentic-foundations: also in aside; scoring-rubric: also in aside; agentic-architecture: also in aside; csharp: also in aside; typescript: also in aside; rust: also in aside; filemaker-adk: also in aside; truss: also in aside",
+      "ok": false,
+      "evidence": "reports/artifacts/5b87718/desktop/overview.module-in-main-column.json",
+      "details": {
+        "notInMain": [
+          "safe-agentic-foundations",
+          "scoring-rubric",
+          "agentic-architecture",
+          "csharp",
+          "typescript",
+          "rust",
+          "filemaker-adk",
+          "truss"
+        ],
+        "alsoInAside": [
+          "safe-agentic-foundations",
+          "scoring-rubric",
+          "agentic-architecture",
+          "csharp",
+          "typescript",
+          "rust",
+          "filemaker-adk",
+          "truss"
+        ],
+        "modules": [
+          {
+            "id": "safe-agentic-foundations",
+            "inMain": false,
+            "inAside": true
+          },
+          {
+            "id": "scoring-rubric",
+            "inMain": false,
+            "inAside": true
+          },
+          {
+            "id": "agentic-architecture",
+            "inMain": false,
+            "inAside": true
+          },
+          {
+            "id": "csharp",
+            "inMain": false,
+            "inAside": true
+          },
+          {
+            "id": "typescript",
+            "inMain": false,
+            "inAside": true
+          },
+          {
+            "id": "rust",
+            "inMain": false,
+            "inAside": true
+          },
+          {
+            "id": "filemaker-adk",
+            "inMain": false,
+            "inAside": true
+          },
+          {
+            "id": "truss",
+            "inMain": false,
+            "inAside": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "graph-status-matches-manifest",
+      "page": "overview",
+      "viewport": "desktop",
+      "selector": "#capability-graph svg g.node[class]",
+      "expected": "What 'Safe' Actually Means=live | The Scoring Rubric=live | Agentic Architecture=planned | C# Track=planned | TypeScript Track=planned | Rust Track=planned | FileMaker ADK Track=planned | Truss Track=planned",
+      "actual": "What 'Safe' Actually Means: node not found; Agentic Architecture: drawn live, manifest planned; TypeScript Track: drawn live, manifest planned",
+      "ok": false,
+      "evidence": "reports/artifacts/5b87718/desktop/overview.graph-status-matches-manifest.json",
+      "details": {
+        "mismatches": [
+          "What 'Safe' Actually Means: node not found",
+          "Agentic Architecture: drawn live, manifest planned",
+          "TypeScript Track: drawn live, manifest planned"
+        ],
+        "graphNodes": [
+          {
+            "text": "Foundations: What 'Safe' Means",
+            "classList": [
+              "node",
+              "default"
+            ]
+          },
+          {
+            "text": "The Scoring Rubric",
+            "classList": [
+              "node",
+              "default"
+            ]
+          },
+          {
+            "text": "Agentic Architecture",
+            "classList": [
+              "node",
+              "default"
+            ]
+          },
+          {
+            "text": "TypeScript Track",
+            "classList": [
+              "node",
+              "default"
+            ]
+          },
+          {
+            "text": "C# Track",
+            "classList": [
+              "node",
+              "default",
+              "planned"
+            ]
+          },
+          {
+            "text": "Rust Track",
+            "classList": [
+              "node",
+              "default",
+              "planned"
+            ]
+          },
+          {
+            "text": "FileMaker ADK Track",
+            "classList": [
+              "node",
+              "default",
+              "planned"
+            ]
+          },
+          {
+            "text": "Truss Track",
+            "classList": [
+              "node",
+              "default",
+              "planned"
+            ]
+          }
+        ],
+        "expected": [
+          {
+            "label": "What 'Safe' Actually Means",
+            "status": "live"
+          },
+          {
+            "label": "The Scoring Rubric",
+            "status": "live"
+          },
+          {
+            "label": "Agentic Architecture",
+            "status": "planned"
+          },
+          {
+            "label": "C# Track",
+            "status": "planned"
+          },
+          {
+            "label": "TypeScript Track",
+            "status": "planned"
+          },
+          {
+            "label": "Rust Track",
+            "status": "planned"
+          },
+          {
+            "label": "FileMaker ADK Track",
+            "status": "planned"
+          },
+          {
+            "label": "Truss Track",
+            "status": "planned"
+          }
+        ]
+      }
+    },
+    {
+      "id": "screenshot-baseline",
+      "page": "overview",
+      "viewport": "desktop",
+      "selector": "full-page screenshot",
+      "expected": "pixel-identical to committed baseline reports/baselines/desktop/overview.png",
+      "actual": "diffPixels=0 ratio=0.0000% (allowed 0.050%)",
+      "ok": true,
+      "evidence": "reports/artifacts/5b87718/desktop/overview.png",
+      "details": {
+        "baseline": "reports/baselines/desktop/overview.png",
+        "current": "reports/artifacts/5b87718/desktop/overview.png",
+        "diff": null,
+        "diffPixels": 0,
+        "ratio": 0,
+        "pixelThreshold": 0.1,
+        "maxDiffRatio": 0.0005
+      }
+    },
+    {
+      "id": "no-literal-markup",
+      "page": "overview",
+      "viewport": "phone",
+      "selector": "document.body.innerText",
+      "expected": "no **, ](, <strong, &lt;, backtick fence, or raw <p>/</p>",
+      "actual": "none",
+      "ok": true,
+      "evidence": "reports/artifacts/5b87718/phone/overview.no-literal-markup.json",
+      "details": {
+        "matches": []
+      }
+    },
+    {
+      "id": "anchors-resolve",
+      "page": "overview",
+      "viewport": "phone",
+      "selector": "a[href^=\"#\"], a[href*=\"#\"] (external URLs excluded)",
+      "expected": "every hash anchor resolves in its target page output",
+      "actual": "all 1 hash anchors resolve",
+      "ok": true,
+      "evidence": "reports/artifacts/5b87718/phone/overview.anchors-resolve.json",
+      "details": {
+        "checked": 1,
+        "unresolved": [],
+        "externalSkipped": 0
+      }
+    },
+    {
+      "id": "no-underscore-labels",
+      "page": "overview",
+      "viewport": "phone",
+      "selector": ".score-chip, .cap-title, .section-label, .filters-label, .book-list li, graph node text",
+      "expected": "no display label contains an underscore",
+      "actual": ".score-chip: \"Blast_Radius 2/5\"; .score-chip: \"Blast_Radius 2/5\"; .score-chip: \"Blast_Radius 3/5\"; .score-chip: \"Blast_Radius 1/5\"; .score-chip: \"Blast_Radius 3/5\"",
+      "ok": false,
+      "evidence": "reports/artifacts/5b87718/phone/overview.no-underscore-labels.json",
+      "details": {
+        "offenders": [
+          {
+            "selector": ".score-chip",
+            "text": "Blast_Radius 2/5"
+          },
+          {
+            "selector": ".score-chip",
+            "text": "Blast_Radius 2/5"
+          },
+          {
+            "selector": ".score-chip",
+            "text": "Blast_Radius 3/5"
+          },
+          {
+            "selector": ".score-chip",
+            "text": "Blast_Radius 1/5"
+          },
+          {
+            "selector": ".score-chip",
+            "text": "Blast_Radius 3/5"
+          }
+        ]
+      }
+    },
+    {
+      "id": "main-column-height",
+      "page": "overview",
+      "viewport": "phone",
+      "selector": "main.content-pane; #capabilities; first main .resource/.capability",
+      "expected": "content height > 200px, at least one #capabilities child, first card above the fold",
+      "actual": "contentHeight=103px; capabilitiesChildren=0; firstCardTop=none; fold=4127; content height 103px is not above 200px; #capabilities has no children; no card was rendered in the main column",
+      "ok": false,
+      "evidence": "reports/artifacts/5b87718/phone/overview.main-column-height.json",
+      "details": {
+        "main": {
+          "found": true,
+          "contentHeight": 103,
+          "capabilitiesChildren": 0,
+          "firstCardTop": null,
+          "firstCardText": null,
+          "fold": 4127
+        },
+        "problems": [
+          "content height 103px is not above 200px",
+          "#capabilities has no children",
+          "no card was rendered in the main column"
+        ]
+      }
+    },
+    {
+      "id": "rail-labels-match",
+      "page": "overview",
+      "viewport": "phone",
+      "selector": "#capability-graph svg g.node, .map-legend strong, .map-legend .cap-title",
+      "expected": "What 'Safe' Actually Means | The Scoring Rubric | Agentic Architecture | C# Track | TypeScript Track | Rust Track | FileMaker ADK Track | Truss Track",
+      "actual": "labels=16; unexpected=[graph: Foundations: What 'Safe' Means]; missing=[]",
+      "ok": false,
+      "evidence": "reports/artifacts/5b87718/phone/overview.rail-labels-match.json",
+      "details": {
+        "expected": [
+          "What 'Safe' Actually Means",
+          "The Scoring Rubric",
+          "Agentic Architecture",
+          "C# Track",
+          "TypeScript Track",
+          "Rust Track",
+          "FileMaker ADK Track",
+          "Truss Track"
+        ],
+        "labels": [
+          {
+            "source": "graph",
+            "text": "Foundations: What 'Safe' Means"
+          },
+          {
+            "source": "graph",
+            "text": "The Scoring Rubric"
+          },
+          {
+            "source": "graph",
+            "text": "Agentic Architecture"
+          },
+          {
+            "source": "graph",
+            "text": "TypeScript Track"
+          },
+          {
+            "source": "graph",
+            "text": "C# Track"
+          },
+          {
+            "source": "graph",
+            "text": "Rust Track"
+          },
+          {
+            "source": "graph",
+            "text": "FileMaker ADK Track"
+          },
+          {
+            "source": "graph",
+            "text": "Truss Track"
+          },
+          {
+            "source": "legend",
+            "text": "What 'Safe' Actually Means"
+          },
+          {
+            "source": "legend",
+            "text": "The Scoring Rubric"
+          },
+          {
+            "source": "legend",
+            "text": "Agentic Architecture"
+          },
+          {
+            "source": "legend",
+            "text": "C# Track"
+          },
+          {
+            "source": "legend",
+            "text": "TypeScript Track"
+          },
+          {
+            "source": "legend",
+            "text": "Rust Track"
+          },
+          {
+            "source": "legend",
+            "text": "FileMaker ADK Track"
+          },
+          {
+            "source": "legend",
+            "text": "Truss Track"
+          }
+        ],
+        "missing": [],
+        "unexpected": [
+          {
+            "source": "graph",
+            "text": "Foundations: What 'Safe' Means"
+          }
+        ]
+      }
+    },
+    {
+      "id": "filters-live",
+      "page": "overview",
+      "viewport": "phone",
+      "selector": ".filter-btn[data-filter]:not([data-filter=\"all\"])",
+      "expected": "every shown format filter matches at least one resource on the page",
+      "actual": "all: 0 (shown); video: 0 (shown); article: 0 (shown); podcast: 0 (shown); book: 0 (shown)",
+      "ok": false,
+      "evidence": "reports/artifacts/5b87718/phone/overview.filters-live.json",
+      "details": {
+        "offenders": [
+          {
+            "filter": "video",
+            "count": 0,
+            "hidden": false
+          },
+          {
+            "filter": "article",
+            "count": 0,
+            "hidden": false
+          },
+          {
+            "filter": "podcast",
+            "count": 0,
+            "hidden": false
+          },
+          {
+            "filter": "book",
+            "count": 0,
+            "hidden": false
+          }
+        ],
+        "filters": [
+          {
+            "filter": "all",
+            "count": 0,
+            "hidden": false
+          },
+          {
+            "filter": "video",
+            "count": 0,
+            "hidden": false
+          },
+          {
+            "filter": "article",
+            "count": 0,
+            "hidden": false
+          },
+          {
+            "filter": "podcast",
+            "count": 0,
+            "hidden": false
+          },
+          {
+            "filter": "book",
+            "count": 0,
+            "hidden": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "diagram-rendered",
+      "page": "overview",
+      "viewport": "phone",
+      "selector": "#capability-graph svg g.node",
+      "expected": "Mermaid svg with at least one node",
+      "actual": "svg rendered; nodeCount=8",
+      "ok": true,
+      "evidence": "reports/artifacts/5b87718/phone/overview.diagram-rendered.json",
+      "details": {
+        "diagram": {
+          "rendered": true,
+          "nodeCount": 8,
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "module-in-main-column",
+      "page": "overview",
+      "viewport": "phone",
+      "selector": "main.content-pane #module-<id> / aside.map-pane #module-<id>",
+      "expected": "every manifest module card is inside main.content-pane and none in aside.map-pane",
+      "actual": "safe-agentic-foundations: not in main; scoring-rubric: not in main; agentic-architecture: not in main; csharp: not in main; typescript: not in main; rust: not in main; filemaker-adk: not in main; truss: not in main; safe-agentic-foundations: also in aside; scoring-rubric: also in aside; agentic-architecture: also in aside; csharp: also in aside; typescript: also in aside; rust: also in aside; filemaker-adk: also in aside; truss: also in aside",
+      "ok": false,
+      "evidence": "reports/artifacts/5b87718/phone/overview.module-in-main-column.json",
+      "details": {
+        "notInMain": [
+          "safe-agentic-foundations",
+          "scoring-rubric",
+          "agentic-architecture",
+          "csharp",
+          "typescript",
+          "rust",
+          "filemaker-adk",
+          "truss"
+        ],
+        "alsoInAside": [
+          "safe-agentic-foundations",
+          "scoring-rubric",
+          "agentic-architecture",
+          "csharp",
+          "typescript",
+          "rust",
+          "filemaker-adk",
+          "truss"
+        ],
+        "modules": [
+          {
+            "id": "safe-agentic-foundations",
+            "inMain": false,
+            "inAside": true
+          },
+          {
+            "id": "scoring-rubric",
+            "inMain": false,
+            "inAside": true
+          },
+          {
+            "id": "agentic-architecture",
+            "inMain": false,
+            "inAside": true
+          },
+          {
+            "id": "csharp",
+            "inMain": false,
+            "inAside": true
+          },
+          {
+            "id": "typescript",
+            "inMain": false,
+            "inAside": true
+          },
+          {
+            "id": "rust",
+            "inMain": false,
+            "inAside": true
+          },
+          {
+            "id": "filemaker-adk",
+            "inMain": false,
+            "inAside": true
+          },
+          {
+            "id": "truss",
+            "inMain": false,
+            "inAside": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "graph-status-matches-manifest",
+      "page": "overview",
+      "viewport": "phone",
+      "selector": "#capability-graph svg g.node[class]",
+      "expected": "What 'Safe' Actually Means=live | The Scoring Rubric=live | Agentic Architecture=planned | C# Track=planned | TypeScript Track=planned | Rust Track=planned | FileMaker ADK Track=planned | Truss Track=planned",
+      "actual": "What 'Safe' Actually Means: node not found; Agentic Architecture: drawn live, manifest planned; TypeScript Track: drawn live, manifest planned",
+      "ok": false,
+      "evidence": "reports/artifacts/5b87718/phone/overview.graph-status-matches-manifest.json",
+      "details": {
+        "mismatches": [
+          "What 'Safe' Actually Means: node not found",
+          "Agentic Architecture: drawn live, manifest planned",
+          "TypeScript Track: drawn live, manifest planned"
+        ],
+        "graphNodes": [
+          {
+            "text": "Foundations: What 'Safe' Means",
+            "classList": [
+              "node",
+              "default"
+            ]
+          },
+          {
+            "text": "The Scoring Rubric",
+            "classList": [
+              "node",
+              "default"
+            ]
+          },
+          {
+            "text": "Agentic Architecture",
+            "classList": [
+              "node",
+              "default"
+            ]
+          },
+          {
+            "text": "TypeScript Track",
+            "classList": [
+              "node",
+              "default"
+            ]
+          },
+          {
+            "text": "C# Track",
+            "classList": [
+              "node",
+              "default",
+              "planned"
+            ]
+          },
+          {
+            "text": "Rust Track",
+            "classList": [
+              "node",
+              "default",
+              "planned"
+            ]
+          },
+          {
+            "text": "FileMaker ADK Track",
+            "classList": [
+              "node",
+              "default",
+              "planned"
+            ]
+          },
+          {
+            "text": "Truss Track",
+            "classList": [
+              "node",
+              "default",
+              "planned"
+            ]
+          }
+        ],
+        "expected": [
+          {
+            "label": "What 'Safe' Actually Means",
+            "status": "live"
+          },
+          {
+            "label": "The Scoring Rubric",
+            "status": "live"
+          },
+          {
+            "label": "Agentic Architecture",
+            "status": "planned"
+          },
+          {
+            "label": "C# Track",
+            "status": "planned"
+          },
+          {
+            "label": "TypeScript Track",
+            "status": "planned"
+          },
+          {
+            "label": "Rust Track",
+            "status": "planned"
+          },
+          {
+            "label": "FileMaker ADK Track",
+            "status": "planned"
+          },
+          {
+            "label": "Truss Track",
+            "status": "planned"
+          }
+        ]
+      }
+    },
+    {
+      "id": "screenshot-baseline",
+      "page": "overview",
+      "viewport": "phone",
+      "selector": "full-page screenshot",
+      "expected": "pixel-identical to committed baseline reports/baselines/phone/overview.png",
+      "actual": "diffPixels=0 ratio=0.0000% (allowed 0.050%)",
+      "ok": true,
+      "evidence": "reports/artifacts/5b87718/phone/overview.png",
+      "details": {
+        "baseline": "reports/baselines/phone/overview.png",
+        "current": "reports/artifacts/5b87718/phone/overview.png",
+        "diff": null,
+        "diffPixels": 0,
+        "ratio": 0,
+        "pixelThreshold": 0.1,
+        "maxDiffRatio": 0.0005
+      }
+    },
+    {
+      "id": "no-literal-markup",
+      "page": "safe-agentic-foundations",
+      "viewport": "desktop",
+      "selector": "document.body.innerText",
+      "expected": "no **, ](, <strong, &lt;, backtick fence, or raw <p>/</p>",
+      "actual": "** at 49: \"ain content What 'Safe' Actually Means **This module inside the course.** Safe Ag\" | ** at 81: \"Means **This module inside the course.** Safe Agentic Engineering is one course\" | ]( at 404: \"her module measures against. The [rubric](#module-scoring-rubric) operationalizes\" | ]( at 482: \"zes it; the language tracks ([TypeScript](#module-typescript), [C#](#module-csharp\" | ]( at 508: \"s ([TypeScript](#module-typescript), [C#](#module-csharp), [Rust](#module-rust), [\" | ]( at 532: \"typescript), [C#](#module-csharp), [Rust](#module-rust), [FileMaker/ADK](#module-f\" | ]( at 563: \"p), [Rust](#module-rust), [FileMaker/ADK](#module-filemaker-adk), [Truss](#module-\" | ]( at 595: \"aker/ADK](#module-filemaker-adk), [Truss](#module-truss)) instantiate it; the [arc\" | ]( at 653: \"instantiate it; the [architecture module](#module-agentic-architecture) applies it\" | <strong at 1006: \"ore any language, one fact has to land: <strong>AI-generated code does not fail randoml\"",
+      "ok": false,
+      "evidence": "reports/artifacts/5b87718/desktop/safe-agentic-foundations.no-literal-markup.json",
+      "details": {
+        "matches": [
+          {
+            "pattern": "**",
+            "index": 49,
+            "sample": "ain content What 'Safe' Actually Means **This module inside the course.** Safe Ag"
+          },
+          {
+            "pattern": "**",
+            "index": 81,
+            "sample": "Means **This module inside the course.** Safe Agentic Engineering is one course"
+          },
+          {
+            "pattern": "](",
+            "index": 404,
+            "sample": "her module measures against. The [rubric](#module-scoring-rubric) operationalizes"
+          },
+          {
+            "pattern": "](",
+            "index": 482,
+            "sample": "zes it; the language tracks ([TypeScript](#module-typescript), [C#](#module-csharp"
+          },
+          {
+            "pattern": "](",
+            "index": 508,
+            "sample": "s ([TypeScript](#module-typescript), [C#](#module-csharp), [Rust](#module-rust), ["
+          },
+          {
+            "pattern": "](",
+            "index": 532,
+            "sample": "typescript), [C#](#module-csharp), [Rust](#module-rust), [FileMaker/ADK](#module-f"
+          },
+          {
+            "pattern": "](",
+            "index": 563,
+            "sample": "p), [Rust](#module-rust), [FileMaker/ADK](#module-filemaker-adk), [Truss](#module-"
+          },
+          {
+            "pattern": "](",
+            "index": 595,
+            "sample": "aker/ADK](#module-filemaker-adk), [Truss](#module-truss)) instantiate it; the [arc"
+          },
+          {
+            "pattern": "](",
+            "index": 653,
+            "sample": "instantiate it; the [architecture module](#module-agentic-architecture) applies it"
+          },
+          {
+            "pattern": "<strong",
+            "index": 1006,
+            "sample": "ore any language, one fact has to land: <strong>AI-generated code does not fail randoml"
+          }
+        ]
+      }
+    },
+    {
+      "id": "anchors-resolve",
+      "page": "safe-agentic-foundations",
+      "viewport": "desktop",
+      "selector": "a[href^=\"#\"], a[href*=\"#\"] (external URLs excluded)",
+      "expected": "every hash anchor resolves in its target page output",
+      "actual": "all 2 hash anchors resolve",
+      "ok": true,
+      "evidence": "reports/artifacts/5b87718/desktop/safe-agentic-foundations.anchors-resolve.json",
+      "details": {
+        "checked": 2,
+        "unresolved": [],
+        "externalSkipped": 0
+      }
+    },
+    {
+      "id": "no-underscore-labels",
+      "page": "safe-agentic-foundations",
+      "viewport": "desktop",
+      "selector": ".score-chip, .cap-title, .section-label, .filters-label, .book-list li, graph node text",
+      "expected": "no display label contains an underscore",
+      "actual": "none in 33 labels",
+      "ok": true,
+      "evidence": "reports/artifacts/5b87718/desktop/safe-agentic-foundations.no-underscore-labels.json",
+      "details": {
+        "offenders": []
+      }
+    },
+    {
+      "id": "main-column-height",
+      "page": "safe-agentic-foundations",
+      "viewport": "desktop",
+      "selector": "main.content-pane; #capabilities; first main .resource/.capability",
+      "expected": "content height > 200px, at least one #capabilities child, first card above the fold",
+      "actual": "contentHeight=4503px; capabilitiesChildren=4; firstCardTop=473; fold=1153",
+      "ok": true,
+      "evidence": "reports/artifacts/5b87718/desktop/safe-agentic-foundations.main-column-height.json",
+      "details": {
+        "main": {
+          "found": true,
+          "contentHeight": 4503,
+          "capabilitiesChildren": 4,
+          "firstCardTop": 473,
+          "firstCardText": "1 Know the Evidence and the Trust Trap The situation You ask an agent for a function. It returns something that compiles",
+          "fold": 1153
+        },
+        "problems": []
+      }
+    },
+    {
+      "id": "rail-labels-match",
+      "page": "safe-agentic-foundations",
+      "viewport": "desktop",
+      "selector": "#capability-graph svg g.node, .map-legend strong, .map-legend .cap-title",
+      "expected": "Know the Evidence and the Trust Trap | Know How Unsafe Code Actually Looks | Define Safe Agentic Engineering | Use the AISVS L1-L3 Ladder",
+      "actual": "labels=17; unexpected=[graph: 1. Evidence & The Trap; graph: 2. Unsafe's Shape; graph: 3. Safety, Defined; graph: 4. AISVS L1-L3 Ladder; legend: 1. Smell-Test Claims; legend: 2. Scope the Problem; legend: 3. Find Boundaries; legend: 4. Pressure-Test; legend: 5. Think in Production; legend: 6. Data Product Thinking; legend: 2. Scope the Problem; legend: 7. Strategic Map; legend: 8. Design from the Business; legend: 7. Strategic Map; legend: 9. Lead the Conversation; legend: 10. Write to Drive Decisions; legend: 11. AI Partner]; missing=[Know the Evidence and the Trust Trap; Know How Unsafe Code Actually Looks; Define Safe Agentic Engineering; Use the AISVS L1-L3 Ladder]",
+      "ok": false,
+      "evidence": "reports/artifacts/5b87718/desktop/safe-agentic-foundations.rail-labels-match.json",
+      "details": {
+        "expected": [
+          "Know the Evidence and the Trust Trap",
+          "Know How Unsafe Code Actually Looks",
+          "Define Safe Agentic Engineering",
+          "Use the AISVS L1-L3 Ladder"
+        ],
+        "labels": [
+          {
+            "source": "graph",
+            "text": "1. Evidence & The Trap"
+          },
+          {
+            "source": "graph",
+            "text": "2. Unsafe's Shape"
+          },
+          {
+            "source": "graph",
+            "text": "3. Safety, Defined"
+          },
+          {
+            "source": "graph",
+            "text": "4. AISVS L1-L3 Ladder"
+          },
+          {
+            "source": "legend",
+            "text": "1. Smell-Test Claims"
+          },
+          {
+            "source": "legend",
+            "text": "2. Scope the Problem"
+          },
+          {
+            "source": "legend",
+            "text": "3. Find Boundaries"
+          },
+          {
+            "source": "legend",
+            "text": "4. Pressure-Test"
+          },
+          {
+            "source": "legend",
+            "text": "5. Think in Production"
+          },
+          {
+            "source": "legend",
+            "text": "6. Data Product Thinking"
+          },
+          {
+            "source": "legend",
+            "text": "2. Scope the Problem"
+          },
+          {
+            "source": "legend",
+            "text": "7. Strategic Map"
+          },
+          {
+            "source": "legend",
+            "text": "8. Design from the Business"
+          },
+          {
+            "source": "legend",
+            "text": "7. Strategic Map"
+          },
+          {
+            "source": "legend",
+            "text": "9. Lead the Conversation"
+          },
+          {
+            "source": "legend",
+            "text": "10. Write to Drive Decisions"
+          },
+          {
+            "source": "legend",
+            "text": "11. AI Partner"
+          }
+        ],
+        "missing": [
+          "Know the Evidence and the Trust Trap",
+          "Know How Unsafe Code Actually Looks",
+          "Define Safe Agentic Engineering",
+          "Use the AISVS L1-L3 Ladder"
+        ],
+        "unexpected": [
+          {
+            "source": "graph",
+            "text": "1. Evidence & The Trap"
+          },
+          {
+            "source": "graph",
+            "text": "2. Unsafe's Shape"
+          },
+          {
+            "source": "graph",
+            "text": "3. Safety, Defined"
+          },
+          {
+            "source": "graph",
+            "text": "4. AISVS L1-L3 Ladder"
+          },
+          {
+            "source": "legend",
+            "text": "1. Smell-Test Claims"
+          },
+          {
+            "source": "legend",
+            "text": "2. Scope the Problem"
+          },
+          {
+            "source": "legend",
+            "text": "3. Find Boundaries"
+          },
+          {
+            "source": "legend",
+            "text": "4. Pressure-Test"
+          },
+          {
+            "source": "legend",
+            "text": "5. Think in Production"
+          },
+          {
+            "source": "legend",
+            "text": "6. Data Product Thinking"
+          },
+          {
+            "source": "legend",
+            "text": "2. Scope the Problem"
+          },
+          {
+            "source": "legend",
+            "text": "7. Strategic Map"
+          },
+          {
+            "source": "legend",
+            "text": "8. Design from the Business"
+          },
+          {
+            "source": "legend",
+            "text": "7. Strategic Map"
+          },
+          {
+            "source": "legend",
+            "text": "9. Lead the Conversation"
+          },
+          {
+            "source": "legend",
+            "text": "10. Write to Drive Decisions"
+          },
+          {
+            "source": "legend",
+            "text": "11. AI Partner"
+          }
+        ]
+      }
+    },
+    {
+      "id": "filters-live",
+      "page": "safe-agentic-foundations",
+      "viewport": "desktop",
+      "selector": ".filter-btn[data-filter]:not([data-filter=\"all\"])",
+      "expected": "every shown format filter matches at least one resource on the page",
+      "actual": "all: 0 (shown); video: 0 (shown); article: 4 (shown); podcast: 0 (shown); book: 0 (shown)",
+      "ok": false,
+      "evidence": "reports/artifacts/5b87718/desktop/safe-agentic-foundations.filters-live.json",
+      "details": {
+        "offenders": [
+          {
+            "filter": "video",
+            "count": 0,
+            "hidden": false
+          },
+          {
+            "filter": "podcast",
+            "count": 0,
+            "hidden": false
+          },
+          {
+            "filter": "book",
+            "count": 0,
+            "hidden": false
+          }
+        ],
+        "filters": [
+          {
+            "filter": "all",
+            "count": 0,
+            "hidden": false
+          },
+          {
+            "filter": "video",
+            "count": 0,
+            "hidden": false
+          },
+          {
+            "filter": "article",
+            "count": 4,
+            "hidden": false
+          },
+          {
+            "filter": "podcast",
+            "count": 0,
+            "hidden": false
+          },
+          {
+            "filter": "book",
+            "count": 0,
+            "hidden": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "diagram-rendered",
+      "page": "safe-agentic-foundations",
+      "viewport": "desktop",
+      "selector": "#capability-graph svg g.node",
+      "expected": "Mermaid svg with at least one node",
+      "actual": "svg rendered; nodeCount=4",
+      "ok": true,
+      "evidence": "reports/artifacts/5b87718/desktop/safe-agentic-foundations.diagram-rendered.json",
+      "details": {
+        "diagram": {
+          "rendered": true,
+          "nodeCount": 4,
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "screenshot-baseline",
+      "page": "safe-agentic-foundations",
+      "viewport": "desktop",
+      "selector": "full-page screenshot",
+      "expected": "pixel-identical to committed baseline reports/baselines/desktop/safe-agentic-foundations.png",
+      "actual": "diffPixels=0 ratio=0.0000% (allowed 0.050%)",
+      "ok": true,
+      "evidence": "reports/artifacts/5b87718/desktop/safe-agentic-foundations.png",
+      "details": {
+        "baseline": "reports/baselines/desktop/safe-agentic-foundations.png",
+        "current": "reports/artifacts/5b87718/desktop/safe-agentic-foundations.png",
+        "diff": null,
+        "diffPixels": 0,
+        "ratio": 0,
+        "pixelThreshold": 0.1,
+        "maxDiffRatio": 0.0005
+      }
+    },
+    {
+      "id": "no-literal-markup",
+      "page": "safe-agentic-foundations",
+      "viewport": "phone",
+      "selector": "document.body.innerText",
+      "expected": "no **, ](, <strong, &lt;, backtick fence, or raw <p>/</p>",
+      "actual": "** at 49: \"ain content What 'Safe' Actually Means **This module inside the course.** Safe Ag\" | ** at 81: \"Means **This module inside the course.** Safe Agentic Engineering is one course\" | ]( at 404: \"her module measures against. The [rubric](#module-scoring-rubric) operationalizes\" | ]( at 482: \"zes it; the language tracks ([TypeScript](#module-typescript), [C#](#module-csharp\" | ]( at 508: \"s ([TypeScript](#module-typescript), [C#](#module-csharp), [Rust](#module-rust), [\" | ]( at 532: \"typescript), [C#](#module-csharp), [Rust](#module-rust), [FileMaker/ADK](#module-f\" | ]( at 563: \"p), [Rust](#module-rust), [FileMaker/ADK](#module-filemaker-adk), [Truss](#module-\" | ]( at 595: \"aker/ADK](#module-filemaker-adk), [Truss](#module-truss)) instantiate it; the [arc\" | ]( at 653: \"instantiate it; the [architecture module](#module-agentic-architecture) applies it\" | <strong at 1006: \"ore any language, one fact has to land: <strong>AI-generated code does not fail randoml\"",
+      "ok": false,
+      "evidence": "reports/artifacts/5b87718/phone/safe-agentic-foundations.no-literal-markup.json",
+      "details": {
+        "matches": [
+          {
+            "pattern": "**",
+            "index": 49,
+            "sample": "ain content What 'Safe' Actually Means **This module inside the course.** Safe Ag"
+          },
+          {
+            "pattern": "**",
+            "index": 81,
+            "sample": "Means **This module inside the course.** Safe Agentic Engineering is one course"
+          },
+          {
+            "pattern": "](",
+            "index": 404,
+            "sample": "her module measures against. The [rubric](#module-scoring-rubric) operationalizes"
+          },
+          {
+            "pattern": "](",
+            "index": 482,
+            "sample": "zes it; the language tracks ([TypeScript](#module-typescript), [C#](#module-csharp"
+          },
+          {
+            "pattern": "](",
+            "index": 508,
+            "sample": "s ([TypeScript](#module-typescript), [C#](#module-csharp), [Rust](#module-rust), ["
+          },
+          {
+            "pattern": "](",
+            "index": 532,
+            "sample": "typescript), [C#](#module-csharp), [Rust](#module-rust), [FileMaker/ADK](#module-f"
+          },
+          {
+            "pattern": "](",
+            "index": 563,
+            "sample": "p), [Rust](#module-rust), [FileMaker/ADK](#module-filemaker-adk), [Truss](#module-"
+          },
+          {
+            "pattern": "](",
+            "index": 595,
+            "sample": "aker/ADK](#module-filemaker-adk), [Truss](#module-truss)) instantiate it; the [arc"
+          },
+          {
+            "pattern": "](",
+            "index": 653,
+            "sample": "instantiate it; the [architecture module](#module-agentic-architecture) applies it"
+          },
+          {
+            "pattern": "<strong",
+            "index": 1006,
+            "sample": "ore any language, one fact has to land: <strong>AI-generated code does not fail randoml"
+          }
+        ]
+      }
+    },
+    {
+      "id": "anchors-resolve",
+      "page": "safe-agentic-foundations",
+      "viewport": "phone",
+      "selector": "a[href^=\"#\"], a[href*=\"#\"] (external URLs excluded)",
+      "expected": "every hash anchor resolves in its target page output",
+      "actual": "all 2 hash anchors resolve",
+      "ok": true,
+      "evidence": "reports/artifacts/5b87718/phone/safe-agentic-foundations.anchors-resolve.json",
+      "details": {
+        "checked": 2,
+        "unresolved": [],
+        "externalSkipped": 0
+      }
+    },
+    {
+      "id": "no-underscore-labels",
+      "page": "safe-agentic-foundations",
+      "viewport": "phone",
+      "selector": ".score-chip, .cap-title, .section-label, .filters-label, .book-list li, graph node text",
+      "expected": "no display label contains an underscore",
+      "actual": "none in 33 labels",
+      "ok": true,
+      "evidence": "reports/artifacts/5b87718/phone/safe-agentic-foundations.no-underscore-labels.json",
+      "details": {
+        "offenders": []
+      }
+    },
+    {
+      "id": "main-column-height",
+      "page": "safe-agentic-foundations",
+      "viewport": "phone",
+      "selector": "main.content-pane; #capabilities; first main .resource/.capability",
+      "expected": "content height > 200px, at least one #capabilities child, first card above the fold",
+      "actual": "contentHeight=5562px; capabilitiesChildren=4; firstCardTop=1959; fold=2486",
+      "ok": true,
+      "evidence": "reports/artifacts/5b87718/phone/safe-agentic-foundations.main-column-height.json",
+      "details": {
+        "main": {
+          "found": true,
+          "contentHeight": 5562,
+          "capabilitiesChildren": 4,
+          "firstCardTop": 1959,
+          "firstCardText": "1 Know the Evidence and the Trust Trap The situation You ask an agent for a function. It returns something that compiles",
+          "fold": 2486
+        },
+        "problems": []
+      }
+    },
+    {
+      "id": "rail-labels-match",
+      "page": "safe-agentic-foundations",
+      "viewport": "phone",
+      "selector": "#capability-graph svg g.node, .map-legend strong, .map-legend .cap-title",
+      "expected": "Know the Evidence and the Trust Trap | Know How Unsafe Code Actually Looks | Define Safe Agentic Engineering | Use the AISVS L1-L3 Ladder",
+      "actual": "labels=17; unexpected=[graph: 1. Evidence & The Trap; graph: 2. Unsafe's Shape; graph: 3. Safety, Defined; graph: 4. AISVS L1-L3 Ladder; legend: 1. Smell-Test Claims; legend: 2. Scope the Problem; legend: 3. Find Boundaries; legend: 4. Pressure-Test; legend: 5. Think in Production; legend: 6. Data Product Thinking; legend: 2. Scope the Problem; legend: 7. Strategic Map; legend: 8. Design from the Business; legend: 7. Strategic Map; legend: 9. Lead the Conversation; legend: 10. Write to Drive Decisions; legend: 11. AI Partner]; missing=[Know the Evidence and the Trust Trap; Know How Unsafe Code Actually Looks; Define Safe Agentic Engineering; Use the AISVS L1-L3 Ladder]",
+      "ok": false,
+      "evidence": "reports/artifacts/5b87718/phone/safe-agentic-foundations.rail-labels-match.json",
+      "details": {
+        "expected": [
+          "Know the Evidence and the Trust Trap",
+          "Know How Unsafe Code Actually Looks",
+          "Define Safe Agentic Engineering",
+          "Use the AISVS L1-L3 Ladder"
+        ],
+        "labels": [
+          {
+            "source": "graph",
+            "text": "1. Evidence & The Trap"
+          },
+          {
+            "source": "graph",
+            "text": "2. Unsafe's Shape"
+          },
+          {
+            "source": "graph",
+            "text": "3. Safety, Defined"
+          },
+          {
+            "source": "graph",
+            "text": "4. AISVS L1-L3 Ladder"
+          },
+          {
+            "source": "legend",
+            "text": "1. Smell-Test Claims"
+          },
+          {
+            "source": "legend",
+            "text": "2. Scope the Problem"
+          },
+          {
+            "source": "legend",
+            "text": "3. Find Boundaries"
+          },
+          {
+            "source": "legend",
+            "text": "4. Pressure-Test"
+          },
+          {
+            "source": "legend",
+            "text": "5. Think in Production"
+          },
+          {
+            "source": "legend",
+            "text": "6. Data Product Thinking"
+          },
+          {
+            "source": "legend",
+            "text": "2. Scope the Problem"
+          },
+          {
+            "source": "legend",
+            "text": "7. Strategic Map"
+          },
+          {
+            "source": "legend",
+            "text": "8. Design from the Business"
+          },
+          {
+            "source": "legend",
+            "text": "7. Strategic Map"
+          },
+          {
+            "source": "legend",
+            "text": "9. Lead the Conversation"
+          },
+          {
+            "source": "legend",
+            "text": "10. Write to Drive Decisions"
+          },
+          {
+            "source": "legend",
+            "text": "11. AI Partner"
+          }
+        ],
+        "missing": [
+          "Know the Evidence and the Trust Trap",
+          "Know How Unsafe Code Actually Looks",
+          "Define Safe Agentic Engineering",
+          "Use the AISVS L1-L3 Ladder"
+        ],
+        "unexpected": [
+          {
+            "source": "graph",
+            "text": "1. Evidence & The Trap"
+          },
+          {
+            "source": "graph",
+            "text": "2. Unsafe's Shape"
+          },
+          {
+            "source": "graph",
+            "text": "3. Safety, Defined"
+          },
+          {
+            "source": "graph",
+            "text": "4. AISVS L1-L3 Ladder"
+          },
+          {
+            "source": "legend",
+            "text": "1. Smell-Test Claims"
+          },
+          {
+            "source": "legend",
+            "text": "2. Scope the Problem"
+          },
+          {
+            "source": "legend",
+            "text": "3. Find Boundaries"
+          },
+          {
+            "source": "legend",
+            "text": "4. Pressure-Test"
+          },
+          {
+            "source": "legend",
+            "text": "5. Think in Production"
+          },
+          {
+            "source": "legend",
+            "text": "6. Data Product Thinking"
+          },
+          {
+            "source": "legend",
+            "text": "2. Scope the Problem"
+          },
+          {
+            "source": "legend",
+            "text": "7. Strategic Map"
+          },
+          {
+            "source": "legend",
+            "text": "8. Design from the Business"
+          },
+          {
+            "source": "legend",
+            "text": "7. Strategic Map"
+          },
+          {
+            "source": "legend",
+            "text": "9. Lead the Conversation"
+          },
+          {
+            "source": "legend",
+            "text": "10. Write to Drive Decisions"
+          },
+          {
+            "source": "legend",
+            "text": "11. AI Partner"
+          }
+        ]
+      }
+    },
+    {
+      "id": "filters-live",
+      "page": "safe-agentic-foundations",
+      "viewport": "phone",
+      "selector": ".filter-btn[data-filter]:not([data-filter=\"all\"])",
+      "expected": "every shown format filter matches at least one resource on the page",
+      "actual": "all: 0 (shown); video: 0 (shown); article: 4 (shown); podcast: 0 (shown); book: 0 (shown)",
+      "ok": false,
+      "evidence": "reports/artifacts/5b87718/phone/safe-agentic-foundations.filters-live.json",
+      "details": {
+        "offenders": [
+          {
+            "filter": "video",
+            "count": 0,
+            "hidden": false
+          },
+          {
+            "filter": "podcast",
+            "count": 0,
+            "hidden": false
+          },
+          {
+            "filter": "book",
+            "count": 0,
+            "hidden": false
+          }
+        ],
+        "filters": [
+          {
+            "filter": "all",
+            "count": 0,
+            "hidden": false
+          },
+          {
+            "filter": "video",
+            "count": 0,
+            "hidden": false
+          },
+          {
+            "filter": "article",
+            "count": 4,
+            "hidden": false
+          },
+          {
+            "filter": "podcast",
+            "count": 0,
+            "hidden": false
+          },
+          {
+            "filter": "book",
+            "count": 0,
+            "hidden": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "diagram-rendered",
+      "page": "safe-agentic-foundations",
+      "viewport": "phone",
+      "selector": "#capability-graph svg g.node",
+      "expected": "Mermaid svg with at least one node",
+      "actual": "svg rendered; nodeCount=4",
+      "ok": true,
+      "evidence": "reports/artifacts/5b87718/phone/safe-agentic-foundations.diagram-rendered.json",
+      "details": {
+        "diagram": {
+          "rendered": true,
+          "nodeCount": 4,
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "screenshot-baseline",
+      "page": "safe-agentic-foundations",
+      "viewport": "phone",
+      "selector": "full-page screenshot",
+      "expected": "pixel-identical to committed baseline reports/baselines/phone/safe-agentic-foundations.png",
+      "actual": "diffPixels=0 ratio=0.0000% (allowed 0.050%)",
+      "ok": true,
+      "evidence": "reports/artifacts/5b87718/phone/safe-agentic-foundations.png",
+      "details": {
+        "baseline": "reports/baselines/phone/safe-agentic-foundations.png",
+        "current": "reports/artifacts/5b87718/phone/safe-agentic-foundations.png",
+        "diff": null,
+        "diffPixels": 0,
+        "ratio": 0,
+        "pixelThreshold": 0.1,
+        "maxDiffRatio": 0.0005
+      }
+    },
+    {
+      "id": "no-literal-markup",
+      "page": "scoring-rubric",
+      "viewport": "desktop",
+      "selector": "document.body.innerText",
+      "expected": "no **, ](, <strong, &lt;, backtick fence, or raw <p>/</p>",
+      "actual": "** at 41: \"kip to main content The Scoring Rubric **This module inside the course.** Operati\" | ** at 73: \"Rubric **This module inside the course.** Operationalizes the [foundations module\" | ]( at 115: \"Operationalizes the [foundations module](#module-safe-agentic-foundations): the t\" | ]( at 340: \"his rubric, and the [architecture module](#module-agentic-architecture) extends it\"",
+      "ok": false,
+      "evidence": "reports/artifacts/5b87718/desktop/scoring-rubric.no-literal-markup.json",
+      "details": {
+        "matches": [
+          {
+            "pattern": "**",
+            "index": 41,
+            "sample": "kip to main content The Scoring Rubric **This module inside the course.** Operati"
+          },
+          {
+            "pattern": "**",
+            "index": 73,
+            "sample": "Rubric **This module inside the course.** Operationalizes the [foundations module"
+          },
+          {
+            "pattern": "](",
+            "index": 115,
+            "sample": "Operationalizes the [foundations module](#module-safe-agentic-foundations): the t"
+          },
+          {
+            "pattern": "](",
+            "index": 340,
+            "sample": "his rubric, and the [architecture module](#module-agentic-architecture) extends it"
+          }
+        ]
+      }
+    },
+    {
+      "id": "anchors-resolve",
+      "page": "scoring-rubric",
+      "viewport": "desktop",
+      "selector": "a[href^=\"#\"], a[href*=\"#\"] (external URLs excluded)",
+      "expected": "every hash anchor resolves in its target page output",
+      "actual": "all 2 hash anchors resolve",
+      "ok": true,
+      "evidence": "reports/artifacts/5b87718/desktop/scoring-rubric.anchors-resolve.json",
+      "details": {
+        "checked": 2,
+        "unresolved": [],
+        "externalSkipped": 0
+      }
+    },
+    {
+      "id": "no-underscore-labels",
+      "page": "scoring-rubric",
+      "viewport": "desktop",
+      "selector": ".score-chip, .cap-title, .section-label, .filters-label, .book-list li, graph node text",
+      "expected": "no display label contains an underscore",
+      "actual": "none in 23 labels",
+      "ok": true,
+      "evidence": "reports/artifacts/5b87718/desktop/scoring-rubric.no-underscore-labels.json",
+      "details": {
+        "offenders": []
+      }
+    },
+    {
+      "id": "main-column-height",
+      "page": "scoring-rubric",
+      "viewport": "desktop",
+      "selector": "main.content-pane; #capabilities; first main .resource/.capability",
+      "expected": "content height > 200px, at least one #capabilities child, first card above the fold",
+      "actual": "contentHeight=3954px; capabilitiesChildren=1; firstCardTop=761; fold=1176",
+      "ok": true,
+      "evidence": "reports/artifacts/5b87718/desktop/scoring-rubric.main-column-height.json",
+      "details": {
+        "main": {
+          "found": true,
+          "contentHeight": 3954,
+          "capabilitiesChildren": 1,
+          "firstCardTop": 761,
+          "firstCardText": "5Whole class unrepresentableRust ownership: use-after-free and data races are not representable in safe code.",
+          "fold": 1176
+        },
+        "problems": []
+      }
+    },
+    {
+      "id": "rail-labels-match",
+      "page": "scoring-rubric",
+      "viewport": "desktop",
+      "selector": "#capability-graph svg g.node, .map-legend strong, .map-legend .cap-title",
+      "expected": "Apply the Rubric to Your Stack",
+      "actual": "labels=18; unexpected=[graph: 1. Score totality; graph: 2. Score failure locality; graph: 3. Score intent-testability; graph: 4. Score contract readability; graph: 5. Score blast radius; legend: 1. Smell-Test Claims; legend: 2. Scope the Problem; legend: 3. Find Boundaries; legend: 4. Pressure-Test; legend: 5. Think in Production; legend: 6. Data Product Thinking; legend: 2. Scope the Problem; legend: 7. Strategic Map; legend: 8. Design from the Business; legend: 7. Strategic Map; legend: 9. Lead the Conversation; legend: 10. Write to Drive Decisions; legend: 11. AI Partner]; missing=[Apply the Rubric to Your Stack]",
+      "ok": false,
+      "evidence": "reports/artifacts/5b87718/desktop/scoring-rubric.rail-labels-match.json",
+      "details": {
+        "expected": [
+          "Apply the Rubric to Your Stack"
+        ],
+        "labels": [
+          {
+            "source": "graph",
+            "text": "1. Score totality"
+          },
+          {
+            "source": "graph",
+            "text": "2. Score failure locality"
+          },
+          {
+            "source": "graph",
+            "text": "3. Score intent-testability"
+          },
+          {
+            "source": "graph",
+            "text": "4. Score contract readability"
+          },
+          {
+            "source": "graph",
+            "text": "5. Score blast radius"
+          },
+          {
+            "source": "legend",
+            "text": "1. Smell-Test Claims"
+          },
+          {
+            "source": "legend",
+            "text": "2. Scope the Problem"
+          },
+          {
+            "source": "legend",
+            "text": "3. Find Boundaries"
+          },
+          {
+            "source": "legend",
+            "text": "4. Pressure-Test"
+          },
+          {
+            "source": "legend",
+            "text": "5. Think in Production"
+          },
+          {
+            "source": "legend",
+            "text": "6. Data Product Thinking"
+          },
+          {
+            "source": "legend",
+            "text": "2. Scope the Problem"
+          },
+          {
+            "source": "legend",
+            "text": "7. Strategic Map"
+          },
+          {
+            "source": "legend",
+            "text": "8. Design from the Business"
+          },
+          {
+            "source": "legend",
+            "text": "7. Strategic Map"
+          },
+          {
+            "source": "legend",
+            "text": "9. Lead the Conversation"
+          },
+          {
+            "source": "legend",
+            "text": "10. Write to Drive Decisions"
+          },
+          {
+            "source": "legend",
+            "text": "11. AI Partner"
+          }
+        ],
+        "missing": [
+          "Apply the Rubric to Your Stack"
+        ],
+        "unexpected": [
+          {
+            "source": "graph",
+            "text": "1. Score totality"
+          },
+          {
+            "source": "graph",
+            "text": "2. Score failure locality"
+          },
+          {
+            "source": "graph",
+            "text": "3. Score intent-testability"
+          },
+          {
+            "source": "graph",
+            "text": "4. Score contract readability"
+          },
+          {
+            "source": "graph",
+            "text": "5. Score blast radius"
+          },
+          {
+            "source": "legend",
+            "text": "1. Smell-Test Claims"
+          },
+          {
+            "source": "legend",
+            "text": "2. Scope the Problem"
+          },
+          {
+            "source": "legend",
+            "text": "3. Find Boundaries"
+          },
+          {
+            "source": "legend",
+            "text": "4. Pressure-Test"
+          },
+          {
+            "source": "legend",
+            "text": "5. Think in Production"
+          },
+          {
+            "source": "legend",
+            "text": "6. Data Product Thinking"
+          },
+          {
+            "source": "legend",
+            "text": "2. Scope the Problem"
+          },
+          {
+            "source": "legend",
+            "text": "7. Strategic Map"
+          },
+          {
+            "source": "legend",
+            "text": "8. Design from the Business"
+          },
+          {
+            "source": "legend",
+            "text": "7. Strategic Map"
+          },
+          {
+            "source": "legend",
+            "text": "9. Lead the Conversation"
+          },
+          {
+            "source": "legend",
+            "text": "10. Write to Drive Decisions"
+          },
+          {
+            "source": "legend",
+            "text": "11. AI Partner"
+          }
+        ]
+      }
+    },
+    {
+      "id": "filters-live",
+      "page": "scoring-rubric",
+      "viewport": "desktop",
+      "selector": ".filter-btn[data-filter]:not([data-filter=\"all\"])",
+      "expected": "every shown format filter matches at least one resource on the page",
+      "actual": "all: 0 (shown); video: 0 (shown); article: 0 (shown); podcast: 0 (shown); book: 0 (shown)",
+      "ok": false,
+      "evidence": "reports/artifacts/5b87718/desktop/scoring-rubric.filters-live.json",
+      "details": {
+        "offenders": [
+          {
+            "filter": "video",
+            "count": 0,
+            "hidden": false
+          },
+          {
+            "filter": "article",
+            "count": 0,
+            "hidden": false
+          },
+          {
+            "filter": "podcast",
+            "count": 0,
+            "hidden": false
+          },
+          {
+            "filter": "book",
+            "count": 0,
+            "hidden": false
+          }
+        ],
+        "filters": [
+          {
+            "filter": "all",
+            "count": 0,
+            "hidden": false
+          },
+          {
+            "filter": "video",
+            "count": 0,
+            "hidden": false
+          },
+          {
+            "filter": "article",
+            "count": 0,
+            "hidden": false
+          },
+          {
+            "filter": "podcast",
+            "count": 0,
+            "hidden": false
+          },
+          {
+            "filter": "book",
+            "count": 0,
+            "hidden": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "diagram-rendered",
+      "page": "scoring-rubric",
+      "viewport": "desktop",
+      "selector": "#capability-graph svg g.node",
+      "expected": "Mermaid svg with at least one node",
+      "actual": "svg rendered; nodeCount=5",
+      "ok": true,
+      "evidence": "reports/artifacts/5b87718/desktop/scoring-rubric.diagram-rendered.json",
+      "details": {
+        "diagram": {
+          "rendered": true,
+          "nodeCount": 5,
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "screenshot-baseline",
+      "page": "scoring-rubric",
+      "viewport": "desktop",
+      "selector": "full-page screenshot",
+      "expected": "pixel-identical to committed baseline reports/baselines/desktop/scoring-rubric.png",
+      "actual": "diffPixels=0 ratio=0.0000% (allowed 0.050%)",
+      "ok": true,
+      "evidence": "reports/artifacts/5b87718/desktop/scoring-rubric.png",
+      "details": {
+        "baseline": "reports/baselines/desktop/scoring-rubric.png",
+        "current": "reports/artifacts/5b87718/desktop/scoring-rubric.png",
+        "diff": null,
+        "diffPixels": 0,
+        "ratio": 0,
+        "pixelThreshold": 0.1,
+        "maxDiffRatio": 0.0005
+      }
+    },
+    {
+      "id": "no-literal-markup",
+      "page": "scoring-rubric",
+      "viewport": "phone",
+      "selector": "document.body.innerText",
+      "expected": "no **, ](, <strong, &lt;, backtick fence, or raw <p>/</p>",
+      "actual": "** at 41: \"kip to main content The Scoring Rubric **This module inside the course.** Operati\" | ** at 73: \"Rubric **This module inside the course.** Operationalizes the [foundations module\" | ]( at 115: \"Operationalizes the [foundations module](#module-safe-agentic-foundations): the t\" | ]( at 340: \"his rubric, and the [architecture module](#module-agentic-architecture) extends it\"",
+      "ok": false,
+      "evidence": "reports/artifacts/5b87718/phone/scoring-rubric.no-literal-markup.json",
+      "details": {
+        "matches": [
+          {
+            "pattern": "**",
+            "index": 41,
+            "sample": "kip to main content The Scoring Rubric **This module inside the course.** Operati"
+          },
+          {
+            "pattern": "**",
+            "index": 73,
+            "sample": "Rubric **This module inside the course.** Operationalizes the [foundations module"
+          },
+          {
+            "pattern": "](",
+            "index": 115,
+            "sample": "Operationalizes the [foundations module](#module-safe-agentic-foundations): the t"
+          },
+          {
+            "pattern": "](",
+            "index": 340,
+            "sample": "his rubric, and the [architecture module](#module-agentic-architecture) extends it"
+          }
+        ]
+      }
+    },
+    {
+      "id": "anchors-resolve",
+      "page": "scoring-rubric",
+      "viewport": "phone",
+      "selector": "a[href^=\"#\"], a[href*=\"#\"] (external URLs excluded)",
+      "expected": "every hash anchor resolves in its target page output",
+      "actual": "all 2 hash anchors resolve",
+      "ok": true,
+      "evidence": "reports/artifacts/5b87718/phone/scoring-rubric.anchors-resolve.json",
+      "details": {
+        "checked": 2,
+        "unresolved": [],
+        "externalSkipped": 0
+      }
+    },
+    {
+      "id": "no-underscore-labels",
+      "page": "scoring-rubric",
+      "viewport": "phone",
+      "selector": ".score-chip, .cap-title, .section-label, .filters-label, .book-list li, graph node text",
+      "expected": "no display label contains an underscore",
+      "actual": "none in 23 labels",
+      "ok": true,
+      "evidence": "reports/artifacts/5b87718/phone/scoring-rubric.no-underscore-labels.json",
+      "details": {
+        "offenders": []
+      }
+    },
+    {
+      "id": "main-column-height",
+      "page": "scoring-rubric",
+      "viewport": "phone",
+      "selector": "main.content-pane; #capabilities; first main .resource/.capability",
+      "expected": "content height > 200px, at least one #capabilities child, first card above the fold",
+      "actual": "contentHeight=5779px; capabilitiesChildren=1; firstCardTop=2132; fold=2480",
+      "ok": true,
+      "evidence": "reports/artifacts/5b87718/phone/scoring-rubric.main-column-height.json",
+      "details": {
+        "main": {
+          "found": true,
+          "contentHeight": 5779,
+          "capabilitiesChildren": 1,
+          "firstCardTop": 2132,
+          "firstCardText": "5Whole class unrepresentableRust ownership: use-after-free and data races are not representable in safe code.",
+          "fold": 2480
+        },
+        "problems": []
+      }
+    },
+    {
+      "id": "rail-labels-match",
+      "page": "scoring-rubric",
+      "viewport": "phone",
+      "selector": "#capability-graph svg g.node, .map-legend strong, .map-legend .cap-title",
+      "expected": "Apply the Rubric to Your Stack",
+      "actual": "labels=18; unexpected=[graph: 1. Score totality; graph: 2. Score failure locality; graph: 3. Score intent-testability; graph: 4. Score contract readability; graph: 5. Score blast radius; legend: 1. Smell-Test Claims; legend: 2. Scope the Problem; legend: 3. Find Boundaries; legend: 4. Pressure-Test; legend: 5. Think in Production; legend: 6. Data Product Thinking; legend: 2. Scope the Problem; legend: 7. Strategic Map; legend: 8. Design from the Business; legend: 7. Strategic Map; legend: 9. Lead the Conversation; legend: 10. Write to Drive Decisions; legend: 11. AI Partner]; missing=[Apply the Rubric to Your Stack]",
+      "ok": false,
+      "evidence": "reports/artifacts/5b87718/phone/scoring-rubric.rail-labels-match.json",
+      "details": {
+        "expected": [
+          "Apply the Rubric to Your Stack"
+        ],
+        "labels": [
+          {
+            "source": "graph",
+            "text": "1. Score totality"
+          },
+          {
+            "source": "graph",
+            "text": "2. Score failure locality"
+          },
+          {
+            "source": "graph",
+            "text": "3. Score intent-testability"
+          },
+          {
+            "source": "graph",
+            "text": "4. Score contract readability"
+          },
+          {
+            "source": "graph",
+            "text": "5. Score blast radius"
+          },
+          {
+            "source": "legend",
+            "text": "1. Smell-Test Claims"
+          },
+          {
+            "source": "legend",
+            "text": "2. Scope the Problem"
+          },
+          {
+            "source": "legend",
+            "text": "3. Find Boundaries"
+          },
+          {
+            "source": "legend",
+            "text": "4. Pressure-Test"
+          },
+          {
+            "source": "legend",
+            "text": "5. Think in Production"
+          },
+          {
+            "source": "legend",
+            "text": "6. Data Product Thinking"
+          },
+          {
+            "source": "legend",
+            "text": "2. Scope the Problem"
+          },
+          {
+            "source": "legend",
+            "text": "7. Strategic Map"
+          },
+          {
+            "source": "legend",
+            "text": "8. Design from the Business"
+          },
+          {
+            "source": "legend",
+            "text": "7. Strategic Map"
+          },
+          {
+            "source": "legend",
+            "text": "9. Lead the Conversation"
+          },
+          {
+            "source": "legend",
+            "text": "10. Write to Drive Decisions"
+          },
+          {
+            "source": "legend",
+            "text": "11. AI Partner"
+          }
+        ],
+        "missing": [
+          "Apply the Rubric to Your Stack"
+        ],
+        "unexpected": [
+          {
+            "source": "graph",
+            "text": "1. Score totality"
+          },
+          {
+            "source": "graph",
+            "text": "2. Score failure locality"
+          },
+          {
+            "source": "graph",
+            "text": "3. Score intent-testability"
+          },
+          {
+            "source": "graph",
+            "text": "4. Score contract readability"
+          },
+          {
+            "source": "graph",
+            "text": "5. Score blast radius"
+          },
+          {
+            "source": "legend",
+            "text": "1. Smell-Test Claims"
+          },
+          {
+            "source": "legend",
+            "text": "2. Scope the Problem"
+          },
+          {
+            "source": "legend",
+            "text": "3. Find Boundaries"
+          },
+          {
+            "source": "legend",
+            "text": "4. Pressure-Test"
+          },
+          {
+            "source": "legend",
+            "text": "5. Think in Production"
+          },
+          {
+            "source": "legend",
+            "text": "6. Data Product Thinking"
+          },
+          {
+            "source": "legend",
+            "text": "2. Scope the Problem"
+          },
+          {
+            "source": "legend",
+            "text": "7. Strategic Map"
+          },
+          {
+            "source": "legend",
+            "text": "8. Design from the Business"
+          },
+          {
+            "source": "legend",
+            "text": "7. Strategic Map"
+          },
+          {
+            "source": "legend",
+            "text": "9. Lead the Conversation"
+          },
+          {
+            "source": "legend",
+            "text": "10. Write to Drive Decisions"
+          },
+          {
+            "source": "legend",
+            "text": "11. AI Partner"
+          }
+        ]
+      }
+    },
+    {
+      "id": "filters-live",
+      "page": "scoring-rubric",
+      "viewport": "phone",
+      "selector": ".filter-btn[data-filter]:not([data-filter=\"all\"])",
+      "expected": "every shown format filter matches at least one resource on the page",
+      "actual": "all: 0 (shown); video: 0 (shown); article: 0 (shown); podcast: 0 (shown); book: 0 (shown)",
+      "ok": false,
+      "evidence": "reports/artifacts/5b87718/phone/scoring-rubric.filters-live.json",
+      "details": {
+        "offenders": [
+          {
+            "filter": "video",
+            "count": 0,
+            "hidden": false
+          },
+          {
+            "filter": "article",
+            "count": 0,
+            "hidden": false
+          },
+          {
+            "filter": "podcast",
+            "count": 0,
+            "hidden": false
+          },
+          {
+            "filter": "book",
+            "count": 0,
+            "hidden": false
+          }
+        ],
+        "filters": [
+          {
+            "filter": "all",
+            "count": 0,
+            "hidden": false
+          },
+          {
+            "filter": "video",
+            "count": 0,
+            "hidden": false
+          },
+          {
+            "filter": "article",
+            "count": 0,
+            "hidden": false
+          },
+          {
+            "filter": "podcast",
+            "count": 0,
+            "hidden": false
+          },
+          {
+            "filter": "book",
+            "count": 0,
+            "hidden": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "diagram-rendered",
+      "page": "scoring-rubric",
+      "viewport": "phone",
+      "selector": "#capability-graph svg g.node",
+      "expected": "Mermaid svg with at least one node",
+      "actual": "svg rendered; nodeCount=5",
+      "ok": true,
+      "evidence": "reports/artifacts/5b87718/phone/scoring-rubric.diagram-rendered.json",
+      "details": {
+        "diagram": {
+          "rendered": true,
+          "nodeCount": 5,
+          "error": null
+        }
+      }
+    },
+    {
+      "id": "screenshot-baseline",
+      "page": "scoring-rubric",
+      "viewport": "phone",
+      "selector": "full-page screenshot",
+      "expected": "pixel-identical to committed baseline reports/baselines/phone/scoring-rubric.png",
+      "actual": "diffPixels=0 ratio=0.0000% (allowed 0.050%)",
+      "ok": true,
+      "evidence": "reports/artifacts/5b87718/phone/scoring-rubric.png",
+      "details": {
+        "baseline": "reports/baselines/phone/scoring-rubric.png",
+        "current": "reports/artifacts/5b87718/phone/scoring-rubric.png",
+        "diff": null,
+        "diffPixels": 0,
+        "ratio": 0,
+        "pixelThreshold": 0.1,
+        "maxDiffRatio": 0.0005
+      }
+    },
+    {
+      "id": "every-live-module-has-a-page",
+      "page": "(site)",
+      "viewport": "(site)",
+      "selector": "docs/**/index.html",
+      "expected": "pages: /, /safe-agentic-foundations/, /scoring-rubric/",
+      "actual": "found: /, /safe-agentic-foundations/, /scoring-rubric/",
+      "ok": true,
+      "evidence": "reports/artifacts/5b87718/site.every-live-module-has-a-page.json",
+      "details": {
+        "expected": [
+          "/",
+          "/safe-agentic-foundations/",
+          "/scoring-rubric/"
+        ],
+        "found": [
+          "/",
+          "/safe-agentic-foundations/",
+          "/scoring-rubric/"
+        ],
+        "missing": [],
+        "orphans": []
+      }
+    }
+  ]
+}
