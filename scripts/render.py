@@ -296,8 +296,12 @@ def render_module_page(course, mod):
 
     # Capabilities as DATA (the shell's own card renderer handles them)
     caps = []
-    for cap in mod["capabilities"]:
+    for i, cap in enumerate(mod["capabilities"]):
         c = dict(cap)
+        # The shell's card template emits onchange="toggleCheck(${cap.id}, ...)" and
+        # sorts/keys progress by id — it needs NUMBERS. JSON ids stay strings for
+        # portability; the renderer maps them positionally.
+        c["id"] = i + 1
         c.pop("dimensions", None)
         # inject agentic text into changes
         if cap.get("agentic"):

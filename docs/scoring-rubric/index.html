@@ -729,20 +729,20 @@
   }
 }}%%
 graph TD
-    R1["1. Score totality"]
-    R2["2. Score failure locality"]
-    R3["3. Score intent-testability"]
-    R4["4. Score contract readability"]
-    R5["5. Score blast radius"]
+    C1["1. Score totality"]
+    C2["2. Score failure locality"]
+    C3["3. Score intent-testability"]
+    C4["4. Score contract readability"]
+    C5["5. Score blast radius"]
 
-    R1 --> R2 --> R3 --> R4 --> R5
+    C1 --> C2 --> C3 --> C4 --> C5
 
     classDef default fill:#eef0fa,stroke:#00049E,stroke-width:2px,color:#00049E,font-weight:700,rx:20,ry:20
-    style R1 fill:#eef0fa,stroke:#00049E,color:#00049E
-    style R2 fill:#e6f7f7,stroke:#006b6b,color:#005555
-    style R3 fill:#edf7f1,stroke:#2d7a4a,color:#1f6338
-    style R4 fill:#ededfc,stroke:#1a1f99,color:#1a1f99
-    style R5 fill:#f8edf4,stroke:#7a2d5a,color:#5e1d45
+    style C1 fill:#eef0fa,stroke:#00049E,color:#00049E
+    style C2 fill:#e6f7f7,stroke:#006b6b,color:#005555
+    style C3 fill:#edf7f1,stroke:#2d7a4a,color:#1f6338
+    style C4 fill:#ededfc,stroke:#1a1f99,color:#1a1f99
+    style C5 fill:#f8edf4,stroke:#7a2d5a,color:#5e1d45
 </pre>
 <!-- old SVG nodes removed - Mermaid handles rendering now -->
 </svg>
@@ -772,7 +772,7 @@ graph TD
 const DATA =
 [
   {
-    "id": "apply-rubric",
+    "id": 1,
     "cls": "c5",
     "title": "Apply the Rubric to Your Stack",
     "situation": "You now have five dimensions and a 0-5 scale each. The obvious next question is the one that makes the rubric real: what does your actual stack score, and which dimension is weakest? The scores in the language modules are claims about languages. This capability is about turning them into measurements about your projects.",
