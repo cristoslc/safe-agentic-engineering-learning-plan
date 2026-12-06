@@ -736,6 +736,14 @@
   .gl-term:hover .gl-tip, .gl-term:focus .gl-tip, .gl-term.is-open .gl-tip { display: block; }
   .gl-tip-term { display: block; font-weight: 700; color: var(--accent); margin-bottom: 0.2rem; }
   .gl-tip-def { display: block; }
+  /* The readable glossary: one row per declared term, after the last capability
+     box. The term keeps the in-box wrap's dotted underline and link color so
+     the two readings of one declaration look like the same thing. */
+  #glossary { margin: 1.1rem 0 0; }
+  .glossary-list { margin: 0.35rem 0 0; }
+  .glossary-row + .glossary-row { margin-top: 0.7rem; }
+  .glossary-term { display: inline-block; color: var(--accent); border-bottom: 1px dotted var(--accent); font-weight: 700; line-height: 1.35; }
+  .glossary-def { margin: 0.2rem 0 0; font-size: 0.9rem; line-height: 1.6; }
 
 </style>
 </head>
@@ -764,6 +772,8 @@
 
     <div class="cap-body" style="border-bottom:1px solid var(--border); margin-bottom:0.9rem"><div class="section-label">The floor, stated once</div><div class="bridge-box"><strong>All five FileMaker scores on the rubric are 1, and that is the most useful sentence in this module.</strong> It is the starting measurement. There is no compiler, so nothing rejects a whole class of bug. Field-level validation catches format errors at data entry, not logic errors. There is a script runner, but no mutation-testing tool. The promise a script makes lives in its name and its comments, and nothing machine-checks either. The agent signs in with whatever account you hand it, and by default that is your seat. What FileMaker with the ADK does have is two tools and two accounts, both new as of December 2026, and both structural: a write path and an observe path that can be separated. This module teaches what to verify through them, and practices it, instead of waiting for a compiler that is not coming.</div></div>
     <div id="capabilities" role="list" aria-label="Capabilities"></div>
+
+    <section class="glossary" id="glossary" aria-labelledby="glossary-heading"><div class="section-label" id="glossary-heading">Glossary</div><dl class="glossary-list"><div class="glossary-row"><dt class="glossary-term">MCP</dt><dd class="glossary-def">Model Context Protocol: here, the connection that lets an agent read records and run scripts inside your open FileMaker Pro session, under the account you are signed in with.</dd></div><div class="glossary-row"><dt class="glossary-term">privilege set</dt><dd class="glossary-def">FileMaker's access-control record: layout, script, and data access granted per account, each checked separately.</dd></div><div class="glossary-row"><dt class="glossary-term">seeded failure</dt><dd class="glossary-def">A bug planted on purpose to see whether the test suite catches it; with no mutation tool on the platform, the caught-seed count is the stand-in for a mutation score.</dd></div></dl></section>
 
     <footer>
       <span>FileMaker ADK Track &mdash; Safe Agentic Engineering &middot; <a href="../" style="color: var(--accent);">← Course overview</a></span>

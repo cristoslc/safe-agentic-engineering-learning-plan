@@ -736,6 +736,14 @@
   .gl-term:hover .gl-tip, .gl-term:focus .gl-tip, .gl-term.is-open .gl-tip { display: block; }
   .gl-tip-term { display: block; font-weight: 700; color: var(--accent); margin-bottom: 0.2rem; }
   .gl-tip-def { display: block; }
+  /* The readable glossary: one row per declared term, after the last capability
+     box. The term keeps the in-box wrap's dotted underline and link color so
+     the two readings of one declaration look like the same thing. */
+  #glossary { margin: 1.1rem 0 0; }
+  .glossary-list { margin: 0.35rem 0 0; }
+  .glossary-row + .glossary-row { margin-top: 0.7rem; }
+  .glossary-term { display: inline-block; color: var(--accent); border-bottom: 1px dotted var(--accent); font-weight: 700; line-height: 1.35; }
+  .glossary-def { margin: 0.2rem 0 0; font-size: 0.9rem; line-height: 1.6; }
 
 </style>
 </head>
@@ -764,6 +772,8 @@
 
     <div class="cap-body" style="border-bottom:1px solid var(--border); margin-bottom:0.9rem"><div class="section-label">Why Python's scores read differently from TypeScript's</div><div class="bridge-box"><strong>Python's guardrails are all real and none of them are on by default: the language's totality story is a configuration story.</strong> Gradual typing (PEP 484) made hints part of the language in 2015, but made the checker nobody. Nothing in the default pipeline rejects a class of bug: there is no compile step, hints are checked by nothing, and runtime validation exists only where a library installs it. That is why the manifest scores it totality 1, the FileMaker rung of partial runtime-only enforcement, one rung below TypeScript, whose checker ships in every modern template. The three levers this module teaches are the ones that pull the same stack up without a language change: wire mypy or Pyright into CI, upgrade boundary hints to Pydantic contracts, and gate dependency picks with pip-audit. The blast-radius surface that keeps Python at 2 is the same wide-open package channel Node has, minus the sandbox layer Node keeps trying to grow.</div></div>
     <div id="capabilities" role="list" aria-label="Capabilities"></div>
+
+    <section class="glossary" id="glossary" aria-labelledby="glossary-heading"><div class="section-label" id="glossary-heading">Glossary</div><dl class="glossary-list"><div class="glossary-row"><dt class="glossary-term">gradual typing</dt><dd class="glossary-def">Annotating code with types the checker reads and the interpreter ignores, which makes enforcement a project decision rather than a language guarantee.</dd></div><div class="glossary-row"><dt class="glossary-term">implicit Any</dt><dd class="glossary-def">What an unannotated function's parameters and return value become: the checker treats them as any type, so calls through that boundary go unchecked.</dd></div><div class="glossary-row"><dt class="glossary-term">Pydantic</dt><dd class="glossary-def">A validation library that turns hints into runtime checks at the boundary: parse the input and reject what does not fit, instead of trusting it.</dd></div></dl></section>
 
     <footer>
       <span>Python Track &mdash; Safe Agentic Engineering &middot; <a href="../" style="color: var(--accent);">← Course overview</a></span>

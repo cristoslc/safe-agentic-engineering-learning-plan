@@ -60,7 +60,11 @@ ordinal is stripped before comparison. Glossary terms are checked per
 capability box: the first occurrence inside each box is wrapped once, nothing is
 wrapped outside the boxes, dotted underline and link color come from computed
 style, `aria-describedby` names a unique tooltip, and the card's visibility and
-definition are driven by real hover and focus. Each page also gets a full-page
+definition are driven by real hover and focus. The readable glossary is checked
+too: `section#glossary` after the last capability box, one definition-list row
+per declared term with the definition verbatim and no row the module does not
+declare, each row term in the same link color and dotted underline as the
+wraps. Each page also gets a full-page
 screenshot compared with a committed baseline through `pixelmatch`.
 
 ```bash
