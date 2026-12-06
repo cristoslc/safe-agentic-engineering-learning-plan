@@ -13,7 +13,7 @@
   },
   "title": "The Scoring Rubric",
   "summary": "Five dimensions, scored 0-5 per language, with the evidence behind each score. The rubric is the course's central artifact: it is what makes 'Rust is safer for agentic work than TypeScript' a checkable claim rather than a vibe.",
-  "overview": "This module inside the course. Operationalizes the foundations module: the three safety criteria become five scorable dimensions, each anchored to the research finding it responds to. The language tracks score against this rubric, and the architecture module extends it to pipelines. Scores are claims, not measurements — the Practice This exercises exist to turn them into measurements for your stack.",
+  "overview": "This module inside the course. Operationalizes the foundations module: the three safety criteria become five scorable dimensions, each anchored to the research finding it responds to. The language tracks score against this rubric, and the architecture module extends it to pipelines. Scores are claims, not measurements: the Practice This exercises exist to turn them into measurements for your stack.",
   "role_in_course": {
     "gateway": false,
     "relates_to": [
@@ -42,7 +42,7 @@
       "short_label": "Score totality",
       "name": "Totality",
       "question": "Does the enforcement system reject the whole class of bug, or only some instances?",
-      "responds_to": "22.7% of AI-introduced issues survived to latest revision (Debt Behind the AI Boom) — partial enforcement leaves durable debt.",
+      "responds_to": "22.7% of AI-introduced issues survived to latest revision (Debt Behind the AI Boom): partial enforcement leaves durable debt.",
       "scale": [
         {
           "score": 5,
@@ -81,7 +81,7 @@
       "short_label": "Score failure locality",
       "name": "Locality of failure",
       "question": "When the agent gets it wrong, does the build fail at the edit, or does the customer find it?",
-      "responds_to": "87% of agent PRs shipped vulnerabilities that survived to review (DryRun) — failures must surface before human review, inside the agent's loop.",
+      "responds_to": "87% of agent PRs shipped vulnerabilities that survived to review (DryRun): failures must surface before human review, inside the agent's loop.",
       "scale": [
         {
           "score": 5,
@@ -106,7 +106,7 @@
         {
           "score": 1,
           "label": "Fails at runtime, catchable",
-          "example": "FileMaker with ADK: agent can run the script and see the error — a live loop, not a static one."
+          "example": "FileMaker with ADK: agent can run the script and see the error (a live loop, not a static one)."
         },
         {
           "score": 0,
@@ -189,7 +189,7 @@
         {
           "score": 0,
           "label": "No stated intent",
-          "example": "Code with no docs, no types, no contract — read it or guess."
+          "example": "Code with no documentation, types, or contract: read it or guess."
         }
       ]
     },
@@ -239,9 +239,9 @@
       "cls": "c5",
       "title": "Apply the Rubric to Your Stack",
       "situation": "You now have five dimensions and a 0-5 scale each. The obvious next question is the one that makes the rubric real: what does your actual stack score, and which dimension is weakest? The scores in the language modules are claims about languages. This capability is about turning them into measurements about your projects.",
-      "changes": "You can score any project on all five dimensions with evidence, not vibes. You know which dimension to invest in first — the weakest one, not the most interesting one — and you can defend that ordering with the research finding each dimension responds to.",
+      "changes": "You can score any project on all five dimensions with evidence, not vibes. You know which dimension to invest in first (the weakest one, not the most interesting one) and you can defend that ordering with the research finding each dimension responds to.",
       "ready": "You can hand the rubric to a colleague and get roughly the same scores back. You can name your weakest dimension and the single change that would raise it one point.",
-      "practice": "Score your primary work project on all five dimensions. Write the evidence for each score in one line. Then identify the weakest dimension and write the one change that raises it a point — a tsconfig flag, an analyzer rule, a mutation-testing gate, a second ADK account. Implement that one change before reading the next module. The rubric only counts if it changes something.",
+      "practice": "Score your primary work project on all five dimensions. Write the evidence for each score in one line. Then identify the weakest dimension and write the one change that raises it a point: a tsconfig flag, an analyzer rule, a mutation-testing gate, a second ADK account. Implement that one change before reading the next module. The rubric only counts if it changes something.",
       "agentic": "The rubric is the course's answer to model churn: when a new model release claims to be 'safer,' you re-score and see whether the claim moves any dimension. Scores, not press releases.",
       "startResources": [
         {
@@ -253,7 +253,7 @@
           "desc": "The external anchor. The rubric's levels trace to AISVS L1-L3; its dimensions are the language-side complement AISVS does not score."
         },
         {
-          "title": "Safe Agentic Engineering — definition and dimensions",
+          "title": "Safe Agentic Engineering: definition and dimensions",
           "author": "This course, foundations module",
           "url": "https://cristoslc.github.io/safe-agentic-engineering-learning-plan/#module-scoring-rubric",
           "format": "reference",
