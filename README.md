@@ -35,9 +35,15 @@ app (DevMaxx-class) without transformation. Fields exist for what a future app n
 (`status.maturity`, `role_in_course.relates_to`, `scores`, `dimensions[].scale`) even
 where this renderer only partially displays them today.
 
+The renderer needs `jsonschema`, pinned in `requirements.txt`. Homebrew Python is
+externally managed (PEP 668) and refuses `pip install`, so the dependency goes into
+a project venv:
+
 ```bash
-python3 scripts/render.py            # validate + render + URL-check
-python3 scripts/render.py --no-net   # validate + render only
+python3 -m venv .venv                          # once
+.venv/bin/pip install -r requirements.txt      # once, or after the pin changes
+.venv/bin/python scripts/render.py             # validate + render + URL-check
+.venv/bin/python scripts/render.py --no-net    # validate + render only
 ```
 
 ## Automated UAT

@@ -5,7 +5,7 @@ Read README.md first. The invariants that keep this repo honest:
 ## Content is JSON, never pages
 
 - `modules/*.json` is the only content. Never hand-edit `docs/` — regenerate:
-  `python3 scripts/render.py --no-net` (or with net for URL checks).
+  `.venv/bin/python scripts/render.py --no-net` (or with net for URL checks).
 - Both schemas (`course.schema.json`, `module.schema.json`) have
   `additionalProperties: false`. If you need a new field, add it to the schema FIRST,
   then use it — the validator will stop you otherwise. This bit once already: the
@@ -13,8 +13,8 @@ Read README.md first. The invariants that keep this repo honest:
 
 ## Test command
 
-The site build stays `python3 scripts/render.py --no-net`; the rendered-output
-UAT harness is Node and read-only against `docs/`.
+The site build stays `.venv/bin/python scripts/render.py --no-net` (see the README
+bootstrap); the rendered-output UAT harness is Node and read-only against `docs/`.
 
 ```bash
 npm run uat        # serve docs/, assert every page at 1440x900 and 390x844, diff screenshots
