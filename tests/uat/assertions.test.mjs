@@ -15,6 +15,7 @@ import {
   checkDiagram,
   checkFilters,
   checkGraphStatus,
+  checkLinkColor,
   checkLiteralMarkup,
   checkLiveModuleResponses,
   checkMainColumn,
@@ -241,6 +242,261 @@ test("no-retired-site-links catches the old path in href and src", () => {
   assert.match(result.actual, /scoring-rubric/);
   assert.match(result.actual, /logo\.svg/);
   assert.equal(result.details.offenders.length, 3);
+});
+
+const LIGHT_TOKENS = {
+  theme: "light",
+  accent: "rgb(0, 4, 158)",
+  text: "rgb(0, 0, 0)",
+  textSecondary: "rgb(74, 74, 73)",
+};
+const DARK_TOKENS = {
+  theme: "dark",
+  accent: "rgb(107, 159, 255)",
+  text: "rgb(224, 224, 224)",
+  textSecondary: "rgb(160, 160, 160)",
+};
+const linkFixture = (overrides) => ({
+  tag: "a",
+  section: "other",
+  href: "#module-rust",
+  text: "Rust Track",
+  fontSize: "13px",
+  fontWeight: "400",
+  visible: true,
+  ...overrides,
+});
+
+test("link-color passes content accent, token text, and the documented ratios", () => {
+  const result = checkLinkColor({
+    themeTokens: [LIGHT_TOKENS, DARK_TOKENS],
+    anchorColors: [
+      linkFixture({
+        theme: "light",
+        section: "book-list",
+        color: LIGHT_TOKENS.accent,
+        background: "rgb(255, 255, 255)",
+      }),
+      linkFixture({
+        theme: "dark",
+        section: "book-list",
+        color: DARK_TOKENS.accent,
+        background: "rgb(30, 30, 30)",
+      }),
+      linkFixture({
+        theme: "light",
+        section: "related-modules",
+        href: "../scoring-rubric/",
+        color: LIGHT_TOKENS.accent,
+        background: "rgb(244, 244, 244)",
+      }),
+      linkFixture({
+        theme: "dark",
+        section: "related-modules",
+        href: "../scoring-rubric/",
+        color: DARK_TOKENS.accent,
+        background: "rgb(22, 22, 22)",
+      }),
+      linkFixture({
+        theme: "light",
+        text: "Resource title",
+        color: LIGHT_TOKENS.text,
+        background: "rgb(255, 255, 255)",
+      }),
+      linkFixture({
+        theme: "dark",
+        text: "Resource title",
+        color: DARK_TOKENS.text,
+        background: "rgb(30, 30, 30)",
+      }),
+      linkFixture({
+        theme: "light",
+        text: "",
+        href: "https://github.com/example",
+        color: LIGHT_TOKENS.textSecondary,
+        background: "rgb(255, 255, 255)",
+      }),
+      linkFixture({
+        theme: "dark",
+        text: "",
+        href: "https://github.com/example",
+        color: DARK_TOKENS.textSecondary,
+        background: "rgb(30, 30, 30)",
+      }),
+      linkFixture({
+        theme: "light",
+        text: "Skip to main content",
+        href: "#main-content",
+        color: "rgb(255, 255, 255)",
+        background: LIGHT_TOKENS.accent,
+      }),
+      linkFixture({
+        theme: "dark",
+        text: "Skip to main content",
+        href: "#main-content",
+        color: "rgb(22, 22, 22)",
+        background: DARK_TOKENS.accent,
+      }),
+    ],
+  });
+  assert.equal(result.ok, true);
+  assert.match(result.actual, /none in 10 anchor measurements/);
+  const ratio = (theme, section) =>
+    result.details.measurements.find(
+      (entry) => entry.theme === theme && entry.section === section,
+    ).ratio;
+  assert.equal(ratio("light", "book-list"), 13.9);
+  assert.equal(ratio("dark", "book-list"), 6.37);
+  assert.equal(ratio("dark", "related-modules"), 6.92);
+});
+
+test("link-color fails UA blue and counts UA and accent problems separately", () => {
+  const result = checkLinkColor({
+    themeTokens: [LIGHT_TOKENS, DARK_TOKENS],
+    anchorColors: [
+      linkFixture({
+        theme: "light",
+        section: "book-list",
+        color: "rgb(0, 0, 238)",
+        background: "rgb(255, 255, 255)",
+      }),
+      linkFixture({
+        theme: "dark",
+        section: "book-list",
+        color: "rgb(0, 0, 238)",
+        background: "rgb(30, 30, 30)",
+      }),
+    ],
+  });
+  assert.equal(result.ok, false);
+  assert.equal(result.details.offenders.length, 1);
+  assert.equal(result.details.offenders[0].themes.length, 2);
+  assert.equal(result.details.counts.uaDefault, 1);
+  assert.equal(result.details.counts.notAccent, 1);
+  assert.equal(result.details.counts.contrastOnly, 0);
+  assert.match(
+    result.actual,
+    /1 offenders \(1 UA default, 1 not accent, 0 contrast-only\)/,
+  );
+  assert.match(result.actual, /UA link blue/);
+  assert.match(result.actual, /ua-default-color/);
+  assert.match(result.actual, /content-link-not-accent/);
+  assert.match(result.actual, /contrast-1\.77-below-4\.5/);
+});
+
+test("link-color fails UA visited purple", () => {
+  const result = checkLinkColor({
+    themeTokens: [LIGHT_TOKENS, DARK_TOKENS],
+    anchorColors: [
+      linkFixture({
+        theme: "dark",
+        section: "related-modules",
+        href: "../safe-agentic-foundations/",
+        text: "What 'Safe' Actually Means",
+        color: "rgb(85, 26, 139)",
+        background: "rgb(22, 22, 22)",
+      }),
+    ],
+  });
+  assert.equal(result.ok, false);
+  assert.equal(result.details.offenders.length, 1);
+  assert.equal(result.details.counts.uaDefault, 1);
+  assert.equal(result.details.counts.notAccent, 1);
+  assert.match(result.actual, /UA visited purple/);
+});
+
+test("link-color fails a content link using --text instead of the resolved --accent", () => {
+  const result = checkLinkColor({
+    themeTokens: [LIGHT_TOKENS, DARK_TOKENS],
+    anchorColors: [
+      linkFixture({
+        theme: "light",
+        section: "book-list",
+        color: LIGHT_TOKENS.text,
+        background: "rgb(255, 255, 255)",
+      }),
+      linkFixture({
+        theme: "dark",
+        section: "book-list",
+        color: DARK_TOKENS.text,
+        background: "rgb(30, 30, 30)",
+      }),
+    ],
+  });
+  assert.equal(result.ok, false);
+  assert.equal(result.details.offenders.length, 1);
+  assert.equal(result.details.counts.uaDefault, 0);
+  assert.equal(result.details.counts.notAccent, 1);
+  assert.equal(result.details.counts.contrastOnly, 0);
+  assert.match(result.actual, /content-link-not-accent/);
+  assert.doesNotMatch(result.actual, /ua-default-color/);
+  assert.doesNotMatch(result.actual, /contrast-[\d.]+-below/);
+});
+
+test("link-color fails the resolved accent when it drops below 4.5:1", () => {
+  const result = checkLinkColor({
+    themeTokens: [LIGHT_TOKENS, DARK_TOKENS],
+    anchorColors: [
+      linkFixture({
+        theme: "light",
+        section: "book-list",
+        color: LIGHT_TOKENS.accent,
+        background: "rgb(40, 40, 40)",
+      }),
+    ],
+  });
+  assert.equal(result.ok, false);
+  assert.equal(result.details.offenders.length, 1);
+  assert.equal(result.details.counts.uaDefault, 0);
+  assert.equal(result.details.counts.notAccent, 0);
+  assert.equal(result.details.counts.contrastOnly, 1);
+  assert.match(result.actual, /contrast-[\d.]+-below-4\.5/);
+  assert.doesNotMatch(result.actual, /content-link-not-accent/);
+  assert.doesNotMatch(result.actual, /ua-default-color/);
+});
+
+test("link-color fails loud when the resolved accent is missing", () => {
+  const result = checkLinkColor({
+    themeTokens: [],
+    anchorColors: [
+      linkFixture({
+        theme: "light",
+        section: "other",
+        color: "rgb(0, 0, 0)",
+        background: "rgb(255, 255, 255)",
+      }),
+    ],
+  });
+  assert.equal(result.ok, false);
+  assert.match(result.actual, /no-accent-context/);
+});
+
+test("link-color fails the dark skip link as contrast-only (#31)", () => {
+  const result = checkLinkColor({
+    themeTokens: [LIGHT_TOKENS, DARK_TOKENS],
+    anchorColors: [
+      linkFixture({
+        theme: "dark",
+        section: "other",
+        text: "Skip to main content",
+        href: "#main-content",
+        color: "rgb(255, 255, 255)",
+        background: DARK_TOKENS.accent,
+      }),
+    ],
+  });
+  assert.equal(result.ok, false);
+  assert.equal(result.details.counts.uaDefault, 0);
+  assert.equal(result.details.counts.notAccent, 0);
+  assert.equal(result.details.counts.contrastOnly, 1);
+  assert.match(result.actual, /contrast-2\.62-below-4\.5/);
+});
+
+test("link-color fails loud when no anchor colors were collected", () => {
+  const result = checkLinkColor({ anchorColors: [] });
+  assert.equal(result.ok, false);
+  assert.match(result.actual, /no anchor color measurements collected/);
+  assert.equal(result.details.checked, 0);
 });
 
 test("filters-live passes when every shown filter has a matching resource", () => {
