@@ -12,7 +12,7 @@
   },
   "title": "What 'Safe' Actually Means",
   "summary": "The course's ground floor: the evidence that AI-generated code fails in specific, repeatable ways, and the three-part definition of 'safe' the whole course scores against. Every language track cites back to this module.",
-  "overview": "This module inside the course. Safe Agentic Engineering is one course with fractal structure: this overview page relates the modules, and every module is itself a capability map with its own graph and components. This module is the gateway — it fixes the definition of 'safe' and the scoring dimensions every other module measures against. The rubric operationalizes it; the language tracks — TypeScript, C#, Rust, FileMaker/ADK, and Truss — instantiate it; the architecture module applies it to pipelines and review gates. Read this one first or the rest is folklore.",
+  "overview": "This module inside the course. Safe Agentic Engineering is one course with fractal structure: this overview page relates the modules, and every module is itself a capability map with its own graph and components. This module is the gateway: it fixes the definition of 'safe' and the scoring dimensions every other module measures against. The rubric operationalizes it; the language tracks (TypeScript, C#, Rust, FileMaker/ADK, and Truss) instantiate it; the architecture module applies it to pipelines and review gates. Read this one first or the rest is folklore.",
   "role_in_course": {
     "gateway": true,
     "relates_to": [
@@ -37,7 +37,7 @@
   "bridge": {
     "label": "Why this is the gateway",
     "lead": "Before any language, one fact has to land: AI-generated code does not fail randomly.",
-    "text": "It fails in specific, statistically stable, and mechanically catchable ways — but catching them is the job of the language's enforcement systems, not the reviewer's attention. The research is unambiguous on the second half: humans cannot review their way out of this volume. The course exists to build the mechanical half."
+    "text": "It fails in specific, statistically stable, and mechanically catchable ways, but catching them is the job of the language's enforcement systems, not the reviewer's attention. The research is unambiguous on the second half: humans cannot review their way out of this volume. The course exists to build the mechanical half."
   },
   "capabilities": [
     {
@@ -45,10 +45,10 @@
       "short_label": "Evidence & The Trap",
       "cls": "c1",
       "title": "Know the Evidence and the Trust Trap",
-      "situation": "You ask an agent for a function. It returns something that compiles, reads confidently, and passes every check you throw at it. Six weeks later the bug report arrives. You review more carefully next time — and the bug rate does not move. That is not a discipline problem. Three separate studies, with real code and real teams, found the same shape of result.",
-      "changes": "You stop treating 'the agent passed my checks' as evidence of anything beyond the agent having passed your checks. You internalize the two headline numbers: AI-assisted teams ship 3-4x the commits at roughly 10x the security findings, and per-line defect rates are comparable to human code — but review depth collapses because the output reads trustworthy. You know the third number, which changes the response: 22.7% of AI-introduced issues were still present in the latest repository revision. The failure is not bad snippets; it is durable debt that outlives review.",
-      "ready": "You can cite the three studies and what each measured — without notes. You can explain to a colleague why 'we just review harder' is measurably insufficient, and what class of control actually responds to the 22.7% number: mechanical enforcement that fails the build, not attention-based review.",
-      "practice": "Find the most recent AI-authored PR in one of your repos — yours or an agent's, either counts. Print it and review it as carefully as you can for ten minutes. Write down everything you would have flagged. Then run mutation testing on the tests that shipped with it (Stryker.NET / cargo-mutants / StrykerJS, depending on repo language) and diff your list against the surviving mutants. Whatever survives that you missed and the tests didn't kill is the exact gap this course closes.",
+      "situation": "You ask an agent for a function. It returns something that compiles, reads confidently, and passes every check you throw at it. Six weeks later the bug report arrives. You review more carefully next time, and the bug rate does not move. That is not a discipline problem. Three separate studies, with real code and real teams, found the same shape of result.",
+      "changes": "You stop treating 'the agent passed my checks' as evidence of anything beyond the agent having passed your checks. You internalize the two headline numbers: AI-assisted teams ship 3-4x the commits at roughly 10x the security findings, and per-line defect rates are comparable to human code, but review depth collapses because the output reads trustworthy. You know the third number, which changes the response: 22.7% of AI-introduced issues were still present in the latest repository revision. The failure is not bad snippets; it is durable debt that outlives review.",
+      "ready": "You can cite the three studies and what each measured, without notes. You can explain to a colleague why 'we just review harder' is measurably insufficient, and what class of control actually responds to the 22.7% number: mechanical enforcement that fails the build, not attention-based review.",
+      "practice": "Find the most recent AI-authored PR in one of your repos (yours or an agent's, either counts). Print it and review it as carefully as you can for ten minutes. Write down everything you would have flagged. Then run mutation testing on the tests that shipped with it (Stryker.NET / cargo-mutants / StrykerJS, depending on repo language) and diff your list against the surviving mutants. Whatever survives that you missed and the tests didn't kill is the exact gap this course closes.",
       "agentic": "The trust trap is the agentic failure mode in miniature: the agent's output passed your checks, so you stopped looking. The studies agree that per-line rates are fine; the deficit is review depth. Every later module exists to move verification from your attention to the compiler, the test suite, and the pipeline.",
       "startResources": [
         {
@@ -73,7 +73,7 @@
           "url": "https://www.veracode.com/blog/spring-2026-genai-code-security/",
           "format": "research",
           "time": "20 min",
-          "desc": "150+ models, two years: security pass rate flat at ~55% while syntax correctness climbed ~50% to ~95%. Models got fluent; they did not get safe. Also the per-language split — Java worst at 29% pass, Python best at 62% — that motivates the cross-language spine."
+          "desc": "150+ models, two years: security pass rate flat at ~55% while syntax correctness climbed ~50% to ~95%. Models got fluent; they did not get safe. Also the per-language split (Java worst at 29% pass, Python best at 62%) that motivates the cross-language spine."
         }
       ],
       "deeperResources": [
@@ -83,7 +83,7 @@
           "url": "https://grith.ai/blog/87-percent-of-ai-pull-requests-ship-vulnerabilities",
           "format": "research",
           "time": "15 min",
-          "desc": "DryRun Security's March 2026 test of Claude Code, Codex, and Gemini building two apps from scratch: 26 of 30 PRs carried at least one vulnerability. The breakdown — broken access control universal, business-logic flaws dominating — is why 'secure-by-default' languages only solve part of the problem."
+          "desc": "DryRun Security's March 2026 test of Claude Code, Codex, and Gemini building two apps from scratch: 26 of 30 PRs carried at least one vulnerability. The breakdown (broken access control universal, business-logic flaws dominating) is why 'secure-by-default' languages only solve part of the problem."
         },
         {
           "title": "Human-Written vs. AI-Generated Code: A Systematic Review",
@@ -108,11 +108,11 @@
       "short_label": "Unsafe's Shape",
       "cls": "c2",
       "title": "Know How Unsafe Code Actually Looks",
-      "situation": "The studies give you rates; they do not give you the eye. AI-generated code does not fail with obvious smells — it fails by omitting the unglamorous enforcement. The list from the research is remarkably concrete: SSRF (the single most frequent AI CWE), debug-info leaks, insecure deserialization, XSS, string-concatenated SQL, hardcoded credentials, missing canonicalization. And the DryRun test found every one of three agents building the same class of flaw: unauthenticated destructive endpoints, missing authorization checks, validation done only on the client.",
-      "changes": "You can read a diff and know where to look first: inputs that become requests, anything that serializes, anything that logs raw input, anything near credentials. You know why pattern-based SAST catches only 12% of these while contextual analysis catches 88% — and therefore why 'we have a scanner' is not a control. You know the 78% rule: most confirmed vulnerabilities were caught by only one scanning tool, so gates need multiple independent checkers, not a single one.",
+      "situation": "The studies give you rates; they do not give you the eye. AI-generated code does not fail with obvious smells; it fails by omitting the unglamorous enforcement. The list from the research is remarkably concrete: SSRF (the single most frequent AI CWE), debug-info leaks, insecure deserialization, XSS, string-concatenated SQL, hardcoded credentials, missing canonicalization. And the DryRun test found every one of three agents building the same class of flaw: unauthenticated destructive endpoints, missing authorization checks, validation done only on the client.",
+      "changes": "You can read a diff and know where to look first: inputs that become requests, anything that serializes, anything that logs raw input, anything near credentials. You know why pattern-based SAST catches only 12% of these while contextual analysis catches 88%, and therefore why 'we have a scanner' is not a control. You know the 78% rule: most confirmed vulnerabilities were caught by only one scanning tool, so gates need multiple independent checkers, not a single one.",
       "ready": "Given an AI-generated PR, you can name the three places you look first and why. You can explain why a single SAST tool provides weak coverage (78% single-tool coverage), and why the scanner layer is necessary but not sufficient (12% vs 88%).",
-      "practice": "Take an AI-generated PR from your own history. Walk it against the CWE list from the research — SSRF, debug leaks, deserialization, XSS, concat-SQL, hardcoded creds, path traversal — and log which apply. Then run two different scanners on the same PR and note which findings each caught that the other missed. The diff between the scanners' findings is the 78% rule made visible.",
-      "agentic": "The shapes themselves are the agent's fingerprint: they are what confident, fluent, unauthenticated-by-default code looks like. When you can recognize the shapes on sight, you are reading agent output the way a native speaker reads their own language — and you know which enforcement layer owns each one.",
+      "practice": "Take an AI-generated PR from your own history. Walk it against the CWE list from the research (SSRF, debug leaks, deserialization, XSS, concat-SQL, hardcoded creds, path traversal) and log which apply. Then run two different scanners on the same PR and note which findings each caught that the other missed. The diff between the scanners' findings is the 78% rule made visible.",
+      "agentic": "The shapes themselves are the agent's fingerprint: they are what confident, fluent, unauthenticated-by-default code looks like. When you can recognize the shapes on sight, you are reading agent output the way a native speaker reads their own language, and you know which enforcement layer owns each one.",
       "startResources": [
         {
           "title": "AISVS Appendix C: AI-Assisted Secure Coding",
@@ -138,7 +138,7 @@
           "url": "https://github.com/OWASP/AISVS/blob/main/1.0/research/appendices/Appendix-C-AI-Secure-Coding.md",
           "format": "guide",
           "time": "30 min",
-          "desc": "The review-tool comparison table — Copilot Code Review's OWASP Top 10 blind spots, CodeQL's cross-function data-flow strength, Semgrep Multimodal's 8x true-positive claim — read critically: these are vendor positions, not verdicts."
+          "desc": "The review-tool comparison table (Copilot Code Review's OWASP Top 10 blind spots, CodeQL's cross-function data-flow strength, Semgrep Multimodal's 8x true-positive claim), read critically: these are vendor positions, not verdicts."
         },
         {
           "title": "Agent Commander: Promptware-Powered Command and Control",
@@ -146,7 +146,7 @@
           "url": "https://embracethered.com/blog/posts/2026/agent-commander-your-agent-works-for-me-now/",
           "format": "article",
           "time": "20 min",
-          "desc": "The far end of the spectrum: not buggy output but agent-as-attack-vector, via prompt injection through repo content. Frames why the architecture module treats repo text as hostile input."
+          "desc": "The far end of the spectrum: the agent itself as attack vector, via prompt injection through repo content. Frames why the architecture module treats repo text as hostile input."
         }
       ]
     },
@@ -155,10 +155,10 @@
       "short_label": "Safety, Defined",
       "cls": "c3",
       "title": "Define Safe Agentic Engineering",
-      "situation": "'Safe' has no shared definition in this space, which is why advice about it is mostly vibes. This course fixes a definition and scores everything against it. Safe agentic engineering is the practice where all three of these hold: (1) the enforcement systems — types, tests, pipeline gates — constrain the agent's output; (2) you can verify the result in minutes, including the contract the code claims to satisfy; (3) the blast radius of the agent's tools matches the trust you actually place in it.",
+      "situation": "'Safe' has no shared definition in this space, which is why advice about it is mostly vibes. This course fixes a definition and scores everything against it. Safe agentic engineering is the practice where all three of these hold: (1) the enforcement systems (types, tests, pipeline gates) constrain the agent's output; (2) you can verify the result in minutes, including the contract the code claims to satisfy; (3) the blast radius of the agent's tools matches the trust you actually place in it.",
       "changes": "You have a definition with teeth. You can score any tool, language, or workflow on the five dimensions and say which of the three criteria is at risk. The definition deliberately excludes 'AI wrote it' as a risk factor and includes 'AI wrote it and nothing mechanically checked it' as one.",
       "ready": "You can apply the definition to a real workflow in your life and name which criterion is weakest. You can defend the exclusion of 'AI wrote it' as a per-se risk factor and the inclusion of the mechanical-verification criterion as one.",
-      "practice": "Score your current development workflow — any language, any repo — against the five dimensions below. For each, note the tool that enforces it and whether the enforcement is compile-time (automatic), test-time (on commit), or attention-based (on you). Anything in the third column is where your agents are currently unsupervised.",
+      "practice": "Score your current development workflow (any language, any repo) against the five dimensions below. For each, note the tool that enforces it and whether the enforcement is compile-time (automatic), test-time (on commit), or attention-based (on you). Anything in the third column is where your agents are currently unsupervised.",
       "dimensions": [
         {
           "name": "Totality",
@@ -209,7 +209,7 @@
       "agentic": "The three criteria and five dimensions exist because each responds to a specific evidence failure: totality and locality respond to the 22.7% debt survival; testability of intent responds to hollow tests passing; contract readability responds to the Kimi narrower-contract case; blast radius responds to the agent-as-supply-chain-actor framing.",
       "startResources": [
         {
-          "title": "Safe Agentic Engineering — definition and dimensions (this course)",
+          "title": "Safe Agentic Engineering: definition and dimensions (this course)",
           "author": "Safe Agentic Engineering, Module: What 'Safe' Actually Means",
           "url": "https://cristoslc.github.io/safe-agentic-engineering-learning-plan/#module-safe-agentic-foundations",
           "format": "reference",
@@ -233,11 +233,11 @@
       "short_label": "AISVS L1-L3 Ladder",
       "cls": "c4",
       "title": "Use the AISVS L1-L3 Ladder",
-      "situation": "A definition without a maturity scale produces advice like 'be more careful,' which is what got us here. The scoring ladder this course adopts is OWASP AISVS 1.0's: Level 1 is baseline controls every project needs; Level 2 covers standard commercial practice; Level 3 is the highest bar, for the systems whose failure would be catastrophic. Each requirement carries its own verification method — the difference between a rubric and a checklist.",
-      "changes": "You can place any project — including your agent workflows — on the ladder and say what separates it from the next level. You know the ladder's honest limitation: it scores an organization's security practice, not a language's agent-constraining power. That is why this course adds the five dimensions on top, and why the two ladders are always reported together.",
+      "situation": "A definition without a maturity scale produces advice like 'be more careful,' which is what got us here. The scoring ladder this course adopts is OWASP AISVS 1.0's: Level 1 is baseline controls every project needs; Level 2 covers standard commercial practice; Level 3 is the highest bar, for the systems whose failure would be catastrophic. Each requirement carries its own verification method, the difference between a rubric and a checklist.",
+      "changes": "You can place any project (including your agent workflows) on the ladder and say what separates it from the next level. You know the ladder's honest limitation: it scores an organization's security practice, not a language's agent-constraining power. That is why this course adds the five dimensions on top, and why the two ladders are always reported together.",
       "ready": "Given a project, you can assign it an AISVS level with justification for at least three requirements, and you can say which of the five dimensions the project is strongest and weakest on. You can explain why both ladders are needed: one scores practice, the other scores the language's enforcement power.",
       "practice": "Take the project you scored in the previous capability. Assign it an AISVS level for the three requirements most relevant to agent work: AC.1.1 (a written workflow naming approved tools and prohibited uses), AC.4.x (code validation gates), and AC.11.x (review-bot hardening / self-approval prevention). For each gap, write the one-line fix that moves it up a level. If you cannot name the fix, that is the finding.",
-      "agentic": "The ladder is how the course stays honest as models change: scores are re-anchored to an external standard rather than to vibes about the newest model release. When AISVS revises, these scores get re-anchored — the module's status block exists so that obligation is visible.",
+      "agentic": "The ladder is how the course stays honest as models change: scores are re-anchored to an external standard rather than to vibes about the newest model release. When AISVS revises, these scores get re-anchored; the module's status block exists so that obligation is visible.",
       "startResources": [
         {
           "title": "AISVS 1.0",
@@ -245,7 +245,7 @@
           "url": "https://github.com/OWASP/AISVS",
           "format": "reference",
           "time": "varies",
-          "desc": "The standard this course scores against. Level definitions in the main body; the AI-assisted coding requirements in Appendix C. This reference repeats from the previous capability on purpose — it is the load-bearing external anchor of the whole course."
+          "desc": "The standard this course scores against. Level definitions in the main body; the AI-assisted coding requirements in Appendix C. This reference repeats from the previous capability on purpose: it is the load-bearing external anchor of the whole course."
         }
       ],
       "deeperResources": [

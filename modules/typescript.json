@@ -7,7 +7,7 @@
   "status": {
     "maturity": "draft",
     "caveats": [
-      "Score claims re-anchor when the rubric or AISVS revises; toolchain behavior verified against current TypeScript, typescript-eslint, fast-check, and StrykerJS docs as of December 2026 — strict-flag defaults and sandbox version details move.",
+      "Score claims re-anchor when the rubric or AISVS revises; toolchain behavior verified against current TypeScript, typescript-eslint, fast-check, and StrykerJS docs as of December 2026: strict-flag defaults and sandbox version details move.",
       "The sandbox-bypass evidence is Claude Code-specific (CVE-2025-66479, patched v2.0.55; the SOCKS5 null-byte bypass spanned v2.0.24 through v2.1.89, patched v2.1.90). The class that generalizes to any TypeScript-based agent tooling is egress enforcement done at the JavaScript layer, not the version numbers."
     ]
   },
@@ -34,7 +34,7 @@
   },
   "bridge": {
     "label": "Why this track is the requested starting point",
-    "lead": "TypeScript buys the most enforcement per hour of setup this rubric scores — and leaks it through the widest-open escape surface.",
+    "lead": "TypeScript buys the most enforcement per hour of setup this rubric scores, and leaks it through the widest-open escape surface.",
     "text": "Strict mode makes the type system catch most null and mismatch bugs while the agent works, which is why this track is the requested starting point for test-writing. The manifest scores it totality 2, locality 3, testability 2, readability 3, blast radius 2, and the middle three scores share one condition: the checker only protects agents that are wired into the loop. The escape surface that holds totality at 2 is the same surface that holds blast radius at 2: any silences a check in one token, an untyped runtime boundary passes unverified data, a JavaScript-layer sandbox loses parser differentials, and npm dependency picks by agents have gone net-negative in study data."
   },
   "dimensions": [
@@ -43,7 +43,7 @@
       "short_label": "Score totality",
       "name": "Totality",
       "question": "Does the enforcement system reject the whole class of bug, or only some instances?",
-      "responds_to": "22.7% of AI-introduced issues survived to the latest revision (Debt Behind the AI Boom) — a checker with one-token escapes leaves durable debt behind review.",
+      "responds_to": "22.7% of AI-introduced issues survived to the latest revision (Debt Behind the AI Boom): a checker with one-token escapes leaves durable debt behind review.",
       "typescript": "2 — most of the class with easy escapes. strict plus noUncheckedIndexedAccess catches most null and mismatch bugs; any silences a check in one token, an unchecked cast asserts instead of checks, JSON.parse returns any, and noUncheckedIndexedAccess is off even under strict.",
       "scale": [
         {"score": 3, "label": "Most of class, explicit escapes", "example": "C# NRT: null-path bugs caught; unsafe and reflection are explicit opt-outs."},
@@ -56,7 +56,7 @@
       "short_label": "Score failure locality",
       "name": "Locality of failure",
       "question": "When the agent gets it wrong, does the build fail at the edit, or does the customer find it?",
-      "responds_to": "87% of agent PRs shipped vulnerabilities that survived to review (DryRun) — a failure only review sees is a failure review misses.",
+      "responds_to": "87% of agent PRs shipped vulnerabilities that survived to review (DryRun): a failure only review sees is a failure review misses.",
       "typescript": "3 — fails at build/CI, if wired. A type error is an edit-time failure only where tsc runs inside the loop; most repos check at CI, which means the agent learns of the error after opening the PR, and some check never.",
       "scale": [
         {"score": 4, "label": "Fails at proof-check", "example": "Truss: a wrong postcondition is a verification error before run."},
@@ -110,11 +110,11 @@
       "cls": "c1",
       "short_label": "Strict's Slice",
       "title": "Know the Slice Strict Mode Actually Catches",
-      "situation": "Modern TypeScript templates turn strict on, so most agent-written code lands in repos where the checker already guards the null slice and the mismatch slice. A totality score asks a harder question: does the enforcement reject the whole class? For TypeScript the answer is no, and the reasons are specific. The family of flags strict expands is fixed and short, and the two flags that catch the most agentic bugs at boundaries are not in it: noUncheckedIndexedAccess, which re-types every index read as possibly-missing, is off even under strict; and the escape surface is one token wide — any silences the checker entirely, an as-assertion converts a check into a claim the compiler cannot verify, and JSON.parse returns any for exactly the data your code trusts most.",
-      "changes": "You can name what strict expands (strictNullChecks, strictFunctionTypes, noImplicitAny and the rest of the family) and what it leaves out. You know why the score is a 2 and not a 3: C# keeps its escapes behind declaration (unsafe blocks, opt-in reflection), while TypeScript's escapes are the default idiom — the checker turns off per expression, not per file boundary. You know the one flag that most raises totality in practice is a tsconfig change away, and that every project that ships 1s for the null-at-index class did so by turning it on.",
-      "ready": "You can list which flags strict expands and which guards live outside it. You can explain to a teammate why the class of bugs where the compiler is silenced is exactly the class agents introduce most — and why the escape being one token wide, not one file wide, is what caps the score at 2.",
+      "situation": "Modern TypeScript templates turn strict on, so most agent-written code lands in repos where the checker already guards the null slice and the mismatch slice. A totality score asks a harder question: does the enforcement reject the whole class? For TypeScript the answer is no, and the reasons are specific. The family of flags strict expands is fixed and short, and the two flags that catch the most agentic bugs at boundaries are not in it: noUncheckedIndexedAccess, which re-types every index read as possibly-missing, is off even under strict; and the escape surface is one token wide: any silences the checker entirely, an as-assertion converts a check into a claim the compiler cannot verify, and JSON.parse returns any for exactly the data your code trusts most.",
+      "changes": "You can name what strict expands (strictNullChecks, strictFunctionTypes, noImplicitAny and the rest of the family) and what it leaves out. You know why the score is a 2 and not a 3: C# keeps its escapes behind declaration (unsafe blocks, opt-in reflection), while TypeScript's escapes are the default idiom: the checker turns off per expression, not per file boundary. You know the one flag that most raises totality in practice is a tsconfig change away, and that every project that ships 1s for the null-at-index class did so by turning it on.",
+      "ready": "You can list which flags strict expands and which guards live outside it. You can explain to a teammate why the class of bugs where the compiler is silenced is exactly the class agents introduce most, and why the escape being one token wide, not one file wide, is what caps the score at 2.",
       "practice": "Open your repo's tsconfig and diff it against the strict family on the official tsconfig reference. Turn on noUncheckedIndexedAccess and count what the compiler now flags; every flagged line is a place your code (or an agent's code) was guessing past the type system by design. Record the count: that number is your project's distance from the totality-2 anchor, measured.",
-      "agentic": "Agents reach for any as an unblocking move when types fight back — the escape is the idiom an agent under pressure writes. This is how a totality-2 system still catches most agentic null bugs: with noUncheckedIndexedAccess and tsc in the loop, the guessy line fails the check while the agent is still working. Every later practice in this module depends on this one.",
+      "agentic": "Agents reach for any as an unblocking move when types fight back: the escape is the idiom an agent under pressure writes. This is how a totality-2 system still catches most agentic null bugs: with noUncheckedIndexedAccess and tsc in the loop, the guessy line fails the check while the agent is still working. Every later practice in this module depends on this one.",
       "startResources": [
         {
           "title": "TSConfig Reference: strict",
@@ -133,7 +133,7 @@
           "desc": "The boundary guard that is not part of strict. Index reads become possibly-missing; agentic code that guesses past a lookup stops compiling instead of returning undefined."
         },
         {
-          "title": "Handbook: Everyday Types — any and type assertions",
+          "title": "Handbook: Everyday Types (any and type assertions)",
           "author": "TypeScript docs",
           "url": "https://www.typescriptlang.org/docs/handbook/2/everyday-types.html",
           "format": "guide",
@@ -165,11 +165,11 @@
       "cls": "c2",
       "short_label": "Escape Surface",
       "title": "Map the Escape Surface and Its Blast Radius",
-      "situation": "Totality 2 and blast radius 2 are the same boundary. In code: JSON.parse returns any, fetch responses arrive untyped, and npm install runs lifecycle scripts with your credentials. In tooling: the guardrail layers agents depend on are JavaScript too, and in December 2025 through April 2026 the same failure class appeared there. Claude Code's network sandbox enforced its egress allowlist in a SOCKS5 proxy whose hostname check was a JavaScript endsWith(), and libc's getaddrinfo disagreed about where a hostname ends — one null byte defeated the sandbox for the roughly 5.5 months it took versions v2.0.24 through v2.1.89 to ship, on a channel raw egress logs do not inspect. And in dependencies: DepDec-Bench's preliminary study of 117,062 dependency changes in agent-authored and human pull requests found agent picks with net-negative security impact (-98) where human picks went positive (+1,316), including known-vulnerable versions selected at PR time.",
-      "changes": "You read the code-level escapes as security surfaces, not sloppiness: an any at the boundary is untyped attacker-controlled data; an unchecked cast is a promise nobody can verify; a postinstall script is remote execution you granted at install time. You know the sandbox story too: when egress filtering is enforced at the JavaScript layer, a parser differential — two layers disagreeing on what a string means — is a code-review-invisible hole, and its mitigation is validating at the trust boundary in the format the downstream consumer uses.",
-      "ready": "You can name the three places your project's total enforcement leaks at the boundary and say which data crosses each. You can explain the SOCKS5 parser differential in one sentence and state the general lesson that survives the patch. You can cite the DepDec-Bench numbers and say what they measure — agent dependency decisions scored for security impact, not test passing.",
-      "practice": "Inventory the runtime boundaries of your project: every JSON.parse, every fetch, every environment read, every npm lifecycle script that runs on install. Wrap the two most trafficked with zod schemas so the boundary rejects instead of trusting, and switch eslint's strict-type-checked config so explicit escapes surface at PR time. Then write the one-line egress policy for your own agent tooling and ask where, concretely, it is enforced — if the answer is a JavaScript check, you have today's lesson on your own machine.",
-      "agentic": "Both halves of this capability are agent-specific: it is agent-authored code that leans on the cast-escape to compile, and agent tooling whose sandbox and dependency layers are where blast radius lives — supply-chain actors with identity, in AISVS's framing. The boundary discipline here is what the architecture module extends to pipeline trust.",
+      "situation": "Totality 2 and blast radius 2 are the same boundary. In code: JSON.parse returns any, fetch responses arrive untyped, and npm install runs lifecycle scripts with your credentials. In tooling: the guardrail layers agents depend on are JavaScript too, and in December 2025 through April 2026 the same failure class appeared there. Claude Code's network sandbox enforced its egress allowlist in a SOCKS5 proxy whose hostname check was a JavaScript endsWith(), and libc's getaddrinfo disagreed about where a hostname ends: one null byte defeated the sandbox for the roughly 5.5 months it took versions v2.0.24 through v2.1.89 to ship, on a channel raw egress logs do not inspect. And in dependencies: DepDec-Bench's preliminary study of 117,062 dependency changes in agent-authored and human pull requests found agent picks with net-negative security impact (-98) where human picks went positive (+1,316), including known-vulnerable versions selected at PR time.",
+      "changes": "You read the code-level escapes as security surfaces, not sloppiness: an any at the boundary is untyped attacker-controlled data; an unchecked cast is a promise nobody can verify; a postinstall script is remote execution you granted at install time. You know the sandbox story too: when egress filtering is enforced at the JavaScript layer, a parser differential (two layers disagreeing on what a string means) is a code-review-invisible hole, and its mitigation is validating at the trust boundary in the format the downstream consumer uses.",
+      "ready": "You can name the three places your project's total enforcement leaks at the boundary and say which data crosses each. You can explain the SOCKS5 parser differential in one sentence and state the general lesson that survives the patch. You can cite the DepDec-Bench numbers and say what they measure: agent dependency decisions scored for security impact, not test passing.",
+      "practice": "Inventory the runtime boundaries of your project: every JSON.parse, every fetch, every environment read, every npm lifecycle script that runs on install. Wrap the two most trafficked with zod schemas so the boundary rejects instead of trusting, and switch eslint's strict-type-checked config so explicit escapes surface at PR time. Then write the one-line egress policy for your own agent tooling and ask where, concretely, it is enforced. If the answer is a JavaScript check, you have today's lesson on your own machine.",
+      "agentic": "Both halves of this capability are agent-specific: it is agent-authored code that leans on the cast-escape to compile, and agent tooling whose sandbox and dependency layers are where blast radius lives: supply-chain actors with identity, in AISVS's framing. The boundary discipline here is what the architecture module extends to pipeline trust.",
       "startResources": [
         {
           "title": "Zod: schema validation with static type inference",
@@ -213,10 +213,10 @@
       "short_label": "Wire the Loop",
       "title": "Wire tsc Into the Agent's Loop",
       "situation": "The rubric scores TypeScript's locality 3, conditionally: fails at build/CI, if wired. Nothing about the language guarantees the failure lands at the moment the wrong code is written. The same repo scores 3 with tsc running on save and inside the agent's verification command, 2 where it only checks in CI, and lower where nobody checks at all. What the language does contribute is the machinery that makes a wired check catch the wrong-state classes: narrowing (unions and discriminated unions reduce to the cases in hand), exhaustiveness through never (a switch that misses a union member fails to compile, and adding a variant fails every switch that handles the union), and satisfies, which verifies a literal against a type without widening it away.",
-      "changes": "You stop describing TypeScript checks as compile-time and start asking where the compiler actually runs, which is the difference between a score of 3 and a score that is only claimed. You can build an exhaustive switch on a discriminated union and know that a new variant fails every handler site at once — the compiler itself lists the places the change touches. You know what satisfies checks and why it is the right shape for configuration and fixture literals that agents edit freely.",
+      "changes": "You stop describing TypeScript checks as compile-time and start asking where the compiler actually runs, which is the difference between a score of 3 and a score that is only claimed. You can build an exhaustive switch on a discriminated union and know that a new variant fails every handler site at once: the compiler itself lists the places the change touches. You know what satisfies checks and why it is the right shape for configuration and fixture literals that agents edit freely.",
       "ready": "You can state TypeScript's locality score with its condition attached, and defend why a conditional score is the honest form for a process property. You can produce a discriminated-union state machine whose exhaustiveness the compiler enforces, and a config literal verified by satisfies.",
-      "practice": "Give your project a verification command the loop can run: tsc --noEmit as a pre-commit hook or as the check your agent is told to run after each edit. Take one state machine or result type, express it as a discriminated union, and handle it with a switch that ends in a never branch. Add a variant and watch the compiler name every site that must change before a single test runs. That compile failure is locality: the build failing at the edit, measured on your own repo.",
-      "agentic": "This is the agent-loop dimension. The DryRun finding — 87% of agent PRs shipped vulnerabilities that survived review — is what happens when review is the only gate; tsc inside the loop is the cheapest localizer TypeScript has, turning the agent's iteration target from your attention to the compiler's error list.",
+      "practice": "Give your project a verification command the loop can run: tsc in no-emit mode as a pre-commit hook or as the check your agent is told to run after each edit. Take one state machine or result type, express it as a discriminated union, and handle it with a switch that ends in a never branch. Add a variant and watch the compiler name every site that must change before a single test runs. That compile failure is locality: the build failing at the edit, measured on your own repo.",
+      "agentic": "This is the agent-loop dimension. The DryRun finding (87% of agent PRs shipped vulnerabilities that survived review) is what happens when review is the only gate; tsc inside the loop is the cheapest localizer TypeScript has, turning the agent's iteration target from your attention to the compiler's error list.",
       "startResources": [
         {
           "title": "Handbook: Narrowing",
@@ -259,11 +259,11 @@
       "cls": "c4",
       "short_label": "Mutation Score",
       "title": "Measure the Suite With Mutants",
-      "situation": "Testability scores 2, and 2 is the ecosystem's honest average: unit suites run fast, and fast unmeasured suites are where hollow tests live. When the agent writes the code and the tests, a passing suite carries almost no information — tests written against the bug pass in front of it. The mechanical detector is mutation testing: StrykerJS mutates your logic, runs the suite against the mutants, and reports the score, exposing both empty assertions and unexecuted paths. TypeScript adds a second, cheaper intent-check the agent cannot hollow out: an @ts-expect-error comment converts a type claim into a falsifiable test, because since TypeScript 3.9 the directive fails the build when the error it expects stops occurring.",
-      "changes": "You know what a mutation score measures — whether tests distinguish right code from near-miss code — and you know why that measurement matters more in agentic workflows, where author and verifier are the same system. You can write tests-as-specification at the type level with @ts-expect-error and at the value level with fast-check property tests, generating inputs instead of hardcoding the cases you thought of.",
+      "situation": "Testability scores 2, and 2 is the ecosystem's honest average: unit suites run fast, and fast unmeasured suites are where hollow tests live. When the agent writes the code and the tests, a passing suite carries almost no information: tests written against the bug pass in front of it. The mechanical detector is mutation testing: StrykerJS mutates your logic, runs the suite against the mutants, and reports the score, exposing both empty assertions and unexecuted paths. TypeScript adds a second, cheaper intent-check the agent cannot hollow out: an @ts-expect-error comment converts a type claim into a falsifiable test, because since TypeScript 3.9 the directive fails the build when the error it expects stops occurring.",
+      "changes": "You know what a mutation score measures, whether tests distinguish right code from near-miss code, and you know why that measurement matters more in agentic workflows, where author and verifier are the same system. You can write tests-as-specification at the type level with @ts-expect-error and at the value level with fast-check property tests, generating inputs instead of hardcoding the cases you thought of.",
       "ready": "You can explain why a green suite is weak evidence when the agent wrote the tests, and what measurement replaces the green check. You can annotate a type claim with @ts-expect-error such that its removal or its falsehood both fail the build.",
-      "practice": "Run StrykerJS on one module's tests and record the mutation score next to the passing suite. Pick one surviving mutant: either fix the test hole it found and watch the score rise, or write down with the score why the mutant is equivalent. Then convert one informal type claim about a public function into an @ts-expect-error test — a claim the build enforces.",
-      "agentic": "The mutation score is the check that survives agent-authored tests, and @ts-expect-error is the test an agent cannot hollow out — the compiler is the one collaborator with no incentive to lie. This capability is the requested starting point's core: types-as-tests, properties, and measured suites are the measurement loop the rubric practice feeds.",
+      "practice": "Run StrykerJS on one module's tests and record the mutation score next to the passing suite. Pick one surviving mutant: either fix the test hole it found and watch the score rise, or write down with the score why the mutant is equivalent. Then convert one informal type claim about a public function into an @ts-expect-error test: a claim the build enforces.",
+      "agentic": "The mutation score is the check that survives agent-authored tests, and @ts-expect-error is the test an agent cannot hollow out: the compiler is the one collaborator with no incentive to lie. This capability is the requested starting point's core: types-as-tests, properties, and measured suites are the measurement loop the rubric practice feeds.",
       "startResources": [
         {
           "title": "StrykerJS introduction",
@@ -297,7 +297,7 @@
           "url": "https://fast-check.dev/",
           "format": "guide",
           "time": "45 min",
-          "desc": "The full property-testing guide: runners, arbitraries, model-based testing — the depth from 'ran a property' to 'the suite measures intent'."
+          "desc": "The full property-testing guide: runners, arbitraries, model-based testing, the depth from 'ran a property' to 'the suite measures intent'."
         }
       ]
     },
@@ -306,14 +306,14 @@
       "cls": "c5",
       "short_label": "Signature Contracts",
       "title": "Read the Contract From the Signature",
-      "situation": "Readability scores 3 because in TypeScript the signature is the contract: a colleague verifies what a function promises from its types alone, in under a minute, without running anything. The shape that carries that promise best is the discriminated union: the contract reads as data (a tag plus its payload), and the compiler turns case analysis into enforced structure instead of reading discipline. The boundary between 3 and 4 is TS's honest weakness in both directions: nothing machine-checks intent past the signature — the Kimi narrower-contract lesson applies to every promise no tool compares against the request — and the language's own advanced machinery cuts the other way, because conditional types, mapped types, and template literal types compose into contracts only their author can verify at speed.",
+      "situation": "Readability scores 3 because in TypeScript the signature is the contract: a colleague verifies what a function promises from its types alone, in under a minute, without running anything. The shape that carries that promise best is the discriminated union: the contract reads as data (a tag plus its payload), and the compiler turns case analysis into enforced structure instead of reading discipline. The boundary between 3 and 4 is TS's honest weakness in both directions: nothing machine-checks intent past the signature (the Kimi narrower-contract lesson applies to every promise no tool compares against the request), and the language's own advanced machinery cuts the other way, because conditional types, mapped types, and template literal types compose into contracts only their author can verify at speed.",
       "changes": "You review signatures as commitments, and you know the two ways the commitment degrades: intent drift (the type checks the code against the contract, but only a human checks the contract against the request) and machinery sprawl (the promise hidden inside generic logic a reviewer cannot re-derive). You can recognize a discriminated union's promise on sight and know why the pattern holds up where sprawling generics do not: it keeps the contract in the readable layer.",
-      "ready": "Given an exported function, you can write its promise in one sentence from the signature alone, then diff that sentence against the implementation and name any drift. You can point at a type definition and say whether a reviewer verifies it in under a minute — the rubric's own test for a 3.",
+      "ready": "Given an exported function, you can write its promise in one sentence from the signature alone, then diff that sentence against the implementation and name any drift. You can point at a type definition and say whether a reviewer verifies it in under a minute: the rubric's own test for a 3.",
       "practice": "Review one public function in your repo by signature only: write down the promise, then check the implementation against your sentence, not against the types. Mark every place the promise hides in generic machinery or in a name the types cannot enforce. Those marked sites are your readability gap, measured the way the rubric measures it.",
-      "agentic": "Signatures are the interface agents program against: the readable contract is what keeps an agent's invented assumptions about your API checkable. The narrower-contract lesson is the agentic failure of this dimension — a valid, even type-checking integration can still promise less than you asked, and only contract review catches it, which is why the architecture module builds review gates that do not depend on attention.",
+      "agentic": "Signatures are the interface agents program against: the readable contract is what keeps an agent's invented assumptions about your API checkable. The narrower-contract lesson is the agentic failure of this dimension: a valid, even type-checking integration can still promise less than you asked, and only contract review catches it, which is why the architecture module builds review gates that do not depend on attention.",
       "startResources": [
         {
-          "title": "Handbook: Narrowing — discriminated unions",
+          "title": "Handbook: Narrowing (discriminated unions)",
           "author": "TypeScript docs",
           "url": "https://www.typescriptlang.org/docs/handbook/2/narrowing.html#discriminated-unions",
           "format": "guide",
@@ -331,7 +331,7 @@
       ],
       "deeperResources": [
         {
-          "title": "Handbook: Type manipulation — conditional, mapped, and template literal types",
+          "title": "Handbook: Type manipulation (conditional, mapped, and template literal types)",
           "author": "TypeScript docs",
           "url": "https://www.typescriptlang.org/docs/handbook/2/types-from-types.html",
           "format": "guide",
@@ -339,12 +339,12 @@
           "desc": "The machinery end of readability 3: types computed from types, where contracts stop being verifiable in under a minute and start being their author's property."
         },
         {
-          "title": "The Scoring Rubric — Contract readability, scored and anchored",
+          "title": "The Scoring Rubric: Contract readability, scored and anchored",
           "author": "Safe Agentic Engineering, scoring-rubric module",
           "url": "https://cristoslc.github.io/safe-agentic-engineering-learning-plan/scoring-rubric/",
           "format": "reference",
           "time": "10 min",
-          "desc": "The full 0-5 scale this module scores on, with the Kimi narrower-contract anchor and the sibling languages' positions — the ladder this signature-only practice is climbed against."
+          "desc": "The full 0-5 scale this module scores on, with the Kimi narrower-contract anchor and the sibling languages' positions: the ladder this signature-only practice is climbed against."
         }
       ]
     }
