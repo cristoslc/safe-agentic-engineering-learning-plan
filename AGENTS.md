@@ -64,19 +64,24 @@ rewrite it.
 10. Module filter buttons are generated from the formats that module's
     resources actually use (`filter_nav()`); a hard-coded format list ships
     dead controls and hides formats the data carries.
-11. The interactive self-assessment is the rubric-kind module's feature,
-    single-homed. A language track renders one read-only claim per dimension
-    (score from `course.json`, rung wording from the rubric module) and links
-    to the rubric page; its own `scale` data stays inert. Other modules keep
-    the static rung list. Dimensions without a scale keep the per-language
-    table, and `dimension_table()` fails the build when every cell would be
-    `—` (a column no dimension fills is dropped for the same reason). The
-    comparison columns are `course.json` `scores` claims read through
-    `score_key()` (`blast-radius` -> `blast_radius`), so a track missing a
-    claim stops the render. Rubric answers persist under
-    `scoring-rubric-v1`, which must appear exactly twice and only on the rubric
-    page; the format-filter listener is scoped to `.filters` so the compare
-    toggle shares `.filter-btn` styling without driving `formatFilter`.
+11. The rubric page is one assessment grid: rows are entities (Your system
+    first, always visible; one row per language track behind the compare
+    toggle), columns are the five dimensions. Only the rubric-kind module
+    renders the interactive ladder, so `scoring-rubric-v1` appears exactly
+    twice and only there; a language track renders one read-only claim per
+    dimension (score from `course.json`, rung wording from the rubric module)
+    and links to the rubric page. Track rows and claim blocks come from
+    `course.json` `scores` read through `score_key()` (`blast-radius` ->
+    `blast_radius`), so a missing claim or a claim with no matching rung stops
+    the render. `#rubric-compare-table` is the tbody holding the track rows
+    inside the grid, hidden by default; `td.rubric-yours-cell`,
+    `#rubric-total`, and `#rubric-compare` keep their names. Dimensions
+    without a scale keep the per-language table, and `dimension_table()` fails
+    when every cell would be `—` (an unfilled column is dropped only when a
+    language is added to its langs list, which python has not been: the note
+    tables stay five columns). The format-filter listener is scoped to
+    `.filters` so the compare toggle shares `.filter-btn` styling without
+    driving `formatFilter`.
 
 ## Module conventions
 

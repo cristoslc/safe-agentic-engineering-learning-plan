@@ -446,21 +446,15 @@ def rubric_html(course, dims):
             f'<div class="rubric-options" role="radiogroup" aria-label="{esc(d["name"])}">'
             + "".join(rungs) + "</div></section>")
 
-    rows = "".join(
-        f'<tr data-dimension="{esc(d["id"])}"><th scope="row">{esc(d["name"])}</th>'
+    head = "".join(f'<th scope="col">{esc(d["name"])}</th>' for d in dims)
+    yours = "".join(
         f'<td class="rubric-yours-cell" data-dimension="{esc(d["id"])}" '
-        'data-state="unanswered">Not scored</td></tr>'
-        for d in dims)
-
-    head = "".join(f"<th>{esc(label)}</th>" for _mid, _lang, label in TRACKS)
-    compare_rows = []
-    for d in dims:
-        cells = "".join(f"<td>{scores[lang][d['id']]}</td>" for _mid, lang, _l in TRACKS)
-        compare_rows.append(
-            f'<tr data-dimension="{esc(d["id"])}"><th scope="row">{esc(d["name"])}</th>'
-            f'<td class="rubric-compare-yours" data-dimension="{esc(d["id"])}" '
-            'data-state="unanswered">Not scored</td>'
-            + cells + "</tr>")
+        'data-state="unanswered">Not scored</td>' for d in dims)
+    track_rows = "".join(
+        f'<tr data-track="{esc(lang)}"><th scope="row">{esc(label)}</th>'
+        + "".join(f"<td>{scores[lang][d['id']]}</td>" for d in dims)
+        + "</tr>"
+        for _mid, lang, label in TRACKS)
 
     return (
         '<div class="rubric" id="rubric">'
@@ -469,15 +463,15 @@ def rubric_html(course, dims):
         'Nothing leaves this browser; answers are stored locally.</p>'
         + "".join(blocks)
         + '<div class="section-label">Your system</div>'
-        '<table class="dim-table rubric-yours-table" id="rubric-yours-table"><tbody>'
-        + rows + "</tbody></table>"
         f'<p class="rubric-total" id="rubric-total" aria-live="polite">Your system: 0 of {top_rung}</p>'
         '<button class="filter-btn" id="rubric-compare" aria-pressed="false" '
         'aria-controls="rubric-compare-table">Compare with target languages</button>'
-        '<div style="overflow-x:auto;margin:0.6rem 0;">'
-        '<table class="dim-table" id="rubric-compare-table" hidden>'
-        f"<thead><tr><th>Dimension</th><th>Your system</th>{head}</tr></thead>"
-        f"<tbody>{''.join(compare_rows)}</tbody></table></div>"
+        '<div class="rubric-grid-wrap">'
+        '<table class="dim-table rubric-grid" id="rubric-yours-table">'
+        f'<thead><tr><th scope="col">Assessment</th>{head}</tr></thead>'
+        f'<tbody><tr data-row="yours"><th scope="row">Your system</th>{yours}</tr></tbody>'
+        f'<tbody id="rubric-compare-table" hidden>{track_rows}</tbody>'
+        "</table></div>"
         "</div>")
 
 
@@ -529,12 +523,18 @@ RUBRIC_CSS = """
   .rubric-option-input { grid-row: 1 / span 2; margin: 0.2rem 0 0; accent-color: var(--accent); }
   .rubric-option-text { font-size: 0.84rem; font-weight: 600; color: var(--text); }
   .rubric-option-example { font-size: 0.76rem; color: var(--text-secondary); }
-  .rubric-yours-table { margin-top: 0.3rem; }
-  .rubric-yours-table th { text-align: left; font-weight: 600; white-space: nowrap; }
-  .rubric-yours-cell[data-state="unanswered"], .rubric-compare-yours[data-state="unanswered"] { color: var(--text-secondary); font-style: italic; }
+  .rubric-grid-wrap { overflow-x: auto; margin: 0.15rem 0 0.2rem; }
+  .rubric-grid { table-layout: fixed; min-width: 560px; width: 100%; }
+  .rubric-grid th, .rubric-grid td { border: 1px solid var(--border); padding: 0.4rem 0.45rem; text-align: left; vertical-align: top; }
+  .rubric-grid thead th { background: var(--accent-light); color: var(--accent-on-light); font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.03em; }
+  .rubric-grid thead th:first-child, .rubric-grid tbody th { width: 7.5rem; }
+  .rubric-grid tbody th { font-weight: 600; white-space: nowrap; }
+  .rubric-grid tbody[hidden] { display: none; }
+  .rubric-grid tr[data-row="yours"] { background: var(--surface); }
+  .rubric-yours-cell[data-state="unanswered"] { color: var(--text-secondary); font-style: italic; }
   .rubric-total { font-size: 0.9rem; font-weight: 700; margin: 0.5rem 0 0.6rem; }
   #rubric-compare { margin: 0.1rem 0 0.55rem; }
-  table[hidden] { display: none; }
+  table[hidden], tbody[hidden] { display: none; }
 """
 
 # Rubric answers persist under RUBRIC_KEY. The key must appear exactly twice,
@@ -577,12 +577,9 @@ RUBRIC_JS = """
   }
 
   function cellsFor(dim) {
-    var out = [];
-    var own = root.querySelector('#rubric-yours-table tr[data-dimension="' + dim + '"] .rubric-yours-cell');
-    if (own) out.push(own);
-    var compare = root.querySelector('#rubric-compare-table tr[data-dimension="' + dim + '"] .rubric-compare-yours');
-    if (compare) out.push(compare);
-    return out;
+    return Array.prototype.slice.call(
+      root.querySelectorAll('td.rubric-yours-cell[data-dimension="' + dim + '"]')
+    );
   }
 
   function paint(dim) {
