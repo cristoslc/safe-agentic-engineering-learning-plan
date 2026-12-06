@@ -525,6 +525,23 @@ DIM_TABLE_CSS = """
   .related-modules .related-label { font-weight: 600; color: var(--text); }
   .related-modules .planned-ref { opacity: 0.65; }
   .bridge-box strong { font-weight: 700; }
+
+  /* Rubric pages drop the rail and take the full width. */
+  .layout.no-rail { grid-template-columns: 1fr; }
+  @media (max-width: 960px) { .layout.no-rail { grid-template-rows: auto 1fr; } }
+
+  /* Course strip: reading order from build_order, not the relates_to edges. */
+  .course-strip { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 0.5rem; font-size: 0.78rem; margin: 0 0 0.75rem; padding-bottom: 0.55rem; border-bottom: 1px solid var(--border); }
+  .course-strip-link { text-decoration: none; }
+  .course-strip-link.next { text-align: right; }
+  .course-strip-home { text-align: center; font-weight: 600; }
+  .course-strip-empty { display: block; }
+  .course-strip .planned-badge { background: var(--c7-light); color: var(--c7-on-light); font-size: 0.62rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; padding: 0.1rem 0.4rem; border-radius: 999px; white-space: nowrap; }
+  @media (max-width: 640px) {
+    .course-strip { grid-template-columns: 1fr; gap: 0.2rem; }
+    .course-strip-link.next, .course-strip-home { text-align: left; }
+    .course-strip-empty { display: none; }
+  }
 """
 
 
@@ -801,6 +818,33 @@ def related_modules_html(course, mod):
             + " &middot; ".join(parts) + "</p>")
 
 
+def course_strip_html(course, mod):
+    """Prev / home / next from build_order: reading order, not the relates_to
+    edge list. A planned neighbor links to its overview card with a badge; it
+    never links to a page that does not exist."""
+    order = course.get("build_order", [])
+    if mod["id"] not in order:
+        return ""
+    manifest = {m["id"]: m for m in course["modules"]}
+    pos = order.index(mod["id"])
+
+    def neighbor(mid, direction):
+        m = manifest[mid]
+        if m["status"] == "live":
+            href, badge = f"../{mid}/", ""
+        else:
+            href, badge = f"../#module-{mid}", ' <span class="planned-badge">Planned</span>'
+        arrow = "&larr; " if direction == "prev" else ""
+        tail = " &rarr;" if direction == "next" else ""
+        return (f'<a class="course-strip-link {direction}" href="{href}">'
+                f'{arrow}{esc(m["title"])}{badge}{tail}</a>')
+
+    prev_html = neighbor(order[pos - 1], "prev") if pos > 0 else '<span class="course-strip-empty"></span>'
+    next_html = neighbor(order[pos + 1], "next") if pos + 1 < len(order) else '<span class="course-strip-empty"></span>'
+    return ('<nav class="course-strip" aria-label="Course navigation">'
+            f'{prev_html}<a class="course-strip-home" href="../">Course overview</a>{next_html}</nav>')
+
+
 def render_course_overview(course, modules):
     shell = SHELL.read_text(encoding="utf-8")
 
@@ -912,18 +956,29 @@ def render_module_page(course, mod, modules):
     if shell.count(f"'{PROGRESS_KEY}-{mod['id']}'") != 2:
         sys.exit(f"FAIL: progress key hits wrong in {mod['id']}")
 
-    # Mermaid graph, derived from declared steps
-    i = shell.index('<pre class="mermaid">')
-    j = shell.index("</pre>", i) + len("</pre>")
-    shell = shell[:i] + '<pre class="mermaid">\n' + mermaid_graph(mod) + "</pre>" + shell[j:]
+    # A rubric page gives its space to the grid: no rail, no diagram. The rail
+    # duplicated the five dimensions the columns already carry.
+    rubric_page = mod.get("kind") == "rubric"
 
-    # Right rail: this module's own relationship, not the vendored sister legend.
-    legend_old = re.search(r'<div class="map-legend">.*?</div>', shell, re.S).group(0)
-    rel_text = mod.get("role_in_course", {}).get("relationship_text", "")
-    shell = shell.replace(legend_old, f'<div class="map-legend">{esc(rel_text)}</div>', 1)
-    books_old = re.search(r'<div class="books-section">.*?</aside>', shell, re.S)
-    if books_old:
-        shell = shell[:books_old.start()] + "</aside>" + shell[books_old.end():]
+    if not rubric_page:
+        # Mermaid graph, derived from declared steps
+        i = shell.index('<pre class="mermaid">')
+        j = shell.index("</pre>", i) + len("</pre>")
+        shell = shell[:i] + '<pre class="mermaid">\n' + mermaid_graph(mod) + "</pre>" + shell[j:]
+
+        # Right rail: this module's own relationship, not the vendored sister legend.
+        legend_old = re.search(r'<div class="map-legend">.*?</div>', shell, re.S).group(0)
+        rel_text = mod.get("role_in_course", {}).get("relationship_text", "")
+        shell = shell.replace(legend_old, f'<div class="map-legend">{esc(rel_text)}</div>', 1)
+        books_old = re.search(r'<div class="books-section">.*?</aside>', shell, re.S)
+        if books_old:
+            shell = shell[:books_old.start()] + "</aside>" + shell[books_old.end():]
+    else:
+        aside_old = re.search(r'<aside class="map-pane".*?</aside>', shell, re.S)
+        if not aside_old:
+            sys.exit(f"FAIL: {mod['id']}: no map pane to remove on a rubric page")
+        shell = shell[:aside_old.start()] + shell[aside_old.end():]
+        shell = shell.replace('<div class="layout">', '<div class="layout no-rail">', 1)
 
     # Filters follow the formats this module carries; no zero-match buttons.
     nav_old = re.search(r'<nav class="filters".*?</nav>', shell, re.S).group(0)
@@ -986,6 +1041,12 @@ def render_module_page(course, mod, modules):
     j = shell.index("const CHEVRON_SVG")
     shell = shell[:i] + "const DATA =\n" + data + ";\n\n" + shell[j:]
 
+    # Reading-order strip at the top of the content pane.
+    main_tag = '<main class="content-pane" role="main">'
+    if main_tag not in shell:
+        sys.exit(f"FAIL: {mod['id']}: no main content pane for the course strip")
+    shell = shell.replace(main_tag, main_tag + "\n" + course_strip_html(course, mod), 1)
+
     # Insert bridge + dims before the capabilities container
     if bridge_html or dims_html:
         anchor = '<div id="capabilities" role="list" aria-label="Capabilities"></div>'
@@ -1019,6 +1080,12 @@ def render_module_page(course, mod, modules):
         key_hits = shell.count(RUBRIC_KEY)
         if key_hits != 2:
             sys.exit(f"FAIL: {mod['id']}: expected 2 rubric-key refs, found {key_hits}")
+    if rubric_page:
+        # No diagram on this page, so no mermaid CDN load and no node handlers.
+        mermaid_script = re.search(r'<script type="module">.*?</script>', shell, re.S)
+        if not mermaid_script:
+            sys.exit(f"FAIL: {mod['id']}: no mermaid script block to drop")
+        shell = shell[:mermaid_script.start()] + shell[mermaid_script.end():]
     validate_css(shell)
 
     out_dir = DOCS / mod["id"]

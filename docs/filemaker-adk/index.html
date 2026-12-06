@@ -692,6 +692,23 @@
   .related-modules .planned-ref { opacity: 0.65; }
   .bridge-box strong { font-weight: 700; }
 
+  /* Rubric pages drop the rail and take the full width. */
+  .layout.no-rail { grid-template-columns: 1fr; }
+  @media (max-width: 960px) { .layout.no-rail { grid-template-rows: auto 1fr; } }
+
+  /* Course strip: reading order from build_order, not the relates_to edges. */
+  .course-strip { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 0.5rem; font-size: 0.78rem; margin: 0 0 0.75rem; padding-bottom: 0.55rem; border-bottom: 1px solid var(--border); }
+  .course-strip-link { text-decoration: none; }
+  .course-strip-link.next { text-align: right; }
+  .course-strip-home { text-align: center; font-weight: 600; }
+  .course-strip-empty { display: block; }
+  .course-strip .planned-badge { background: var(--c7-light); color: var(--c7-on-light); font-size: 0.62rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; padding: 0.1rem 0.4rem; border-radius: 999px; white-space: nowrap; }
+  @media (max-width: 640px) {
+    .course-strip { grid-template-columns: 1fr; gap: 0.2rem; }
+    .course-strip-link.next, .course-strip-home { text-align: left; }
+    .course-strip-empty { display: none; }
+  }
+
 </style>
 </head>
 <body>
@@ -715,6 +732,7 @@
   </header>
 
   <main class="content-pane" role="main">
+<nav class="course-strip" aria-label="Course navigation"><a class="course-strip-link prev" href="../#module-rust">&larr; Rust Track <span class="planned-badge">Planned</span></a><a class="course-strip-home" href="../">Course overview</a><a class="course-strip-link next" href="../truss/">Truss Track &rarr;</a></nav>
 
     <div class="cap-body" style="border-bottom:1px solid var(--border); margin-bottom:0.9rem"><div class="section-label">The floor, stated once</div><div class="bridge-box"><strong>All five FileMaker scores on the rubric are 1, and that is the most useful sentence in this module.</strong> It is the starting measurement. There is no compiler, so nothing rejects a whole class of bug. Field-level validation catches format errors at data entry, not logic errors. There is a script runner, but no mutation-testing tool. The promise a script makes lives in its name and its comments, and nothing machine-checks either. The agent signs in with whatever account you hand it, and by default that is your seat. What FileMaker with the ADK does have is two tools and two accounts, both new as of December 2026, and both structural: a write path and an observe path that can be separated. This module teaches what to verify through them, and practices it, instead of waiting for a compiler that is not coming.</div></div>
     <div id="capabilities" role="list" aria-label="Capabilities"></div>
