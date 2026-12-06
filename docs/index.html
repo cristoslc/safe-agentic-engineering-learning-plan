@@ -722,6 +722,7 @@
 <article class="capability planned" id="module-rust" role="listitem"><div class="cap-header"><div class="cap-number c1" aria-hidden="true">…</div><div class="cap-header-content"><div class="cap-title-row"><h3 class="cap-title">Rust Track</h3><span class="status-badge badge-planned">Planned</span></div><p class="prose" style="margin:0.15rem 0 0.2rem">The compiler as the strongest current guardrail: ownership, exhaustive matching, Result propagation, cargo-mutants, trybuild.</p><span class="score-pills"><span class="score-chip">Totality <b>5/5</b></span><span class="score-chip">Locality <b>5/5</b></span><span class="score-chip">Testability <b>4/5</b></span><span class="score-chip">Readability <b>2/5</b></span><span class="score-chip">Blast radius <b>3/5</b></span></span><div class="status-banner">Content build order: spine, then C#, then TS, then Rust, FileMaker/ADK, Truss.</div></div></div></article>
 <article class="capability" id="module-filemaker-adk" role="listitem"><div class="cap-header"><div class="cap-number c1" aria-hidden="true">✓</div><div class="cap-header-content"><div class="cap-title-row"><h3 class="cap-title"><a href="filemaker-adk/">FileMaker ADK Track</a></h3><span class="status-badge badge-live">Live</span></div><p class="prose" style="margin:0.15rem 0 0.2rem">The from-FileMaker course you asked for: the two-tool model, the privilege split, and testing scripts the agent just wrote.</p><span class="score-pills"><span class="score-chip">Totality <b>1/5</b></span><span class="score-chip">Locality <b>1/5</b></span><span class="score-chip">Testability <b>1/5</b></span><span class="score-chip">Readability <b>1/5</b></span><span class="score-chip">Blast radius <b>1/5</b></span></span><div class="status-banner">ADK early access: macOS-only as of Dec 2, 2026 (DB Services); Developer Preview expires Feb 2027 (Claris).</div></div></div></article>
 <article class="capability planned" id="module-truss" role="listitem"><div class="cap-header"><div class="cap-number c1" aria-hidden="true">…</div><div class="cap-header-content"><div class="cap-title-row"><h3 class="cap-title">Truss Track</h3><span class="status-badge badge-planned">Planned</span></div><p class="prose" style="margin:0.15rem 0 0.2rem">Proof-carrying development: contracts, proofs, replay, and the narrower-contract lesson from the Kimi case.</p><span class="score-pills"><span class="score-chip">Totality <b>4/5</b></span><span class="score-chip">Locality <b>4/5</b></span><span class="score-chip">Testability <b>5/5</b></span><span class="score-chip">Readability <b>5/5</b></span><span class="score-chip">Blast radius <b>3/5</b></span></span><div class="status-banner">Prototype-stage language (published Nov 2026 Thanksgiving weekend, Apache 2.0). All resources are its own docs plus one independent test; volatility banner required on every page.</div></div></div></article>
+<article class="capability" id="module-python" role="listitem"><div class="cap-header"><div class="cap-number c1" aria-hidden="true">✓</div><div class="cap-header-content"><div class="cap-title-row"><h3 class="cap-title"><a href="python/">Python Track</a></h3><span class="status-badge badge-live">Live</span></div><p class="prose" style="margin:0.15rem 0 0.2rem">Gradual typing with optional enforcement: the checker (mypy or Pyright), the validator (Pydantic), and the audit (pip-audit) are the guardrails, wired by project decision. Testability 3 is the ecosystem's strength; totality 1 is the honest default.</p><span class="score-pills"><span class="score-chip">Totality <b>1/5</b></span><span class="score-chip">Locality <b>2/5</b></span><span class="score-chip">Testability <b>3/5</b></span><span class="score-chip">Readability <b>2/5</b></span><span class="score-chip">Blast radius <b>2/5</b></span></span></div></div></article>
     </section>
 
     <div id="capabilities" role="list" aria-label="Capabilities"></div>
@@ -757,6 +758,7 @@ graph TD
     RS["Rust Track"]
     FM["FileMaker ADK Track"]
     TR["Truss Track"]
+    PY["Python Track"]
 
     F --> R
     R --> A
@@ -765,6 +767,7 @@ graph TD
     R --> RS
     R --> FM
     R --> TR
+    R --> PY
     A -.-> TS
     A -.-> CS
     A -.-> RS
@@ -783,7 +786,7 @@ graph TD
 
     <div class="map-legend"><strong>Status key:</strong> <span class="status-badge badge-live">Live</span> module is available &middot; <span class="status-badge badge-planned">Planned</span> module is in the build order</div>
 
-    <div class="books-section"><h2>Build order</h2><p class="sidebar-note">User-set sequence: spine + rubric first, then C# track, then TS track, then the rest as suggested. Architecture module follows the spine per fractal design (it branches from the TL learning plan).</p><ul class="book-list"><li>1. <a href="#module-safe-agentic-foundations">What 'Safe' Actually Means</a></li><li>2. <a href="#module-scoring-rubric">The Scoring Rubric</a></li><li>3. <a href="#module-csharp">C# Track</a></li><li>4. <a href="#module-typescript">TypeScript Track</a></li><li>5. <a href="#module-agentic-architecture">Agentic Architecture</a></li><li>6. <a href="#module-rust">Rust Track</a></li><li>7. <a href="#module-filemaker-adk">FileMaker ADK Track</a></li><li>8. <a href="#module-truss">Truss Track</a></li></ul></div></aside>
+    <div class="books-section"><h2>Build order</h2><p class="sidebar-note">User-set sequence: spine + rubric first, then C# track, then TS track, then the rest as suggested. Architecture module follows the spine per fractal design (it branches from the TL learning plan).</p><ul class="book-list"><li>1. <a href="#module-safe-agentic-foundations">What 'Safe' Actually Means</a></li><li>2. <a href="#module-scoring-rubric">The Scoring Rubric</a></li><li>3. <a href="#module-csharp">C# Track</a></li><li>4. <a href="#module-typescript">TypeScript Track</a></li><li>5. <a href="#module-agentic-architecture">Agentic Architecture</a></li><li>6. <a href="#module-rust">Rust Track</a></li><li>7. <a href="#module-filemaker-adk">FileMaker ADK Track</a></li><li>8. <a href="#module-truss">Truss Track</a></li><li>9. <a href="#module-python">Python Track</a></li></ul></div></aside>
 </div>
 
 <script>

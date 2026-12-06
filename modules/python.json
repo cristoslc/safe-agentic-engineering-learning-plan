@@ -1,0 +1,293 @@
+{
+  "$schema": "./module.schema.json",
+  "id": "python",
+  "version": "0.1.0",
+  "updated": "2026-12-06",
+  "kind": "language",
+  "status": {
+    "maturity": "draft",
+    "caveats": [
+      "Score claims re-anchor when the rubric or AISVS revises; toolchain behavior verified against current mypy, Pyright, Pydantic, pytest, Hypothesis, mutmut, and pip-audit docs as of December 2026. Strictness defaults, typing PEPs, and PyPI security infrastructure all move.",
+      "The ecosystem is mid-shift: Astral's ty checker is new and fast-moving, PyPI attestations and Trusted Publishing are recent infrastructure, and typing PEPs land every October release. The scores describe the December 2026 state of optional enforcement, not a settled target."
+    ]
+  },
+  "title": "Python Track",
+  "summary": "The language most agent code is already written in, scored honestly: enforcement is optional, off by default, and wired by project decision. The checker you choose (mypy or Pyright), the validator you choose (Pydantic), and the audit you choose (pip-audit) are the actual guardrails. Totals the rubric at totality 1, locality 2, testability 3, readability 2, blast radius 2.",
+  "overview": "This module inside the course. Safe Agentic Engineering is one course with fractal structure: this page is itself a capability map, scored against the gateway's definition and the rubric's five dimensions. The manifest declares Python's scores as claims; this module teaches to them and shows the evidence, so the Practice This exercises can turn each claim into a measurement of your own stack. Python reads differently from TypeScript, so the two tracks are worth holding side by side: TS's checker is one template away and runs by default, while Python's checker is a project decision before it is a gate.",
+  "role_in_course": {
+    "relates_to": [
+      "safe-agentic-foundations",
+      "scoring-rubric",
+      "typescript",
+      "agentic-architecture"
+    ],
+    "relationship_text": "This track instantiates the definition and the rubric for gradual typing with optional enforcement. Same dimensions as TypeScript, different default: nothing checks anything until the project chooses a checker and a strictness level."
+  },
+  "graph": {
+    "steps": [
+      {"kind": "capability", "id": "checkers-optional", "tone": "blue"},
+      {"kind": "capability", "id": "wire-the-loop", "tone": "teal"},
+      {"kind": "capability", "id": "measure-the-suite", "tone": "green"},
+      {"kind": "capability", "id": "hinted-contracts", "tone": "indigo"},
+      {"kind": "capability", "id": "pypi-blast-radius", "tone": "amber"}
+    ]
+  },
+  "bridge": {
+    "label": "Why Python's scores read differently from TypeScript's",
+    "lead": "Python's guardrails are all real and none of them are on by default — the language's totality story is a configuration story.",
+    "text": "Gradual typing (PEP 484) made hints part of the language in 2015, but made the checker nobody. Nothing in the default pipeline rejects a class of bug: there is no compile step, hints are checked by nothing, and runtime validation exists only where a library installs it. That is why the manifest scores it totality 1, the FileMaker rung of partial runtime-only enforcement, one rung below TypeScript, whose checker ships in every modern template. The three levers this module teaches are the ones that pull the same stack up without a language change: wire mypy or Pyright into CI, upgrade boundary hints to Pydantic contracts, and gate dependency picks with pip-audit. The blast-radius surface that keeps Python at 2 is the same wide-open package channel Node has, minus the sandbox layer Node keeps trying to grow."
+  },
+  "capabilities": [
+    {
+      "id": "checkers-optional",
+      "cls": "c1",
+      "short_label": "Optional Checks",
+      "title": "Know What Runs by Default: Nothing",
+      "situation": "Python's rubric story starts with the zero: in the default pipeline nothing is checked. There is no compile step, so there is no build to fail; hints are stored in __annotations__ and ignored by the interpreter at run time; and every checker is a project decision made before an agent writes a line. PEP 484 introduced gradual typing deliberately as optional annotations, so two repos can differ by orders of magnitude in enforcement while running the same interpreter. The checker options are mature: mypy and Pyright both expose a strictness ladder (Pyright's typeCheckingMode plus its rule overrides, mypy's strict flag family), and both are configuration, not language. Even fully wired, the escape surface caps any optimistic reading: Any silences a check, cast() converts a check into an unverified claim, a # type: ignore comment suppresses locally, and — the part gradual typing makes structural — every untyped function is an implicit Any at its boundary, so callers stay unchecked through every hop a hint never crossed.",
+      "changes": "You can name the two production checkers and the ladder each one climbs, from basic to strict, and you know which of Python's checks come from the interpreter (AttributeError, TypeError at run time) and which come from the tool you chose. You understand why the score is 1 and not 2: the rung above means most of the class is caught with easy escapes, which requires a checker in the default path, and Python's default path has none. You can state the three escape tokens and the structural one — implicit Any through untyped boundaries — and know which of them the strict ladders surface.",
+      "ready": "You can explain in one sentence what runs on a stock Python repo and why that means totality 1. You can list the strictness ladders of mypy and Pyright and name the escape surface each one reports. You can explain to a TypeScript colleague why 'just run strict' is a project decision in Python and a template default in theirs.",
+      "practice": "Run mypy --strict against your primary repo with no configuration beyond the command. Record three counts: total errors, errors that vanish when you drop the flags one by one, and occurrences of type: ignore plus Any plus cast in your own source. Those counts are your distance from the totality-1 anchor, measured — and the third count is the escape surface you already live on.",
+      "agentic": "Agents inherit the repo's configuration, because that is the only checking a Python project has. A repo that wired strict mode catches most annotated-slice null and mismatch bugs while the agent works; a repo that did not catches them in production. This is the module's foundational lever: every later practice depends on a checker existing to be wired.",
+      "startResources": [
+        {
+          "title": "PEP 484 — Type Hints",
+          "author": "Guido van Rossum, Jukka Lehtosalo, Lukasz Langa",
+          "url": "https://peps.python.org/pep-0484/",
+          "format": "reference",
+          "time": "40 min",
+          "desc": "The origin of gradual typing in Python: annotations as optional, standard, and checked by external tools — the design decision that makes totality 1 the honest score."
+        },
+        {
+          "title": "Using mypy with an existing codebase",
+          "author": "mypy docs",
+          "url": "https://mypy.readthedocs.io/en/stable/existing_code.html",
+          "format": "guide",
+          "time": "35 min",
+          "desc": "The strictness ladder as an adoption path: incremental flags up to strict, and why each rung is a decision your project makes, not a default it inherits."
+        },
+        {
+          "title": "Pyright configuration",
+          "author": "Microsoft",
+          "url": "https://microsoft.github.io/pyright/#/configuration",
+          "format": "reference",
+          "time": "25 min",
+          "desc": "The other production checker: typeCheckingMode basic through strict, per-rule overrides, and what diagnostic classes each level opens."
+        }
+      ],
+      "deeperResources": [
+        {
+          "title": "The typing library",
+          "author": "Python docs",
+          "url": "https://docs.python.org/3/library/typing.html",
+          "format": "reference",
+          "time": "30 min",
+          "desc": "What the language itself provides (Any, cast, Protocol, TypedDict, assert_never) versus what the checker enforces — the boundary between stdlib and tooling."
+        },
+        {
+          "title": "ty — an extremely fast Python type checker",
+          "author": "Astral",
+          "url": "https://docs.astral.sh/ty/",
+          "format": "reference",
+          "time": "15 min",
+          "desc": "The newest entry in the checker space, from the ruff team. Watch rather than adopt: it is early, which is itself a lesson in how optional enforcement evolves."
+        }
+      ]
+    },
+    {
+      "id": "wire-the-loop",
+      "cls": "c3",
+      "short_label": "Wire the Loop",
+      "title": "Wire the Checker Into CI and the Agent Loop",
+      "situation": "Locality scores 2: fails at test time, if tested. Python has no build stage to fail before tests run, so the failure timeline is CI (mypy, or your test suite) and after that production. The rung above is TS's 3, 'fails at build or CI, if wired' — the difference is not the mechanism but how much of the ecosystem wired it: tsc runs in most modern TS repos as part of the build, while a Python repo's mypy run in CI is still a decision each team makes. What the language does contribute is exhaustiveness machinery for the wired checker: the match statement plus typing.assert_never turns a tagged-union state machine into a contract the checker finishes — add a variant and every incomplete handler fails the CI run, not production. Editors add a wrinkle TS also has: Pyright-in-the-editor shows errors live on your machine, which is feedback but not a gate, because it enforces nothing on the next person's clone and nothing on an agent that runs without your editor.",
+      "changes": "You stop describing Python checks as static analysis and start asking where each check actually runs — mypy in CI is the gate, the editor is a courtesy. You can wire mypy into pre-commit and CI, scope it with per-module overrides, and know assert_never as the exhaustiveness checker for match-based state machines. You know why a conditional score is the honest form for a process property, and what your repo would need before the honest score is 3.",
+      "ready": "You can state Python's locality score with its condition attached, and name the condition's test: does CI fail, or only the editor? You can build a tagged-state match whose exhaustiveness assert_never checks, and prove it by adding a variant that fails CI.",
+      "practice": "Add mypy to the repo's pre-commit hooks and as a CI job, configured at the strictness level from the first capability's practice. Take one state expressed as if-statements or string flags and rebuild it as tagged dataclasses plus a match ending in an assert_never branch. Add the variant your domain has been missing and watch CI — not your editor — name every incomplete site. That failing job is locality, measured at edit distance.",
+      "agentic": "The DryRun finding, 87 percent of agent pull requests shipped vulnerabilities that survived review, is what happens when review is the only gate. Inside the agent's loop, mypy is the iteration target: the agent reads the checker's error list instead of your attention. The wiring is what separates a Python repo where the agent's mistakes surface in the same hour from one where they surface in the customer's bug report.",
+      "startResources": [
+        {
+          "title": "mypy command line reference",
+          "author": "mypy docs",
+          "url": "https://mypy.readthedocs.io/en/stable/command_line.html",
+          "format": "reference",
+          "time": "20 min",
+          "desc": "The flags a CI job and a pre-commit hook actually need: mode flags, code selection, and the exit behavior that makes the run a gate."
+        },
+        {
+          "title": "typing.assert_never",
+          "author": "Python docs",
+          "url": "https://docs.python.org/3/library/typing.html#typing.assert_never",
+          "format": "reference",
+          "time": "10 min",
+          "desc": "Python's exhaustiveness checker: the branch that fails type-check while any match case remains unhandled, the stdlib's built-in narrower-contract detector."
+        },
+        {
+          "title": "pre-commit: a framework for managing git hooks",
+          "author": "pre-commit",
+          "url": "https://pre-commit.com/",
+          "format": "guide",
+          "time": "20 min",
+          "desc": "The standard wiring layer: the same check runs at commit time for humans and in CI for agents, so the gate is one configuration, not two."
+        }
+      ],
+      "deeperResources": [
+        {
+          "title": "Error codes for type: ignore sections",
+          "author": "mypy docs",
+          "url": "https://mypy.readthedocs.io/en/stable/error_code_list.html",
+          "format": "reference",
+          "time": "25 min",
+          "desc": "Scoping suppressions to specific error codes is what keeps a wired checker honest: an unscoped ignore silences everything, which is a totality hole the lint layer should surface."
+        },
+        {
+          "title": "Configuration file",
+          "author": "mypy docs",
+          "url": "https://mypy.readthedocs.io/en/stable/config_file.html",
+          "format": "reference",
+          "time": "30 min",
+          "desc": "Per-module strictness overrides, the mechanism for ramping a real codebase toward strict without a flag day the agent cannot recover from."
+        }
+      ]
+    },
+    {
+      "id": "measure-the-suite",
+      "cls": "c4",
+      "short_label": "Measure the Suite",
+      "title": "Measure the Suite With Properties and Mutants",
+      "situation": "Testability scores 3, the rung where measurement tooling exists, is standard, and is not universal. pytest is the ecosystem's default suite: fast, parametrized, and the runner every tool below targets. Two instruments sit on top of it. Hypothesis turns an intent statement into a property over generated inputs, shrinks failing cases to the minimal counterexample, and is the strongest cheap intent-check pure functions have. mutmut runs the mutants: it changes operators and literals in your logic, runs pytest against each mutant, and reports the score — the only mechanical detector for the hollow-test failure, where the agent's tests pass in front of the agent's bug. The honest caveat in the rung is the ecosystem's: a green pytest suite without a mutation score or a property run is unmeasured, and unmeasured is where hollow tests live, whatever the language.",
+      "changes": "You know what a mutation score measures — whether tests distinguish right code from near-miss code — and why that number is evidence where a passing build is only a claim. You can express a spec as a Hypothesis property with generated and shrunk inputs. You know the ecosystem's division of labor: pytest runs, Hypothesis generates, mutmut scores.",
+      "ready": "You can explain why a green suite is weak evidence when the agent wrote both sides, and name the two instruments that repair the gap. You can read a mutmut report and distinguish surviving mutants from untested ones, and either fix the hole or argue equivalence with evidence.",
+      "practice": "Run mutmut against one module's tests and record the score next to the green suite. Pick one surviving mutant: fix the test hole and rerun, or write down why the mutant is equivalent. Then convert one spec into a Hypothesis property and keep the shrunk counterexample the first red run gives you — it is usually the case you had not thought of, which is the point.",
+      "agentic": "Author and verifier are the same system in agentic workflows, which is exactly the setup hollow tests exploit. A mutation score is the check that survives agent-authored suites, and a Hypothesis property is the test the agent cannot hollow out: generated inputs and shrunk counterexamples come from the framework, not from the author's imagination.",
+      "startResources": [
+        {
+          "title": "pytest documentation",
+          "author": "pytest",
+          "url": "https://docs.pytest.org/en/stable/index.html",
+          "format": "guide",
+          "time": "30 min",
+          "desc": "The suite layer everything else targets: fixtures, parametrize, and the runner contract mutmut and Hypothesis build on."
+        },
+        {
+          "title": "Hypothesis documentation",
+          "author": "David R. MacIver",
+          "url": "https://hypothesis.readthedocs.io/en/latest/",
+          "format": "guide",
+          "time": "40 min",
+          "desc": "Property-based testing with generated inputs and shrinking: turns 'works on these cases' into 'holds for these strategies', with the counterexample the framework finds."
+        }
+      ],
+      "deeperResources": [
+        {
+          "title": "mutmut — mutation testing for Python",
+          "author": "Anders Hovmöller",
+          "url": "https://github.com/boxed/mutmut",
+          "format": "guide",
+          "time": "25 min",
+          "desc": "The mutation-score instrument for the pytest ecosystem: how mutants are generated, how the score is computed, and what a surviving mutant tells you about your suite's bite."
+        },
+        {
+          "title": "Hypothesis strategies",
+          "author": "Hypothesis docs",
+          "url": "https://hypothesis.readthedocs.io/en/latest/data.html",
+          "format": "reference",
+          "time": "30 min",
+          "desc": "The strategy library: building domain-shaped generators is what separates a property that bites from one that samples the easy middle."
+        }
+      ]
+    },
+    {
+      "id": "hinted-contracts",
+      "cls": "c5",
+      "short_label": "Hinted Contracts",
+      "title": "Treat Hints as Claims, Then Upgrade the Boundary",
+      "situation": "Readability scores 2, the rung where the promise must be read and nothing machine-checks it by default. Python's hints are standardized and readable — a TypedDict or Protocol signature states its shape in under a minute — but a hint is a claim, not a contract: the interpreter ignores it at run time, and a checker only reads it if the project configured one, so a hint can lie indefinitely and nothing complains. Structural tools keep the promise readable: TypedDict for dict-shaped boundaries, Protocol for structural interfaces, dataclasses for typed records, and a Protocol's promise is verifiable from the signature the way the rubric asks. The upgrade is Pydantic: a model turns hints into runtime-enforced contracts — parse, do not trust — and its strict mode rejects the coercion surprises (loose strings to ints, extra fields sneaking through) that make weak validation its own bug class. Pydantic is the bridge between Python's two worlds: it validates at run time today and exports type information the checkers read.",
+      "changes": "You can separate three states of a signature: untyped code, hinted code checked by nothing, and hinted code checked by a wired tool. You can judge which state a function is in before you trust its promises — the rubric's readability test is whether a colleague verifies the promise in under a minute without running anything, and in Python that verification ends where the project's tooling ends. You can wrap a runtime boundary in a Pydantic model and know what strict mode changes about coercion.",
+      "ready": "Given any public function, you can write its promise in one sentence from the hints, then name what would catch the signature lying in that repo (a configured checker, or nothing). You can read a Pydantic model and name the fields that accept the wrong type in lax mode but not strict.",
+      "practice": "Pick one public function with hints and one without in your repo. For each, write the promise from the signature alone, then diff the sentence against the implementation and mark every drift the checker would and would not catch given the repo's current configuration. Then wrap the highest-traffic input boundary in a Pydantic model with strict mode and count what the boundary now rejects that your code used to trust.",
+      "agentic": "Hints are the interface agents read and pattern-match against, so a lying hint is an agent trap: the agent writes the code the hint promises and ships the code the runtime delivers. A Pydantic boundary converts the trap into a failure at the edge, where the failure names the bad input instead of the downstream line. The narrower-contract lesson applies to hints too: a hint that promises less than the intent is not lying, and only contract review catches it.",
+      "startResources": [
+        {
+          "title": "typing.Protocol and structural subtyping",
+          "author": "Python docs",
+          "url": "https://docs.python.org/3/library/typing.html#typing.Protocol",
+          "format": "reference",
+          "time": "25 min",
+          "desc": "Structural interfaces in stdlib: the promise stated as a protocol is verifiable from the signature, the shape readability 3 wants Python's defaults to reach."
+        },
+        {
+          "title": "Pydantic models",
+          "author": "Pydantic docs",
+          "url": "https://docs.pydantic.dev/latest/concepts/models/",
+          "format": "guide",
+          "time": "30 min",
+          "desc": "Hints as runtime-enforced contracts: validation rules, coercion behavior, and the errors a boundary raises instead of the trust it used to extend."
+        }
+      ],
+      "deeperResources": [
+        {
+          "title": "Strict mode",
+          "author": "Pydantic docs",
+          "url": "https://docs.pydantic.dev/latest/concepts/strict_mode/",
+          "format": "reference",
+          "time": "20 min",
+          "desc": "Pydantic's answer to coercion surprise: lax mode converts, strict mode rejects. The difference between validating and laundering attacker-shaped input."
+        },
+        {
+          "title": "TypedDict",
+          "author": "Python docs",
+          "url": "https://docs.python.org/3/library/typing.html#typing.TypedDict",
+          "format": "reference",
+          "time": "15 min",
+          "desc": "The dict-boundary contract type: required versus optional keys and what the checkers can now promise about data the runtime still trusts."
+        }
+      ]
+    },
+    {
+      "id": "pypi-blast-radius",
+      "cls": "c2",
+      "short_label": "PyPI Blast Radius",
+      "title": "Read the Package Channel as Your Wide-Open Surface",
+      "situation": "Blast radius scores 2, the same rung as the Node ecosystem: a supply channel as wide open as npm's, a dependency layer on which agents routinely pick packages, and no sandbox layer under any of it. The install step is the structural part: pip invokes each package's build backend at install time, so a malicious release runs arbitrary code before your code exists, on the machine and credentials running the install. PyPI has had sustained malware waves, and the DepDec-Bench study found agent dependency picks went net-negative where human picks went positive — a finding about agents, made on a channel Python's shares. What keeps 2 from being 1 is a mitigation layer the ecosystem has actually built: pip-audit checks installed and pinned dependency sets against the vulnerability databases, PyPI attestations and Trusted Publishing tie releases to a provenance chain, and virtualenvs contain installs to a project directory. What keeps 2 from being 3 is the memory story: pure-Python code cannot corrupt memory the way unsafe C can, which is why the Rust rung exists — but C extensions are the unsafe block Python hides, and they ship inside popular wheels.",
+      "changes": "You read a dependency pick as a security decision with install-time code execution attached, not a convenience download. You can name the mitigation layer — pip-audit, attestations, virtualenvs — and what each one does and does not stop. You know why Python shares Node's rung: no language sandbox stands under the agent's executes, so the ceiling on one action's damage is set by the credentials and files the interpreter can reach.",
+      "ready": "You can state Python's blast-radius score as three facts: the install step executes vendor-controlled code, the provenance chain exists but most releases do not use it yet, and there is no sandbox under the tooling. You can explain what an attestation proves and what it does not — provenance of the artifact, not safety of the author's intent.",
+      "practice": "Run pip-audit against your project's lockfile and record the findings. Then inventory your install-time code execution: every dependency whose install ran a build script, and every agent tool call that pip-installed without a human between click and execution. For the two dependencies your project most depends on, check whether the release carries a PyPI attestation, and write down your policy for agent-picked dependencies — the DepDec-Bench numbers say the default answer is not a default.",
+      "agentic": "AISVS frames agents as supply-chain actors with identity and authority, and the Python agent workflow puts that identity on the fastest channel available: an agent that can pip install can execute, at install time, code written by whoever names-spelled the package it chose. The DepDec-Bench net-negative is that failure measured. An audit gate on agent dependency picks is the architecture module's review-gate principle applied to the widest surface a Python agent touches.",
+      "startResources": [
+        {
+          "title": "pip-audit",
+          "author": "PyPA",
+          "url": "https://github.com/pypa/pip-audit",
+          "format": "guide",
+          "time": "20 min",
+          "desc": "The audit instrument on the mitigation layer: audits environments and requirements against the OSV and PyPA databases, and exits non-zero so CI can hold the gate."
+        },
+        {
+          "title": "PyPI attestations",
+          "author": "PyPI docs",
+          "url": "https://docs.pypi.org/attestations/",
+          "format": "reference",
+          "time": "20 min",
+          "desc": "The provenance chain for PyPI releases: attestations tie an artifact to how and where it was built, the verifiable core of a supply-chain gate."
+        }
+      ],
+      "deeperResources": [
+        {
+          "title": "Towards a Benchmark for Dependency Decision-Making (DepDec-Bench)",
+          "author": "arXiv 2601.00205",
+          "url": "https://arxiv.org/abs/2601.00205",
+          "format": "research",
+          "time": "45 min",
+          "desc": "The agent-dependency evidence: agent picks net-negative (-98) against humans' +1,316 across 117,062 dependency changes. A channel-agnostic finding about agents; PyPI inherits the risk class."
+        },
+        {
+          "title": "Trusted Publishing",
+          "author": "PyPI docs",
+          "url": "https://docs.pypi.org/trusted-publishers/",
+          "format": "reference",
+          "time": "15 min",
+          "desc": "The OIDC release path that removes long-lived tokens from publishing: how attestations get trustworthy in practice, and what a release you verify in CI should carry."
+        }
+      ]
+    }
+  ]
+}
