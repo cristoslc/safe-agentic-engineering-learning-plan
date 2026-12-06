@@ -16,8 +16,8 @@
   "overview": "This module inside the course. Safe Agentic Engineering is one course with fractal structure: this page is itself a capability map, scored against the gateway's definition and the rubric's five dimensions. The manifest declares TypeScript's scores as claims; this module teaches to them and shows the evidence, so the Practice This exercises can turn each claim into a measurement of your own stack. The C# track next scores the same dimensions at a different enforcement point.",
   "glossary": [
     {
-      "term": "Strict mode",
-      "definition": "The tsconfig family of checks TypeScript templates turn on by default: it catches the null and mismatch classes, and leaves the boundary flags outside it."
+      "term": "noUncheckedIndexedAccess",
+      "definition": "The strict-family flag TypeScript leaves off by default: it re-types every index read as possibly missing, so an unchecked lookup fails the check instead of passing as any."
     },
     {
       "term": "escape surface",
