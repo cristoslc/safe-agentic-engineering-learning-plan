@@ -162,8 +162,7 @@ test("main-column-height fails a decorative card stub", () => {
   assert.match(result.actual, /12px tall/);
 });
 
-test("rail-labels-match passes when labels equal the declared titles", () => {
-  const result = checkRailLabels(
+test("rail-labels-match passes when labels equal the declared titles", () => {  const result = checkRailLabels(
     { rail: { labels: [{ source: "graph", text: "Rust Track" }, { source: "legend", text: "C# Track" }] } },
     ["Rust Track", "C# Track"],
   );
@@ -202,6 +201,21 @@ test("rail-labels-match reports every mismatched label as a list", () => {
   assert.match(result.actual, /Foundations: What 'Safe' Means/);
   assert.match(result.actual, /Smell-Test Claims/);
   assert.match(result.actual, /missing=.*What 'Safe' Actually Means/);
+});
+
+test("rail-labels-match accepts zero labels when the page declares no rail", () => {
+  const result = checkRailLabels({ rail: { labels: [] } }, []);
+  assert.equal(result.ok, true);
+  assert.match(result.expected, /no rail/);
+});
+
+test("rail-labels-match still fails leftover labels when no rail is declared", () => {
+  const result = checkRailLabels(
+    { rail: { labels: [{ source: "graph", text: "Stray node" }] } },
+    [],
+  );
+  assert.equal(result.ok, false);
+  assert.match(result.actual, /unexpected=\[graph: Stray node\]/);
 });
 
 test("no-retired-site-links passes the new Pages path and relative links", () => {
@@ -635,6 +649,24 @@ test("diagram-rendered fails an empty graph box and keeps the error", () => {
   });
   assert.equal(result.ok, false);
   assert.match(result.actual, /timeout/);
+});
+
+test("diagram-rendered passes an absent diagram when none is expected", () => {
+  const result = checkDiagram(
+    { diagram: { rendered: false, nodeCount: 0, error: null } },
+    { expectRendered: false },
+  );
+  assert.equal(result.ok, true);
+  assert.match(result.expected, /no capability graph/);
+});
+
+test("diagram-rendered fails a rendered diagram when none is expected", () => {
+  const result = checkDiagram(
+    { diagram: { rendered: true, nodeCount: 5, error: null } },
+    { expectRendered: false },
+  );
+  assert.equal(result.ok, false);
+  assert.match(result.actual, /unexpected diagram rendered; nodeCount=5/);
 });
 
 test("module-in-main-column passes when every module card is in main and none in the rail", () => {

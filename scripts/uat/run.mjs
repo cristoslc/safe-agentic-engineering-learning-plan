@@ -173,20 +173,24 @@ async function main() {
           });
 
           let diagramError = null;
-          try {
-            await page.waitForSelector("#capability-graph svg", {
-              timeout: DIAGRAM_TIMEOUT_MS,
-            });
-            await page.waitForFunction(
-              () => {
-                const svg = document.querySelector("#capability-graph svg");
-                return Boolean(svg && svg.querySelectorAll("g.node").length > 0);
-              },
-              null,
-              { timeout: 5_000 },
-            );
-          } catch (error) {
-            diagramError = `not rendered within ${DIAGRAM_TIMEOUT_MS}ms: ${shortError(error)}`;
+          // Issue #52: rubric-kind pages have no map pane, so there is no graph
+          // to wait for. Waiting would burn the timeout on every sweep.
+          if (pageDef.expectDiagram !== false) {
+            try {
+              await page.waitForSelector("#capability-graph svg", {
+                timeout: DIAGRAM_TIMEOUT_MS,
+              });
+              await page.waitForFunction(
+                () => {
+                  const svg = document.querySelector("#capability-graph svg");
+                  return Boolean(svg && svg.querySelectorAll("g.node").length > 0);
+                },
+                null,
+                { timeout: 5_000 },
+              );
+            } catch (error) {
+              diagramError = `not rendered within ${DIAGRAM_TIMEOUT_MS}ms: ${shortError(error)}`;
+            }
           }
 
           await page.addStyleTag({
@@ -261,7 +265,10 @@ async function main() {
             checkRailLabels(facts, pageDef.expectedRailLabels),
           );
           await addResult("filters-live", checkFilters(facts));
-          await addResult("diagram-rendered", checkDiagram(facts));
+          await addResult(
+            "diagram-rendered",
+            checkDiagram(facts, { expectRendered: pageDef.expectDiagram !== false }),
+          );
 
           if (pageDef.kind === "overview") {
             await addResult(
