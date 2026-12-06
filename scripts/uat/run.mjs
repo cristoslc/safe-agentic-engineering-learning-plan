@@ -33,6 +33,7 @@ import { renderMarkdown, truncate } from "./report.mjs";
 import {
   checkAnchors,
   checkDiagram,
+  checkDimensionChart,
   checkFilters,
   checkGraphStatus,
   checkLinkColor,
@@ -42,6 +43,7 @@ import {
   checkNoEmptyRubricCells,
   checkPages,
   checkRailLabels,
+  checkRailScoreboard,
   checkRetiredSiteLinks,
   checkRubricCompare,
   checkRubricInteractive,
@@ -269,6 +271,20 @@ async function main() {
             "diagram-rendered",
             checkDiagram(facts, { expectRendered: pageDef.expectDiagram !== false }),
           );
+          // Issue #56: only pages carrying the per-language chart declare it.
+          if (pageDef.chartExpectation) {
+            await addResult(
+              "dimension-chart",
+              checkDimensionChart(facts, pageDef.chartExpectation),
+            );
+          }
+          // Issue #58: only kind=language pages carry the rail scoreboard.
+          if (pageDef.scoreboardExpectation) {
+            await addResult(
+              "rail-scoreboard",
+              checkRailScoreboard(facts, pageDef.scoreboardExpectation),
+            );
+          }
 
           if (pageDef.kind === "overview") {
             await addResult(

@@ -71,6 +71,87 @@ export async function collectFacts({ moduleIds = [], sitePrefix = "" } = {}) {
     error: null,
   };
 
+  // --- Dimension chart (foundations) ---------------------------------------
+  // The chart is read structurally, not by class: headers, row labels, cells.
+  // Issue #56 pivots it to dimensions-as-columns, languages-as-rows.
+  const chartTables = [...document.querySelectorAll("main.content-pane table")]
+    .map((table) => ({
+      className: typeof table.className === "string" ? table.className : "",
+      headerLabels: [...table.querySelectorAll("thead th")].map((cell) =>
+        normalize(cell.textContent),
+      ),
+      rows: [...table.querySelectorAll("tbody tr")].map((row) => ({
+        label: normalize(
+          row.querySelector("th")?.textContent ??
+            row.querySelector("td")?.textContent ??
+            "",
+        ),
+        cells: [...row.querySelectorAll("td")].map((cell) =>
+          normalize(cell.textContent),
+        ),
+      })),
+    }))
+    .filter((table) => table.headerLabels.length > 0 && table.rows.length > 0);
+  const chart = { found: chartTables.length > 0, tables: chartTables };
+
+  // --- Rail scoreboard (language pages) ------------------------------------
+  // Issue #58 puts a compact scoreboard in the rail. Rows are read by shape
+  // (five single-digit scores), so the assertion can accept anchors for live
+  // tracks and inert rows for planned ones.
+  const scoreRowSelector =
+    "li, tr, [role='listitem'], .score-row, .track-row, .scoreboard-row";
+  const scoreRowEls = new Set();
+  if (aside) {
+    for (const element of aside.querySelectorAll(scoreRowSelector)) {
+      scoreRowEls.add(element);
+    }
+    for (const anchor of aside.querySelectorAll("a[href]")) {
+      if ((normalize(anchor.innerText).match(/\b[0-5]\b/g) ?? []).length >= 5) {
+        scoreRowEls.add(anchor.closest(scoreRowSelector) ?? anchor);
+      }
+    }
+  }
+  const scoreRows = [...scoreRowEls]
+    .filter((row) => {
+      const numbers = normalize(row.innerText).match(/\b[0-5]\b/g) ?? [];
+      return numbers.length >= 5;
+    })
+    .filter(
+      (row) =>
+        ![...scoreRowEls].some(
+          (other) => other !== row && row.contains(other),
+        ),
+    )
+    .map((row) => {
+      const anchor = row.matches("a[href]") ? row : row.querySelector("a[href]");
+      const text = normalize(row.innerText || row.textContent);
+      const numbers = (text.match(/\b[0-5]\b/g) ?? []).slice(0, 5).map(Number);
+      const labelEl = row.querySelector("th, .label, .score-label, .track-label, strong");
+      return {
+        label: normalize(labelEl?.textContent ?? anchor?.textContent ?? ""),
+        href: anchor?.getAttribute("href") ?? null,
+        numbers,
+        planned:
+          /planned/i.test(text) ||
+          row.matches(".planned, [data-status='planned']") ||
+          Boolean(
+            row.querySelector(".planned, .status-badge, .badge-planned, [data-status='planned']"),
+          ),
+        current:
+          anchor?.getAttribute("aria-current") === "page" ||
+          row.getAttribute("aria-current") === "page" ||
+          /current|active|own|self/.test(
+            `${row.className ?? ""} ${anchor?.className ?? ""}`,
+          ),
+        text,
+      };
+    });
+  const scoreboard = {
+    found: scoreRows.length >= 3,
+    asideFound: Boolean(aside),
+    rows: scoreRows,
+  };
+
   // --- Rail labels: graph nodes and any declared legend titles --------------
   // A legend's "Status key:" heading is prose, not a rail entity, so it is not
   // collected. `.cap-title` entries are, because a leaked module rail renders
@@ -325,6 +406,8 @@ export async function collectFacts({ moduleIds = [], sitePrefix = "" } = {}) {
     labels,
     filters,
     diagram,
+    chart,
+    scoreboard,
     graphNodes,
     anchors,
     links,

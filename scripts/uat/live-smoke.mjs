@@ -28,6 +28,7 @@ import { renderMarkdown, truncate } from "./report.mjs";
 import {
   checkAnchors,
   checkDiagram,
+  checkDimensionChart,
   checkFilters,
   checkGraphStatus,
   checkLiteralMarkup,
@@ -37,6 +38,7 @@ import {
   checkModuleInMain,
   checkNoEmptyRubricCells,
   checkRailLabels,
+  checkRailScoreboard,
   checkRetiredSiteLinks,
   checkRubricCompare,
   checkRubricInteractive,
@@ -296,6 +298,18 @@ async function main() {
               checkDiagram(facts, { expectRendered: pageDef.expectDiagram !== false }),
             ],
           ];
+          if (pageDef.chartExpectation) {
+            contentChecks.push([
+              "dimension-chart",
+              checkDimensionChart(facts, pageDef.chartExpectation),
+            ]);
+          }
+          if (pageDef.scoreboardExpectation) {
+            contentChecks.push([
+              "rail-scoreboard",
+              checkRailScoreboard(facts, pageDef.scoreboardExpectation),
+            ]);
+          }
           if (pageDef.kind === "overview") {
             contentChecks.push(
               ["module-in-main-column", checkModuleInMain(facts, pageDef.moduleIds)],
