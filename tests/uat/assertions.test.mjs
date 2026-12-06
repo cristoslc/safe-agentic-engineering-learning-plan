@@ -802,8 +802,8 @@ const rubricFactsFixture = (overrides) => ({
     emptyCells: [],
     dashCells: [],
     pageDashCount: 1,
-    residualDashCount: 0,
-    residualSample: "",
+    proseDashCount: 1,
+    proseDashSample: "partial enforcement leaves durable debt — a prose dash",
   },
   ...overrides,
 });
@@ -913,18 +913,17 @@ test("no-empty-rubric-cells fails an unanswered em-dash cell", () => {
     marker: "—",
     cellCount: 5,
     emptyCells: [{ index: 2, found: true, text: "—", state: "unanswered" }],
-    dashCells: [{ tag: "td", className: "rubric-yours-cell", text: "—" }],
-    pageDashCount: 6,
-    residualDashCount: 6,
-    residualSample: "Dimension Question Rust Csharp Typescript Filemaker Truss —",
+    dashCells: [],
+    pageDashCount: 1,
+    proseDashCount: 1,
+    proseDashSample: "partial enforcement leaves durable debt — a prose dash",
   };
   const result = checkNoEmptyRubricCells(facts);
   assert.equal(result.ok, false);
-  assert.match(result.actual, /1 \.rubric-yours-cell\(s\) render the empty marker/);
-  assert.match(result.actual, /6 em-dash outside answered cells|6 — outside answered cells/);
+  assert.match(result.actual, /1 rubric cell\(s\) render the empty marker/);
 });
 
-test("no-empty-rubric-cells fails a leftover dash after the answered cell is excluded", () => {
+test("no-empty-rubric-cells fails a leftover all-dash cell element", () => {
   const facts = rubricFactsFixture();
   facts.empty = {
     marker: "—",
@@ -932,13 +931,28 @@ test("no-empty-rubric-cells fails a leftover dash after the answered cell is exc
     emptyCells: [],
     dashCells: [{ tag: "td", className: "", text: "—" }],
     pageDashCount: 2,
-    residualDashCount: 1,
-    residualSample: "Rust — Csharp 3",
+    proseDashCount: 1,
+    proseDashSample: "a prose dash — here",
   };
   const result = checkNoEmptyRubricCells(facts);
   assert.equal(result.ok, false);
-  assert.match(result.actual, /1 element\(s\) still render/);
-  assert.match(result.actual, /1 — outside answered cells/);
+  assert.match(result.actual, /1 element\(s\) still render — as their whole text/);
+});
+
+test("no-empty-rubric-cells ignores em dashes in prose", () => {
+  const facts = rubricFactsFixture();
+  facts.empty = {
+    marker: "—",
+    cellCount: 5,
+    emptyCells: [],
+    dashCells: [],
+    pageDashCount: 7,
+    proseDashCount: 7,
+    proseDashSample: "partial enforcement leaves durable debt — a prose dash",
+  };
+  const result = checkNoEmptyRubricCells(facts);
+  assert.equal(result.ok, true);
+  assert.match(result.actual, /7 prose em dash\(es\) ignored/);
 });
 
 test("rubricTrackKey maps the header spellings to the five canonical tracks", () => {

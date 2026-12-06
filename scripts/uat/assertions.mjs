@@ -848,8 +848,9 @@ export function checkRubricCompare(facts) {
 
 /**
  * Issue #36: unanswered is an explicit state, never the em-dash placeholder.
- * Answered cells legitimately read "score — label", so their text is removed
- * from the page scan before counting leftover dashes.
+ * A defect is a your-system cell that is only `—`, or any element whose whole
+ * text is `—` (the old all-dash language table). Prose em dashes are ordinary
+ * typography, so the page-wide count is recorded as evidence and not failed.
  */
 export function checkNoEmptyRubricCells(facts) {
   const problems = [];
@@ -857,7 +858,7 @@ export function checkNoEmptyRubricCells(facts) {
   if (!facts.present) problems.push("no section.rubric-dimension on the page");
   if ((empty.emptyCells ?? []).length > 0) {
     problems.push(
-      `${empty.emptyCells.length} .rubric-yours-cell(s) render the empty marker ${RUBRIC_EMPTY_MARKER}`,
+      `${empty.emptyCells.length} rubric cell(s) render the empty marker ${RUBRIC_EMPTY_MARKER}`,
     );
   }
   if ((empty.dashCells ?? []).length > 0) {
@@ -869,20 +870,15 @@ export function checkNoEmptyRubricCells(facts) {
       `${empty.dashCells.length} element(s) still render ${RUBRIC_EMPTY_MARKER} as their whole text: ${sample}`,
     );
   }
-  if ((empty.residualDashCount ?? 0) > 0) {
-    problems.push(
-      `${empty.residualDashCount} ${RUBRIC_EMPTY_MARKER} outside answered cells: "${truncate(empty.residualSample, 160)}"`,
-    );
-  }
 
   const ok = problems.length === 0;
   return {
     ok,
-    selector: ".rubric-yours-cell, main.content-pane *",
+    selector: ".rubric-yours-cell, .rubric-compare-yours, main.content-pane *",
     expected:
-      "no em-dash placeholder stands alone in the your-system column or anywhere on the page; unanswered rows carry an explicit state",
+      "no em-dash placeholder stands in for an answer: no your-system cell is only the marker and no element renders the marker as its whole text; unanswered rows carry an explicit state",
     actual: ok
-      ? `${empty.cellCount ?? 0} your-system cells; 0 empty markers in ${empty.pageDashCount ?? 0} page dashes (answered cells excluded)`
+      ? `${empty.cellCount ?? 0} your-system cells; 0 empty markers; ${empty.proseDashCount ?? 0} prose em dash(es) ignored`
       : problems.join("; "),
     details: { ...empty, problems },
   };
