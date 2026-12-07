@@ -8,7 +8,7 @@
   "author": "cristoslc",
   "overview_text": "One course, fractal structure. This overview page relates the modules; each module is itself a capability map with its own components, graph, and role in the whole. Material lives as data (modules/*.json) — the rendering page swaps datasets, it is not a new static page per module. The schema is built to outlive this renderer: the same JSON should eventually feed an app like DevMaxx.",
   "graph": {
-    "mermaid": "%%{init: {\n  'theme': 'base',\n  'themeVariables': {\n    'primaryColor': '#eef0fa',\n    'primaryBorderColor': '#00049E',\n    'primaryTextColor': '#00049E',\n    'lineColor': '#706F6F',\n    'fontSize': '13px',\n    'fontFamily': 'Arial, sans-serif',\n    'edgeLabelBackground': '#ffffff'\n  }\n}}%%\ngraph TD\n    F[\"What 'Safe' Actually Means\"]\n    R[\"The Scoring Rubric\"]\n    A[\"Agentic Architecture\"]\n    TS[\"TypeScript Track\"]\n    CS[\"C# Track\"]\n    RS[\"Rust Track\"]\n    FM[\"FileMaker ADK Track\"]\n    TR[\"Truss Track\"]\n    PY[\"Python Track\"]\n    RB[\"Ruby on Rails Track\"]\n\n    F --> R\n    R --> A\n    R --> TS\n    R --> CS\n    R --> RS\n    R --> FM\n    R --> TR\n    R --> PY\n    R --> RB\n    A -.-> TS\n    A -.-> CS\n    A -.-> RS\n    A -.-> FM\n    A -.-> TR\n    A -.-> PY\n    A -.-> RB\n\n    classDef default fill:#eef0fa,stroke:#00049E,stroke-width:2px,color:#00049E,font-weight:700,rx:20,ry:20\n    classDef planned fill:#fef3e6,stroke:#8a4500,stroke-width:2px,color:#6b3600,font-weight:700,rx:20,ry:20,stroke-dasharray:5 4\n    style F fill:#eef0fa,stroke:#00049E,color:#00049E\n    style R fill:#edf7f1,stroke:#2d7a4a,color:#1f6338\n",
+    "mermaid": "%%{init: {\n  'theme': 'base',\n  'themeVariables': {\n    'primaryColor': '#eef0fa',\n    'primaryBorderColor': '#00049E',\n    'primaryTextColor': '#00049E',\n    'lineColor': '#706F6F',\n    'fontSize': '13px',\n    'fontFamily': 'Arial, sans-serif',\n    'edgeLabelBackground': '#ffffff'\n  }\n}}%%\ngraph TD\n    F[\"What 'Safe' Actually Means\"]\n    R[\"The Scoring Rubric\"]\n    A[\"Agentic Architecture\"]\n    TS[\"TypeScript Track\"]\n    CS[\"C# Track\"]\n    RS[\"Rust Track\"]\n    FM[\"FileMaker ADK Track\"]\n    TR[\"Truss Track\"]\n    PY[\"Python Track\"]\n    RB[\"Ruby on Rails Track\"]\n    CU[\"CUE Track\"]\n\n    F --> R\n    R --> A\n    R --> TS\n    R --> CS\n    R --> RS\n    R --> FM\n    R --> TR\n    R --> PY\n    R --> RB\n    R --> CU\n    A -.-> TS\n    A -.-> CS\n    A -.-> RS\n    A -.-> FM\n    A -.-> TR\n    A -.-> PY\n    A -.-> RB\n    A -.-> CU\n\n    classDef default fill:#eef0fa,stroke:#00049E,stroke-width:2px,color:#00049E,font-weight:700,rx:20,ry:20\n    classDef planned fill:#fef3e6,stroke:#8a4500,stroke-width:2px,color:#6b3600,font-weight:700,rx:20,ry:20,stroke-dasharray:5 4\n    style F fill:#eef0fa,stroke:#00049E,color:#00049E\n    style R fill:#edf7f1,stroke:#2d7a4a,color:#1f6338\n",
     "graph_nodes": {
       "F": "safe-agentic-foundations",
       "R": "scoring-rubric",
@@ -19,7 +19,8 @@
       "FM": "filemaker-adk",
       "TR": "truss",
       "PY": "python",
-      "RB": "ruby"
+      "RB": "ruby",
+      "CU": "cue"
     }
   },
   "modules": [
@@ -147,6 +148,20 @@
         "readability": 3,
         "blast_radius": 2
       }
+    },
+    {
+      "id": "cue",
+      "title": "CUE Track",
+      "kind": "language",
+      "status": "live",
+      "summary": "Constraints instead of overrides: unification makes a set value final, definitions are closed by default, and cue vet checks data against a schema before anything deploys. Totals the rubric at totality 3, locality 3, testability 3, readability 4, blast radius 3.",
+      "scores": {
+        "totality": 3,
+        "locality": 3,
+        "testability": 3,
+        "readability": 4,
+        "blast_radius": 3
+      }
     }
   ],
   "build_order": [
@@ -159,7 +174,8 @@
     "filemaker-adk",
     "truss",
     "python",
-    "ruby"
+    "ruby",
+    "cue"
   ],
   "build_order_note": "User-set sequence: spine + rubric first, then C# track, then TS track, then the rest as suggested. Architecture module follows the spine per fractal design (it branches from the TL learning plan)."
 }
