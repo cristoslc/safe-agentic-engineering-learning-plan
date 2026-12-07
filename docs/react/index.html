@@ -1,0 +1,1528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>React Track — Safe Agentic Engineering</title>
+<script>
+// FOUC prevention: apply theme before paint
+(function() {
+  var pref = localStorage.getItem('theme-preference') || 'auto';
+  var theme = pref === 'night' ? 'dark' : pref === 'day' ? 'light' : window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  document.documentElement.setAttribute('data-theme', theme);
+  document.documentElement.setAttribute('data-theme-preference', pref);
+})();
+</script>
+<style>
+  :root {
+    /*
+     * Visual Identity — WCAG AAA adapted
+     * Reference blue: #00049E | Grey: #706F6F | Black: #000000
+     * Secondary: #2C32FF #00B0F0 #00B4C4 #82CA9C #9185BE #B9BAFF
+     * Typography: Arial
+     */
+    --bg: #f4f4f4;
+    --surface: #ffffff;
+    --border: #d0d0cf;
+    --text: #000000;           /* 21:1 on --surface */
+    --text-secondary: #4a4a49; /* 7.7:1 on --surface */
+    --accent: #00049E;         /* 14.5:1 on --surface */
+    --on-accent: #fff;         /* 13.9:1 on --accent */
+    --accent-light: #eef0fa;
+    --accent-on-light: #00049E;/* 13.2:1 on --accent-light */
+    --c1: #00049E;
+    --c1-light: #eef0fa;
+    --c1-on-light: #00049E;
+    --c2: #006b6b;             /* darkened teal for AAA — from #00B4C4 */
+    --c2-light: #e6f7f7;
+    --c2-on-light: #005555;
+    --c3: #1a1f99;             /* darkened vivid blue — from #2C32FF */
+    --c3-light: #ededfc;
+    --c3-on-light: #1a1f99;
+    --c4: #5a4a8a;             /* darkened purple — from #9185BE */
+    --c4-light: #f2f0f8;
+    --c4-on-light: #4a3d75;
+    --c5: #00698f;             /* darkened sky blue — from #00B0F0 */
+    --c5-light: #e6f4fa;
+    --c5-on-light: #005a7a;
+    --c6: #2d7a4a;             /* darkened green — from #82CA9C */
+    --c6-light: #edf7f1;
+    --c6-on-light: #1f6338;
+    --c7: #8a4500;             /* darkened amber — distinctive from other caps */
+    --c7-light: #fef3e6;
+    --c7-on-light: #6b3600;
+    --c8: #2d7a4a;             /* green — Design from Business */
+    --c8-light: #edf7f1;
+    --c8-on-light: #1f6338;
+    --c9: #7a2d5a;             /* plum — Write to Drive Decisions */
+    --c9-light: #f8edf4;
+    --c9-on-light: #5e1d45;
+    --c10: #8a4500;            /* amber — Lead the Conversation */
+    --c10-light: #fef3e6;
+    --c10-on-light: #6b3600;
+    --green: #1f6338;          /* check color */
+    --green-light: #edf7f1;
+    --green-on-light: #1f6338;
+    --focus: #00049E;
+    --bv-grey: #706F6F;
+    --radius: 6px;
+    --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
+  }
+
+  [data-theme="dark"] {
+    --bg: #161616;
+    --surface: #1e1e1e;
+    --border: #333333;
+    --text: #e0e0e0;
+    --text-secondary: #a0a0a0;
+    --accent: #6b9fff;
+    --on-accent: #161616;      /* 6.92:1 on --accent */
+    --accent-light: #1a2433;
+    --accent-on-light: #8bb5ff;
+    --c1: #6b9fff; --c1-light: #1a2433; --c1-on-light: #8bb5ff;
+    --c2: #4dc9c0; --c2-light: #122928; --c2-on-light: #6dd8d0;
+    --c3: #7b88f0; --c3-light: #1a1d33; --c3-on-light: #99a4f5;
+    --c4: #b0a0d8; --c4-light: #221e30; --c4-on-light: #c8bbe5;
+    --c5: #50b8d8; --c5-light: #122530; --c5-on-light: #70c8e5;
+    --c6: #6db88a; --c6-light: #152a1c; --c6-on-light: #8dcc9f;
+    --c7: #d89048; --c7-light: #2a1f12; --c7-on-light: #e5a868;
+    --c8: #6db88a; --c8-light: #152a1c; --c8-on-light: #8dcc9f;
+    --c9: #cc88b5; --c9-light: #2a1525; --c9-on-light: #dda0cc;
+    --c10: #d89048; --c10-light: #2a1f12; --c10-on-light: #e5a868;
+    --green: #6db88a; --green-light: #152a1c; --green-on-light: #8dcc9f;
+    --focus: #6b9fff;
+    --bv-grey: #909090;
+    --shadow: 0 1px 3px rgba(0,0,0,0.5);
+  }
+
+  [data-theme="dark"] .mermaid svg { filter: invert(0.88) hue-rotate(180deg) saturate(0.8); }
+
+  .transitions-enabled, .transitions-enabled * {
+    transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+  }
+
+  /* Theme toggle */
+  .theme-toggle {
+    display: inline-flex;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .theme-toggle button {
+    background: var(--surface);
+    color: var(--text-secondary);
+    border: none;
+    padding: 0.3rem 0.7rem;
+    font-size: 0.8rem;
+    font-family: inherit;
+    cursor: pointer;
+    border-right: 1px solid var(--border);
+  }
+  .theme-toggle button:last-child { border-right: none; }
+  .theme-toggle button[aria-pressed="true"] {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+  .theme-toggle button:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: -2px;
+  }
+
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  /* Skip link */
+  .skip-link {
+    position: absolute;
+    top: -100%;
+    left: 1rem;
+    background: var(--accent);
+    color: var(--on-accent);
+    padding: 0.5rem 1rem;
+    border-radius: var(--radius);
+    z-index: 1000;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .skip-link:focus { top: 1rem; }
+
+  body {
+    font-family: Arial, Helvetica, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* Base anchor color. UA blue/purple fails contrast in both themes; the
+     class-scoped rules below (.resource-title a, .github-link, etc.) still
+     win on specificity. */
+  a { color: var(--accent); }
+  a:visited { color: var(--accent); }
+
+  /* Focus visible for all interactive elements */
+  :focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+
+  /* --- Layout: header + two equal panes --- */
+  .layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto 1fr;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  .page-header {
+    grid-column: 1 / -1;
+    padding: 1.5rem 1.75rem 0;
+    margin-bottom: 0;
+  }
+
+  .content-pane {
+    overflow-y: auto;
+    padding: 1rem 1.75rem 1.5rem;
+    min-width: 0;
+  }
+
+  .map-pane {
+    background: var(--surface);
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    padding: 1.5rem 1.75rem;
+    box-shadow: -6px 0 16px rgba(0,0,0,0.04);
+  }
+  [data-theme="dark"] .map-pane {
+    box-shadow: -6px 0 16px rgba(0,0,0,0.2);
+  }
+
+  @media (max-width: 960px) {
+    .layout {
+      grid-template-columns: 1fr;
+      grid-template-rows: auto auto 1fr;
+      height: auto;
+    }
+    .page-header { order: 1; }
+    .map-pane {
+      order: 2;
+      max-height: none;
+      overflow-y: visible;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.04), 0 -4px 12px rgba(0,0,0,0.04);
+    }
+    [data-theme="dark"] .map-pane {
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2), 0 -4px 12px rgba(0,0,0,0.2);
+    }
+    .content-pane { order: 3; overflow-y: visible; }
+  }
+
+  /* --- Header --- */
+  .page-header p {
+    color: var(--text-secondary);
+    font-size: 0.85rem;
+    margin-top: 0.3rem;
+  }
+
+  .page-header h1 { font-size: 1.35rem; font-weight: 700; }
+
+  .page-header h1 { display: flex; align-items: center; gap: 0.4rem; }
+
+  .page-header {
+    border-bottom: 3px solid var(--accent);
+    padding-bottom: 1rem;
+    margin-bottom: 0;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+    z-index: 10;
+    position: relative;
+  }
+  [data-theme="dark"] .page-header {
+    box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+  }
+
+
+  /* --- Filters + theme toggle row --- */
+  .page-header .filters {
+    margin-bottom: 0;
+  }
+  .filters-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 0.75rem;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+  .filters {
+    display: flex;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .filters-label {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    font-weight: 600;
+    margin-right: 0.25rem;
+  }
+
+  .filter-btn {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 0.3rem 0.7rem;
+    font-size: 0.78rem;
+    cursor: pointer;
+    transition: all 0.15s;
+    color: var(--text-secondary);
+    font-weight: 500;
+  }
+
+  .filter-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .filter-btn[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+
+  /* --- GitHub link --- */
+  .github-link {
+    color: var(--text-secondary);
+    transition: color 0.15s;
+    vertical-align: middle;
+    margin-left: 0.4rem;
+  }
+  .github-link:hover { color: var(--accent); }
+  .github-link svg { display: inline-block; vertical-align: middle; }
+
+  /* --- Map pane content --- */
+  .map-pane h2 {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-secondary);
+    margin-bottom: 0.75rem;
+    font-weight: 700;
+    padding-bottom: 0.5rem;
+    border-bottom: 3px solid var(--accent);
+    border-bottom-width: 3px;
+    display: inline-block;
+  }
+
+  .map-pane h2::after {
+    content: '';
+    display: block;
+  }
+
+  .map-graph {
+    flex: 0 0 auto;
+    min-height: 420px;
+  }
+
+  .map-graph .mermaid {
+    display: flex;
+    justify-content: center;
+  }
+
+  .map-graph .mermaid svg {
+    max-width: 100%;
+    height: auto;
+  }
+
+  .map-graph .mermaid .nodeLabel {
+    font-family: Arial, sans-serif !important;
+    font-weight: 700 !important;
+    font-size: 12px !important;
+  }
+
+  .map-legend {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    line-height: 1.55;
+    margin: 1rem 0;
+    padding: 0.75rem 1rem;
+    background: var(--bg);
+    border-radius: var(--radius);
+  }
+
+  .map-legend strong { color: var(--text); }
+
+  /* --- Books section in map pane --- */
+  .books-section {
+    border-top: 1px solid var(--border);
+    padding-top: 1rem;
+    margin-top: auto;
+  }
+
+  .book-list { list-style: none; font-size: 0.82rem; }
+
+  .book-list li {
+    padding: 0.35rem 0;
+    border-bottom: 1px solid var(--border);
+    line-height: 1.4;
+  }
+
+  .book-list li:last-child { border-bottom: none; }
+
+  .book-short { font-weight: 700; color: var(--text); }
+  .book-caps { font-size: 0.72rem; color: var(--text-secondary); }
+
+  /* --- Capability Cards --- */
+  .capability {
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 0.75rem;
+    box-shadow: var(--shadow);
+    scroll-margin-top: 1.15rem;
+    position: relative;
+  }
+
+  .capability.completed { border-color: var(--c6); }
+
+  @keyframes capability-target-glow {
+    0% {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 0 rgba(0, 4, 158, 0), 0 0 0 0 rgba(0, 4, 158, 0), var(--shadow);
+      background: var(--surface);
+    }
+    20% {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 4px rgba(0, 4, 158, 0.12), 0 0 28px rgba(0, 4, 158, 0.2), var(--shadow);
+      background: rgba(0, 4, 158, 0.03);
+    }
+    100% {
+      border-color: var(--border);
+      box-shadow: var(--shadow);
+      background: var(--surface);
+    }
+  }
+
+  .capability.completed.is-jump-target {
+    animation: capability-target-glow 3.2s ease-out;
+  }
+
+  .capability.is-jump-target {
+    animation: capability-target-glow 3.2s ease-out;
+  }
+
+  /* Card header — always visible */
+  .cap-header {
+    display: flex;
+    align-items: flex-start;
+    padding: 1rem 1.15rem;
+    gap: 0.75rem;
+  }
+
+  .cap-number {
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 0.85rem;
+    flex-shrink: 0;
+    margin-top: 0.1rem;
+  }
+
+  .cap-number.c1 { background: var(--c1-light); color: var(--c1-on-light); }
+  .cap-number.c2 { background: var(--c2-light); color: var(--c2-on-light); }
+  .cap-number.c3 { background: var(--c3-light); color: var(--c3-on-light); }
+  .cap-number.c4 { background: var(--c4-light); color: var(--c4-on-light); }
+  .cap-number.c5 { background: var(--c5-light); color: var(--c5-on-light); }
+  .cap-number.c6 { background: var(--c6-light); color: var(--c6-on-light); }
+  .cap-number.c7 { background: var(--c7-light); color: var(--c7-on-light); }
+  .cap-number.c8 { background: var(--c8-light); color: var(--c8-on-light); }
+  .cap-number.c9 { background: var(--c9-light); color: var(--c9-on-light); }
+  .cap-number.c10 { background: var(--c10-light); color: var(--c10-on-light); }
+  .cap-number.c0 { background: var(--bg); color: var(--text-secondary); border: 1.5px solid var(--border); }
+
+  .cap-header-content { flex-grow: 1; min-width: 0; }
+
+  .cap-title-row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .cap-title {
+    font-weight: 700;
+    font-size: 1.05rem;
+    flex-grow: 1;
+  }
+
+  /* Checkbox */
+  .cap-check {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 1.3rem;
+    height: 1.3rem;
+    border: 2px solid var(--border);
+    border-radius: 4px;
+    cursor: pointer;
+    flex-shrink: 0;
+    position: relative;
+    background: var(--surface);
+  }
+
+  .cap-check:hover { border-color: var(--c6); }
+
+  .cap-check:checked {
+    background: var(--c6);
+    border-color: var(--c6);
+  }
+
+  .cap-check:checked::after {
+    content: '';
+    position: absolute;
+    left: 4px;
+    top: 1px;
+    width: 5px;
+    height: 9px;
+    border: solid #fff;
+    border-width: 0 2.5px 2.5px 0;
+    transform: rotate(45deg);
+  }
+
+  /* Card body — situation, changes, ready — always visible */
+  .cap-body {
+    padding: 0 1.15rem 0.75rem;
+    padding-left: calc(1.15rem + 2rem + 0.75rem); /* align with text after number */
+  }
+
+  .section-label {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-secondary);
+    font-weight: 700;
+    margin: 0.75rem 0 0.3rem;
+  }
+
+  .section-label:first-child { margin-top: 0; }
+
+  .prose { font-size: 0.9rem; line-height: 1.6; }
+
+  .ready-box {
+    background: var(--green-light);
+    border-left: 3px solid var(--c6);
+    padding: 0.6rem 0.85rem;
+    border-radius: 0 var(--radius) var(--radius) 0;
+    font-size: 0.88rem;
+    color: var(--c6-on-light);
+    margin-top: 0.5rem;
+  }
+
+  /* --- Collapsible subsections --- */
+  .subsection { border-top: 1px solid var(--border); }
+
+  .subsection-toggle {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    padding: 0.65rem 1.15rem;
+    padding-left: calc(1.15rem + 2rem + 0.75rem);
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    gap: 0.4rem;
+    text-align: left;
+  }
+
+  .subsection-toggle:hover { color: var(--text); }
+
+  .subsection-chevron {
+    width: 1rem;
+    height: 1rem;
+    flex-shrink: 0;
+    transition: transform 0.15s;
+    fill: currentColor;
+  }
+
+  .subsection[aria-expanded="true"] .subsection-chevron { transform: rotate(90deg); }
+
+  .subsection-count {
+    font-weight: 500;
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    margin-left: auto;
+  }
+
+  .subsection-body {
+    display: none;
+    padding: 0 1.15rem 0.85rem;
+    padding-left: calc(1.15rem + 2rem + 0.75rem);
+  }
+
+  .subsection[aria-expanded="true"] .subsection-body { display: block; }
+
+  /* --- Resource Cards --- */
+  .resources { display: flex; flex-direction: column; gap: 0.4rem; }
+
+  .resource {
+    display: flex;
+    gap: 0.65rem;
+    padding: 0.65rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    align-items: flex-start;
+  }
+
+  .resource:hover { border-color: var(--accent); }
+  .resource.hidden { display: none; }
+
+  .format-badge {
+    font-size: 0.68rem;
+    font-weight: 700;
+    padding: 0.15rem 0.45rem;
+    border-radius: 999px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    flex-shrink: 0;
+    margin-top: 0.15rem;
+  }
+
+  .format-badge.video { background: var(--c1-light); color: var(--c1-on-light); }
+  .format-badge.article { background: var(--c6-light); color: var(--c6-on-light); }
+  .format-badge.podcast { background: var(--c4-light); color: var(--c4-on-light); }
+  .format-badge.guide { background: var(--c5-light); color: var(--c5-on-light); }
+  .format-badge.research { background: var(--c2-light); color: var(--c2-on-light); }
+  .format-badge.book { background: var(--c3-light); color: var(--c3-on-light); }
+
+  .resource-info { flex-grow: 1; min-width: 0; }
+
+  .resource-title { font-weight: 600; font-size: 0.88rem; }
+
+  .resource-title a { color: var(--text); text-decoration: underline; text-decoration-color: var(--border); text-underline-offset: 2px; }
+  .resource-title a:hover { text-decoration-color: var(--accent); color: var(--accent); }
+
+  .resource-author { font-size: 0.78rem; color: var(--text-secondary); }
+  .resource-desc { font-size: 0.82rem; color: var(--text-secondary); margin-top: 0.2rem; }
+  .resource-time { font-size: 0.75rem; color: var(--text-secondary); flex-shrink: 0; white-space: nowrap; margin-top: 0.15rem; }
+
+  /* --- Practice box --- */
+  .practice-box {
+    background: var(--accent-light);
+    border-left: 3px solid var(--accent);
+    padding: 0.6rem 0.85rem;
+    border-radius: 0 var(--radius) var(--radius) 0;
+    font-size: 0.88rem;
+    color: var(--accent-on-light);
+  }
+
+  /* --- Footer --- */
+  footer {
+    margin-top: 1.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.78rem;
+    color: var(--text-secondary);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .reset-btn {
+    background: none;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 0.3rem 0.7rem;
+    font-size: 0.72rem;
+    cursor: pointer;
+    color: var(--text-secondary);
+    font-weight: 500;
+  }
+
+  .reset-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  @media (max-width: 640px) {
+    .content-pane { padding: 0.75rem; }
+    .map-pane { padding: 1rem; }
+    .cap-body, .subsection-toggle, .subsection-body { padding-left: 0.75rem; }
+    .resource { flex-wrap: wrap; }
+    .resource-time { width: 100%; margin-top: 0.2rem; }
+    .page-header h1 { font-size: 1.15rem; }
+    .page-header p { font-size: 0.8rem; }
+    .page-header { padding: 0.75rem 0.75rem 0; }
+    .filters { gap: 0.3rem; }
+    .filter-btn { padding: 0.25rem 0.55rem; font-size: 0.72rem; }
+    .theme-toggle button { padding: 0.25rem 0.55rem; font-size: 0.72rem; }
+    .cap-header { gap: 0.5rem; }
+    .cap-number { width: 32px; height: 32px; font-size: 0.85rem; }
+    .cap-title { font-size: 0.95rem; }
+    .section-label { font-size: 0.65rem; }
+    .prose { font-size: 0.85rem; }
+    .subsection-toggle { font-size: 0.8rem; }
+    footer { font-size: 0.7rem; flex-wrap: wrap; gap: 0.5rem; }
+    .github-link svg { width: 18px; height: 18px; }
+  }
+
+  .dim-table { border-collapse: collapse; width: 100%; font-size: 0.78rem; }
+  .dim-table th, .dim-table td { border: 1px solid var(--border); padding: 0.35rem 0.5rem; text-align: left; vertical-align: top; }
+  .dim-table thead th { background: var(--accent-light); color: var(--accent-on-light); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; }
+  .dim-table .dim-q { font-style: italic; color: var(--text-secondary); min-width: 14rem; }
+  .dim-table.dim-transposed { table-layout: fixed; min-width: 880px; }
+  .dim-table.dim-transposed th:first-child { width: 6.5rem; }
+  .dim-table.dim-transposed th .dim-q { display: block; min-width: 0; margin-top: 0.25rem; font-size: 0.7rem; font-weight: 400; font-style: italic; text-transform: none; letter-spacing: 0; }
+  .score-pills { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.4rem 0 0.2rem; }
+  .score-chip { background: var(--accent-light); color: var(--accent-on-light); border-radius: 999px; padding: 0.12rem 0.55rem; font-size: 0.72rem; font-weight: 600; white-space: nowrap; }
+  .score-chip b { font-weight: 800; }
+  .status-banner { background: var(--c7-light); color: var(--c7-on-light); border-left: 3px solid var(--c7); padding: 0.5rem 0.8rem; border-radius: 0 var(--radius) var(--radius) 0; font-size: 0.82rem; margin: 0.5rem 0; }
+  .planned { opacity: 0.55; }
+  .overview .module-list { display: flex; flex-direction: column; }
+  .overview .cap-title a { color: var(--accent); text-decoration: none; }
+  .overview .cap-title a:hover { text-decoration: underline; }
+  .overview .status-badge { display: inline-block; font-size: 0.66rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; padding: 0.12rem 0.5rem; border-radius: 999px; white-space: nowrap; }
+  .overview .status-badge.badge-live { background: var(--c6-light); color: var(--c6-on-light); }
+  .overview .status-badge.badge-planned { background: var(--c7-light); color: var(--c7-on-light); }
+  .overview .filters-row { justify-content: flex-end; }
+  .related-modules { font-size: 0.78rem; color: var(--text-secondary); margin: 0.15rem 0 0; }
+  .related-modules .related-label { font-weight: 600; color: var(--text); }
+  .related-modules .planned-ref { opacity: 0.65; }
+  .bridge-box strong { font-weight: 700; }
+
+  /* Rubric pages drop the rail and take the full width. */
+  .layout.no-rail { grid-template-columns: 1fr; }
+  @media (max-width: 960px) { .layout.no-rail { grid-template-rows: auto 1fr; } }
+
+  /* Course strip: reading order from build_order, not the relates_to edges. */
+  .course-strip { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 0.5rem; font-size: 0.78rem; margin: 0 0 0.75rem; padding-bottom: 0.55rem; border-bottom: 1px solid var(--border); }
+  .course-strip-link { text-decoration: none; }
+  .course-strip-link.next { text-align: right; }
+  .course-strip-home { text-align: center; font-weight: 600; }
+  .course-strip-empty { display: block; }
+  .course-strip .planned-badge { background: var(--c7-light); color: var(--c7-on-light); font-size: 0.62rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; padding: 0.1rem 0.4rem; border-radius: 999px; white-space: nowrap; }
+  @media (max-width: 640px) {
+    .course-strip { grid-template-columns: 1fr; gap: 0.2rem; }
+    .course-strip-link.next, .course-strip-home { text-align: left; }
+    .course-strip-empty { display: none; }
+  }
+
+  /* Rail scoreboard: the track's five claims, own language first. */
+  .rail-scores { margin: 1rem 0 0.4rem; }
+  .rail-scores h3 { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-secondary); margin: 0 0 0.45rem; }
+  .rail-scores-head, .rail-score { display: grid; grid-template-columns: minmax(5rem, 1.15fr) repeat(5, 1fr); gap: 0.25rem; align-items: center; }
+  .rail-scores-head { font-size: 0.6rem; text-transform: uppercase; letter-spacing: 0.02em; color: var(--text-secondary); padding: 0 0.4rem 0.3rem; }
+  .rail-scores-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.2rem; }
+  .rail-score { padding: 0.35rem 0.4rem; border-radius: var(--radius); font-size: 0.8rem; text-decoration: none; color: var(--accent); }
+  .rail-score.own { background: var(--accent-light); color: var(--accent); border-left: 3px solid var(--accent); font-weight: 700; }
+  .rail-score:not(.own):hover { background: var(--accent-light); }
+  .rail-score-value { text-align: center; font-variant-numeric: tabular-nums; }
+  .rail-score.planned { color: var(--text-secondary); }
+  .rail-scores .planned-badge { background: var(--c7-light); color: var(--c7-on-light); font-size: 0.58rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; padding: 0.08rem 0.35rem; border-radius: 999px; white-space: nowrap; }
+
+
+  /* Glossary: the first occurrence of a declared term, defined on the spot.
+     The card opens on :hover / :focus with CSS alone; the script only places
+     it, because an inline term that breaks across lines gives an absolute
+     child the first fragment as its containing block. */
+  .gl-term { position: relative; color: var(--accent); border-bottom: 1px dotted var(--accent); cursor: help; }
+  .gl-term:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 2px; }
+  .gl-tip { display: none; position: absolute; left: 0; top: calc(100% + 0.4rem); z-index: 40; width: max-content; max-width: min(20rem, calc(100vw - 2rem)); padding: 0.55rem 0.7rem; background: var(--surface); color: var(--text); border: 1px solid var(--accent); border-left-width: 3px; border-radius: var(--radius); box-shadow: 0 6px 22px rgba(0, 0, 0, 0.18); font-size: 0.82rem; line-height: 1.45; font-weight: 400; text-align: left; white-space: normal; }
+  .gl-term:hover .gl-tip, .gl-term:focus .gl-tip, .gl-term.is-open .gl-tip { display: block; }
+  .gl-tip-term { display: block; font-weight: 700; color: var(--accent); margin-bottom: 0.2rem; }
+  .gl-tip-def { display: block; }
+  /* The readable glossary: one row per declared term, after the last capability
+     box. The term keeps the in-box wrap's dotted underline and link color so
+     the two readings of one declaration look like the same thing. */
+  #glossary { margin: 1.1rem 0 0; }
+  .glossary-list { margin: 0.35rem 0 0; }
+  .glossary-row + .glossary-row { margin-top: 0.7rem; }
+  .glossary-term { display: inline-block; color: var(--accent); border-bottom: 1px dotted var(--accent); font-weight: 700; line-height: 1.35; }
+  .glossary-def { margin: 0.2rem 0 0; font-size: 0.9rem; line-height: 1.6; }
+
+</style>
+</head>
+<body>
+
+<a href="#main-content" class="skip-link">Skip to main content</a>
+
+<div class="layout">
+  <header class="page-header" id="main-content">
+    <h1>React Track <a href="https://github.com/cristoslc/safe-agentic-engineering" class="github-link" aria-label="View source on GitHub" title="View source on GitHub"><svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a></h1>
+    <p>This module inside the course. The foundation module fixed the definition of safe, and the rubric turned it into five dimensions scored 0-5. This track instantiates the rubric for React, a user-interface library written in plain JavaScript that checks almost nothing while an app runs. Its guardrails come from the tools around it: the TypeScript compiler, the official ESLint plugin, and a schema validator at the places where data enters. The five scores are already stated as claims on the rubric page; this module's job is to make them arguable in one sitting: show the mechanism behind each score, name the escape hatch that switches each guardrail off, and leave the instruments that turn the numbers into measurements on a real application.</p>
+    <p class="related-modules"><span class="related-label">Related modules:</span> <a href="../safe-agentic-foundations/">What 'Safe' Actually Means</a> &middot; <a href="../scoring-rubric/">The Scoring Rubric</a> &middot; <a href="../typescript/">TypeScript Track</a> &middot; <a href="../agentic-architecture/">Agentic Architecture</a></p>
+    <div class="status-banner">Scores are claims, not measurements: totality 2, locality 3, testability 3, readability 3, blast radius 2, per the rubric. Re-score after running this module's Practice exercises on a real codebase.</div><div class="status-banner">Tooling moves: React, React Compiler, eslint-plugin-react-hooks, TypeScript, StrykerJS, Testing Library, and Zod behavior was verified against current official documentation and the current npm releases in Dec 2026. React Compiler is stable and released for production use. React's documentation for the eslint-plugin-react-hooks lints is marked as a release candidate, so rule names and default severities can still change. Re-verify after any major version bump.</div><div class="status-banner">Zod is a community-maintained validator and is not part of React or TypeScript. Any schema validator that checks data where it enters the application can take its place.</div>
+    <div class="filters-row">
+      <nav class="filters" aria-label="Filter resources by format"><span class="filters-label" id="filter-label">Show:</span><button class="filter-btn" aria-pressed="true" data-filter="all" aria-describedby="filter-label">All</button><button class="filter-btn" aria-pressed="false" data-filter="guide" aria-describedby="filter-label">Guide</button><button class="filter-btn" aria-pressed="false" data-filter="reference" aria-describedby="filter-label">Reference</button></nav>
+      <div class="theme-toggle" role="group" aria-label="Theme preference">
+        <button data-theme-btn="day" aria-pressed="false">Day</button>
+        <button data-theme-btn="night" aria-pressed="false">Night</button>
+        <button data-theme-btn="auto" aria-pressed="true">Auto</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="content-pane" role="main">
+<nav class="course-strip" aria-label="Course navigation"><a class="course-strip-link prev" href="../svelte/">&larr; Svelte Track</a><a class="course-strip-home" href="../">Course overview</a><span class="course-strip-empty"></span></nav>
+
+    <div class="cap-body" style="border-bottom:1px solid var(--border); margin-bottom:0.9rem"><div class="section-label">Why this track scores where the tools around it score</div><div class="bridge-box"><strong>React itself checks nothing while an app runs, so every score on this track comes from the tools around it.</strong> React is a JavaScript library with no type checker and no rule enforcement of its own at run time. Strict TypeScript on props rejects most wrong inputs before an app starts. The official ESLint plugin reports the Rules of Hooks and the purity rules at lint time, and React throws only later, at run time, where that lint is missing. Data that arrives from outside the application has no type until a validator checks it. The rubric prices that arrangement: totality 2 and locality 3, because most classes are caught with easy escapes and only where the checker is wired; readability 3, because a props type is a signature a reader can check; blast radius 2, because the same escape hatches stay open. This module walks the mechanism behind each number and hands over the instruments to turn the claims into measurements on a real application.</div></div>
+    <div id="capabilities" role="list" aria-label="Capabilities"></div>
+
+    <section class="glossary" id="glossary" aria-labelledby="glossary-heading"><div class="section-label" id="glossary-heading">Glossary</div><dl class="glossary-list"><div class="glossary-row"><dt class="glossary-term">Rules of Hooks</dt><dd class="glossary-def">React's two restrictions on hooks: call them at the top level of a component or custom hook, and only from React functions. React keeps state in call order, so a broken order throws at run time.</dd></div><div class="glossary-row"><dt class="glossary-term">stale closure</dt><dd class="glossary-def">A function that keeps the values from an earlier render because its dependency list left one out. It runs without any error and uses the old value.</dd></div><div class="glossary-row"><dt class="glossary-term">escape hatch</dt><dd class="glossary-def">A line of code that switches a check off for the code next to it, such as a cast, a lint suppression comment, or a compiler directive. The check stops and nothing reports that it stopped.</dd></div><div class="glossary-row"><dt class="glossary-term">hollow test</dt><dd class="glossary-def">A test that passes whether or not the component is correct. A render-only smoke test and a stored snapshot both pass against a wrong implementation, so neither proves anything.</dd></div></dl></section>
+
+    <footer>
+      <span>React Track &mdash; Safe Agentic Engineering &middot; <a href="../" style="color: var(--accent);">← Course overview</a></span>
+      <button class="reset-btn" onclick="resetProgress()" aria-label="Reset all progress">Reset progress</button>
+    </footer>
+  </main>
+
+  <aside class="map-pane" aria-label="Capability map and reference">
+    <h2>How they connect</h2>
+    <div class="map-graph" id="capability-graph">
+<pre class="mermaid">
+%%{init: {
+  'theme': 'base',
+  'themeVariables': {
+    'primaryColor': '#eef0fa',
+    'primaryBorderColor': '#00049E',
+    'primaryTextColor': '#00049E',
+    'lineColor': '#706F6F',
+    'fontSize': '13px',
+    'fontFamily': 'Arial, sans-serif',
+    'edgeLabelBackground': '#ffffff'
+  }
+}}%%
+graph TD
+    C_capability_1["1. Strict Types on Props"]
+    C_capability_2["2. The Rules of Hooks"]
+    C_capability_3["3. Purity and the Compiler"]
+    C_capability_4["4. Validate at the Boundary"]
+    C_capability_5["5. Audit the Escape Hatches"]
+    C_capability_6["6. Prove the Suite Bites"]
+    C_capability_1 --> C_capability_2 --> C_capability_3 --> C_capability_4 --> C_capability_5 --> C_capability_6
+    classDef default fill:#eef0fa,stroke:#00049E,stroke-width:2px,color:#00049E,font-weight:700,rx:20,ry:20
+    style C_capability_1 fill:#eef0fa,stroke:#00049E,color:#00049E
+    style C_capability_2 fill:#e6f7f7,stroke:#006b6b,color:#005555
+    style C_capability_3 fill:#fef3e6,stroke:#8a4500,color:#6b3600
+    style C_capability_4 fill:#edf7f1,stroke:#2d7a4a,color:#1f6338
+    style C_capability_5 fill:#f8edf4,stroke:#7a2d5a,color:#5e1d45
+    style C_capability_6 fill:#ededfc,stroke:#1a1f99,color:#1a1f99
+</pre>
+<!-- old SVG nodes removed - Mermaid handles rendering now -->
+</svg>
+    </div>
+
+    <div class="rail-scores"><h3>Where the tracks sit</h3><div class="rail-scores-head" aria-hidden="true"><span>Language</span><span>Totality</span><span>Locality of failure</span><span>Testability of intent</span><span>Contract readability</span><span>Blast radius</span></div><ul class="rail-scores-list"><li><a class="rail-score own" href="../react/" aria-label="React: Totality 2, Locality of failure 3, Testability of intent 3, Contract readability 3, Blast radius 2"><span class="rail-score-name">React</span><span class="rail-score-value">2</span><span class="rail-score-value">3</span><span class="rail-score-value">3</span><span class="rail-score-value">3</span><span class="rail-score-value">2</span></a></li><li><a class="rail-score" href="../rust/" aria-label="Rust: Totality 5, Locality of failure 5, Testability of intent 4, Contract readability 2, Blast radius 3"><span class="rail-score-name">Rust</span><span class="rail-score-value">5</span><span class="rail-score-value">5</span><span class="rail-score-value">4</span><span class="rail-score-value">2</span><span class="rail-score-value">3</span></a></li><li><a class="rail-score" href="../csharp/" aria-label="Csharp: Totality 3, Locality of failure 3, Testability of intent 3, Contract readability 4, Blast radius 2"><span class="rail-score-name">Csharp</span><span class="rail-score-value">3</span><span class="rail-score-value">3</span><span class="rail-score-value">3</span><span class="rail-score-value">4</span><span class="rail-score-value">2</span></a></li><li><a class="rail-score" href="../typescript/" aria-label="Typescript: Totality 2, Locality of failure 3, Testability of intent 2, Contract readability 3, Blast radius 2"><span class="rail-score-name">Typescript</span><span class="rail-score-value">2</span><span class="rail-score-value">3</span><span class="rail-score-value">2</span><span class="rail-score-value">3</span><span class="rail-score-value">2</span></a></li><li><a class="rail-score" href="../filemaker-adk/" aria-label="FileMaker: Totality 1, Locality of failure 1, Testability of intent 1, Contract readability 1, Blast radius 1"><span class="rail-score-name">FileMaker</span><span class="rail-score-value">1</span><span class="rail-score-value">1</span><span class="rail-score-value">1</span><span class="rail-score-value">1</span><span class="rail-score-value">1</span></a></li><li><a class="rail-score" href="../truss/" aria-label="Truss: Totality 4, Locality of failure 4, Testability of intent 5, Contract readability 5, Blast radius 3"><span class="rail-score-name">Truss</span><span class="rail-score-value">4</span><span class="rail-score-value">4</span><span class="rail-score-value">5</span><span class="rail-score-value">5</span><span class="rail-score-value">3</span></a></li><li><a class="rail-score" href="../python/" aria-label="Python: Totality 1, Locality of failure 2, Testability of intent 3, Contract readability 2, Blast radius 2"><span class="rail-score-name">Python</span><span class="rail-score-value">1</span><span class="rail-score-value">2</span><span class="rail-score-value">3</span><span class="rail-score-value">2</span><span class="rail-score-value">2</span></a></li><li><a class="rail-score" href="../ruby/" aria-label="Ruby: Totality 1, Locality of failure 2, Testability of intent 3, Contract readability 3, Blast radius 2"><span class="rail-score-name">Ruby</span><span class="rail-score-value">1</span><span class="rail-score-value">2</span><span class="rail-score-value">3</span><span class="rail-score-value">3</span><span class="rail-score-value">2</span></a></li><li><a class="rail-score" href="../svelte/" aria-label="Svelte: Totality 2, Locality of failure 3, Testability of intent 2, Contract readability 3, Blast radius 2"><span class="rail-score-name">Svelte</span><span class="rail-score-value">2</span><span class="rail-score-value">3</span><span class="rail-score-value">2</span><span class="rail-score-value">3</span><span class="rail-score-value">2</span></a></li></ul></div>
+    <div class="map-legend">This module reports totality 2, locality 3, testability 3, readability 3, blast radius 2 against the rubric. It shares its type-checking floor with the TypeScript track and adds the lint rules that React's own documentation relies on. The architecture module holds the privilege split that no linter or type checker covers.</div>
+
+    </aside>
+</div>
+
+<script>
+const DATA =
+[
+  {
+    "id": 1,
+    "cls": "c1",
+    "short_label": "Strict Types on Props",
+    "title": "Let Strict TypeScript Check Every Prop",
+    "situation": "An agent writing a React component invents freely. It adds a prop that no caller passes, renames one at the call site, or passes a string where a number belongs. React is a JavaScript library and runs that code without complaint until a user clicks the wrong button. Add TypeScript in strict mode and the picture changes. A component's props become a type, every JSX use of the component is checked against that type, and a wrong prop name, a missing required prop, or a wrong value type stops the type checker. The failure appears at type-check time: in the editor while the agent writes, and in the build when the project runs the compiler in CI. React contributes nothing to this guardrail beyond the type definitions supplied by the @types/react package. That is the mechanism behind totality 2, and the rubric names this exact arrangement as its example for the score: most of the class is caught, with easy escapes.",
+    "changes": "A reader can state what the checker catches (wrong names, missing required props, wrong value types, and attributes passed to the wrong element) and what each <span class=\"gl-term\" tabindex=\"0\" aria-describedby=\"glossary-escape-hatch-1\">escape hatch<span class=\"gl-tip\" id=\"glossary-escape-hatch-1\" role=\"tooltip\"><span class=\"gl-tip-term\">escape hatch</span><span class=\"gl-tip-def\">A line of code that switches a check off for the code next to it, such as a cast, a lint suppression comment, or a compiler directive. The check stops and nothing reports that it stopped.</span></span></span> switches off. The any type turns off all further type checking for the value it touches, and every property read from it stays unchecked too. A cast written with as is erased by the compiler and carries no run-time check, so a wrong cast produces no error anywhere. A @ts-ignore comment silences the next line whether or not an error exists there, while @ts-expect-error fails when the line is error-free, which makes a stale suppression visible. The same props type is the evidence for readability 3: the promise a component makes to its callers is a signature that can be read in under a minute, the same rung the TypeScript track holds. The honest boundary is that a props type describes props only. It says nothing about data that arrives from a server, a route, or a form, which the fourth capability treats.<div class=\"section-label\" style=\"margin-top:0.55rem\">Agentic interaction</div><p class=\"prose\">An agent that iterates against the type checker repairs its own wrong props before a person reads the diff, which is the whole locality claim of this track. The same agent reaches for escapes under pressure: a cast or an any makes a type error disappear in one line, and the pull request reads as finished. Counting escapes on every agent-authored change is the review that does not depend on attention.</p>",
+    "ready": "A reader can look at any component in the codebase and say, in one minute, which props are required, which are optional, and what each accepts, using only the props type. They can also name the three escapes that would let a wrong prop through that same type without a single error, and the search that finds each one.",
+    "practice": "Score totality and readability on your repository. Confirm the strict flag is on in the TypeScript config and that the compiler runs with no emit in CI, since a type check that only runs on one developer's machine fails nowhere in particular. Then count the escapes per hundred components: search for the any type, for casts written with as, for @ts-ignore, and for @ts-expect-error. Delete every @ts-ignore in one file and run the checker again: each new error is a defect the comment was hiding. Next, write a wrong prop into one JSX use of a real component, on purpose, and confirm that the checker reports it. That report is your totality evidence line, with the escape count beside it. For readability, pick a component and read only its props type, then write down what it will render and what it will do when a prop changes. Run the component and compare. Where the type and the behavior disagree, the contract lives outside the type, and that gap is your readability line.",
+    "agentic": "An agent that iterates against the type checker repairs its own wrong props before a person reads the diff, which is the whole locality claim of this track. The same agent reaches for escapes under pressure: a cast or an any makes a type error disappear in one line, and the pull request reads as finished. Counting escapes on every agent-authored change is the review that does not depend on attention.",
+    "startResources": [
+      {
+        "title": "React + TypeScript",
+        "author": "React docs (official)",
+        "url": "https://react.dev/learn/typescript",
+        "format": "guide",
+        "time": "30 min",
+        "desc": "How @types/react types the built-in hooks and components, so that a props type is checked on every JSX use."
+      },
+      {
+        "title": "Type Checking: strict",
+        "author": "TypeScript docs (official)",
+        "url": "https://www.typescriptlang.org/tsconfig/",
+        "format": "reference",
+        "time": "20 min",
+        "desc": "The strict flag and the family of checks it turns on, which is the floor a React project in TypeScript stands on."
+      },
+      {
+        "title": "Everyday Types: type assertions",
+        "author": "TypeScript handbook (official)",
+        "url": "https://www.typescriptlang.org/docs/handbook/2/everyday-types.html",
+        "format": "guide",
+        "time": "30 min",
+        "desc": "The handbook page that defines type assertions and states that a cast is removed at compile time and carries no run-time check."
+      }
+    ],
+    "deeperResources": [
+      {
+        "title": "no-explicit-any",
+        "author": "typescript-eslint (community, widely adopted)",
+        "url": "https://typescript-eslint.io/rules/no-explicit-any/",
+        "format": "reference",
+        "time": "15 min",
+        "desc": "The lint rule that reports every explicit any: the instrument for the escape count in this capability's practice."
+      },
+      {
+        "title": "TypeScript 3.9: @ts-expect-error Comments",
+        "author": "TypeScript release notes (official)",
+        "url": "https://www.typescriptlang.org/docs/handbook/release-notes/typescript-3-9.html",
+        "format": "reference",
+        "time": "15 min",
+        "desc": "Why @ts-expect-error errors when the next line is clean while @ts-ignore stays silent, which is what makes a stale suppression visible."
+      }
+    ]
+  },
+  {
+    "id": 2,
+    "cls": "c2",
+    "short_label": "The Rules of Hooks",
+    "title": "Catch Hook Mistakes at Lint Time",
+    "situation": "React keeps a component's state in the order in which hooks are called. A hook called inside a condition, after an early return, or inside a loop breaks that order from one render to the next. React never sees the source code, so it notices only when the hook count differs and throws at run time with a message such as Rendered fewer hooks than expected. The two restrictions are called the <span class=\"gl-term\" tabindex=\"0\" aria-describedby=\"glossary-rules-of-hooks-2\">Rules of Hooks<span class=\"gl-tip\" id=\"glossary-rules-of-hooks-2\" role=\"tooltip\"><span class=\"gl-tip-term\">Rules of Hooks</span><span class=\"gl-tip-def\">React's two restrictions on hooks: call them at the top level of a component or custom hook, and only from React functions. React keeps state in call order, so a broken order throws at run time.</span></span></span>, and React's documentation points to its official ESLint plugin for catching violations. That plugin, eslint-plugin-react-hooks, reports the same mistake as a lint error through its rules-of-hooks rule. A second rule, exhaustive-deps, checks that the dependency array of an effect or memo lists every reactive value the code inside it reads. Leave one out and the effect keeps the value from an earlier render, which is a <span class=\"gl-term\" tabindex=\"0\" aria-describedby=\"glossary-stale-closure-2\">stale closure<span class=\"gl-tip\" id=\"glossary-stale-closure-2\" role=\"tooltip\"><span class=\"gl-tip-term\">stale closure</span><span class=\"gl-tip-def\">A function that keeps the values from an earlier render because its dependency list left one out. It runs without any error and uses the old value.</span></span></span> that raises no error at all. The failure appears at lint time when the plugin is installed and runs in the editor and in CI. Without it, hook order fails at run time and a stale closure ships silently. That split is what locality 3 means: the failure lands at the edit only where the lint is wired.",
+    "changes": "A reader can name which rule catches what. rules-of-hooks catches hook order, and the recommended preset ships it as an error. exhaustive-deps catches missing dependencies, and the same preset ships it as a warning, so a lint run passes with the warning present unless the pipeline treats warnings as failures. A dependency array that is complete but wrong in its logic passes both rules and fails nowhere. The <span class=\"gl-term\" tabindex=\"0\" aria-describedby=\"glossary-escape-hatch-2\">escape hatch<span class=\"gl-tip\" id=\"glossary-escape-hatch-2\" role=\"tooltip\"><span class=\"gl-tip-term\">escape hatch</span><span class=\"gl-tip-def\">A line of code that switches a check off for the code next to it, such as a cast, a lint suppression comment, or a compiler directive. The check stops and nothing reports that it stopped.</span></span></span> is the eslint-disable comment, which removes a rule for one line, or leaving the plugin out of the project. React's documentation describes suppressing the dependency lint as lying to React about what an effect depends on, and the cost is a stale closure that no tool reports. ESLint can report disable comments that suppress nothing once the linter option for unused directives is set to error, which clears the stale ones and leaves the active ones in place.<div class=\"section-label\" style=\"margin-top:0.55rem\">Agentic interaction</div><p class=\"prose\">An agent rarely leaves a hook in a condition on purpose. It does so when it adds an early return above existing hook calls, and that edit reads as a small refactor. The lint error lands in the agent's own loop and the agent repairs it before review. The same agent ends an argument with the linter by suppressing it, which is why the disable count, and the lint pass beside it, is the evidence that tells whether the guardrail is on.</p>",
+    "ready": "A reader can explain, without notes, why a conditional hook is a lint error in one project and a run-time crash in another, and why a missing dependency is never a crash. They can say which default severity each of the two rules ships with, and the setting that turns the warning into a failure.",
+    "practice": "Score locality on your repository. Confirm that eslint-plugin-react-hooks is in the project's ESLint config and that CI runs ESLint with warnings treated as failures (the max-warnings flag set to zero), since the dependency rule is a warning by default. Count the lines where an eslint-disable comment names react-hooks: each one is a place where the guardrail is switched off. Then run a two-minute experiment in a scratch component. Move a useState call below an early return and read the lint error. Disable the rule for that line, open the page in a browser, and read React's run-time error instead. Write down which of the two failures the project would actually hit on a normal pull request. That answer, with the disable count, is your locality evidence line.",
+    "agentic": "An agent rarely leaves a hook in a condition on purpose. It does so when it adds an early return above existing hook calls, and that edit reads as a small refactor. The lint error lands in the agent's own loop and the agent repairs it before review. The same agent ends an argument with the linter by suppressing it, which is why the disable count, and the lint pass beside it, is the evidence that tells whether the guardrail is on.",
+    "startResources": [
+      {
+        "title": "rules-of-hooks (lint)",
+        "author": "React docs (official)",
+        "url": "https://react.dev/reference/eslint-plugin-react-hooks/lints/rules-of-hooks",
+        "format": "reference",
+        "time": "15 min",
+        "desc": "The rule that catches hooks in conditions, loops, early returns, event handlers, and module level, with the patterns it accepts and rejects."
+      },
+      {
+        "title": "exhaustive-deps (lint)",
+        "author": "React docs (official)",
+        "url": "https://react.dev/reference/eslint-plugin-react-hooks/lints/exhaustive-deps",
+        "format": "reference",
+        "time": "20 min",
+        "desc": "How the dependency rule reads an effect, what it flags, and the refactor the documentation recommends instead of fighting the linter."
+      },
+      {
+        "title": "Rules of Hooks",
+        "author": "React docs (official)",
+        "url": "https://react.dev/reference/rules/rules-of-hooks",
+        "format": "guide",
+        "time": "20 min",
+        "desc": "The rule itself in React's own words, and the run-time error that follows when it is broken."
+      }
+    ],
+    "deeperResources": [
+      {
+        "title": "Removing Effect Dependencies",
+        "author": "React docs (official)",
+        "url": "https://react.dev/learn/removing-effect-dependencies",
+        "format": "guide",
+        "time": "35 min",
+        "desc": "Why React's documentation calls suppressing the dependency lint dangerous, and the code changes that remove a dependency honestly."
+      },
+      {
+        "title": "eslint-plugin-react-hooks (repository)",
+        "author": "React (official)",
+        "url": "https://github.com/facebook/react/tree/main/packages/eslint-plugin-react-hooks",
+        "format": "reference",
+        "time": "15 min",
+        "desc": "The plugin's README: the recommended preset, the default severity of each rule, and the configuration that registers custom effect hooks."
+      }
+    ]
+  },
+  {
+    "id": 3,
+    "cls": "c3",
+    "short_label": "Purity and the Compiler",
+    "title": "Check Rendering Purity With the Compiler's Lints",
+    "situation": "React assumes that a component is pure: the same props, state, and context give the same output, and rendering changes nothing outside the component. An agent breaks that assumption without noticing. It reads the current time during render, pushes an item into an array that arrived as a prop, or reads a ref while rendering. React Compiler is an optional build-time step that memoizes components automatically, and it can only do that for code that keeps the rules. When its analysis finds a pattern that breaks one, it reports a diagnostic and skips that component while compiling the rest of the app. The same diagnostics are published as ESLint rules in eslint-plugin-react-hooks, so a project can run them without adopting the compiler. The failure appears at lint time: purity for a list of known impure functions such as Math.random and Date.now, immutability for mutation of props and state, and refs for reading or writing a ref during render. By default the build does not fail on a compiler diagnostic at all. The skip is the signal, and a pipeline has to surface it.",
+    "changes": "A reader can state what the purity rule checks: a list of known impure functions, which means that a project's own impure function is not on the list and stays invisible to the rule. The compiler detects only what it can find statically. Its debugging guide says that when a rule is broken in a way it cannot detect, the component is compiled and the problem shows up at run time. The <span class=\"gl-term\" tabindex=\"0\" aria-describedby=\"glossary-escape-hatch-3\">escape hatch<span class=\"gl-tip\" id=\"glossary-escape-hatch-3\" role=\"tooltip\"><span class=\"gl-tip-term\">escape hatch</span><span class=\"gl-tip-def\">A line of code that switches a check off for the code next to it, such as a cast, a lint suppression comment, or a compiler directive. The check stops and nothing reports that it stopped.</span></span></span> is the 'use no memo' directive, which opts one function out of compilation, or the panicThreshold option raised to all_errors, which fails the build on any diagnostic. The documentation recommends the default value, none, for production builds. Strict Mode adds a development-only check that renders each component twice to expose impure rendering. The cost of each hatch is the same: a component skipped by the compiler keeps its rule violation, and nothing else reports it.<div class=\"section-label\" style=\"margin-top:0.55rem\">Agentic interaction</div><p class=\"prose\">An agent is trusted to add a call during render when the task says to show a timestamp or a random identifier, and nothing in the type system objects. The purity lints catch the common calls, and the React Compiler turns every remaining violation into a component it cannot optimize. A pipeline that reports the skip count per pull request turns the compiler's caution into a measurement.</p>",
+    "ready": "A reader can explain why a compiler diagnostic does not fail the build by default, where to see it instead, and why an impure function the rule does not know about passes the lint. They can name the directive that opts a component out and the reason its documentation gives for removing it again.",
+    "practice": "Score the purity half of totality on your repository. Install the recommended preset of eslint-plugin-react-hooks if it is missing, run ESLint, and count the errors reported by the purity, immutability, and refs rules: each one is a place where render is not pure. If the compiler plugin is in the build, add a logger that records each compile error with its file name, and count the components that the compiler skipped. Count the functions marked 'use no memo' as well. Then write a component that reads the clock during render and confirm which rule reports it. The three counts together are your evidence that the class of impure rendering is caught in the instances the tools know about, and nowhere else.",
+    "agentic": "An agent is trusted to add a call during render when the task says to show a timestamp or a random identifier, and nothing in the type system objects. The purity lints catch the common calls, and the React Compiler turns every remaining violation into a component it cannot optimize. A pipeline that reports the skip count per pull request turns the compiler's caution into a measurement.",
+    "startResources": [
+      {
+        "title": "eslint-plugin-react-hooks (lints)",
+        "author": "React docs (official)",
+        "url": "https://react.dev/reference/eslint-plugin-react-hooks",
+        "format": "reference",
+        "time": "20 min",
+        "desc": "The full list of rules in the recommended preset, with the note that a compiler diagnostic skips a component rather than failing the app."
+      },
+      {
+        "title": "purity (lint)",
+        "author": "React docs (official)",
+        "url": "https://react.dev/reference/eslint-plugin-react-hooks/lints/purity",
+        "format": "reference",
+        "time": "15 min",
+        "desc": "The known-impure functions the rule checks, and the refactor that moves an impure call out of render."
+      },
+      {
+        "title": "React Compiler: Introduction",
+        "author": "React docs (official)",
+        "url": "https://react.dev/learn/react-compiler/introduction",
+        "format": "guide",
+        "time": "25 min",
+        "desc": "What the compiler does, its stated production status, and why it rests on the Rules of React."
+      }
+    ],
+    "deeperResources": [
+      {
+        "title": "panicThreshold",
+        "author": "React docs (official)",
+        "url": "https://react.dev/reference/react-compiler/panicThreshold",
+        "format": "reference",
+        "time": "10 min",
+        "desc": "The option that decides whether a compiler diagnostic fails the build or skips the component, with the default the documentation recommends."
+      },
+      {
+        "title": "React Compiler: Debugging and Troubleshooting",
+        "author": "React docs (official)",
+        "url": "https://react.dev/learn/react-compiler/debugging",
+        "format": "guide",
+        "time": "20 min",
+        "desc": "The difference between a compiler error and a run-time issue, and why an undetected rule violation reaches users."
+      },
+      {
+        "title": "StrictMode",
+        "author": "React docs (official)",
+        "url": "https://react.dev/reference/react/StrictMode",
+        "format": "reference",
+        "time": "15 min",
+        "desc": "The development-only extra render that exposes impure components before a user sees them."
+      }
+    ]
+  },
+  {
+    "id": 4,
+    "cls": "c4",
+    "short_label": "Validate at the Boundary",
+    "title": "Validate Outside Data Where the Types Stop",
+    "situation": "A type never reaches run time. A response from a server, a route parameter, a search string, a form field, and a value from local storage all arrive as untyped data, whatever the code around them claims. An agent writes a cast on a parsed response, the compiler accepts it, and the first user to receive a response with a missing field sees a blank screen or a thrown exception. React offers no check of its own at this edge: a component reads a property and renders it. The guardrail is a schema validator placed where the data enters the application. A schema library such as Zod describes the expected shape, parses the incoming value against it, and returns either typed data or a list of the fields that failed. The failure appears at run time, but at the moment the data enters and with the field name attached, which is more local than the first render that reads a missing property. This is the honest edge of the totality 2 claim: the type checker guards props, and a validator has to be added, one boundary at a time.",
+    "changes": "A reader can separate a cast from a parse. A cast tells the compiler to assume a shape and checks nothing. A parse checks the value itself and can return a result object that reports a failure without throwing, which lets a component show an error state instead of crashing. The <span class=\"gl-term\" tabindex=\"0\" aria-describedby=\"glossary-escape-hatch-4\">escape hatch<span class=\"gl-tip\" id=\"glossary-escape-hatch-4\" role=\"tooltip\"><span class=\"gl-tip-term\">escape hatch</span><span class=\"gl-tip-def\">A line of code that switches a check off for the code next to it, such as a cast, a lint suppression comment, or a compiler directive. The check stops and nothing reports that it stopped.</span></span></span> is the cast, a schema that accepts anything, or a boundary left without a validator because its source is called trusted. The cost of each is the same: the data is unchecked again, and the next failure appears far from the place that could have caught it. The rule of thumb is one validator per entry point: every fetch call, every loader, and every form submission.<div class=\"section-label\" style=\"margin-top:0.55rem\">Agentic interaction</div><p class=\"prose\">An agent types a server response from the example in the prompt, and the example is a happy one. Casts are the path of least resistance, so the agent's code passes the type checker while every missing-field case stays unhandled. A validator at the boundary turns the agent's assumption about the data into a check that fails in a test instead of in a browser.</p>",
+    "ready": "A reader can list every place in a component tree where outside data enters, and say for each one whether a validator or a cast waits there. They can write the test that feeds a malformed response to a component and asserts the error state.",
+    "practice": "Score the run-time half of totality on your repository. List the entry points where data arrives: fetch calls, loaders, route parameters, and form handlers. For each, note whether the value is checked by a validator or cast with as, then count the casts on parsed data. Pick the entry point that feeds the most screens, write a schema for its response, and parse with it in place of the cast. Write one component test that feeds a response with a required field missing and asserts the error state the user should see. The share of validated entry points among all entry points is your evidence that types do or do not follow data into your app.",
+    "agentic": "An agent types a server response from the example in the prompt, and the example is a happy one. Casts are the path of least resistance, so the agent's code passes the type checker while every missing-field case stays unhandled. A validator at the boundary turns the agent's assumption about the data into a check that fails in a test instead of in a browser.",
+    "startResources": [
+      {
+        "title": "Zod",
+        "author": "Zod (community-maintained)",
+        "url": "https://zod.dev/",
+        "format": "guide",
+        "time": "30 min",
+        "desc": "A schema validator for TypeScript: a schema describes the shape of the data, and parsing either returns typed data or reports which fields failed."
+      },
+      {
+        "title": "Zod API",
+        "author": "Zod (community-maintained)",
+        "url": "https://zod.dev/api",
+        "format": "reference",
+        "time": "20 min",
+        "desc": "The parse and safeParse methods, and the typed result each returns."
+      },
+      {
+        "title": "Synchronizing with Effects",
+        "author": "React docs (official)",
+        "url": "https://react.dev/learn/synchronizing-with-effects",
+        "format": "guide",
+        "time": "30 min",
+        "desc": "How an effect connects a component to an external system, which is where a fetch and its validation belong."
+      }
+    ],
+    "deeperResources": [
+      {
+        "title": "no-unsafe-type-assertion",
+        "author": "typescript-eslint (community, widely adopted)",
+        "url": "https://typescript-eslint.io/rules/no-unsafe-type-assertion/",
+        "format": "reference",
+        "time": "15 min",
+        "desc": "The lint rule that flags a cast written with as as a place where the type checker's guarantee ends."
+      },
+      {
+        "title": "Responding to Events",
+        "author": "React docs (official)",
+        "url": "https://react.dev/learn/responding-to-events",
+        "format": "guide",
+        "time": "25 min",
+        "desc": "How React runs event handlers, the place where a form submission enters an application as untyped strings."
+      }
+    ]
+  },
+  {
+    "id": 5,
+    "cls": "c5",
+    "short_label": "Audit the Escape Hatches",
+    "title": "Audit the Escape Hatches That Skip Every Check",
+    "situation": "Four lines of code switch off the guardrails this track has described, and none of them stops the type checker or the default lint preset. dangerouslySetInnerHTML puts a raw HTML string into the page, and React's own documentation says it is trivial to introduce a cross-site scripting hole this way unless the markup comes from a trusted source. An eslint-disable comment ends a lint rule for one line and leaves no report behind. A third-party component that ships no type declarations forces a choice: the compiler reports the import as an implicit any until a declaration is added, and a hand-written declaration without a body makes every prop acceptable. A list keyed by the array index, or by a random number, lets React attach state to the wrong item after an insert or a reorder. None of these produce an error at build, type-check, lint, or test time. The failure appears at run time, when a user's browser runs the injected script or the list shows the wrong state, or never. That is blast radius 2: the rubric's rung for sandboxes with gaps, where a single line reaches every user of the app.",
+    "changes": "A reader can describe each hatch and what it costs. For raw HTML, the cost is script execution in the user's session, and React's documentation points to Trusted Types as the browser-level policy that constrains the value. For a lint suppression, the cost is one line that the project's own rules no longer cover. For an untyped component, the cost is that its props and its return value are unchecked from then on. For a key built from an index or a random number, the cost is state attached to the wrong item, with no error to point at it. The audit rule is the same for each: the hatch is allowed only with a written reason beside it, and a count of hatches without reasons is the measure.<div class=\"section-label\" style=\"margin-top:0.55rem\">Agentic interaction</div><p class=\"prose\">An agent reaches for each hatch when a lint error or a type error blocks the task. The suppression or the cast removes the error and the change reads as complete. Every hatch is one line, so a diff review catches it only when the reviewer knows to look. A count that runs on every pull request catches it without a reader.</p>",
+    "ready": "A reader can defend blast radius 2 out loud: name a change that would raise it a rung (raw HTML banned by a lint rule and a browser policy, with package installs gated) and one that would lower it (agent-written code merged with no lint gate). They can state, for each of the four hatches, where the failure would appear if it went wrong.",
+    "practice": "Score blast radius on your repository. Count four things: every use of dangerouslySetInnerHTML, every eslint-disable comment, every hand-written module declaration without a body, and every list whose key is an index or a generated number. For each count, read the lines and sort them into two piles: those with a written reason beside the code and those without. Then write the one-line review policy for agent-authored pull requests: raw HTML forbidden, or allowed with a sanitizer named; lint suppressions forbidden, or allowed with a reason; keys required to come from the data. The two pile sizes and the written policy are your blast-radius evidence line.",
+    "agentic": "An agent reaches for each hatch when a lint error or a type error blocks the task. The suppression or the cast removes the error and the change reads as complete. Every hatch is one line, so a diff review catches it only when the reviewer knows to look. A count that runs on every pull request catches it without a reader.",
+    "startResources": [
+      {
+        "title": "Common components: dangerouslySetInnerHTML",
+        "author": "React docs (official)",
+        "url": "https://react.dev/reference/react-dom/components/common",
+        "format": "reference",
+        "time": "20 min",
+        "desc": "React's own warning on raw HTML, the cross-site scripting risk, and the Trusted Types policy that constrains the value."
+      },
+      {
+        "title": "Rendering Lists",
+        "author": "React docs (official)",
+        "url": "https://react.dev/learn/rendering-lists",
+        "format": "guide",
+        "time": "25 min",
+        "desc": "Why keys must come from the data: an index or random key detaches state from the item it belongs to."
+      },
+      {
+        "title": "Configure rules",
+        "author": "ESLint docs (official)",
+        "url": "https://eslint.org/docs/latest/use/configure/rules",
+        "format": "reference",
+        "time": "15 min",
+        "desc": "How eslint-disable comments work, how to require a reason on each, and the setting that reports comments that suppress nothing."
+      }
+    ],
+    "deeperResources": [
+      {
+        "title": "Preserving and Resetting State",
+        "author": "React docs (official)",
+        "url": "https://react.dev/learn/preserving-and-resetting-state",
+        "format": "guide",
+        "time": "40 min",
+        "desc": "The rule behind key bugs: React keeps state by position in the tree, so a key decides which item's state survives a reorder."
+      },
+      {
+        "title": "Trusted Types API",
+        "author": "MDN Web Docs",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/API/Trusted_Types_API",
+        "format": "reference",
+        "time": "20 min",
+        "desc": "The browser policy that forces raw HTML sinks such as innerHTML to receive a value the policy created."
+      }
+    ]
+  },
+  {
+    "id": 6,
+    "cls": "c6",
+    "short_label": "Prove the Suite Bites",
+    "title": "Turn the Five Claims into Five Measurements",
+    "situation": "React test suites have two reliable factories for a <span class=\"gl-term\" tabindex=\"0\" aria-describedby=\"glossary-hollow-test-6\">hollow test<span class=\"gl-tip\" id=\"glossary-hollow-test-6\" role=\"tooltip\"><span class=\"gl-tip-term\">hollow test</span><span class=\"gl-tip-def\">A test that passes whether or not the component is correct. A render-only smoke test and a stored snapshot both pass against a wrong implementation, so neither proves anything.</span></span></span>. The first is the render-only smoke test, which asserts that a component mounts. The second is the stored snapshot, which records whatever the component rendered, defects included, so it passes against a wrong implementation as happily as against a right one. Testing Library exists to write a different kind of test. It renders a component and queries the result the way a user meets it, by role, by label text, and by button text, and it drives interaction through a user-event helper. StrykerJS then measures whether those tests would notice a wrong component. It introduces small defects into the source, runs the tests against each one, and reports each defect as killed, survived, or never covered. The failure appears at the mutation run: a surviving defect is a behavior that would have shipped untested. Testing Library makes behavior tests the ecosystem's default and StrykerJS makes their reach a number, which is why this track claims testability 3, the rung for behavioral tests that are available and standard. The table below restates the five claims of this track in the rubric's table format, so that the re-scoring has something to compare against.<div style=\"margin-top:0.5rem\"><div style=\"overflow-x:auto;margin:0.6rem 0;\"><table class=\"dim-table dim-transposed\"><thead><tr><th scope=\"col\">Language</th><th scope=\"col\">Totality<span class=\"dim-q\">Does the enforcement system reject the whole class of bug, or only some instances?</span></th><th scope=\"col\">Locality of failure<span class=\"dim-q\">When the agent gets it wrong, does the build fail at the edit, or does the customer find it?</span></th><th scope=\"col\">Testability of intent<span class=\"dim-q\">Can a test distinguish 'implements what I asked' from 'passes the tests'?</span></th><th scope=\"col\">Contract readability<span class=\"dim-q\">Can you verify the promise in under a minute, without executing anything?</span></th><th scope=\"col\">Blast radius<span class=\"dim-q\">How much damage can one agent action do before a human reviews it?</span></th></tr></thead><tbody><tr><th scope=\"row\">React</th><td>2 claimed. Most of the class, easy escapes: strict types on props and the lint rules catch most wrong inputs, and any, casts, and unvalidated data at run time let the rest through. Instrument: one wrong prop reported by the checker, with the escape count beside it.</td><td>3 claimed. Fails at lint or type check, if wired: a wrong prop fails at the type check, a hook or purity rule fails at the lint, and the same mistakes reach run time where the tools are not wired. Instrument: one conditional hook, read as a lint error and as a run-time error.</td><td>3 claimed. Behavioral tests available and standard: Testing Library queries the page the way a user does, and StrykerJS turns the suite's reach into a mutation score. Instrument: one mutation run with a break threshold.</td><td>3 claimed. Signatures are the contract: a props type states what a component accepts and can be read in under a minute, while what the component does with outside data is not written in it. Instrument: one props type read, then checked against behavior.</td><td>2 claimed. Sandbox gaps exist: the package supply chain is as open as the TypeScript track's, and raw HTML, lint suppression, and untyped components are one-line escapes. Instrument: four hatch counts with a written review policy.</td></tr></tbody></table></div></div>",
+    "changes": "A reader can attach a number to a component suite: the mutation score is the share of introduced defects the tests kill, and each surviving defect names a behavior that no test checks. A type-checker plugin for StrykerJS marks each mutant that fails the TypeScript check as a compile error, so no time is spent on defects the compiler already rejects. The escape hatches are known: a disable comment or an excluded mutator removes a defect from the report, and an equivalent mutant behaves the same as the original and cannot be killed. The cost of ignoring a mutant is one fewer question asked of the suite. A threshold with a break value makes a score below it fail the build, which is what turns the number into a gate.<div class=\"section-label\" style=\"margin-top:0.55rem\">Agentic interaction</div><p class=\"prose\">An agent asked for tests writes the tests it has seen most often, and those are render tests and snapshots. A mutation score is the number that makes those tests contestable on the agent's own pull request. With a break threshold in the pipeline, a hollow test fails the build instead of passing quietly into the diff.</p>",
+    "ready": "A reader can run StrykerJS on one component's source file, read the report, and explain each surviving mutant as a behavior that no test covers. They can argue testability 3 against both neighbors: why a mutation score measured on every pull request would move the track toward the suite-proven rung, and why a suite of snapshots and smoke tests belongs on the unmeasured rung.",
+    "practice": "Score testability, then assemble the scorecard. Choose one well-tested component and run StrykerJS on its source file with the test runner plugin the project already uses. Record the mutation score. Take one surviving mutant, write a Testing Library test that a user could describe (find the control by its label, act, assert the message) and that kills it, then run again and watch the score move. Set a break threshold just under the new score so that the next hollow test fails the build. Now write five evidence lines next to the rubric's claims. For totality, use the wrong-prop report and escape count, the purity lint counts, and the validated entry-point share from the first, third, and fourth capabilities. For locality, use the lint wiring and disable count from the second. For testability, use this mutation score. For readability, use the props type you checked against behavior. For blast radius, use the hatch counts and review policy from the fifth. Where your project sits below a claim, name the one change that would raise it.",
+    "agentic": "An agent asked for tests writes the tests it has seen most often, and those are render tests and snapshots. A mutation score is the number that makes those tests contestable on the agent's own pull request. With a break threshold in the pipeline, a hollow test fails the build instead of passing quietly into the diff.",
+    "startResources": [
+      {
+        "title": "React Testing Library: Intro",
+        "author": "Testing Library (community, widely adopted)",
+        "url": "https://testing-library.com/docs/react-testing-library/intro/",
+        "format": "guide",
+        "time": "25 min",
+        "desc": "Why the library tests through the DOM a user sees, queries by role and label, and treats a test identifier as a last resort."
+      },
+      {
+        "title": "StrykerJS: Introduction",
+        "author": "Stryker Mutator (open source)",
+        "url": "https://stryker-mutator.io/docs/stryker-js/introduction/",
+        "format": "guide",
+        "time": "30 min",
+        "desc": "How StrykerJS introduces defects into source and reports each one as killed, survived, or without coverage."
+      },
+      {
+        "title": "The Scoring Rubric: dimensions and claims",
+        "author": "This course, rubric module",
+        "url": "https://cristoslc.github.io/safe-agentic-engineering-learning-plan/#module-scoring-rubric",
+        "format": "reference",
+        "time": "10 min",
+        "desc": "The five scales this scorecard re-derives on your own project. Score against the scale's rungs, and read the evidence line beside each."
+      }
+    ],
+    "deeperResources": [
+      {
+        "title": "StrykerJS: Configuration",
+        "author": "Stryker Mutator (open source)",
+        "url": "https://stryker-mutator.io/docs/stryker-js/config-file/",
+        "format": "reference",
+        "time": "25 min",
+        "desc": "The mutation score thresholds, including the break value that turns a low score into a failed build, and the option that skips static mutants."
+      },
+      {
+        "title": "TypeScript Checker",
+        "author": "Stryker Mutator (open source)",
+        "url": "https://stryker-mutator.io/docs/stryker-js/typescript-checker/",
+        "format": "reference",
+        "time": "15 min",
+        "desc": "The plugin that type-checks every mutant, so defects the compiler would reject are marked as compile errors instead of tested."
+      },
+      {
+        "title": "Disable mutants",
+        "author": "Stryker Mutator (open source)",
+        "url": "https://stryker-mutator.io/docs/stryker-js/disable-mutants/",
+        "format": "guide",
+        "time": "15 min",
+        "desc": "Equivalent mutants and the three ways to ignore one, with what each way removes from the report."
+      }
+    ]
+  }
+];
+
+const CHEVRON_SVG = '<svg class="subsection-chevron" viewBox="0 0 20 20" aria-hidden="true"><path fill-rule="evenodd" d="M7.21 14.77a.75.75 0 01.02-1.06L11.168 10 7.23 6.29a.75.75 0 111.04-1.08l4.5 4.25a.75.75 0 010 1.08l-4.5 4.25a.75.75 0 01-1.06-.02z"/></svg>';
+
+let progress = JSON.parse(localStorage.getItem('sae-progress-react') || '{}');
+let formatFilter = 'all';
+
+function saveProgress() { localStorage.setItem('sae-progress-react', JSON.stringify(progress)); }
+
+function resetProgress() {
+  if (confirm('Reset all progress?')) {
+    progress = {};
+    saveProgress();
+    render();
+  }
+}
+
+function resourceHTML(r) {
+  const hidden = formatFilter !== 'all' && r.format !== formatFilter;
+  return `<div class="resource${hidden ? ' hidden' : ''}" data-format="${r.format}">
+    <span class="format-badge ${r.format}">${r.format}</span>
+    <div class="resource-info">
+      <div class="resource-title"><a href="${r.url}" target="_blank" rel="noopener">${r.title}</a>${r.summaryUrl ? ` (<a href="${r.summaryUrl}" target="_blank" rel="noopener">summary</a>)` : ''}</div>
+      <div class="resource-author">${r.author}</div>
+      <div class="resource-desc">${r.desc}</div>
+    </div>
+    <span class="resource-time">${r.time}</span>
+  </div>`;
+}
+
+function subsection(id, label, count, content) {
+  return `<div class="subsection" aria-expanded="false" id="${id}">
+    <button class="subsection-toggle" aria-controls="${id}-body" aria-expanded="false" onclick="toggleSub('${id}')">
+      ${CHEVRON_SVG}
+      ${label}
+      <span class="subsection-count">${count}</span>
+    </button>
+    <div class="subsection-body" id="${id}-body" role="region" aria-labelledby="${id}">
+      ${content}
+    </div>
+  </div>`;
+}
+
+function getCapabilityCard(id) {
+  return document.getElementById(`capability-${id}`);
+}
+
+const capabilityGlowTimers = new WeakMap();
+const capabilityJumpOffset = 20;
+
+function highlightCapabilityCard(card) {
+  const priorTimer = capabilityGlowTimers.get(card);
+  if (priorTimer) window.clearTimeout(priorTimer);
+
+  card.classList.remove('is-jump-target');
+  void card.offsetWidth;
+  card.classList.add('is-jump-target');
+
+  const timer = window.setTimeout(function() {
+    card.classList.remove('is-jump-target');
+    capabilityGlowTimers.delete(card);
+  }, 3400);
+
+  capabilityGlowTimers.set(card, timer);
+}
+
+function scrollCapabilityCardIntoView(card) {
+  const container = document.querySelector('.content-pane');
+
+  if (!container || !container.contains(card)) {
+    card.scrollIntoView({ behavior: 'smooth', block: 'start', inline: 'nearest' });
+    return;
+  }
+
+  const containerRect = container.getBoundingClientRect();
+  const cardRect = card.getBoundingClientRect();
+  const targetTop = container.scrollTop + (cardRect.top - containerRect.top) - capabilityJumpOffset;
+
+  container.scrollTo({
+    top: Math.max(targetTop, 0),
+    behavior: 'smooth'
+  });
+}
+
+function jumpToTarget(target) {
+  const el = document.getElementById(target);
+  if (!el) return false;
+
+  scrollCapabilityCardIntoView(el);
+  el.setAttribute('tabindex', '-1');
+  el.focus({ preventScroll: true });
+  if (el.classList.contains('capability')) highlightCapabilityCard(el);
+
+  if (window.history && window.history.replaceState) {
+    window.history.replaceState(null, '', `#${target}`);
+  }
+
+  return true;
+}
+
+function jumpToCapability(id) {
+  return jumpToTarget(`capability-${id}`);
+}
+
+function graphNodeTarget(node) {
+  // Node ids encode their target: C_capability_1 / D_dimension_blast_radius.
+  // Mermaid appends -<index> to the DOM id.
+  const match = node.id.match(/flowchart-[CD]_([A-Za-z0-9_]+)-\d+$/);
+  return match ? match[1].replace(/_/g, '-') : null;
+}
+
+function bindMermaidNodeJumps() {
+  const nodes = document.querySelectorAll('#capability-graph svg g.node[id*="flowchart-"]');
+  if (!nodes.length) return false;
+
+  nodes.forEach(node => {
+    if (node.dataset.jumpBound === 'true') return;
+
+    const target = graphNodeTarget(node);
+    if (!target) return;
+
+    // A node without a destination is never presented as a link.
+    if (!document.getElementById(target)) return;
+
+    node.dataset.jumpBound = 'true';
+    node.classList.add('clickable');
+    node.setAttribute('role', 'link');
+    node.setAttribute('tabindex', '0');
+    node.setAttribute('aria-label', `Jump to ${(node.textContent || target).trim()}`);
+
+    node.addEventListener('click', function() {
+      jumpToTarget(target);
+    });
+
+    node.addEventListener('keydown', function(event) {
+      if (event.key !== 'Enter' && event.key !== ' ') return;
+      event.preventDefault();
+      jumpToTarget(target);
+    });
+  });
+
+  return true;
+}
+
+function watchMermaidNodeJumps() {
+  const graph = document.getElementById('capability-graph');
+  if (!graph) return;
+
+  const tryBind = function() {
+    return bindMermaidNodeJumps();
+  };
+
+  if (tryBind()) return;
+
+  const observer = new MutationObserver(function() {
+    if (!tryBind()) return;
+    observer.disconnect();
+  });
+
+  observer.observe(graph, { childList: true, subtree: true });
+}
+
+function render() {
+  const container = document.getElementById('capabilities');
+  container.innerHTML = DATA.slice().sort((a, b) => a.id - b.id).map(cap => {
+    const isDone = progress[cap.id];
+    const startCount = cap.startResources.filter(r => formatFilter === 'all' || r.format === formatFilter).length;
+    const deeperCount = cap.deeperResources.filter(r => formatFilter === 'all' || r.format === formatFilter).length;
+
+    const startHTML = `<div class="resources">${cap.startResources.map(resourceHTML).join('')}</div>`;
+    const deeperHTML = `<div class="resources">${cap.deeperResources.map(resourceHTML).join('')}</div>`;
+    const practiceHTML = `<div class="practice-box">${cap.practice}</div>`;
+
+    const capLabel = `Capability ${cap.id}`;
+    const capNum = cap.id;
+
+    return `<article id="capability-${cap.id}" class="capability${isDone ? ' completed' : ''}" role="listitem" aria-label="${capLabel}: ${cap.title}" data-capability-id="${cap.id}">
+      <div class="cap-header">
+        <div class="cap-number ${cap.cls}" aria-hidden="true">${capNum}</div>
+        <div class="cap-header-content">
+          <div class="cap-title-row">
+            <h3 class="cap-title">${cap.title}</h3>
+            <input type="checkbox" class="cap-check" aria-label="Mark ${capLabel} as complete" ${isDone ? 'checked' : ''} onchange="toggleCheck(${cap.id}, this.checked)">
+          </div>
+        </div>
+      </div>
+      <div class="cap-body">
+        <div class="section-label">The situation</div>
+        <p class="prose">${cap.situation}</p>
+        <div class="section-label">What changes</div>
+        <p class="prose">${cap.changes}</p>
+        <div class="section-label">You're ready when</div>
+        <div class="ready-box">${cap.ready}</div>
+      </div>
+      ${subsection(`cap${cap.id}-start`, 'Start here', startCount + ' resource' + (startCount !== 1 ? 's' : ''), startHTML)}
+      ${subsection(`cap${cap.id}-deeper`, 'Go deeper', deeperCount + ' resource' + (deeperCount !== 1 ? 's' : ''), deeperHTML)}
+      ${subsection(`cap${cap.id}-practice`, 'Practice This', '', practiceHTML)}
+    </article>`;
+  }).join('');
+}
+
+function toggleSub(id) {
+  const el = document.getElementById(id);
+  const expanded = el.getAttribute('aria-expanded') === 'true';
+  el.setAttribute('aria-expanded', !expanded);
+  el.querySelector('.subsection-toggle').setAttribute('aria-expanded', !expanded);
+}
+
+function toggleCheck(id, checked) {
+  progress[id] = checked;
+  saveProgress();
+  // Update border without full re-render
+  const capLabel = `Capability ${id}`;
+  const card = document.querySelector(`[aria-label="${capLabel}: ${DATA.find(c=>c.id===id).title}"]`);
+  if (card) card.classList.toggle('completed', checked);
+}
+
+// --- Filters ---
+// Scoped to the format nav: other pressed controls (the rubric's compare
+// toggle) share .filter-btn for styling but must not drive formatFilter.
+document.querySelectorAll('.filters .filter-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    formatFilter = btn.dataset.filter;
+    document.querySelectorAll('.filters .filter-btn').forEach(b => b.setAttribute('aria-pressed', 'false'));
+    btn.setAttribute('aria-pressed', 'true');
+    render();
+  });
+});
+
+render();
+
+// --- Theme toggle ---
+(function() {
+  var pref = localStorage.getItem('theme-preference') || 'auto';
+  var mq = window.matchMedia('(prefers-color-scheme: dark)');
+
+  function applyTheme(p) {
+    pref = p;
+    var theme = p === 'night' ? 'dark' : p === 'day' ? 'light' : mq.matches ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', theme);
+    document.documentElement.setAttribute('data-theme-preference', p);
+    localStorage.setItem('theme-preference', p);
+    document.querySelectorAll('[data-theme-btn]').forEach(function(b) {
+      var val = b.getAttribute('data-theme-btn');
+      b.setAttribute('aria-pressed', val === (p === 'day' ? 'day' : p === 'night' ? 'night' : 'auto') ? 'true' : 'false');
+    });
+  }
+
+  applyTheme(pref);
+
+  document.querySelectorAll('[data-theme-btn]').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      applyTheme(btn.getAttribute('data-theme-btn'));
+    });
+  });
+
+  mq.addEventListener('change', function() {
+    if (pref === 'auto') applyTheme('auto');
+  });
+
+  requestAnimationFrame(function() {
+    requestAnimationFrame(function() {
+      document.documentElement.classList.add('transitions-enabled');
+    });
+  });
+})();
+</script>
+<script>
+(function () {
+  var terms = document.querySelectorAll('.gl-term');
+  if (!terms.length) return;
+  var MARGIN = 12;
+
+  function tipOf(term) {
+    return term.querySelector('.gl-tip');
+  }
+
+  function place(term) {
+    var tip = tipOf(term);
+    if (!tip) return;
+    tip.style.position = 'fixed';
+    tip.style.left = '0px';
+    tip.style.top = '0px';
+    var rect = tip.getBoundingClientRect();
+    if (!rect.width) return;
+    var box = term.getBoundingClientRect();
+    var maxLeft = Math.max(MARGIN, window.innerWidth - MARGIN - rect.width);
+    var left = Math.min(Math.max(box.left, MARGIN), maxLeft);
+    var top = box.bottom + 8;
+    if (top + rect.height > window.innerHeight - MARGIN) {
+      top = Math.max(MARGIN, box.top - rect.height - 8);
+    }
+    tip.style.left = Math.round(left) + 'px';
+    tip.style.top = Math.round(top) + 'px';
+  }
+
+  function release(term) {
+    var tip = tipOf(term);
+    if (!tip) return;
+    tip.style.position = '';
+    tip.style.left = '';
+    tip.style.top = '';
+  }
+
+  terms.forEach(function (term) {
+    term.addEventListener('mouseenter', function () {
+      term.classList.add('is-open');
+      place(term);
+    });
+    term.addEventListener('mouseleave', function () {
+      term.classList.remove('is-open');
+      release(term);
+    });
+    term.addEventListener('focus', function () {
+      term.classList.add('is-open');
+      place(term);
+    });
+    term.addEventListener('blur', function () {
+      term.classList.remove('is-open');
+      release(term);
+    });
+  });
+
+  // A fixed card does not travel with the text it belongs to, so re-place it
+  // while the page scrolls instead of closing it out from under the pointer.
+  document.addEventListener('scroll', function () {
+    var open = document.querySelector('.gl-term.is-open');
+    if (open) place(open);
+  }, true);
+})();
+</script>
+<!-- mermaid -->
+<script src="../assets/mermaid.min.js"></script>
+<script>
+mermaid.initialize({
+  startOnLoad: false,
+  securityLevel: 'loose',
+  flowchart: {
+    curve: 'basis',
+    padding: 18,
+    htmlLabels: false,
+    nodeSpacing: 24,
+    rankSpacing: 36,
+    useMaxWidth: true
+  }
+});
+
+mermaid.run({
+  querySelector: '#capability-graph .mermaid'
+}).then(watchMermaidNodeJumps);
+</script>
+<!-- /mermaid -->
+</body>
+</html>
