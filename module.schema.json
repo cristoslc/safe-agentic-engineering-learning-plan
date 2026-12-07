@@ -116,7 +116,8 @@
           "filemaker": {"type": "string"},
           "truss": {"type": "string"},
           "python": {"type": "string"},
-          "ruby": {"type": "string"}
+          "ruby": {"type": "string"},
+          "kotlin": {"type": "string"}
         }
       }
     },
@@ -164,7 +165,8 @@
           "filemaker": {"type": "string"},
           "truss": {"type": "string"},
           "python": {"type": "string"},
-          "ruby": {"type": "string"}
+          "ruby": {"type": "string"},
+          "kotlin": {"type": "string"}
         }
       }
     },
