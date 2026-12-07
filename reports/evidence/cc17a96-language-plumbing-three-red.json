@@ -1,0 +1,21 @@
+{
+  "command": "npm run test:uat",
+  "commit": "cc17a96",
+  "generated": "2026-12-07T01:12:45.000Z",
+  "tests": 132,
+  "passed": 123,
+  "failed": 9,
+  "languages": ["kotlin", "react", "cue", "svelte"],
+  "failing": ["react", "cue", "svelte"],
+  "failures": [
+    {"language": "react", "layer": "schema", "error": "does not declare \"react\""},
+    {"language": "react", "layer": "renderer", "error": "TRACKS has no [\"react\", \"react\", \"React\"] entry"},
+    {"language": "react", "layer": "harness", "error": "TRACK_ORDER does not include \"react\""},
+    {"language": "cue", "layer": "schema", "error": "does not declare \"cue\""},
+    {"language": "cue", "layer": "renderer", "error": "TRACKS has no [\"cue\", \"cue\", \"CUE\"] entry"},
+    {"language": "cue", "layer": "harness", "error": "TRACK_ORDER does not include \"cue\""},
+    {"language": "svelte", "layer": "schema", "error": "does not declare \"svelte\""},
+    {"language": "svelte", "layer": "renderer", "error": "TRACKS has no [\"svelte\", \"svelte\", \"Svelte\"] entry"},
+    {"language": "svelte", "layer": "harness", "error": "TRACK_ORDER does not include \"svelte\""}
+  ]
+}
