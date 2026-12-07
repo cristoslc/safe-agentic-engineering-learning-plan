@@ -1,0 +1,1509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Svelte Track — Safe Agentic Engineering</title>
+<script>
+// FOUC prevention: apply theme before paint
+(function() {
+  var pref = localStorage.getItem('theme-preference') || 'auto';
+  var theme = pref === 'night' ? 'dark' : pref === 'day' ? 'light' : window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  document.documentElement.setAttribute('data-theme', theme);
+  document.documentElement.setAttribute('data-theme-preference', pref);
+})();
+</script>
+<style>
+  :root {
+    /*
+     * Visual Identity — WCAG AAA adapted
+     * Reference blue: #00049E | Grey: #706F6F | Black: #000000
+     * Secondary: #2C32FF #00B0F0 #00B4C4 #82CA9C #9185BE #B9BAFF
+     * Typography: Arial
+     */
+    --bg: #f4f4f4;
+    --surface: #ffffff;
+    --border: #d0d0cf;
+    --text: #000000;           /* 21:1 on --surface */
+    --text-secondary: #4a4a49; /* 7.7:1 on --surface */
+    --accent: #00049E;         /* 14.5:1 on --surface */
+    --on-accent: #fff;         /* 13.9:1 on --accent */
+    --accent-light: #eef0fa;
+    --accent-on-light: #00049E;/* 13.2:1 on --accent-light */
+    --c1: #00049E;
+    --c1-light: #eef0fa;
+    --c1-on-light: #00049E;
+    --c2: #006b6b;             /* darkened teal for AAA — from #00B4C4 */
+    --c2-light: #e6f7f7;
+    --c2-on-light: #005555;
+    --c3: #1a1f99;             /* darkened vivid blue — from #2C32FF */
+    --c3-light: #ededfc;
+    --c3-on-light: #1a1f99;
+    --c4: #5a4a8a;             /* darkened purple — from #9185BE */
+    --c4-light: #f2f0f8;
+    --c4-on-light: #4a3d75;
+    --c5: #00698f;             /* darkened sky blue — from #00B0F0 */
+    --c5-light: #e6f4fa;
+    --c5-on-light: #005a7a;
+    --c6: #2d7a4a;             /* darkened green — from #82CA9C */
+    --c6-light: #edf7f1;
+    --c6-on-light: #1f6338;
+    --c7: #8a4500;             /* darkened amber — distinctive from other caps */
+    --c7-light: #fef3e6;
+    --c7-on-light: #6b3600;
+    --c8: #2d7a4a;             /* green — Design from Business */
+    --c8-light: #edf7f1;
+    --c8-on-light: #1f6338;
+    --c9: #7a2d5a;             /* plum — Write to Drive Decisions */
+    --c9-light: #f8edf4;
+    --c9-on-light: #5e1d45;
+    --c10: #8a4500;            /* amber — Lead the Conversation */
+    --c10-light: #fef3e6;
+    --c10-on-light: #6b3600;
+    --green: #1f6338;          /* check color */
+    --green-light: #edf7f1;
+    --green-on-light: #1f6338;
+    --focus: #00049E;
+    --bv-grey: #706F6F;
+    --radius: 6px;
+    --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
+  }
+
+  [data-theme="dark"] {
+    --bg: #161616;
+    --surface: #1e1e1e;
+    --border: #333333;
+    --text: #e0e0e0;
+    --text-secondary: #a0a0a0;
+    --accent: #6b9fff;
+    --on-accent: #161616;      /* 6.92:1 on --accent */
+    --accent-light: #1a2433;
+    --accent-on-light: #8bb5ff;
+    --c1: #6b9fff; --c1-light: #1a2433; --c1-on-light: #8bb5ff;
+    --c2: #4dc9c0; --c2-light: #122928; --c2-on-light: #6dd8d0;
+    --c3: #7b88f0; --c3-light: #1a1d33; --c3-on-light: #99a4f5;
+    --c4: #b0a0d8; --c4-light: #221e30; --c4-on-light: #c8bbe5;
+    --c5: #50b8d8; --c5-light: #122530; --c5-on-light: #70c8e5;
+    --c6: #6db88a; --c6-light: #152a1c; --c6-on-light: #8dcc9f;
+    --c7: #d89048; --c7-light: #2a1f12; --c7-on-light: #e5a868;
+    --c8: #6db88a; --c8-light: #152a1c; --c8-on-light: #8dcc9f;
+    --c9: #cc88b5; --c9-light: #2a1525; --c9-on-light: #dda0cc;
+    --c10: #d89048; --c10-light: #2a1f12; --c10-on-light: #e5a868;
+    --green: #6db88a; --green-light: #152a1c; --green-on-light: #8dcc9f;
+    --focus: #6b9fff;
+    --bv-grey: #909090;
+    --shadow: 0 1px 3px rgba(0,0,0,0.5);
+  }
+
+  [data-theme="dark"] .mermaid svg { filter: invert(0.88) hue-rotate(180deg) saturate(0.8); }
+
+  .transitions-enabled, .transitions-enabled * {
+    transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+  }
+
+  /* Theme toggle */
+  .theme-toggle {
+    display: inline-flex;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .theme-toggle button {
+    background: var(--surface);
+    color: var(--text-secondary);
+    border: none;
+    padding: 0.3rem 0.7rem;
+    font-size: 0.8rem;
+    font-family: inherit;
+    cursor: pointer;
+    border-right: 1px solid var(--border);
+  }
+  .theme-toggle button:last-child { border-right: none; }
+  .theme-toggle button[aria-pressed="true"] {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+  .theme-toggle button:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: -2px;
+  }
+
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  /* Skip link */
+  .skip-link {
+    position: absolute;
+    top: -100%;
+    left: 1rem;
+    background: var(--accent);
+    color: var(--on-accent);
+    padding: 0.5rem 1rem;
+    border-radius: var(--radius);
+    z-index: 1000;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .skip-link:focus { top: 1rem; }
+
+  body {
+    font-family: Arial, Helvetica, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* Base anchor color. UA blue/purple fails contrast in both themes; the
+     class-scoped rules below (.resource-title a, .github-link, etc.) still
+     win on specificity. */
+  a { color: var(--accent); }
+  a:visited { color: var(--accent); }
+
+  /* Focus visible for all interactive elements */
+  :focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+
+  /* --- Layout: header + two equal panes --- */
+  .layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto 1fr;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  .page-header {
+    grid-column: 1 / -1;
+    padding: 1.5rem 1.75rem 0;
+    margin-bottom: 0;
+  }
+
+  .content-pane {
+    overflow-y: auto;
+    padding: 1rem 1.75rem 1.5rem;
+    min-width: 0;
+  }
+
+  .map-pane {
+    background: var(--surface);
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    padding: 1.5rem 1.75rem;
+    box-shadow: -6px 0 16px rgba(0,0,0,0.04);
+  }
+  [data-theme="dark"] .map-pane {
+    box-shadow: -6px 0 16px rgba(0,0,0,0.2);
+  }
+
+  @media (max-width: 960px) {
+    .layout {
+      grid-template-columns: 1fr;
+      grid-template-rows: auto auto 1fr;
+      height: auto;
+    }
+    .page-header { order: 1; }
+    .map-pane {
+      order: 2;
+      max-height: none;
+      overflow-y: visible;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.04), 0 -4px 12px rgba(0,0,0,0.04);
+    }
+    [data-theme="dark"] .map-pane {
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2), 0 -4px 12px rgba(0,0,0,0.2);
+    }
+    .content-pane { order: 3; overflow-y: visible; }
+  }
+
+  /* --- Header --- */
+  .page-header p {
+    color: var(--text-secondary);
+    font-size: 0.85rem;
+    margin-top: 0.3rem;
+  }
+
+  .page-header h1 { font-size: 1.35rem; font-weight: 700; }
+
+  .page-header h1 { display: flex; align-items: center; gap: 0.4rem; }
+
+  .page-header {
+    border-bottom: 3px solid var(--accent);
+    padding-bottom: 1rem;
+    margin-bottom: 0;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+    z-index: 10;
+    position: relative;
+  }
+  [data-theme="dark"] .page-header {
+    box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+  }
+
+
+  /* --- Filters + theme toggle row --- */
+  .page-header .filters {
+    margin-bottom: 0;
+  }
+  .filters-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 0.75rem;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+  .filters {
+    display: flex;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .filters-label {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    font-weight: 600;
+    margin-right: 0.25rem;
+  }
+
+  .filter-btn {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 0.3rem 0.7rem;
+    font-size: 0.78rem;
+    cursor: pointer;
+    transition: all 0.15s;
+    color: var(--text-secondary);
+    font-weight: 500;
+  }
+
+  .filter-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .filter-btn[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+
+  /* --- GitHub link --- */
+  .github-link {
+    color: var(--text-secondary);
+    transition: color 0.15s;
+    vertical-align: middle;
+    margin-left: 0.4rem;
+  }
+  .github-link:hover { color: var(--accent); }
+  .github-link svg { display: inline-block; vertical-align: middle; }
+
+  /* --- Map pane content --- */
+  .map-pane h2 {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-secondary);
+    margin-bottom: 0.75rem;
+    font-weight: 700;
+    padding-bottom: 0.5rem;
+    border-bottom: 3px solid var(--accent);
+    border-bottom-width: 3px;
+    display: inline-block;
+  }
+
+  .map-pane h2::after {
+    content: '';
+    display: block;
+  }
+
+  .map-graph {
+    flex: 0 0 auto;
+    min-height: 420px;
+  }
+
+  .map-graph .mermaid {
+    display: flex;
+    justify-content: center;
+  }
+
+  .map-graph .mermaid svg {
+    max-width: 100%;
+    height: auto;
+  }
+
+  .map-graph .mermaid .nodeLabel {
+    font-family: Arial, sans-serif !important;
+    font-weight: 700 !important;
+    font-size: 12px !important;
+  }
+
+  .map-legend {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    line-height: 1.55;
+    margin: 1rem 0;
+    padding: 0.75rem 1rem;
+    background: var(--bg);
+    border-radius: var(--radius);
+  }
+
+  .map-legend strong { color: var(--text); }
+
+  /* --- Books section in map pane --- */
+  .books-section {
+    border-top: 1px solid var(--border);
+    padding-top: 1rem;
+    margin-top: auto;
+  }
+
+  .book-list { list-style: none; font-size: 0.82rem; }
+
+  .book-list li {
+    padding: 0.35rem 0;
+    border-bottom: 1px solid var(--border);
+    line-height: 1.4;
+  }
+
+  .book-list li:last-child { border-bottom: none; }
+
+  .book-short { font-weight: 700; color: var(--text); }
+  .book-caps { font-size: 0.72rem; color: var(--text-secondary); }
+
+  /* --- Capability Cards --- */
+  .capability {
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 0.75rem;
+    box-shadow: var(--shadow);
+    scroll-margin-top: 1.15rem;
+    position: relative;
+  }
+
+  .capability.completed { border-color: var(--c6); }
+
+  @keyframes capability-target-glow {
+    0% {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 0 rgba(0, 4, 158, 0), 0 0 0 0 rgba(0, 4, 158, 0), var(--shadow);
+      background: var(--surface);
+    }
+    20% {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 4px rgba(0, 4, 158, 0.12), 0 0 28px rgba(0, 4, 158, 0.2), var(--shadow);
+      background: rgba(0, 4, 158, 0.03);
+    }
+    100% {
+      border-color: var(--border);
+      box-shadow: var(--shadow);
+      background: var(--surface);
+    }
+  }
+
+  .capability.completed.is-jump-target {
+    animation: capability-target-glow 3.2s ease-out;
+  }
+
+  .capability.is-jump-target {
+    animation: capability-target-glow 3.2s ease-out;
+  }
+
+  /* Card header — always visible */
+  .cap-header {
+    display: flex;
+    align-items: flex-start;
+    padding: 1rem 1.15rem;
+    gap: 0.75rem;
+  }
+
+  .cap-number {
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 0.85rem;
+    flex-shrink: 0;
+    margin-top: 0.1rem;
+  }
+
+  .cap-number.c1 { background: var(--c1-light); color: var(--c1-on-light); }
+  .cap-number.c2 { background: var(--c2-light); color: var(--c2-on-light); }
+  .cap-number.c3 { background: var(--c3-light); color: var(--c3-on-light); }
+  .cap-number.c4 { background: var(--c4-light); color: var(--c4-on-light); }
+  .cap-number.c5 { background: var(--c5-light); color: var(--c5-on-light); }
+  .cap-number.c6 { background: var(--c6-light); color: var(--c6-on-light); }
+  .cap-number.c7 { background: var(--c7-light); color: var(--c7-on-light); }
+  .cap-number.c8 { background: var(--c8-light); color: var(--c8-on-light); }
+  .cap-number.c9 { background: var(--c9-light); color: var(--c9-on-light); }
+  .cap-number.c10 { background: var(--c10-light); color: var(--c10-on-light); }
+  .cap-number.c0 { background: var(--bg); color: var(--text-secondary); border: 1.5px solid var(--border); }
+
+  .cap-header-content { flex-grow: 1; min-width: 0; }
+
+  .cap-title-row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .cap-title {
+    font-weight: 700;
+    font-size: 1.05rem;
+    flex-grow: 1;
+  }
+
+  /* Checkbox */
+  .cap-check {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 1.3rem;
+    height: 1.3rem;
+    border: 2px solid var(--border);
+    border-radius: 4px;
+    cursor: pointer;
+    flex-shrink: 0;
+    position: relative;
+    background: var(--surface);
+  }
+
+  .cap-check:hover { border-color: var(--c6); }
+
+  .cap-check:checked {
+    background: var(--c6);
+    border-color: var(--c6);
+  }
+
+  .cap-check:checked::after {
+    content: '';
+    position: absolute;
+    left: 4px;
+    top: 1px;
+    width: 5px;
+    height: 9px;
+    border: solid #fff;
+    border-width: 0 2.5px 2.5px 0;
+    transform: rotate(45deg);
+  }
+
+  /* Card body — situation, changes, ready — always visible */
+  .cap-body {
+    padding: 0 1.15rem 0.75rem;
+    padding-left: calc(1.15rem + 2rem + 0.75rem); /* align with text after number */
+  }
+
+  .section-label {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-secondary);
+    font-weight: 700;
+    margin: 0.75rem 0 0.3rem;
+  }
+
+  .section-label:first-child { margin-top: 0; }
+
+  .prose { font-size: 0.9rem; line-height: 1.6; }
+
+  .ready-box {
+    background: var(--green-light);
+    border-left: 3px solid var(--c6);
+    padding: 0.6rem 0.85rem;
+    border-radius: 0 var(--radius) var(--radius) 0;
+    font-size: 0.88rem;
+    color: var(--c6-on-light);
+    margin-top: 0.5rem;
+  }
+
+  /* --- Collapsible subsections --- */
+  .subsection { border-top: 1px solid var(--border); }
+
+  .subsection-toggle {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    padding: 0.65rem 1.15rem;
+    padding-left: calc(1.15rem + 2rem + 0.75rem);
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    gap: 0.4rem;
+    text-align: left;
+  }
+
+  .subsection-toggle:hover { color: var(--text); }
+
+  .subsection-chevron {
+    width: 1rem;
+    height: 1rem;
+    flex-shrink: 0;
+    transition: transform 0.15s;
+    fill: currentColor;
+  }
+
+  .subsection[aria-expanded="true"] .subsection-chevron { transform: rotate(90deg); }
+
+  .subsection-count {
+    font-weight: 500;
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    margin-left: auto;
+  }
+
+  .subsection-body {
+    display: none;
+    padding: 0 1.15rem 0.85rem;
+    padding-left: calc(1.15rem + 2rem + 0.75rem);
+  }
+
+  .subsection[aria-expanded="true"] .subsection-body { display: block; }
+
+  /* --- Resource Cards --- */
+  .resources { display: flex; flex-direction: column; gap: 0.4rem; }
+
+  .resource {
+    display: flex;
+    gap: 0.65rem;
+    padding: 0.65rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    align-items: flex-start;
+  }
+
+  .resource:hover { border-color: var(--accent); }
+  .resource.hidden { display: none; }
+
+  .format-badge {
+    font-size: 0.68rem;
+    font-weight: 700;
+    padding: 0.15rem 0.45rem;
+    border-radius: 999px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    flex-shrink: 0;
+    margin-top: 0.15rem;
+  }
+
+  .format-badge.video { background: var(--c1-light); color: var(--c1-on-light); }
+  .format-badge.article { background: var(--c6-light); color: var(--c6-on-light); }
+  .format-badge.podcast { background: var(--c4-light); color: var(--c4-on-light); }
+  .format-badge.guide { background: var(--c5-light); color: var(--c5-on-light); }
+  .format-badge.research { background: var(--c2-light); color: var(--c2-on-light); }
+  .format-badge.book { background: var(--c3-light); color: var(--c3-on-light); }
+
+  .resource-info { flex-grow: 1; min-width: 0; }
+
+  .resource-title { font-weight: 600; font-size: 0.88rem; }
+
+  .resource-title a { color: var(--text); text-decoration: underline; text-decoration-color: var(--border); text-underline-offset: 2px; }
+  .resource-title a:hover { text-decoration-color: var(--accent); color: var(--accent); }
+
+  .resource-author { font-size: 0.78rem; color: var(--text-secondary); }
+  .resource-desc { font-size: 0.82rem; color: var(--text-secondary); margin-top: 0.2rem; }
+  .resource-time { font-size: 0.75rem; color: var(--text-secondary); flex-shrink: 0; white-space: nowrap; margin-top: 0.15rem; }
+
+  /* --- Practice box --- */
+  .practice-box {
+    background: var(--accent-light);
+    border-left: 3px solid var(--accent);
+    padding: 0.6rem 0.85rem;
+    border-radius: 0 var(--radius) var(--radius) 0;
+    font-size: 0.88rem;
+    color: var(--accent-on-light);
+  }
+
+  /* --- Footer --- */
+  footer {
+    margin-top: 1.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.78rem;
+    color: var(--text-secondary);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .reset-btn {
+    background: none;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 0.3rem 0.7rem;
+    font-size: 0.72rem;
+    cursor: pointer;
+    color: var(--text-secondary);
+    font-weight: 500;
+  }
+
+  .reset-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  @media (max-width: 640px) {
+    .content-pane { padding: 0.75rem; }
+    .map-pane { padding: 1rem; }
+    .cap-body, .subsection-toggle, .subsection-body { padding-left: 0.75rem; }
+    .resource { flex-wrap: wrap; }
+    .resource-time { width: 100%; margin-top: 0.2rem; }
+    .page-header h1 { font-size: 1.15rem; }
+    .page-header p { font-size: 0.8rem; }
+    .page-header { padding: 0.75rem 0.75rem 0; }
+    .filters { gap: 0.3rem; }
+    .filter-btn { padding: 0.25rem 0.55rem; font-size: 0.72rem; }
+    .theme-toggle button { padding: 0.25rem 0.55rem; font-size: 0.72rem; }
+    .cap-header { gap: 0.5rem; }
+    .cap-number { width: 32px; height: 32px; font-size: 0.85rem; }
+    .cap-title { font-size: 0.95rem; }
+    .section-label { font-size: 0.65rem; }
+    .prose { font-size: 0.85rem; }
+    .subsection-toggle { font-size: 0.8rem; }
+    footer { font-size: 0.7rem; flex-wrap: wrap; gap: 0.5rem; }
+    .github-link svg { width: 18px; height: 18px; }
+  }
+
+  .dim-table { border-collapse: collapse; width: 100%; font-size: 0.78rem; }
+  .dim-table th, .dim-table td { border: 1px solid var(--border); padding: 0.35rem 0.5rem; text-align: left; vertical-align: top; }
+  .dim-table thead th { background: var(--accent-light); color: var(--accent-on-light); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; }
+  .dim-table .dim-q { font-style: italic; color: var(--text-secondary); min-width: 14rem; }
+  .dim-table.dim-transposed { table-layout: fixed; min-width: 880px; }
+  .dim-table.dim-transposed th:first-child { width: 6.5rem; }
+  .dim-table.dim-transposed th .dim-q { display: block; min-width: 0; margin-top: 0.25rem; font-size: 0.7rem; font-weight: 400; font-style: italic; text-transform: none; letter-spacing: 0; }
+  .score-pills { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.4rem 0 0.2rem; }
+  .score-chip { background: var(--accent-light); color: var(--accent-on-light); border-radius: 999px; padding: 0.12rem 0.55rem; font-size: 0.72rem; font-weight: 600; white-space: nowrap; }
+  .score-chip b { font-weight: 800; }
+  .status-banner { background: var(--c7-light); color: var(--c7-on-light); border-left: 3px solid var(--c7); padding: 0.5rem 0.8rem; border-radius: 0 var(--radius) var(--radius) 0; font-size: 0.82rem; margin: 0.5rem 0; }
+  .planned { opacity: 0.55; }
+  .overview .module-list { display: flex; flex-direction: column; }
+  .overview .cap-title a { color: var(--accent); text-decoration: none; }
+  .overview .cap-title a:hover { text-decoration: underline; }
+  .overview .status-badge { display: inline-block; font-size: 0.66rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; padding: 0.12rem 0.5rem; border-radius: 999px; white-space: nowrap; }
+  .overview .status-badge.badge-live { background: var(--c6-light); color: var(--c6-on-light); }
+  .overview .status-badge.badge-planned { background: var(--c7-light); color: var(--c7-on-light); }
+  .overview .filters-row { justify-content: flex-end; }
+  .related-modules { font-size: 0.78rem; color: var(--text-secondary); margin: 0.15rem 0 0; }
+  .related-modules .related-label { font-weight: 600; color: var(--text); }
+  .related-modules .planned-ref { opacity: 0.65; }
+  .bridge-box strong { font-weight: 700; }
+
+  /* Rubric pages drop the rail and take the full width. */
+  .layout.no-rail { grid-template-columns: 1fr; }
+  @media (max-width: 960px) { .layout.no-rail { grid-template-rows: auto 1fr; } }
+
+  /* Course strip: reading order from build_order, not the relates_to edges. */
+  .course-strip { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 0.5rem; font-size: 0.78rem; margin: 0 0 0.75rem; padding-bottom: 0.55rem; border-bottom: 1px solid var(--border); }
+  .course-strip-link { text-decoration: none; }
+  .course-strip-link.next { text-align: right; }
+  .course-strip-home { text-align: center; font-weight: 600; }
+  .course-strip-empty { display: block; }
+  .course-strip .planned-badge { background: var(--c7-light); color: var(--c7-on-light); font-size: 0.62rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; padding: 0.1rem 0.4rem; border-radius: 999px; white-space: nowrap; }
+  @media (max-width: 640px) {
+    .course-strip { grid-template-columns: 1fr; gap: 0.2rem; }
+    .course-strip-link.next, .course-strip-home { text-align: left; }
+    .course-strip-empty { display: none; }
+  }
+
+  /* Rail scoreboard: the track's five claims, own language first. */
+  .rail-scores { margin: 1rem 0 0.4rem; }
+  .rail-scores h3 { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-secondary); margin: 0 0 0.45rem; }
+  .rail-scores-head, .rail-score { display: grid; grid-template-columns: minmax(5rem, 1.15fr) repeat(5, 1fr); gap: 0.25rem; align-items: center; }
+  .rail-scores-head { font-size: 0.6rem; text-transform: uppercase; letter-spacing: 0.02em; color: var(--text-secondary); padding: 0 0.4rem 0.3rem; }
+  .rail-scores-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.2rem; }
+  .rail-score { padding: 0.35rem 0.4rem; border-radius: var(--radius); font-size: 0.8rem; text-decoration: none; color: var(--accent); }
+  .rail-score.own { background: var(--accent-light); color: var(--accent); border-left: 3px solid var(--accent); font-weight: 700; }
+  .rail-score:not(.own):hover { background: var(--accent-light); }
+  .rail-score-value { text-align: center; font-variant-numeric: tabular-nums; }
+  .rail-score.planned { color: var(--text-secondary); }
+  .rail-scores .planned-badge { background: var(--c7-light); color: var(--c7-on-light); font-size: 0.58rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; padding: 0.08rem 0.35rem; border-radius: 999px; white-space: nowrap; }
+
+
+  /* Glossary: the first occurrence of a declared term, defined on the spot.
+     The card opens on :hover / :focus with CSS alone; the script only places
+     it, because an inline term that breaks across lines gives an absolute
+     child the first fragment as its containing block. */
+  .gl-term { position: relative; color: var(--accent); border-bottom: 1px dotted var(--accent); cursor: help; }
+  .gl-term:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 2px; }
+  .gl-tip { display: none; position: absolute; left: 0; top: calc(100% + 0.4rem); z-index: 40; width: max-content; max-width: min(20rem, calc(100vw - 2rem)); padding: 0.55rem 0.7rem; background: var(--surface); color: var(--text); border: 1px solid var(--accent); border-left-width: 3px; border-radius: var(--radius); box-shadow: 0 6px 22px rgba(0, 0, 0, 0.18); font-size: 0.82rem; line-height: 1.45; font-weight: 400; text-align: left; white-space: normal; }
+  .gl-term:hover .gl-tip, .gl-term:focus .gl-tip, .gl-term.is-open .gl-tip { display: block; }
+  .gl-tip-term { display: block; font-weight: 700; color: var(--accent); margin-bottom: 0.2rem; }
+  .gl-tip-def { display: block; }
+  /* The readable glossary: one row per declared term, after the last capability
+     box. The term keeps the in-box wrap's dotted underline and link color so
+     the two readings of one declaration look like the same thing. */
+  #glossary { margin: 1.1rem 0 0; }
+  .glossary-list { margin: 0.35rem 0 0; }
+  .glossary-row + .glossary-row { margin-top: 0.7rem; }
+  .glossary-term { display: inline-block; color: var(--accent); border-bottom: 1px dotted var(--accent); font-weight: 700; line-height: 1.35; }
+  .glossary-def { margin: 0.2rem 0 0; font-size: 0.9rem; line-height: 1.6; }
+
+</style>
+</head>
+<body>
+
+<a href="#main-content" class="skip-link">Skip to main content</a>
+
+<div class="layout">
+  <header class="page-header" id="main-content">
+    <h1>Svelte Track <a href="https://github.com/cristoslc/safe-agentic-engineering" class="github-link" aria-label="View source on GitHub" title="View source on GitHub"><svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a></h1>
+    <p>This module inside the course. The foundations module fixed the definition of safe, and the rubric turned it into five dimensions scored 0-5. This track applies the rubric to Svelte 5, a framework whose compiler does part of the checking that other frameworks leave to run time. The manifest states the track's five scores as claims. Each capability on this page shows the mechanism behind one claim, names the escape hatch that weakens it, and ends with the instrument that turns the claim into a measurement on a real repository.</p>
+    <p class="related-modules"><span class="related-label">Related modules:</span> <a href="../safe-agentic-foundations/">What 'Safe' Actually Means</a> &middot; <a href="../scoring-rubric/">The Scoring Rubric</a> &middot; <a href="../agentic-architecture/">Agentic Architecture</a> &middot; <a href="../typescript/">TypeScript Track</a></p>
+    <div class="status-banner">Scores are claims, not measurements: totality 2, locality 3, testability 2, readability 3, blast radius 2, per the rubric. Re-score after running this module's Practice exercises on a real codebase.</div><div class="status-banner">Tooling moves: compiler errors and warnings, svelte-check flags, SvelteKit form actions and configuration, the StrykerJS Svelte guide and Testing Library were verified against the current official documentation in Dec 2026. svelte-check's TypeScript 7.1 mode is experimental, so the default mode is the one scored. SvelteKit remote functions are experimental, so this module scores form actions.</div><div class="status-banner">The scores match the TypeScript track on purpose: Svelte's type layer is TypeScript, and the compiler adds placement rules for reactive code on top of it. The compiler's rules narrow the claims; they do not raise the rungs.</div>
+    <div class="filters-row">
+      <nav class="filters" aria-label="Filter resources by format"><span class="filters-label" id="filter-label">Show:</span><button class="filter-btn" aria-pressed="true" data-filter="all" aria-describedby="filter-label">All</button><button class="filter-btn" aria-pressed="false" data-filter="guide" aria-describedby="filter-label">Guide</button><button class="filter-btn" aria-pressed="false" data-filter="research" aria-describedby="filter-label">Research</button><button class="filter-btn" aria-pressed="false" data-filter="reference" aria-describedby="filter-label">Reference</button><button class="filter-btn" aria-pressed="false" data-filter="exercise" aria-describedby="filter-label">Exercise</button></nav>
+      <div class="theme-toggle" role="group" aria-label="Theme preference">
+        <button data-theme-btn="day" aria-pressed="false">Day</button>
+        <button data-theme-btn="night" aria-pressed="false">Night</button>
+        <button data-theme-btn="auto" aria-pressed="true">Auto</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="content-pane" role="main">
+<nav class="course-strip" aria-label="Course navigation"><a class="course-strip-link prev" href="../cue/">&larr; CUE Track</a><a class="course-strip-home" href="../">Course overview</a><span class="course-strip-empty"></span></nav>
+
+    <div class="cap-body" style="border-bottom:1px solid var(--border); margin-bottom:0.9rem"><div class="section-label">Why Svelte scores like TypeScript plus a compiler</div><div class="bridge-box"><strong>Svelte keeps TypeScript's checking and adds one thing: a compiler that treats reactive state as syntax and refuses the wrong shapes at build time.</strong> In Svelte 5, runes are keywords. A $state call in the wrong place, a $effect used as a value, or an old reactive statement inside a runes-mode component each stop the build with a named error. Type checking is still TypeScript, delivered by svelte-check once a project wires it, so the same short escapes remain: any, an ignore comment, a script tag without lang=ts, and data that arrives from outside with a type nobody checked. That is why totality stays at 2 and locality at 3. Typed props and generated route types make the contract readable at 3. Vitest with StrykerJS can prove that a suite bites, and it does nothing until someone runs it, so testability sits at 2. The npm channel keeps blast radius at 2. Each capability below ends with the instrument that turns its claim into a number.</div></div>
+    <div id="capabilities" role="list" aria-label="Capabilities"></div>
+
+    <section class="glossary" id="glossary" aria-labelledby="glossary-heading"><div class="section-label" id="glossary-heading">Glossary</div><dl class="glossary-list"><div class="glossary-row"><dt class="glossary-term">runes</dt><dd class="glossary-def">Svelte 5's reactive keywords, such as $state, $derived, $effect and $props. The compiler understands them, so a misplaced one is a compile error instead of a run-time surprise.</dd></div><div class="glossary-row"><dt class="glossary-term">svelte-check</dt><dd class="glossary-def">The command-line tool that reports Svelte compiler warnings and errors together with TypeScript and JavaScript errors for a whole project.</dd></div><div class="glossary-row"><dt class="glossary-term">hollow test</dt><dd class="glossary-def">A test that passes whether or not the code under it is correct, so a green run proves nothing about intent.</dd></div></dl></section>
+
+    <footer>
+      <span>Svelte Track &mdash; Safe Agentic Engineering &middot; <a href="../" style="color: var(--accent);">← Course overview</a></span>
+      <button class="reset-btn" onclick="resetProgress()" aria-label="Reset all progress">Reset progress</button>
+    </footer>
+  </main>
+
+  <aside class="map-pane" aria-label="Capability map and reference">
+    <h2>How they connect</h2>
+    <div class="map-graph" id="capability-graph">
+<pre class="mermaid">
+%%{init: {
+  'theme': 'base',
+  'themeVariables': {
+    'primaryColor': '#eef0fa',
+    'primaryBorderColor': '#00049E',
+    'primaryTextColor': '#00049E',
+    'lineColor': '#706F6F',
+    'fontSize': '13px',
+    'fontFamily': 'Arial, sans-serif',
+    'edgeLabelBackground': '#ffffff'
+  }
+}}%%
+graph TD
+    C_capability_1["1. Runes Are Compiler Rules"]
+    C_capability_2["2. One Command, All Diagnostics"]
+    C_capability_3["3. Prove the Suite Bites"]
+    C_capability_4["4. Signatures, Then the Boundary"]
+    C_capability_5["5. Audit the Escape Hatches"]
+    C_capability_6["6. Score a Svelte Project"]
+    C_capability_1 --> C_capability_2 --> C_capability_3 --> C_capability_4 --> C_capability_5 --> C_capability_6
+    classDef default fill:#eef0fa,stroke:#00049E,stroke-width:2px,color:#00049E,font-weight:700,rx:20,ry:20
+    style C_capability_1 fill:#eef0fa,stroke:#00049E,color:#00049E
+    style C_capability_2 fill:#e6f7f7,stroke:#006b6b,color:#005555
+    style C_capability_3 fill:#edf7f1,stroke:#2d7a4a,color:#1f6338
+    style C_capability_4 fill:#ededfc,stroke:#1a1f99,color:#1a1f99
+    style C_capability_5 fill:#fef3e6,stroke:#8a4500,color:#6b3600
+    style C_capability_6 fill:#f8edf4,stroke:#7a2d5a,color:#5e1d45
+</pre>
+<!-- old SVG nodes removed - Mermaid handles rendering now -->
+</svg>
+    </div>
+
+    <div class="rail-scores"><h3>Where the tracks sit</h3><div class="rail-scores-head" aria-hidden="true"><span>Language</span><span>Totality</span><span>Locality of failure</span><span>Testability of intent</span><span>Contract readability</span><span>Blast radius</span></div><ul class="rail-scores-list"><li><a class="rail-score own" href="../svelte/" aria-label="Svelte: Totality 2, Locality of failure 3, Testability of intent 2, Contract readability 3, Blast radius 2"><span class="rail-score-name">Svelte</span><span class="rail-score-value">2</span><span class="rail-score-value">3</span><span class="rail-score-value">2</span><span class="rail-score-value">3</span><span class="rail-score-value">2</span></a></li><li><a class="rail-score" href="../rust/" aria-label="Rust: Totality 5, Locality of failure 5, Testability of intent 4, Contract readability 2, Blast radius 3"><span class="rail-score-name">Rust</span><span class="rail-score-value">5</span><span class="rail-score-value">5</span><span class="rail-score-value">4</span><span class="rail-score-value">2</span><span class="rail-score-value">3</span></a></li><li><a class="rail-score" href="../csharp/" aria-label="Csharp: Totality 3, Locality of failure 3, Testability of intent 3, Contract readability 4, Blast radius 2"><span class="rail-score-name">Csharp</span><span class="rail-score-value">3</span><span class="rail-score-value">3</span><span class="rail-score-value">3</span><span class="rail-score-value">4</span><span class="rail-score-value">2</span></a></li><li><a class="rail-score" href="../typescript/" aria-label="Typescript: Totality 2, Locality of failure 3, Testability of intent 2, Contract readability 3, Blast radius 2"><span class="rail-score-name">Typescript</span><span class="rail-score-value">2</span><span class="rail-score-value">3</span><span class="rail-score-value">2</span><span class="rail-score-value">3</span><span class="rail-score-value">2</span></a></li><li><a class="rail-score" href="../filemaker-adk/" aria-label="FileMaker: Totality 1, Locality of failure 1, Testability of intent 1, Contract readability 1, Blast radius 1"><span class="rail-score-name">FileMaker</span><span class="rail-score-value">1</span><span class="rail-score-value">1</span><span class="rail-score-value">1</span><span class="rail-score-value">1</span><span class="rail-score-value">1</span></a></li><li><a class="rail-score" href="../truss/" aria-label="Truss: Totality 4, Locality of failure 4, Testability of intent 5, Contract readability 5, Blast radius 3"><span class="rail-score-name">Truss</span><span class="rail-score-value">4</span><span class="rail-score-value">4</span><span class="rail-score-value">5</span><span class="rail-score-value">5</span><span class="rail-score-value">3</span></a></li><li><a class="rail-score" href="../python/" aria-label="Python: Totality 1, Locality of failure 2, Testability of intent 3, Contract readability 2, Blast radius 2"><span class="rail-score-name">Python</span><span class="rail-score-value">1</span><span class="rail-score-value">2</span><span class="rail-score-value">3</span><span class="rail-score-value">2</span><span class="rail-score-value">2</span></a></li><li><a class="rail-score" href="../ruby/" aria-label="Ruby: Totality 1, Locality of failure 2, Testability of intent 3, Contract readability 3, Blast radius 2"><span class="rail-score-name">Ruby</span><span class="rail-score-value">1</span><span class="rail-score-value">2</span><span class="rail-score-value">3</span><span class="rail-score-value">3</span><span class="rail-score-value">2</span></a></li><li><a class="rail-score" href="../cue/" aria-label="CUE: Totality 3, Locality of failure 3, Testability of intent 3, Contract readability 4, Blast radius 3"><span class="rail-score-name">CUE</span><span class="rail-score-value">3</span><span class="rail-score-value">3</span><span class="rail-score-value">3</span><span class="rail-score-value">4</span><span class="rail-score-value">3</span></a></li></ul></div>
+    <div class="map-legend">This module reports totality 2, locality 3, testability 2, readability 3, blast radius 2 against the rubric, the same totals as the TypeScript track, because Svelte's type layer is TypeScript and the compiler adds placement rules for reactive code on top. The architecture module holds the review gates that no compiler supplies.</div>
+
+    </aside>
+</div>
+
+<script>
+const DATA =
+[
+  {
+    "id": 1,
+    "cls": "c1",
+    "short_label": "Runes Are Compiler Rules",
+    "title": "Know What the Compiler Rejects in Runes Mode",
+    "situation": "Ask an agent for a Svelte component and it may write Svelte 4 by habit: a plain let that it reassigns later, a value copied once from state and never updated, or a reactive statement that copies one variable into another. In a framework that interprets such code at run time, those defects ship and the customer finds them. Svelte 5 <span class=\"gl-term\" tabindex=\"0\" aria-describedby=\"glossary-runes-1\">runes<span class=\"gl-tip\" id=\"glossary-runes-1\" role=\"tooltip\"><span class=\"gl-tip-term\">runes</span><span class=\"gl-tip-def\">Svelte 5's reactive keywords, such as $state, $derived, $effect and $props. The compiler understands them, so a misplaced one is a compile error instead of a run-time surprise.</span></span></span> close part of that gap at build time. Runes are keywords of the language, with a dollar prefix and no import, and the compiler refuses the wrong shapes with named errors. state_invalid_placement is raised when a $state call is used anywhere other than a variable declaration, a class field, or the first assignment to a class field in a constructor. effect_invalid_placement is raised when $effect appears as anything other than an expression statement. props_invalid_placement keeps $props at the top level of a component. legacy_reactive_statement_invalid rejects the old reactive statement in runes mode and names $derived or $effect as the replacement. state_invalid_export stops a module exporting state that can be reassigned. Each is a compile error with a file and a position, and the build stops there. The same compiler also warns, without failing the build, about code that compiles but will not stay in sync: non_reactive_update for a variable that is reassigned and read in a reactive context without $state, and state_referenced_locally for state handed to a function or a context by its current value, where the receiver keeps only the first value. This is the mechanism behind totality 2: the placement rules for reactive code are enforced, and the class they reject, state that silently stops updating, has no valid-looking way through the compiler.<div style=\"margin-top:0.5rem\"><div style=\"overflow-x:auto;margin:0.6rem 0;\"><table class=\"dim-table dim-transposed\"><thead><tr><th scope=\"col\">Language</th><th scope=\"col\">Totality<span class=\"dim-q\">Does the enforcement system reject the whole class of bug, or only some instances?</span></th></tr></thead><tbody><tr><th scope=\"row\">Svelte</th><td>2 claimed. Runes are keywords: the compiler rejects misplaced $state, $effect and $props calls as named errors at build time. Type checking is TypeScript, with its short escapes. Instrument: three forbidden snippets and one build.</td></tr></tbody></table></div></div>",
+    "changes": "The compiler's refusals become a named list that can be searched for in a build log, and the difference between an error and a warning becomes a decision with a consequence: an error stops the build, and a warning reaches the terminal while the build continues unless a flag says otherwise. The boundary of the claim is visible. The compiler enforces where reactive code may sit, and it cannot know which values ought to depend on which. An effect that reads state after an await or inside a timer callback is not tracking that state, so it re-runs on some changes and silently skips others, and nothing at compile time says so. The docs treat $effect as an escape hatch for talking to the outside world and tell authors to avoid using it to synchronise state, because updating state inside an effect tends toward endless update cycles. $derived is the ruled shape for a value computed from other values.<div class=\"section-label\" style=\"margin-top:0.55rem\">Agentic interaction</div><p class=\"prose\">An agent working in Svelte 5 gets a fast reviewer for reactive code: every misplaced rune is a build failure it must repair before opening a pull request, and no person paid attention to it. This is the loop the totality score rewards. The same loop shows the limit. An agent can satisfy every placement rule and still wire dependencies wrongly inside an effect, which is the class that only tests and review see.</p>",
+    "ready": "The readiness test is a spoken explanation of three compiler error codes and one warning, each with the code shape that triggers it and the place the failure appears: build time for the errors, the terminal with a continuing build for the warning. It also includes the sentence that draws the line: the compiler rules on placement and syntax, and a wrong dependency inside an effect passes the build.",
+    "practice": "Score totality on a repository with Svelte 5 components. In a scratch branch, add three components that misuse runes: a $state call inside a function body, a reactive statement from Svelte 4 in a runes-mode file, and a $effect that copies one state variable into another. Run the project's build command and record which of the three stop it and with which code. Then count the escapes already present in your source: svelte-ignore comments, effects that assign state, and script tags with no lang attribute in a project that otherwise uses TypeScript. The build stopped on all three and the escape count is zero: the totality 2 claim holds for the reactive rules. A misuse that compiled, or an escape count in the dozens, moves your project one rung down until it is fixed.",
+    "agentic": "An agent working in Svelte 5 gets a fast reviewer for reactive code: every misplaced rune is a build failure it must repair before opening a pull request, and no person paid attention to it. This is the loop the totality score rewards. The same loop shows the limit. An agent can satisfy every placement rule and still wire dependencies wrongly inside an effect, which is the class that only tests and review see.",
+    "startResources": [
+      {
+        "title": "What are runes?",
+        "author": "Svelte docs (official)",
+        "url": "https://svelte.dev/docs/svelte/what-are-runes",
+        "format": "reference",
+        "time": "15 min",
+        "desc": "Runes as keywords of the language, with a dollar prefix, that need no import and cannot be passed around as values."
+      },
+      {
+        "title": "Compiler errors",
+        "author": "Svelte docs (official)",
+        "url": "https://svelte.dev/docs/svelte/compiler-errors",
+        "format": "reference",
+        "time": "30 min",
+        "desc": "The full list of compile errors with their codes and messages, including the rune placement rules this capability scores."
+      },
+      {
+        "title": "Compiler warnings",
+        "author": "Svelte docs (official)",
+        "url": "https://svelte.dev/docs/svelte/compiler-warnings",
+        "format": "reference",
+        "time": "25 min",
+        "desc": "The warnings that compile anyway, such as non_reactive_update and state_referenced_locally, and the svelte-ignore comment that turns each one off."
+      }
+    ],
+    "deeperResources": [
+      {
+        "title": "$effect",
+        "author": "Svelte docs (official)",
+        "url": "https://svelte.dev/docs/svelte/$effect",
+        "format": "reference",
+        "time": "25 min",
+        "desc": "How effect dependencies are tracked, which reads are not tracked, and why $effect is documented as an escape hatch rather than a tool for synchronising state."
+      },
+      {
+        "title": "$derived",
+        "author": "Svelte docs (official)",
+        "url": "https://svelte.dev/docs/svelte/$derived",
+        "format": "reference",
+        "time": "15 min",
+        "desc": "The ruled shape for computed values, the difference from effect-based copying, and the rule against side effects inside derived expressions."
+      }
+    ]
+  },
+  {
+    "id": 2,
+    "cls": "c2",
+    "short_label": "One Command, All Diagnostics",
+    "title": "Make svelte-check the Build Gate",
+    "situation": "A compiler error always stops a Svelte build, because every component is compiled on the way to the browser. A type error does not, because types are erased before the compiler sees the component and the compiler does not check them. That work belongs to <span class=\"gl-term\" tabindex=\"0\" aria-describedby=\"glossary-svelte-check-2\">svelte-check<span class=\"gl-tip\" id=\"glossary-svelte-check-2\" role=\"tooltip\"><span class=\"gl-tip-term\">svelte-check</span><span class=\"gl-tip-def\">The command-line tool that reports Svelte compiler warnings and errors together with TypeScript and JavaScript errors for a whole project.</span></span></span>, a separate command-line package that reports three kinds of problem in one run: unused CSS, Svelte accessibility hints, and JavaScript or TypeScript compiler errors. It reads the nearest tsconfig or jsconfig, so the strictness it applies is a repository setting, and a script tag without lang=ts is checked as JavaScript. The output ends with a summary of files, errors and warnings, and the exit status is non-zero when errors are found. Nothing in Svelte runs it on its own: a project has it as a development dependency and a script, or it does not. That is the whole of locality 3, fails at build or CI if wired. The compiler part fails always, and the type part fails exactly where someone wired the command.<div style=\"margin-top:0.5rem\"><div style=\"overflow-x:auto;margin:0.6rem 0;\"><table class=\"dim-table dim-transposed\"><thead><tr><th scope=\"col\">Language</th><th scope=\"col\">Locality of failure<span class=\"dim-q\">When the agent gets it wrong, does the build fail at the edit, or does the customer find it?</span></th></tr></thead><tbody><tr><th scope=\"row\">Svelte</th><td>3 claimed. Fails at build or CI, if wired: compiler errors fail every build, and type errors fail only where svelte-check runs, because nothing runs it by default. Instrument: one prop rename, one whole-project check, one timed loop.</td></tr></tbody></table></div></div>",
+    "changes": "Two checkers with two schedules become one gate with one schedule. The flags decide what counts as a failure. fail-on-warnings makes the run fail on compiler warnings as well as errors. compiler-warnings turns selected warning codes into errors or ignores them one by one. threshold error leaves warnings out of the report, which is an escape hatch with a cost, because the warnings left out are the ones that say a value will not stay in sync. The machine-readable output ends with a countable summary line for CI. The escapes that remain are the TypeScript ones, any and a comment that suppresses the next line's type error, plus a script tag that drops lang=ts and is checked as JavaScript. The reason the command cannot run on changed files only is worth knowing: renaming a prop breaks every component that passes it, and those files did not change.<div class=\"section-label\" style=\"margin-top:0.55rem\">Agentic interaction</div><p class=\"prose\">The agent inherits the repository's gate, and the gate decides where a type error dies. With svelte-check in the loop, the agent repairs each broken prop usage while it is still iterating. Without it, the first report of the error is a review comment or a run-time exception, which is the failure the DryRun study describes, in which 87 percent of agent pull requests shipped vulnerabilities. The summary line also gives a number a pipeline can compare across changes.</p>",
+    "ready": "The gate can be described in one sentence with a yes or no answer: a change that breaks a prop elsewhere in the project turns the continuous integration run red before a person looks at it. The description names the command, the flags that make warnings fatal, and the place the summary line is read.",
+    "practice": "Score locality on a real Svelte project. Rename one prop of a component that at least three other components use, without updating them, and run svelte-check on the whole project. Record the error count and the files it names. Then note where the same change first turned red in your agent's own loop: before the pull request was opened, or only in CI. Finally run svelte-check with the machine-readable output and copy the summary line, and count the script tags in your source that lack lang=ts in a TypeScript project. The check ran inside the loop with the count at zero: locality holds at 3. Red only at CI, or a lang-less script count above zero, is the evidence for a lower score.",
+    "agentic": "The agent inherits the repository's gate, and the gate decides where a type error dies. With svelte-check in the loop, the agent repairs each broken prop usage while it is still iterating. Without it, the first report of the error is a review comment or a run-time exception, which is the failure the DryRun study describes, in which 87 percent of agent pull requests shipped vulnerabilities. The summary line also gives a number a pipeline can compare across changes.",
+    "startResources": [
+      {
+        "title": "svelte-check",
+        "author": "sveltejs/language-tools (official)",
+        "url": "https://github.com/sveltejs/language-tools/tree/master/packages/svelte-check",
+        "format": "reference",
+        "time": "20 min",
+        "desc": "What the tool checks, the tsconfig it reads, and every flag: fail-on-warnings, compiler-warnings, threshold, and the machine-readable output."
+      },
+      {
+        "title": "TypeScript in Svelte",
+        "author": "Svelte docs (official)",
+        "url": "https://svelte.dev/docs/svelte/typescript",
+        "format": "guide",
+        "time": "25 min",
+        "desc": "The lang=ts attribute, which TypeScript features work inside a component, and the tsconfig settings the Svelte team asks for."
+      },
+      {
+        "title": "TypeScript strict mode",
+        "author": "TypeScript docs (official)",
+        "url": "https://www.typescriptlang.org/tsconfig/strict.html",
+        "format": "reference",
+        "time": "10 min",
+        "desc": "The family of strict flags that make a tsconfig strict, which is the setting svelte-check reads."
+      }
+    ],
+    "deeperResources": [
+      {
+        "title": "$props",
+        "author": "Svelte docs (official)",
+        "url": "https://svelte.dev/docs/svelte/$props",
+        "format": "reference",
+        "time": "15 min",
+        "desc": "How props are declared and typed: the surface a prop rename breaks and svelte-check reports."
+      },
+      {
+        "title": "Compiler warnings",
+        "author": "Svelte docs (official)",
+        "url": "https://svelte.dev/docs/svelte/compiler-warnings",
+        "format": "reference",
+        "time": "25 min",
+        "desc": "Repeated on purpose: these are the codes that fail-on-warnings and compiler-warnings act on, so the gate is only as strict as the reader's knowledge of the list.",
+        "via": "repeated by design, as the foundations module repeats its AISVS anchor"
+      }
+    ]
+  },
+  {
+    "id": 3,
+    "cls": "c3",
+    "short_label": "Prove the Suite Bites",
+    "title": "Measure the Component Suite With Mutants",
+    "situation": "The canonical agent failure is the <span class=\"gl-term\" tabindex=\"0\" aria-describedby=\"glossary-hollow-test-3\">hollow test<span class=\"gl-tip\" id=\"glossary-hollow-test-3\" role=\"tooltip\"><span class=\"gl-tip-term\">hollow test</span><span class=\"gl-tip-def\">A test that passes whether or not the code under it is correct, so a green run proves nothing about intent.</span></span></span>: the suite is green, and it would have stayed green against a broken component. Svelte's own docs recommend Vitest for unit and component tests when a project uses Vite, which includes SvelteKit, and they show component tests written with @testing-library/svelte, where a test renders a component, queries it the way a user would, and asserts on what is on screen. That tooling is why testability reaches 2 and the reason it stops there. A green run says that the tests pass and nothing about whether they could fail. StrykerJS supplies the missing measurement. Its Svelte guide states that it mutates .svelte files using the project's installed Svelte compiler, and its Vitest runner plugin runs the existing suite against each mutant. The result is a mutation score, the fraction of deliberate defects the suite killed, and a list of the survivors. Each survivor names a behaviour that a change would have left unnoticed.<div style=\"margin-top:0.5rem\"><div style=\"overflow-x:auto;margin:0.6rem 0;\"><table class=\"dim-table dim-transposed\"><thead><tr><th scope=\"col\">Language</th><th scope=\"col\">Testability of intent<span class=\"dim-q\">Can a test distinguish 'implements what I asked' from 'passes the tests'?</span></th></tr></thead><tbody><tr><th scope=\"row\">Svelte</th><td>2 claimed. Unit tests, unmeasured: Vitest with Testing Library is the recommended suite, and StrykerJS mutates .svelte files through its Vitest runner, but no score exists until someone runs it. Instrument: one StrykerJS run with a recorded score and date.</td></tr></tbody></table></div></div>",
+    "changes": "A number replaces an impression. The mutation score says whether the suite distinguishes right code from near-miss code. Each surviving mutant is either a test that is missing or a change that makes no observable difference, and the two get sorted by hand. The parts of the toolchain separate cleanly: Vitest runs, Testing Library queries, StrykerJS mutates and scores. The known cost is part of the claim. A mutation run is slower than a test run by roughly the number of mutants, so it suits a scheduled or pull-request gate better than a save-time check.<div class=\"section-label\" style=\"margin-top:0.55rem\">Agentic interaction</div><p class=\"prose\">Author and verifier are the same system when an agent writes the component and its tests, which is the setup hollow tests exploit. A mutation score survives that setup, because a tool produces it and neither side wrote the tool. Each surviving mutant is a requirement the agent's tests never stated, and the list is the review that no person had time to give.</p>",
+    "ready": "The readiness test is a score with a date and a decision for every surviving mutant: a test was added, or the mutant was recorded as equivalent with a reason. The explanation also covers why the track sits at 2 rather than 3: the instruments exist and are standard, and a project that has never run them has unit tests, unmeasured, which is the rubric's own wording for the rung.",
+    "practice": "Score testability on one Svelte project. Install StrykerJS with its Vitest runner following the Svelte guide, point the mutate setting at the component and logic files that have tests, and run it. Record the mutation score and the run date. Take three surviving mutants: for each, either write the test that kills it and re-run, or write one sentence on why the mutant changes nothing observable. Then send one wrong value to a component through Testing Library and confirm that the suite reports the failure. A first score now exists, so your project sits at 2 with evidence and can be compared with itself over time. A gate on that score in CI is the change that argues for the next rung.",
+    "agentic": "Author and verifier are the same system when an agent writes the component and its tests, which is the setup hollow tests exploit. A mutation score survives that setup, because a tool produces it and neither side wrote the tool. Each surviving mutant is a requirement the agent's tests never stated, and the list is the review that no person had time to give.",
+    "startResources": [
+      {
+        "title": "Testing",
+        "author": "Svelte docs (official)",
+        "url": "https://svelte.dev/docs/svelte/testing",
+        "format": "guide",
+        "time": "30 min",
+        "desc": "The official testing page: Vitest for unit and component tests, runes inside test files, and a component test rewritten with Testing Library."
+      },
+      {
+        "title": "Svelte guide",
+        "author": "StrykerJS docs",
+        "url": "https://stryker-mutator.io/docs/stryker-js/guides/svelte/",
+        "format": "guide",
+        "time": "15 min",
+        "desc": "StrykerJS on Svelte projects: it mutates .svelte files with the installed Svelte compiler, with the Vitest configuration to start from."
+      },
+      {
+        "title": "Intro",
+        "author": "Svelte Testing Library",
+        "url": "https://testing-library.com/docs/svelte-testing-library/intro",
+        "format": "guide",
+        "time": "20 min",
+        "desc": "The component testing library built on Testing Library's DOM queries: render a component and assert on what a user would find."
+      }
+    ],
+    "deeperResources": [
+      {
+        "title": "Vitest Runner",
+        "author": "StrykerJS docs",
+        "url": "https://stryker-mutator.io/docs/stryker-js/vitest-runner/",
+        "format": "reference",
+        "time": "15 min",
+        "desc": "The plugin that runs an existing Vitest suite against each mutant, and the options that select its config file."
+      },
+      {
+        "title": "The Testing Library API for Svelte",
+        "author": "Svelte Testing Library",
+        "url": "https://testing-library.com/docs/svelte-testing-library/api",
+        "format": "reference",
+        "time": "20 min",
+        "desc": "The render and query functions in full, for tests that drive a component the way a user would instead of by its internal structure."
+      }
+    ]
+  },
+  {
+    "id": 4,
+    "cls": "c4",
+    "short_label": "Signatures, Then the Boundary",
+    "title": "Read the Typed Contract and Check It at the Edge",
+    "situation": "A Svelte 5 component states what it accepts in one place. Props arrive through a $props call, and in TypeScript that call is typed with an interface or a type, so the required and optional properties, the callbacks and the snippets a component takes are written where the reader looks first. A component itself has the type Component, so a parent can require a component with particular props, and ComponentProps reads a component's props back out as a type. SvelteKit adds generated types for what crosses between server and page: a load function's return value, a form action's returned data, and the page's data and form props are typed through the generated $types module. This is contract readability 3, signatures are the contract: a promise can be checked in under a minute without running anything. The limit is stated in the rubric's own example for this rung. A type describes a value, and it does not inspect one. A load function that fetches from an API, and a form action that reads form data, receive values whose shape nobody has checked, and a cast can give such a value any type at all.<div style=\"margin-top:0.5rem\"><div style=\"overflow-x:auto;margin:0.6rem 0;\"><table class=\"dim-table dim-transposed\"><thead><tr><th scope=\"col\">Language</th><th scope=\"col\">Contract readability<span class=\"dim-q\">Can you verify the promise in under a minute, without executing anything?</span></th></tr></thead><tbody><tr><th scope=\"row\">Svelte</th><td>3 claimed. Signatures are the contract: typed $props, the Component type and SvelteKit's generated route types state what crosses each boundary. A type describes outside data without inspecting it. Instrument: three timed prop readings and one inventory of entry points.</td></tr></tbody></table></div></div>",
+    "changes": "The contract splits into two halves with two enforcement times. The compile-time half is the typed props, the Component type and the generated route types, and <span class=\"gl-term\" tabindex=\"0\" aria-describedby=\"glossary-svelte-check-4\">svelte-check<span class=\"gl-tip\" id=\"glossary-svelte-check-4\" role=\"tooltip\"><span class=\"gl-tip-term\">svelte-check</span><span class=\"gl-tip-def\">The command-line tool that reports Svelte compiler warnings and errors together with TypeScript and JavaScript errors for a whole project.</span></span></span> enforces them. The run-time half is everything that enters the application from outside: a request body, a query parameter, an upstream API response. For that half the ruled shape is a schema at the entry point. In a form action the data arrives as FormData, where each field is a string, a file or null, and the framework's own example checks the fields by hand and returns fail with status 400 and the data the page needs to show the error. A schema library such as Valibot or Zod replaces that hand check: the action parses the raw fields once, returns fail on a parse error, and continues with values known to have the declared shape. Actions always use POST, the data returned from an action must be serializable, and the page's load functions run again after an action completes, so a validated write and a fresh read come as one unit.<div class=\"section-label\" style=\"margin-top:0.55rem\">Agentic interaction</div><p class=\"prose\">The narrower-contract finding from the rubric applies directly. An agent can satisfy a props type exactly and still deliver less than was asked, because the type checks code against the declared shape and only a person checks that the declared shape says what was meant. The reverse failure sits at the boundary: an agent types an API response to match the code it wrote, and the cast makes the build agree. Reading the types takes a minute, and checking one entry point for a real parse takes another.</p>",
+    "ready": "Given a component and the route it belongs to, the promise can be written down in under a minute from the props type and the generated route types, without running the project. Then one entry point can be named where data enters without a schema, which is the half of the contract that no signature checks.",
+    "practice": "Score readability on a SvelteKit project. Pick three components and, without running anything, write down what each one requires from its props type. Time each reading and note any prop typed as any or left without a type. Next list every entry point where outside data enters: form actions, load functions that fetch, and server routes. For each, record whether a schema parses the input before it is used, or whether a cast supplies the type. Every promise read in under a minute with typed props supports 3. Each unvalidated entry point is a place where a wrong value arrives with a valid-looking type, so pick one and add a schema parse that returns fail with status 400 on bad input.",
+    "agentic": "The narrower-contract finding from the rubric applies directly. An agent can satisfy a props type exactly and still deliver less than was asked, because the type checks code against the declared shape and only a person checks that the declared shape says what was meant. The reverse failure sits at the boundary: an agent types an API response to match the code it wrote, and the cast makes the build agree. Reading the types takes a minute, and checking one entry point for a real parse takes another.",
+    "startResources": [
+      {
+        "title": "$props",
+        "author": "Svelte docs (official)",
+        "url": "https://svelte.dev/docs/svelte/$props",
+        "format": "reference",
+        "time": "20 min",
+        "desc": "Declaring props, fallback values, rest props and bindable props: the surface a component's contract is written on."
+      },
+      {
+        "title": "Form actions",
+        "author": "SvelteKit docs (official)",
+        "url": "https://svelte.dev/docs/kit/form-actions",
+        "format": "guide",
+        "time": "30 min",
+        "desc": "Default and named actions, reading form data, returning validation errors with fail, and the rule that returned data must be serializable."
+      },
+      {
+        "title": "Valibot introduction",
+        "author": "Valibot docs",
+        "url": "https://valibot.dev/guides/introduction/",
+        "format": "guide",
+        "time": "20 min",
+        "desc": "A schema library for parsing incoming data into typed values, and the instrument for the run-time half of the contract."
+      }
+    ],
+    "deeperResources": [
+      {
+        "title": "Load functions",
+        "author": "SvelteKit docs (official)",
+        "url": "https://svelte.dev/docs/kit/load",
+        "format": "guide",
+        "time": "30 min",
+        "desc": "Universal and server load functions, how a return value reaches the page, and where an upstream response enters without a check."
+      },
+      {
+        "title": "TypeScript in Svelte",
+        "author": "Svelte docs (official)",
+        "url": "https://svelte.dev/docs/svelte/typescript",
+        "format": "guide",
+        "time": "25 min",
+        "desc": "Repeated on purpose: the Component and ComponentProps types documented here are the signatures this capability reads.",
+        "via": "repeated by design, as the foundations module repeats its AISVS anchor"
+      }
+    ]
+  },
+  {
+    "id": 5,
+    "cls": "c5",
+    "short_label": "Audit the Escape Hatches",
+    "title": "Audit the Escape Hatches and the Package Channel",
+    "situation": "Blast radius 2, sandbox gaps exist, is the rung the rubric assigns to TypeScript and Node, and Svelte sits there for the same reasons. Within a component the widest hatch is the raw HTML tag, which injects a string as markup. The docs say to escape the string or to use only values under the author's control, and never to render unsanitized content. A single unsanitized value there is script running in every visitor's browser, and the compiler checks nothing about it. Next to it sit the smaller switches: a svelte-ignore comment that turns a compiler warning off by code, with an unknown code producing only a warning of its own; any and a comment that suppresses a type error in the script; and a state value handed to a context by its current value, which the compiler flags because the receiver keeps only the first value. Outside the component is the package channel. <span class=\"gl-term\" tabindex=\"0\" aria-describedby=\"glossary-svelte-check-5\">svelte-check<span class=\"gl-tip\" id=\"glossary-svelte-check-5\" role=\"tooltip\"><span class=\"gl-tip-term\">svelte-check</span><span class=\"gl-tip-def\">The command-line tool that reports Svelte compiler warnings and errors together with TypeScript and JavaScript errors for a whole project.</span></span></span>, StrykerJS, Testing Library and every adapter are npm packages, an agent that can add one can run its install scripts, and the rubric's dependency finding measured agent picks going net negative where human picks went positive. Two framework options narrow the radius a little, and neither is a sandbox: SvelteKit can add Content-Security-Policy headers from its configuration, and it checks the origin of form submissions under its csrf setting.<div style=\"margin-top:0.5rem\"><div style=\"overflow-x:auto;margin:0.6rem 0;\"><table class=\"dim-table dim-transposed\"><thead><tr><th scope=\"col\">Language</th><th scope=\"col\">Blast radius<span class=\"dim-q\">How much damage can one agent action do before a human reviews it?</span></th></tr></thead><tbody><tr><th scope=\"row\">Svelte</th><td>2 claimed. Sandbox gaps exist: the raw HTML tag injects unescaped markup, ignore comments switch checks off, and the npm channel runs install code with the developer's privileges. Instrument: four searches, one lockfile audit, one written policy.</td></tr></tbody></table></div></div>",
+    "changes": "Every hatch becomes a count. A search for the raw HTML tag gives the places where markup is injected, and each one needs a trusted source or a sanitizer in front of it. A search for svelte-ignore gives the warnings the project chose not to hear. A search for any and for type-suppressing comments gives the type surface switched off. For the package channel the count is the lockfile: how many packages it holds and which were added since the last review. The audit does not make the radius smaller by itself. It produces the list that a review policy applies to: which hatch needs sign-off, and who may add a dependency.<div class=\"section-label\" style=\"margin-top:0.55rem\">Agentic interaction</div><p class=\"prose\">AISVS frames agents as supply-chain actors, and a Svelte project gives that actor two surfaces at once: the markup a component renders and the packages the project installs. Both are one edit away for an agent, and neither is visible to the compiler. The four searches are cheap enough to run on every pull request, and a count that changes is the review trigger. The policy is the deliverable: a hatch that everyone can use and nobody has ruled on is open by default.</p>",
+    "ready": "The score can be defended out loud in both directions: what would raise it one rung, a sandbox under the build and install steps plus provenance on packages, and what would lower it, a raw HTML tag fed from a request. The four searches can be run and their counts stated.",
+    "practice": "Score blast radius on a Svelte project. Run four searches over your source and record the counts: the raw HTML tag, svelte-ignore comments, any, and comments that suppress type errors. For each raw HTML site, trace the value back to its source and mark it trusted or sanitized; a site fed by request data is a fix to make before scoring. Then run npm audit against the lockfile and record what it reports, and count the dependencies added since the last release. Finish by writing the two-sentence policy for agent changes in your repository: which of the four hatches requires sign-off, and who may add a package. Zero unsanitized raw HTML sites and a written policy keep your project at 2 with evidence.",
+    "agentic": "AISVS frames agents as supply-chain actors, and a Svelte project gives that actor two surfaces at once: the markup a component renders and the packages the project installs. Both are one edit away for an agent, and neither is visible to the compiler. The four searches are cheap enough to run on every pull request, and a count that changes is the review trigger. The policy is the deliverable: a hatch that everyone can use and nobody has ruled on is open by default.",
+    "startResources": [
+      {
+        "title": "{@html ...}",
+        "author": "Svelte docs (official)",
+        "url": "https://svelte.dev/docs/svelte/@html",
+        "format": "reference",
+        "time": "10 min",
+        "desc": "The raw HTML tag in the language's own words, with the warning to escape the string and never render unsanitized content."
+      },
+      {
+        "title": "Configuration",
+        "author": "SvelteKit docs (official)",
+        "url": "https://svelte.dev/docs/kit/configuration",
+        "format": "reference",
+        "time": "20 min",
+        "desc": "The SvelteKit options that narrow the radius: csp for Content-Security-Policy headers and csrf for origin checks on form submissions."
+      },
+      {
+        "title": "npm audit",
+        "author": "npm docs",
+        "url": "https://docs.npmjs.com/cli/commands/npm-audit/",
+        "format": "reference",
+        "time": "10 min",
+        "desc": "npm's own command for checking the resolved dependency tree for known security problems, and the limits of what it can know."
+      }
+    ],
+    "deeperResources": [
+      {
+        "title": "Compiler warnings",
+        "author": "Svelte docs (official)",
+        "url": "https://svelte.dev/docs/svelte/compiler-warnings",
+        "format": "reference",
+        "time": "25 min",
+        "desc": "Repeated on purpose: it documents svelte-ignore, the comment that switches a warning off by code, and unknown_code, the warning raised when the code matches nothing.",
+        "via": "repeated by design, as the foundations module repeats its AISVS anchor"
+      },
+      {
+        "title": "Towards a Benchmark for Dependency Decision-Making (DepDec-Bench)",
+        "author": "arXiv 2601.00205",
+        "url": "https://arxiv.org/abs/2601.00205",
+        "format": "research",
+        "time": "45 min",
+        "desc": "The agent-dependency evidence the rubric cites: agent picks net-negative against human picks across a large sample of dependency changes. The npm channel inherits the risk class."
+      }
+    ]
+  },
+  {
+    "id": 6,
+    "cls": "c6",
+    "short_label": "Score a Svelte Project",
+    "title": "Turn the Five Claims into Five Measurements",
+    "situation": "Everything above is a claim about the framework and its toolchain, checked against the official documentation in December 2026 and still unmeasured on any project that has not run the instruments. Svelte is cheap to measure, because each dimension has a short command behind it: a build with three forbidden snippets, a whole-project <span class=\"gl-term\" tabindex=\"0\" aria-describedby=\"glossary-svelte-check-6\">svelte-check<span class=\"gl-tip\" id=\"glossary-svelte-check-6\" role=\"tooltip\"><span class=\"gl-tip-term\">svelte-check</span><span class=\"gl-tip-def\">The command-line tool that reports Svelte compiler warnings and errors together with TypeScript and JavaScript errors for a whole project.</span></span></span> after one prop rename, a StrykerJS run, three timed readings of a props type, and four searches over the source. The table below restates the five claims with the instrument that tests each, in the format the rubric uses, so that a re-scoring has something to sit beside.<div style=\"margin-top:0.5rem\"><div style=\"overflow-x:auto;margin:0.6rem 0;\"><table class=\"dim-table dim-transposed\"><thead><tr><th scope=\"col\">Language</th><th scope=\"col\">Totality<span class=\"dim-q\">Does the enforcement system reject the whole class of bug, or only some instances?</span></th><th scope=\"col\">Locality of failure<span class=\"dim-q\">When the agent gets it wrong, does the build fail at the edit, or does the customer find it?</span></th><th scope=\"col\">Testability of intent<span class=\"dim-q\">Can a test distinguish 'implements what I asked' from 'passes the tests'?</span></th><th scope=\"col\">Contract readability<span class=\"dim-q\">Can you verify the promise in under a minute, without executing anything?</span></th><th scope=\"col\">Blast radius<span class=\"dim-q\">How much damage can one agent action do before a human reviews it?</span></th></tr></thead><tbody><tr><th scope=\"row\">Svelte</th><td>2 claimed. Most of class, easy escapes: the compiler rejects misplaced runes at build time and TypeScript checks the rest, while any, ignore comments and unvalidated outside data leak through. Instrument: three forbidden snippets, one build.</td><td>3 claimed. Fails at build or CI, if wired: compiler errors always stop the build, and type errors stop it only where svelte-check runs. Instrument: one prop rename, one whole-project check.</td><td>2 claimed. Unit tests, unmeasured: Vitest, Testing Library and StrykerJS exist, and no score exists until a run. Instrument: one StrykerJS run.</td><td>3 claimed. Signatures are the contract: typed props and generated route types state each promise, and a schema at the entry point makes it true at run time. Instrument: three timed readings, one entry-point inventory.</td><td>2 claimed. Sandbox gaps exist: the raw HTML tag, ignore comments and the npm channel are one edit away. Instrument: four searches, one lockfile audit, one written policy.</td></tr></tbody></table></div></div>",
+    "changes": "A Svelte codebase can be scored with one line of evidence per dimension: a refused build for totality, a timed red check for locality, a mutation score for testability, a timed contract reading for readability, and a hatch count for blast radius. The delta between the project's numbers and the manifest's claims is then a short list, and each line of it names one change.<div class=\"section-label\" style=\"margin-top:0.55rem\">Agentic interaction</div><p class=\"prose\">Re-scoring keeps this module current against a compiler and a model family that both move. The claims were verified in December 2026, and a new Svelte major, a svelte-check release, or a new model's Svelte output is a reason to run the five instruments again and move the numbers with evidence. The project's own measurements are the entry that counts.</p>",
+    "ready": "Handing the five evidence lines to a colleague gets roughly the same five numbers back for the same project. A gap of more than one point on any dimension means the evidence for it was read differently, and that difference is worth the conversation it starts.",
+    "practice": "Pick one Svelte or SvelteKit project. Produce five evidence lines: the build result for three rune misuses, the svelte-check error count for one prop rename with the time it took to surface, one StrykerJS score with its date, three timed readings of a props type with a count of unvalidated entry points, and the four hatch counts with the policy written. Write each number beside the track's claim for that dimension. Where your project sits below the claim, write the single change that raises it a point, such as wiring svelte-check into the agent's loop or adding a schema to one form action, and decide whether that change lands this month.",
+    "agentic": "Re-scoring keeps this module current against a compiler and a model family that both move. The claims were verified in December 2026, and a new Svelte major, a svelte-check release, or a new model's Svelte output is a reason to run the five instruments again and move the numbers with evidence. The project's own measurements are the entry that counts.",
+    "startResources": [
+      {
+        "title": "The Scoring Rubric: dimensions and claims",
+        "author": "This course, rubric module",
+        "url": "https://cristoslc.github.io/safe-agentic-engineering-learning-plan/#module-scoring-rubric",
+        "format": "reference",
+        "time": "10 min",
+        "desc": "The five scales this scorecard re-derives on your own project. Score against the scale's rungs, not against the impression this page leaves."
+      },
+      {
+        "title": "Svelte Playground",
+        "author": "Svelte (official)",
+        "url": "https://svelte.dev/playground",
+        "format": "exercise",
+        "time": "30 min",
+        "desc": "The zero-setup scratch environment: write the three forbidden snippets there and read the compile error before touching a repository."
+      }
+    ],
+    "deeperResources": [
+      {
+        "title": "Svelte guide",
+        "author": "StrykerJS docs",
+        "url": "https://stryker-mutator.io/docs/stryker-js/guides/svelte/",
+        "format": "guide",
+        "time": "15 min",
+        "desc": "Repeated on purpose: it is the instrument this scorecard's testability line runs, and the number it produces is the one the rubric claims a 2 against.",
+        "via": "repeated by design, as the foundations module repeats its AISVS anchor"
+      },
+      {
+        "title": "svelte-check",
+        "author": "sveltejs/language-tools (official)",
+        "url": "https://github.com/sveltejs/language-tools/tree/master/packages/svelte-check",
+        "format": "reference",
+        "time": "20 min",
+        "desc": "Repeated on purpose: the locality line's instrument. Run it on the whole project after one prop rename, and keep the summary line as evidence.",
+        "via": "repeated by design, as the foundations module repeats its AISVS anchor"
+      }
+    ]
+  }
+];
+
+const CHEVRON_SVG = '<svg class="subsection-chevron" viewBox="0 0 20 20" aria-hidden="true"><path fill-rule="evenodd" d="M7.21 14.77a.75.75 0 01.02-1.06L11.168 10 7.23 6.29a.75.75 0 111.04-1.08l4.5 4.25a.75.75 0 010 1.08l-4.5 4.25a.75.75 0 01-1.06-.02z"/></svg>';
+
+let progress = JSON.parse(localStorage.getItem('sae-progress-svelte') || '{}');
+let formatFilter = 'all';
+
+function saveProgress() { localStorage.setItem('sae-progress-svelte', JSON.stringify(progress)); }
+
+function resetProgress() {
+  if (confirm('Reset all progress?')) {
+    progress = {};
+    saveProgress();
+    render();
+  }
+}
+
+function resourceHTML(r) {
+  const hidden = formatFilter !== 'all' && r.format !== formatFilter;
+  return `<div class="resource${hidden ? ' hidden' : ''}" data-format="${r.format}">
+    <span class="format-badge ${r.format}">${r.format}</span>
+    <div class="resource-info">
+      <div class="resource-title"><a href="${r.url}" target="_blank" rel="noopener">${r.title}</a>${r.summaryUrl ? ` (<a href="${r.summaryUrl}" target="_blank" rel="noopener">summary</a>)` : ''}</div>
+      <div class="resource-author">${r.author}</div>
+      <div class="resource-desc">${r.desc}</div>
+    </div>
+    <span class="resource-time">${r.time}</span>
+  </div>`;
+}
+
+function subsection(id, label, count, content) {
+  return `<div class="subsection" aria-expanded="false" id="${id}">
+    <button class="subsection-toggle" aria-controls="${id}-body" aria-expanded="false" onclick="toggleSub('${id}')">
+      ${CHEVRON_SVG}
+      ${label}
+      <span class="subsection-count">${count}</span>
+    </button>
+    <div class="subsection-body" id="${id}-body" role="region" aria-labelledby="${id}">
+      ${content}
+    </div>
+  </div>`;
+}
+
+function getCapabilityCard(id) {
+  return document.getElementById(`capability-${id}`);
+}
+
+const capabilityGlowTimers = new WeakMap();
+const capabilityJumpOffset = 20;
+
+function highlightCapabilityCard(card) {
+  const priorTimer = capabilityGlowTimers.get(card);
+  if (priorTimer) window.clearTimeout(priorTimer);
+
+  card.classList.remove('is-jump-target');
+  void card.offsetWidth;
+  card.classList.add('is-jump-target');
+
+  const timer = window.setTimeout(function() {
+    card.classList.remove('is-jump-target');
+    capabilityGlowTimers.delete(card);
+  }, 3400);
+
+  capabilityGlowTimers.set(card, timer);
+}
+
+function scrollCapabilityCardIntoView(card) {
+  const container = document.querySelector('.content-pane');
+
+  if (!container || !container.contains(card)) {
+    card.scrollIntoView({ behavior: 'smooth', block: 'start', inline: 'nearest' });
+    return;
+  }
+
+  const containerRect = container.getBoundingClientRect();
+  const cardRect = card.getBoundingClientRect();
+  const targetTop = container.scrollTop + (cardRect.top - containerRect.top) - capabilityJumpOffset;
+
+  container.scrollTo({
+    top: Math.max(targetTop, 0),
+    behavior: 'smooth'
+  });
+}
+
+function jumpToTarget(target) {
+  const el = document.getElementById(target);
+  if (!el) return false;
+
+  scrollCapabilityCardIntoView(el);
+  el.setAttribute('tabindex', '-1');
+  el.focus({ preventScroll: true });
+  if (el.classList.contains('capability')) highlightCapabilityCard(el);
+
+  if (window.history && window.history.replaceState) {
+    window.history.replaceState(null, '', `#${target}`);
+  }
+
+  return true;
+}
+
+function jumpToCapability(id) {
+  return jumpToTarget(`capability-${id}`);
+}
+
+function graphNodeTarget(node) {
+  // Node ids encode their target: C_capability_1 / D_dimension_blast_radius.
+  // Mermaid appends -<index> to the DOM id.
+  const match = node.id.match(/flowchart-[CD]_([A-Za-z0-9_]+)-\d+$/);
+  return match ? match[1].replace(/_/g, '-') : null;
+}
+
+function bindMermaidNodeJumps() {
+  const nodes = document.querySelectorAll('#capability-graph svg g.node[id*="flowchart-"]');
+  if (!nodes.length) return false;
+
+  nodes.forEach(node => {
+    if (node.dataset.jumpBound === 'true') return;
+
+    const target = graphNodeTarget(node);
+    if (!target) return;
+
+    // A node without a destination is never presented as a link.
+    if (!document.getElementById(target)) return;
+
+    node.dataset.jumpBound = 'true';
+    node.classList.add('clickable');
+    node.setAttribute('role', 'link');
+    node.setAttribute('tabindex', '0');
+    node.setAttribute('aria-label', `Jump to ${(node.textContent || target).trim()}`);
+
+    node.addEventListener('click', function() {
+      jumpToTarget(target);
+    });
+
+    node.addEventListener('keydown', function(event) {
+      if (event.key !== 'Enter' && event.key !== ' ') return;
+      event.preventDefault();
+      jumpToTarget(target);
+    });
+  });
+
+  return true;
+}
+
+function watchMermaidNodeJumps() {
+  const graph = document.getElementById('capability-graph');
+  if (!graph) return;
+
+  const tryBind = function() {
+    return bindMermaidNodeJumps();
+  };
+
+  if (tryBind()) return;
+
+  const observer = new MutationObserver(function() {
+    if (!tryBind()) return;
+    observer.disconnect();
+  });
+
+  observer.observe(graph, { childList: true, subtree: true });
+}
+
+function render() {
+  const container = document.getElementById('capabilities');
+  container.innerHTML = DATA.slice().sort((a, b) => a.id - b.id).map(cap => {
+    const isDone = progress[cap.id];
+    const startCount = cap.startResources.filter(r => formatFilter === 'all' || r.format === formatFilter).length;
+    const deeperCount = cap.deeperResources.filter(r => formatFilter === 'all' || r.format === formatFilter).length;
+
+    const startHTML = `<div class="resources">${cap.startResources.map(resourceHTML).join('')}</div>`;
+    const deeperHTML = `<div class="resources">${cap.deeperResources.map(resourceHTML).join('')}</div>`;
+    const practiceHTML = `<div class="practice-box">${cap.practice}</div>`;
+
+    const capLabel = `Capability ${cap.id}`;
+    const capNum = cap.id;
+
+    return `<article id="capability-${cap.id}" class="capability${isDone ? ' completed' : ''}" role="listitem" aria-label="${capLabel}: ${cap.title}" data-capability-id="${cap.id}">
+      <div class="cap-header">
+        <div class="cap-number ${cap.cls}" aria-hidden="true">${capNum}</div>
+        <div class="cap-header-content">
+          <div class="cap-title-row">
+            <h3 class="cap-title">${cap.title}</h3>
+            <input type="checkbox" class="cap-check" aria-label="Mark ${capLabel} as complete" ${isDone ? 'checked' : ''} onchange="toggleCheck(${cap.id}, this.checked)">
+          </div>
+        </div>
+      </div>
+      <div class="cap-body">
+        <div class="section-label">The situation</div>
+        <p class="prose">${cap.situation}</p>
+        <div class="section-label">What changes</div>
+        <p class="prose">${cap.changes}</p>
+        <div class="section-label">You're ready when</div>
+        <div class="ready-box">${cap.ready}</div>
+      </div>
+      ${subsection(`cap${cap.id}-start`, 'Start here', startCount + ' resource' + (startCount !== 1 ? 's' : ''), startHTML)}
+      ${subsection(`cap${cap.id}-deeper`, 'Go deeper', deeperCount + ' resource' + (deeperCount !== 1 ? 's' : ''), deeperHTML)}
+      ${subsection(`cap${cap.id}-practice`, 'Practice This', '', practiceHTML)}
+    </article>`;
+  }).join('');
+}
+
+function toggleSub(id) {
+  const el = document.getElementById(id);
+  const expanded = el.getAttribute('aria-expanded') === 'true';
+  el.setAttribute('aria-expanded', !expanded);
+  el.querySelector('.subsection-toggle').setAttribute('aria-expanded', !expanded);
+}
+
+function toggleCheck(id, checked) {
+  progress[id] = checked;
+  saveProgress();
+  // Update border without full re-render
+  const capLabel = `Capability ${id}`;
+  const card = document.querySelector(`[aria-label="${capLabel}: ${DATA.find(c=>c.id===id).title}"]`);
+  if (card) card.classList.toggle('completed', checked);
+}
+
+// --- Filters ---
+// Scoped to the format nav: other pressed controls (the rubric's compare
+// toggle) share .filter-btn for styling but must not drive formatFilter.
+document.querySelectorAll('.filters .filter-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    formatFilter = btn.dataset.filter;
+    document.querySelectorAll('.filters .filter-btn').forEach(b => b.setAttribute('aria-pressed', 'false'));
+    btn.setAttribute('aria-pressed', 'true');
+    render();
+  });
+});
+
+render();
+
+// --- Theme toggle ---
+(function() {
+  var pref = localStorage.getItem('theme-preference') || 'auto';
+  var mq = window.matchMedia('(prefers-color-scheme: dark)');
+
+  function applyTheme(p) {
+    pref = p;
+    var theme = p === 'night' ? 'dark' : p === 'day' ? 'light' : mq.matches ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', theme);
+    document.documentElement.setAttribute('data-theme-preference', p);
+    localStorage.setItem('theme-preference', p);
+    document.querySelectorAll('[data-theme-btn]').forEach(function(b) {
+      var val = b.getAttribute('data-theme-btn');
+      b.setAttribute('aria-pressed', val === (p === 'day' ? 'day' : p === 'night' ? 'night' : 'auto') ? 'true' : 'false');
+    });
+  }
+
+  applyTheme(pref);
+
+  document.querySelectorAll('[data-theme-btn]').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      applyTheme(btn.getAttribute('data-theme-btn'));
+    });
+  });
+
+  mq.addEventListener('change', function() {
+    if (pref === 'auto') applyTheme('auto');
+  });
+
+  requestAnimationFrame(function() {
+    requestAnimationFrame(function() {
+      document.documentElement.classList.add('transitions-enabled');
+    });
+  });
+})();
+</script>
+<script>
+(function () {
+  var terms = document.querySelectorAll('.gl-term');
+  if (!terms.length) return;
+  var MARGIN = 12;
+
+  function tipOf(term) {
+    return term.querySelector('.gl-tip');
+  }
+
+  function place(term) {
+    var tip = tipOf(term);
+    if (!tip) return;
+    tip.style.position = 'fixed';
+    tip.style.left = '0px';
+    tip.style.top = '0px';
+    var rect = tip.getBoundingClientRect();
+    if (!rect.width) return;
+    var box = term.getBoundingClientRect();
+    var maxLeft = Math.max(MARGIN, window.innerWidth - MARGIN - rect.width);
+    var left = Math.min(Math.max(box.left, MARGIN), maxLeft);
+    var top = box.bottom + 8;
+    if (top + rect.height > window.innerHeight - MARGIN) {
+      top = Math.max(MARGIN, box.top - rect.height - 8);
+    }
+    tip.style.left = Math.round(left) + 'px';
+    tip.style.top = Math.round(top) + 'px';
+  }
+
+  function release(term) {
+    var tip = tipOf(term);
+    if (!tip) return;
+    tip.style.position = '';
+    tip.style.left = '';
+    tip.style.top = '';
+  }
+
+  terms.forEach(function (term) {
+    term.addEventListener('mouseenter', function () {
+      term.classList.add('is-open');
+      place(term);
+    });
+    term.addEventListener('mouseleave', function () {
+      term.classList.remove('is-open');
+      release(term);
+    });
+    term.addEventListener('focus', function () {
+      term.classList.add('is-open');
+      place(term);
+    });
+    term.addEventListener('blur', function () {
+      term.classList.remove('is-open');
+      release(term);
+    });
+  });
+
+  // A fixed card does not travel with the text it belongs to, so re-place it
+  // while the page scrolls instead of closing it out from under the pointer.
+  document.addEventListener('scroll', function () {
+    var open = document.querySelector('.gl-term.is-open');
+    if (open) place(open);
+  }, true);
+})();
+</script>
+<!-- mermaid -->
+<script src="../assets/mermaid.min.js"></script>
+<script>
+mermaid.initialize({
+  startOnLoad: false,
+  securityLevel: 'loose',
+  flowchart: {
+    curve: 'basis',
+    padding: 18,
+    htmlLabels: false,
+    nodeSpacing: 24,
+    rankSpacing: 36,
+    useMaxWidth: true
+  }
+});
+
+mermaid.run({
+  querySelector: '#capability-graph .mermaid'
+}).then(watchMermaidNodeJumps);
+</script>
+<!-- /mermaid -->
+</body>
+</html>
