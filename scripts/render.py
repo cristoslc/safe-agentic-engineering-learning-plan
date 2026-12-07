@@ -39,6 +39,8 @@ RUBRIC_KEY = "scoring-rubric-v1"
 # The rubric's comparison columns are claims from course.json, in the same order
 # as dimension_table's per-language columns. The middle value is the key the
 # dimension data uses (filemaker-adk's manifest id vs the `filemaker` column).
+# This is the registry of known tracks, not the set of pages: a key can land
+# before its manifest entry, and present_tracks() filters it out until it does.
 TRACKS = [
     ("rust", "rust", "Rust"),
     ("csharp", "csharp", "Csharp"),
@@ -47,6 +49,7 @@ TRACKS = [
     ("truss", "truss", "Truss"),
     ("python", "python", "Python"),
     ("ruby", "ruby", "Ruby"),
+    ("kotlin", "kotlin", "Kotlin"),
 ]
 # Language display names for the per-language note tables (foundations).
 NOTES_LANGS = [
@@ -57,7 +60,27 @@ NOTES_LANGS = [
     ("truss", "Truss"),
     ("python", "Python"),
     ("ruby", "Ruby"),
+    ("kotlin", "Kotlin"),
 ]
+
+
+def present_tracks(course):
+    """The known tracks that course.json actually declares, in TRACKS order.
+
+    A language key lands in the schema and in TRACKS before its manifest entry
+    exists, so the language is known without rendering a column or rail row for
+    a track that has no data. The mirror failure is a language module the
+    registry does not know: it would render a page with no comparison row, so
+    the build stops and names the missing key instead.
+    """
+    known = {track[0] for track in TRACKS}
+    unknown = [m["id"] for m in course["modules"]
+               if m.get("kind") == "language" and m["id"] not in known]
+    if unknown:
+        sys.exit(f"FAIL: language module(s) {unknown} are not in TRACKS; "
+                 "add the track id and display name to scripts/render.py")
+    declared = {m["id"] for m in course["modules"]}
+    return [track for track in TRACKS if track[0] in declared]
 SELF_SITE = "https://cristoslc.github.io/safe-agentic-engineering-learning-plan/"
 RETIRED_SITE = "https://cristoslc.github.io/safe-agentic-engineering/"
 
@@ -496,7 +519,7 @@ def rail_scoreboard_html(course, modules, mod):
     dims = rubric_dimensions(modules)
     scores = track_scores(course, dims)
     manifest = {m["id"]: m for m in course["modules"]}
-    entries = sorted(TRACKS, key=lambda t: 0 if t[0] == mod["id"] else 1)
+    entries = sorted(present_tracks(course), key=lambda t: 0 if t[0] == mod["id"] else 1)
     head = "".join(f"<span>{esc(d['name'])}</span>" for d in dims)
     rows = []
     for module_id, lang, label in entries:
@@ -626,11 +649,8 @@ def track_scores(course, dims):
     manifest = {m["id"]: m for m in course["modules"]}
     keys = {d["id"]: score_key(d["id"]) for d in dims}
     scores, problems = {}, []
-    for module_id, lang, _label in TRACKS:
-        module = manifest.get(module_id)
-        if module is None:
-            problems.append(f"{module_id} is not a module in course.json")
-            continue
+    for module_id, lang, _label in present_tracks(course):
+        module = manifest[module_id]
         claimed = module.get("scores") or {}
         missing = [d for d, key in keys.items() if key not in claimed]
         if missing:
@@ -694,7 +714,7 @@ def rubric_html(course, dims):
         f'<tr data-track="{esc(lang)}"><th scope="row">{esc(label)}</th>'
         + "".join(f"<td>{scores[lang][d['id']]}</td>" for d in dims)
         + "</tr>"
-        for _mid, lang, label in TRACKS)
+        for _mid, lang, label in present_tracks(course))
 
     return (
         '<div class="rubric" id="rubric">'

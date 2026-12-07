@@ -651,7 +651,7 @@ export const RUBRIC_EMPTY_MARKER = "—";
 // lands before this branch merges), so the assertion is a superset check: all
 // five must be present, and any extra track is recorded and accepted.
 export const RUBRIC_TRACKS = ["rust", "csharp", "typescript", "filemaker", "truss"];
-export const RUBRIC_OPTIONAL_TRACKS = ["python"];
+export const RUBRIC_OPTIONAL_TRACKS = ["python", "kotlin"];
 
 const TRACK_ALIASES = {
   rust: ["rust"],
@@ -660,6 +660,7 @@ const TRACK_ALIASES = {
   filemaker: ["filemaker", "filemakeradk", "filemakerserver"],
   truss: ["truss"],
   python: ["python"],
+  kotlin: ["kotlin", "kt"],
 };
 
 /** Map a header or data-track value to one of the five canonical track keys. */

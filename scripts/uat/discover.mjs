@@ -89,6 +89,8 @@ export const TRACK_ORDER = [
   "filemaker-adk",
   "truss",
   "python",
+  "ruby",
+  "kotlin",
 ];
 export const CHART_LANGUAGE_LABELS = {
   rust: "Rust",
@@ -98,6 +100,7 @@ export const CHART_LANGUAGE_LABELS = {
   truss: "Truss",
   python: "Python",
   ruby: "Ruby",
+  kotlin: "Kotlin",
 };
 const SCORE_KEYS = ["totality", "locality", "testability", "readability", "blast_radius"];
 
