@@ -1,0 +1,17 @@
+{
+  "command": "npm run test:uat",
+  "commit": "cc7acac",
+  "generated": "2026-12-07T01:10:00.000Z",
+  "tests": 123,
+  "passed": 123,
+  "failed": 0,
+  "previouslyRed": [
+    "module schema declares kotlin as a per-dimension language key",
+    "renderer knows kotlin in TRACKS and NOTES_LANGS",
+    "harness orders, labels and maps a kotlin track"
+  ],
+  "gates": {
+    "render": "151 URLs OK, 4 verified-with-throttle; docs/ byte-identical",
+    "uat": "11 pages x 2 viewports, 329/329, no baseline update"
+  }
+}
