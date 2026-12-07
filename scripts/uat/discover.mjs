@@ -80,9 +80,9 @@ export function moduleRailLabels(module, { shortLabelDeclared }) {
 }
 
 // The renderer's fixed track order and display names (scripts/render.py TRACKS).
-// Ruby joins when its schema key lands; unknown future tracks are appended so a
-// new language adds a row instead of silently dropping out of the sweep.
-const TRACK_ORDER = [
+// Unknown future tracks are appended so a new language adds a row instead of
+// silently dropping out of the sweep.
+export const TRACK_ORDER = [
   "rust",
   "csharp",
   "typescript",
@@ -90,7 +90,7 @@ const TRACK_ORDER = [
   "truss",
   "python",
 ];
-const CHART_LANGUAGE_LABELS = {
+export const CHART_LANGUAGE_LABELS = {
   rust: "Rust",
   csharp: "Csharp",
   typescript: "Typescript",
