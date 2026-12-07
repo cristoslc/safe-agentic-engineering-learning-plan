@@ -137,12 +137,12 @@ rewrite it.
 The JSON is the product; the renderer is disposable. When building the app:
 - Read `course.schema.json` for the module list; each `kind` implies a layout.
 - `module.schema.json` `$defs/dimensionList` per-language keys are fixed: rust,
-  csharp, typescript, filemaker, truss, python, ruby, kotlin. The same key set
-  appears on `properties.dimensions.items`. Adding a language means extending
-  both schema sets first, then the renderer's `TRACKS` and `NOTES_LANGS`, then
-  the harness's `TRACK_ORDER` and `CHART_LANGUAGE_LABELS`, in that order. A key
-  may land before its track has a manifest entry: `present_tracks()` narrows
-  known keys to declared modules, so no column, rail row or page appears until
-  the module entry does.
+  csharp, typescript, filemaker, truss, python, ruby, kotlin, react, cue, svelte.
+  The same key set appears on `properties.dimensions.items`. Adding a language
+  means extending both schema sets first, then the renderer's `TRACKS` and
+  `NOTES_LANGS`, then the harness's `TRACK_ORDER` and `CHART_LANGUAGE_LABELS`,
+  in that order. A key may land before its track has a manifest entry:
+  `present_tracks()` narrows known keys to declared modules, so no column, rail
+  row or page appears until the module entry does.
 - `role_in_course.relates_to` is the fractal edge list — render module-to-module
   navigation from it, not from hardcoded links.

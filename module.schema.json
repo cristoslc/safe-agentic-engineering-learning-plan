@@ -117,7 +117,10 @@
           "truss": {"type": "string"},
           "python": {"type": "string"},
           "ruby": {"type": "string"},
-          "kotlin": {"type": "string"}
+          "kotlin": {"type": "string"},
+          "react": {"type": "string"},
+          "cue": {"type": "string"},
+          "svelte": {"type": "string"}
         }
       }
     },
@@ -166,7 +169,10 @@
           "truss": {"type": "string"},
           "python": {"type": "string"},
           "ruby": {"type": "string"},
-          "kotlin": {"type": "string"}
+          "kotlin": {"type": "string"},
+          "react": {"type": "string"},
+          "cue": {"type": "string"},
+          "svelte": {"type": "string"}
         }
       }
     },

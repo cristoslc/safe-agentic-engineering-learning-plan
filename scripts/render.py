@@ -50,6 +50,9 @@ TRACKS = [
     ("python", "python", "Python"),
     ("ruby", "ruby", "Ruby"),
     ("kotlin", "kotlin", "Kotlin"),
+    ("react", "react", "React"),
+    ("cue", "cue", "CUE"),
+    ("svelte", "svelte", "Svelte"),
 ]
 # Language display names for the per-language note tables (foundations).
 NOTES_LANGS = [
@@ -61,6 +64,9 @@ NOTES_LANGS = [
     ("python", "Python"),
     ("ruby", "Ruby"),
     ("kotlin", "Kotlin"),
+    ("react", "React"),
+    ("cue", "CUE"),
+    ("svelte", "Svelte"),
 ]
 
 

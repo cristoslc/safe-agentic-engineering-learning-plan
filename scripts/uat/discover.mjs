@@ -91,6 +91,9 @@ export const TRACK_ORDER = [
   "python",
   "ruby",
   "kotlin",
+  "react",
+  "cue",
+  "svelte",
 ];
 export const CHART_LANGUAGE_LABELS = {
   rust: "Rust",
@@ -101,6 +104,9 @@ export const CHART_LANGUAGE_LABELS = {
   python: "Python",
   ruby: "Ruby",
   kotlin: "Kotlin",
+  react: "React",
+  cue: "CUE",
+  svelte: "Svelte",
 };
 const SCORE_KEYS = ["totality", "locality", "testability", "readability", "blast_radius"];
 
