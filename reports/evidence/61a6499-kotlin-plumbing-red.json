@@ -1,0 +1,22 @@
+{
+  "command": "npm run test:uat",
+  "commit": "61a6499",
+  "generated": "2026-12-07T01:08:09.000Z",
+  "tests": 123,
+  "passed": 120,
+  "failed": 3,
+  "failures": [
+    {
+      "test": "module schema declares kotlin as a per-dimension language key",
+      "error": "properties.dimensions.items does not declare \"kotlin\": a kotlin dimension note is invalid data"
+    },
+    {
+      "test": "renderer knows kotlin in TRACKS and NOTES_LANGS",
+      "error": "TRACKS has no [\"kotlin\", \"kotlin\", \"Kotlin\"] entry; NOTES_LANGS has no [\"kotlin\", \"Kotlin\"] entry"
+    },
+    {
+      "test": "harness orders, labels and maps a kotlin track",
+      "error": "TRACK_ORDER does not include \"kotlin\""
+    }
+  ]
+}
