@@ -1,0 +1,434 @@
+{
+  "$schema": "./module.schema.json",
+  "id": "kotlin",
+  "version": "0.1.0",
+  "updated": "2026-12-06",
+  "kind": "language",
+  "status": {
+    "maturity": "stable",
+    "caveats": [
+      "Scores are claims, not measurements: totality 4, locality 5, testability 3, readability 4, blast radius 2, per the rubric. Re-score after running this module's Practice exercises on a real Kotlin codebase.",
+      "Language and compiler behavior was verified against the Kotlin 2.5.0 documentation (released December 2, 2026). The unused return value checker reached a stable default in that release, and the compiler's warning levels change between releases, so re-verify after a major Kotlin upgrade.",
+      "Mutation testing names two community tools: PIT through the Gradle plugin, which mutates JVM bytecode, and mutflow, which pins to one Kotlin minor version. Qodana is a JetBrains product sold by license, with a free community edition. Android Lint applies to Android projects only."
+    ]
+  },
+  "title": "Kotlin Track",
+  "summary": "Kotlin's guardrails are part of the language, so they are on in every project: null safety and exhaustive when fail the compile at error level by default, and the reader adds warnings as errors and explicit API mode with one build setting. The track scores totality 4, locality 5, testability 3, readability 4, blast radius 2.",
+  "overview": "This module inside the course. The foundations module fixed the definition of safe, and the rubric turned it into five dimensions scored 0-5. This track instantiates the rubric for Kotlin, a language whose compiler checks null safety and sealed type coverage in every project, without a flag. The manifest states the track's five scores as claims. This page shows the mechanism behind each number, names the escape hatches where a wrong change still passes the build, and leaves the instruments that turn the claims into measurements of a real codebase.",
+  "glossary": [
+    {
+      "term": "platform type",
+      "definition": "A type that comes from a Java declaration without a nullability annotation. Kotlin relaxes null checks on it, so a null arrives as a run time exception instead of a compile error."
+    },
+    {
+      "term": "sealed class",
+      "definition": "A class whose direct subclasses are all known at compile time and must live in the same package. A when expression over a sealed subject must cover every subclass or the build fails."
+    },
+    {
+      "term": "structured concurrency",
+      "definition": "The rule that every coroutine runs inside a scope, and a failing child cancels its parent. The parent finishes only after every child has finished."
+    },
+    {
+      "term": "mutation score",
+      "definition": "The share of deliberately introduced code defects that the test suite detects. A defect the suite does not detect is a survivor, and each survivor marks a missing assertion."
+    }
+  ],
+  "role_in_course": {
+    "gateway": false,
+    "relates_to": [
+      "safe-agentic-foundations",
+      "scoring-rubric",
+      "agentic-architecture",
+      "csharp",
+      "typescript",
+      "rust"
+    ],
+    "relationship_text": "This module reports totality 4, locality 5, testability 3, readability 4, blast radius 2 against the rubric, with the mechanism and the boundary behind each number. It sits between the C# track, whose nullable checks are warnings a project opts into, and the Rust track, where whole bug classes are unrepresentable. The architecture module holds the privilege split the compiler cannot."
+  },
+  "graph": {
+    "steps": [
+      {"kind": "capability", "id": "null-by-default", "tone": "blue"},
+      {"kind": "capability", "id": "sealed-coverage", "tone": "teal"},
+      {"kind": "capability", "id": "warnings-fail-build", "tone": "amber"},
+      {"kind": "capability", "id": "suspend-contract", "tone": "indigo"},
+      {"kind": "capability", "id": "measure-the-suite", "tone": "green"},
+      {"kind": "capability", "id": "escape-hatches", "tone": "plum"}
+    ]
+  },
+  "bridge": {
+    "label": "Why this track sits between C# and Rust",
+    "lead": "Kotlin's compiler checks null safety and sealed type coverage in every project, at error level, with no flag to switch on.",
+    "text": "A null dereference in Kotlin code and a missing branch in a when expression over a sealed type are compile errors, and a Gradle build cannot produce bytecode while one is open. That is why the track claims locality 5, the same rung as Rust: the agent's loop ends at the compiler, before a person reads anything. Totality stops at 4 because Java code without nullability annotations hands Kotlin platform types, and the compiler stays silent there. The rest needs one build setting or a community tool. Warnings pass the build until warnings are errors is switched on. Suspend and nullability sit in the signature and are enforced, which is readability 4. Mutation testing runs on the JVM through community tools, which holds testability at 3. Gradle build scripts and plugins run on the build machine with the developer's privileges, and that supply chain is why blast radius is 2."
+  },
+  "scores": {
+    "totality": 4,
+    "locality": 5,
+    "testability": 3,
+    "readability": 4,
+    "blast_radius": 2
+  },
+  "capabilities": [
+    {
+      "id": "null-by-default",
+      "cls": "c1",
+      "short_label": "Null Safety by Default",
+      "title": "Read Null Safety as the Default Gate",
+      "situation": "Kotlin splits types into nullable and non-null, and the compiler refuses a member access on a nullable value until the code handles the null case. This check needs no flag, no annotation, and no project setting: it runs on every compile and reports an error. The C# nullable checks are warnings that a project opts into, and a warning lets the build finish. Kotlin's own null safety page lists every way a null pointer exception can still happen in Kotlin, and each item is an escape to count. The not-null assertion operator turns a nullable value into a non-null one and throws at run time if the value is null. A lateinit property delays initialization and throws at run time if code reads it too early. Java interop is the largest item. A Java declaration without a nullability annotation has a platform type when Kotlin reads it, and Kotlin relaxes null checks on that type, so a null shows up as a run time exception and the compiler reports nothing. Java code that carries nullability annotations, such as the JSpecify annotations, gives Kotlin real nullable and non-null types. That structure is the totality 4 claim: the whole null dereference class fails to compile in declared Kotlin code, and the boundary is Java code that declares no nullability.",
+      "changes": "The reader can name the two halves of the claim. In Kotlin code, the null class is rejected by default and at error level, which is one rung above a checker that a project must opt into. At the Java boundary, the check stops, and nothing in the Kotlin code opts out: the dependency decides, by shipping annotations or by leaving them out. The reader can also list the four places a null pointer exception still comes from in a Kotlin service: the assertion operator, lateinit properties, platform type values, and Java code that puts a null into a Kotlin generic collection.",
+      "ready": "A reader can explain in one minute why Kotlin scores 4 on totality while C# scores 3, and why Kotlin stops at 4 instead of 5. The C# gap is the setting: nullable checks there are opt-in warnings. The Kotlin gap is the Java boundary, where a value of a platform type reaches a null dereference with no compile diagnostic.",
+      "practice": "Take your primary Kotlin repository and produce three counts from the main source sets. First, count the not-null assertion operator. Second, count lateinit properties. Third, list the Java packages your code imports and split them into annotated and unannotated by opening each API's source or documentation; a call into an unannotated package returns a value of a platform type. Score 4 if the first two counts sit near zero and the third list is small or hidden behind one wrapper layer. Drop one point for each escape that spreads through business logic, and write the line that says which escape you live on.",
+      "agentic": "An agent working in Kotlin inherits the null gate at no cost: a null path it forgets fails the build before any test runs. The agent's cheapest exit is the not-null assertion, one operator that makes the type fit and passes the compile. A review gate that searches each incoming diff for that operator and for new lateinit properties catches the exit while it is still small.",
+      "startResources": [
+        {
+          "title": "Null safety",
+          "author": "Kotlin documentation (official)",
+          "url": "https://kotlinlang.org/docs/null-safety.html",
+          "format": "reference",
+          "time": "25 min",
+          "desc": "Nullable and non-null types, and the official list of every way a null pointer exception can still occur in Kotlin."
+        },
+        {
+          "title": "Calling Java from Kotlin: null safety and platform types",
+          "author": "Kotlin documentation (official)",
+          "url": "https://kotlinlang.org/docs/java-interop.html",
+          "format": "reference",
+          "time": "30 min",
+          "desc": "Why a Java type without a nullability annotation relaxes Kotlin's null checks, and which annotations restore them."
+        },
+        {
+          "title": "JSpecify",
+          "author": "JSpecify project",
+          "url": "https://jspecify.dev/",
+          "format": "reference",
+          "time": "15 min",
+          "desc": "The nullability annotations Kotlin reads strictly by default, so a Java dependency can declare its null contract to Kotlin callers."
+        }
+      ],
+      "deeperResources": [
+        {
+          "title": "Properties: late-initialized properties and variables",
+          "author": "Kotlin documentation (official)",
+          "url": "https://kotlinlang.org/docs/properties.html#late-initialized-properties-and-variables",
+          "format": "reference",
+          "time": "10 min",
+          "desc": "The lateinit modifier in the language's own words: a non-null type held until run time, with a run time exception on early access."
+        },
+        {
+          "title": "Kotlin Playground",
+          "author": "JetBrains (official)",
+          "url": "https://play.kotlinlang.org/",
+          "format": "exercise",
+          "time": "20 min",
+          "desc": "A browser editor for watching the compiler refuse a null dereference in Kotlin code and accept the same call into unannotated Java."
+        }
+      ]
+    },
+    {
+      "id": "sealed-coverage",
+      "cls": "c2",
+      "short_label": "Sealed when Enforces Coverage",
+      "title": "Let the Compiler Enforce Case Coverage",
+      "situation": "A sealed class fixes its list of direct subclasses at compile time, and those subclasses must live in the same package. That closed list lets the compiler check a when expression over a sealed subject: every branch is checked against the known subclasses, and the build fails if a subclass has no branch. The rule holds without an else branch, so a missing case cannot hide behind one. The payoff arrives when a new subclass is added. Every when expression that misses the new case turns into a compile error, and the build lists the sites. This is the same mechanism the Rust track reports as locality 5, a failure that lands at the edit. The boundary is the when statement. A when used as a statement does not have to cover every case, and the compiler reports a warning there for a sealed subject. A warning lets the build pass unless warnings are errors, a setting the next capability covers.",
+      "changes": "The reader can tell a when expression from a when statement and say which one the compiler refuses. The reader also knows the two ways an agent turns the check off without noticing. An else branch absorbs a new subclass into a fallback arm, and the build stays green while the new case runs the wrong code. A multiplatform project that declares a sealed class in common code still needs an else branch, because platform code can add subclasses the common code never sees.",
+      "ready": "A reader can explain why a new subclass produces a list of compile errors across a repository, and why that list is worth more than a code search for the type name. A search finds the mentions. The compiler finds the decisions that depend on the full list of cases.",
+      "practice": "In your primary Kotlin repository, add one subclass to a sealed class that real code handles in several when expressions. Compile. Record how many sites the compiler lists and how long the repair takes, with no code search. Then search the same repository for when blocks over sealed types that carry an else branch, and count them. Score locality 5 when the compile lists the sites. Each else branch over a sealed subject is a place where the next subclass will pass silently, so note the count next to your score.",
+      "agentic": "The compiler gives the agent a checklist it must finish before the build passes, so a missed case surfaces inside the agent's loop. The failure to watch for is the repair that adds an else branch to silence the error. A diff review that flags a new else branch over a sealed subject turns that silent repair into a question.",
+      "startResources": [
+        {
+          "title": "Sealed classes and interfaces",
+          "author": "Kotlin documentation (official)",
+          "url": "https://kotlinlang.org/docs/sealed-classes.html",
+          "format": "reference",
+          "time": "15 min",
+          "desc": "How a sealed type fixes its subclass list at compile time, and how a when expression over it is checked for coverage."
+        },
+        {
+          "title": "Control flow: when expressions and statements",
+          "author": "Kotlin documentation (official)",
+          "url": "https://kotlinlang.org/docs/control-flow.html",
+          "format": "reference",
+          "time": "20 min",
+          "desc": "The exact rule: a when expression must cover every case, and a when statement does not have to."
+        }
+      ],
+      "deeperResources": [
+        {
+          "title": "Expected and actual declarations",
+          "author": "Kotlin documentation (official)",
+          "url": "https://kotlinlang.org/docs/multiplatform/multiplatform-expect-actual.html",
+          "format": "reference",
+          "time": "20 min",
+          "desc": "The multiplatform exception to coverage: a sealed class in common code still needs an else branch in its when expressions."
+        },
+        {
+          "title": "Kotlin Playground",
+          "author": "JetBrains (official)",
+          "url": "https://play.kotlinlang.org/",
+          "format": "exercise",
+          "time": "15 min",
+          "desc": "A place to add a third subclass to a sealed type and watch the compiler refuse a when expression that covers only two."
+        }
+      ]
+    },
+    {
+      "id": "warnings-fail-build",
+      "cls": "c3",
+      "short_label": "Make Warnings Fail the Build",
+      "title": "Turn Compiler Warnings into Build Failures",
+      "situation": "Kotlin reports many findings as warnings, and a warning ends with a successful build. Unchecked casts, deprecated API use, a when statement that leaves out sealed cases, and ignored return values all pass the build by default. The compiler gives one switch for all of them. The warnings as errors option reports an error if there are any warnings, in the Gradle plugin's own words, and a second option raises or lowers the level of one named diagnostic. A newer check shows why the switch matters for agents. The unused return value checker reports a warning when a call produces a meaningful result and the code drops it, and it has been stable and on by default since Kotlin 2.5.0. Its default mode warns only for marked functions, and a wider mode treats every function in the project as marked. Explicit API mode adds a second default that fits library code: public declarations must carry a visibility modifier and an explicit type, so an agent cannot widen a public API by leaving a modifier or a return type out. Static analysis sits beside the compiler and finds what the compiler does not: Detekt, a community tool for code smells and complexity, Qodana for JVM, a JetBrains linter built on IDE inspections, and Android Lint for Android projects.",
+      "changes": "The reader can say which findings are errors, which are warnings, and which no compiler setting reports at all. The reader can also describe the escape for each layer. An annotation on a declaration suppresses a compiler or Detekt finding, and the Gradle switch for warnings as errors only acts on the warnings the compiler still reports. A suppressed warning is a finding that moved from the build to a comment.",
+      "ready": "A reader can explain why Kotlin claims locality 5 while some of its checks still pass the build. Type errors, null errors, and missing sealed cases in when expressions are errors by default, and those stop the build at the edit. Warnings are a second tier that one build setting turns into errors, and the reader can name that setting and the diagnostics it would raise.",
+      "practice": "In your primary Kotlin repository, switch on warnings as errors for one build and record three numbers: how many warnings the build reports, how many files they touch, and how many are unchecked casts or ignored return values. Do not fix the code yet. Restore the previous setting and check whether your continuous integration build runs with warnings as errors. Note that answer next to your locality score, because a check that runs only on your machine is a check the next agent will not meet.",
+      "agentic": "An agent treats a successful build as a signal that its change is correct. Every warning the compiler reports and the build still accepts is a finding the agent never reads. Warnings as errors closes that gap with one build setting, and the suppression annotation reopens it one declaration at a time, so a diff that adds a suppression deserves the same review as a diff that edits the check.",
+      "startResources": [
+        {
+          "title": "Gradle compiler options",
+          "author": "Kotlin documentation (official)",
+          "url": "https://kotlinlang.org/docs/gradle-compiler-options.html",
+          "format": "reference",
+          "time": "20 min",
+          "desc": "The Gradle plugin's compiler options, including the switch that reports an error when there are any warnings."
+        },
+        {
+          "title": "Kotlin compiler options reference",
+          "author": "Kotlin documentation (official)",
+          "url": "https://kotlinlang.org/docs/compiler-reference.html",
+          "format": "reference",
+          "time": "20 min",
+          "desc": "The command line reference for warning management: warnings as errors, the level of one named diagnostic, and the extra checks."
+        },
+        {
+          "title": "Unused return value checker",
+          "author": "Kotlin documentation (official)",
+          "url": "https://kotlinlang.org/docs/unused-return-value-checker.html",
+          "format": "reference",
+          "time": "15 min",
+          "desc": "The checker that reports a dropped result, its three modes, and the default mode it runs in."
+        }
+      ],
+      "deeperResources": [
+        {
+          "title": "API guidelines: simplicity and explicit API mode",
+          "author": "Kotlin documentation (official)",
+          "url": "https://kotlinlang.org/docs/api-guidelines-simplicity.html",
+          "format": "guide",
+          "time": "25 min",
+          "desc": "Why the Kotlin team recommends explicit API mode for library authors, and the two rules it adds to public declarations."
+        },
+        {
+          "title": "detekt: static code analysis for Kotlin",
+          "author": "detekt project (community)",
+          "url": "https://github.com/detekt/detekt",
+          "format": "guide",
+          "time": "30 min",
+          "desc": "A community analyzer for Kotlin: configurable rule sets, complexity reports, baselines, and suppression by annotation."
+        },
+        {
+          "title": "Qodana for JVM",
+          "author": "JetBrains (vendor)",
+          "url": "https://www.jetbrains.com/help/qodana/qodana-jvm.html",
+          "format": "guide",
+          "time": "25 min",
+          "desc": "The JetBrains linter built on IDE inspections, its Kotlin support, and its licensed and community editions."
+        },
+        {
+          "title": "Improve your code with lint checks",
+          "author": "Android Developers (vendor)",
+          "url": "https://developer.android.com/studio/write/lint",
+          "format": "guide",
+          "time": "20 min",
+          "desc": "Android Lint in Google's own words: structural problems it finds in Android projects and how it stops a build on an error."
+        }
+      ]
+    },
+    {
+      "id": "suspend-contract",
+      "cls": "c4",
+      "short_label": "Suspend in the Signature",
+      "title": "Read the suspend Contract",
+      "situation": "Kotlin puts two promises in a function signature and enforces both. Nullability is part of every parameter and return type, and a call that breaks it fails to compile. A suspending function carries the suspend modifier in its own declaration, and the compiler refuses a call to it from a function that is not suspending. Coroutines add a second enforced layer, structured concurrency. A coroutine runs inside a scope, a function that starts coroutines must declare that scope as its receiver or it does not compile, and a child that fails with an exception other than a cancellation cancels its parent. The documentation states that this last rule cannot be overridden, except through a supervisor, which is an explicit opt-out. Cancellation is where the signature stays silent. Cancellation in Kotlin is cooperative, so a coroutine stops only when it suspends or checks for cancellation, and a catch block that catches every exception also catches the cancellation signal and lets the work continue. That is the readability 4 claim: signatures plus enforced markers, with the dispatcher, the cancellation behavior, and the thrown exceptions left to documentation.",
+      "changes": "The reader can read a suspending function's signature and say what it promises and what it leaves out. The signature states nullability and suspension, and the compiler enforces both. The signature says nothing about which thread runs the work, whether the function finishes when cancelled, or which exceptions it throws, and Kotlin has no checked exceptions to put in the declaration.",
+      "ready": "A reader can explain why Kotlin scores 4 on contract readability and why the score stops there. Nullability and the suspend modifier are enforced in the signature, one rung above a language whose types carry no null contract. The rung above that belongs to a system where the contract itself is the artifact a reviewer checks.",
+      "practice": "Pick five suspending functions in your primary Kotlin repository. For each, spend under a minute with the signature alone and write down the nullability of each parameter and the return value. Then write what the signature does not say: the dispatcher, the cancellation behavior, and the exceptions. Open the body or the tests and check those three answers. Score readability 4 when the signature answers the null and suspension questions every time, and note how many of the fifteen unstated answers the documentation or the tests could confirm.",
+      "agentic": "An agent can satisfy a signature it can read. A wrong dispatcher, a swallowed cancellation, or an unhandled exception passes the compile and the types, and only a test or a reader catches it. A test that cancels the coroutine under each suspending function, and asserts that the work stopped, turns the silent part of the contract into a measured one.",
+      "startResources": [
+        {
+          "title": "Coroutines basics",
+          "author": "Kotlin documentation (official)",
+          "url": "https://kotlinlang.org/docs/coroutines-basics.html",
+          "format": "guide",
+          "time": "30 min",
+          "desc": "Suspending functions, coroutine scopes, and the structured concurrency rule that a function starting coroutines must declare the scope."
+        },
+        {
+          "title": "Cancellation and timeouts",
+          "author": "Kotlin documentation (official)",
+          "url": "https://kotlinlang.org/docs/coroutines-cancellation.html",
+          "format": "guide",
+          "time": "25 min",
+          "desc": "Why cancellation is cooperative, and the suspension points and explicit checks that let a coroutine react to it."
+        },
+        {
+          "title": "Coroutine exceptions handling",
+          "author": "Kotlin documentation (official)",
+          "url": "https://kotlinlang.org/docs/exception-handling.html",
+          "format": "guide",
+          "time": "25 min",
+          "desc": "How a failing child cancels its parent, why that rule cannot be overridden, and the supervisor as the explicit opt-out."
+        }
+      ],
+      "deeperResources": [
+        {
+          "title": "kotlinx-coroutines-test",
+          "author": "kotlinx.coroutines (official library)",
+          "url": "https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-test/",
+          "format": "reference",
+          "time": "20 min",
+          "desc": "The test API for running a coroutine under virtual time, which is where a cancellation test belongs."
+        },
+        {
+          "title": "Flows",
+          "author": "Kotlin documentation (official)",
+          "url": "https://kotlinlang.org/docs/coroutines-flow.html",
+          "format": "guide",
+          "time": "30 min",
+          "desc": "Exception transparency in flows, a worked example of the rule that a caught exception must be rethrown to keep the caller informed."
+        }
+      ]
+    },
+    {
+      "id": "measure-the-suite",
+      "cls": "c5",
+      "short_label": "Measure the Suite's Bite",
+      "title": "Measure Whether the Suite Bites",
+      "situation": "The hollow test is the canonical agent failure: the suite stays green whether or not the code is correct. Kotlin has standard unit testing through kotlin.test and JUnit, and the Kover plugin from JetBrains measures coverage for tests on the JVM, with verification rules that fail a task when coverage leaves a bound. Coverage counts the lines a test executed. It does not count the lines a test asserted on, so a high coverage number says nothing about whether the suite bites. Mutation testing closes that gap by changing the production code and counting the changes the tests notice. Two community tools run it on Kotlin. PIT mutates JVM bytecode through a Gradle plugin, and mutflow injects its changes at compile time and fails the build when a mutant survives. The mutation score that comes out is the number the rubric asks for, and each survivor names an assertion nobody wrote. That is the testability 3 claim: the instruments exist and run on the JVM, and the track stops at 3 because the tools are JVM generic or young community projects.",
+      "changes": "The reader can separate coverage from mutation results and say which question each answers. Coverage says what ran. The mutation score says what a test would notice if the behavior changed. The reader also knows what a test must do to fail when the intent is broken: it calls the behavior under test and asserts on a result, the way production code must use the result that the unused return value checker guards.",
+      "ready": "A reader can explain the difference between the rubric's rung 3 and rung 4 for Kotlin. Rung 4 belongs to a language with mature, dedicated instruments and a compile-fail test in the build. Kotlin's mutation tools work, and they are JVM bytecode tools or community projects pinned to one compiler version, so the track scores 3.",
+      "agentic": "An agent can write tests that pass against a broken implementation. A mutation score makes those tests contestable without reading them: a survivor is a line of production code the agent's tests never checked. The gate belongs in continuous integration, where a falling score fails the build on the agent's own pull request.",
+      "practice": "Choose one module of your primary Kotlin repository. Run a mutation testing tool on it and record the mutation score with the run date. Pick one surviving mutant, read the production line it changed, and write the test that fails against that change. Rerun the tool and record how the score moved. Then open the Kover report and write both numbers side by side, the coverage and the mutation score, and score testability 3 when the mutation score is a number your build produced rather than an assumption.",
+      "startResources": [
+        {
+          "title": "Kover Gradle plugin",
+          "author": "kotlinx-kover project (official library)",
+          "url": "https://kotlin.github.io/kotlinx-kover/gradle-plugin/",
+          "format": "guide",
+          "time": "25 min",
+          "desc": "Coverage for tests on the JVM, with verification rules that fail a Gradle task when coverage leaves a bound."
+        },
+        {
+          "title": "PIT Mutation Testing",
+          "author": "pitest project (community)",
+          "url": "https://pitest.org/",
+          "format": "guide",
+          "time": "20 min",
+          "desc": "The JVM mutation testing tool: what it changes in compiled code and how it counts the changes the tests notice."
+        },
+        {
+          "title": "mutflow",
+          "author": "anschnapp (community)",
+          "url": "https://github.com/anschnapp/mutflow",
+          "format": "guide",
+          "time": "25 min",
+          "desc": "Mutation testing written for Kotlin: it compiles once, injects changes at compile time, and fails the build when a mutant survives."
+        }
+      ],
+      "deeperResources": [
+        {
+          "title": "Gradle plugin for PIT Mutation Testing",
+          "author": "solidsoft (community)",
+          "url": "https://gradle-pitest-plugin.solidsoft.info/",
+          "format": "guide",
+          "time": "20 min",
+          "desc": "The Gradle integration that runs PIT from a Kotlin JVM build, and the extra plugin a JUnit 5 test suite needs."
+        }
+      ]
+    },
+    {
+      "id": "escape-hatches",
+      "cls": "c6",
+      "short_label": "Map the Escape Hatches",
+      "title": "Audit the Escape Hatches and Score the Project",
+      "situation": "The blast radius 2 rung on the rubric is described as a memory safe runtime with gaps in the sandbox. Kotlin fits that rung on both halves. The runtime is memory safe: Kotlin on the JVM and Kotlin/Native manage memory, and the language has no keyword that suspends memory safety. The gaps are the escape hatches and the build itself. Reflection calls members the compiler never checked. An unchecked cast is verified at run time and throws when the value does not match. A suppression annotation turns off a compiler or analyzer finding. Java interop hands Kotlin values of a platform type, and a multiplatform project writes one expected declaration with a separate actual implementation per platform, so the compiler checks that each platform has an implementation and nothing checks that the platforms behave alike. Beyond the code, the Gradle build runs build scripts and plugins on the build machine with the developer's privileges, which is the supply chain opening the rubric cites. The table below restates this module's claim per dimension, in the table format the rubric uses, so a re-score has something to compare against.",
+      "changes": "The reader can list every escape hatch in a Kotlin codebase and say where each one moves a failure from build time to run time. The reader can also name the non-code part of the radius: every Gradle plugin the build applies, and whether the build verifies its dependencies before it uses them.",
+      "ready": "A reader can defend the blast radius 2 out loud: a memory safe runtime with no keyword to suspend it, weighed against reflection, run time casts, suppressions, and a build that runs third party code on the developer's machine. The reader can name one change that would raise the score, dependency verification in the build, and one that would lower it.",
+      "practice": "Take your primary Kotlin repository and produce five evidence lines, one per dimension. For totality, count the not-null assertions and the imports of unannotated Java packages. For locality, add a subclass to a sealed class and record the sites the compiler lists, then check whether the build runs with warnings as errors. For testability, record the mutation score and its run date. For readability, record how many of the fifteen unstated answers the suspending function review confirmed. For blast radius, count reflection uses, suppression annotations, and expected declarations, and record whether the build verifies dependencies. Write each result next to the rubric's claim for the language, and for any dimension where the project sits below the claim, write the one change that raises it a point.",
+      "agentic": "Blast radius is the dimension with a decision attached. The compiler contains the code level escapes, because each one is visible in a diff. The build is the part the compiler cannot see, and an agent that adds a plugin or a dependency has run code on the build machine before any review. The deliverable is a policy of record: whether agent pull requests may add build plugins, and who approves them.",
+      "dimensions": [
+        {
+          "id": "totality",
+          "name": "Totality",
+          "question": "Does the enforcement system reject the whole class of bug, or only some instances?",
+          "kotlin": "4 claimed. Whole class in declared code: a null dereference fails to compile in Kotlin by default, and the check stops at values of a platform type. Instrument: count not-null assertions and unannotated Java imports."
+        },
+        {
+          "id": "locality",
+          "name": "Locality of failure",
+          "question": "When the agent gets it wrong, does the build fail at the edit, or does the customer find it?",
+          "kotlin": "5 claimed. Fails at the edit: type, null, and sealed coverage errors stop the Gradle build, and the compiler lists the sites. Instrument: add a sealed subclass and read the error list."
+        },
+        {
+          "id": "testability",
+          "name": "Testability of intent",
+          "question": "Can a test distinguish 'implements what I asked' from 'passes the tests'?",
+          "kotlin": "3 claimed. Behavioral + property tests available: Kover measures coverage and PIT or mutflow measure the mutation score on the JVM. Instrument: one mutation run and one new test that kills a survivor."
+        },
+        {
+          "id": "readability",
+          "name": "Contract readability",
+          "question": "Can you verify the promise in under a minute, without executing anything?",
+          "kotlin": "4 claimed. Signatures + enforced annotations: nullability and the suspend modifier are declared and compiler enforced, while dispatchers, cancellation, and exceptions stay in documentation. Instrument: read five suspending signatures and list what they omit."
+        },
+        {
+          "id": "blast-radius",
+          "name": "Blast radius",
+          "question": "How much damage can one agent action do before a human reviews it?",
+          "kotlin": "2 claimed. VM/sandbox gaps exist: the runtime is memory safe, but reflection, run time casts, and Gradle plugins run outside what the compiler checks. Instrument: count escape hatches and list the build's plugins."
+        }
+      ],
+      "startResources": [
+        {
+          "title": "Reflection",
+          "author": "Kotlin documentation (official)",
+          "url": "https://kotlinlang.org/docs/reflection.html",
+          "format": "reference",
+          "time": "20 min",
+          "desc": "The reflection API in the language's own words: a way to inspect and call members at run time that the compiler does not check."
+        },
+        {
+          "title": "Type casts",
+          "author": "Kotlin documentation (official)",
+          "url": "https://kotlinlang.org/docs/typecasts.html",
+          "format": "reference",
+          "time": "10 min",
+          "desc": "The safe and unsafe cast operators: one returns null on a mismatch, and the other throws at run time."
+        },
+        {
+          "title": "Gradle dependency verification",
+          "author": "Gradle (official)",
+          "url": "https://docs.gradle.org/current/userguide/dependency_verification.html",
+          "format": "guide",
+          "time": "20 min",
+          "desc": "The build level control for the supply chain half of the radius: verifying dependency checksums or signatures before the build uses them."
+        }
+      ],
+      "deeperResources": [
+        {
+          "title": "Expected and actual declarations",
+          "author": "Kotlin documentation (official)",
+          "url": "https://kotlinlang.org/docs/multiplatform/multiplatform-expect-actual.html",
+          "format": "reference",
+          "time": "20 min",
+          "desc": "Repeated on purpose: the multiplatform escape, where one declaration has an implementation per platform and no check compares the platforms."
+        },
+        {
+          "title": "Kotlin security",
+          "author": "Kotlin documentation (official)",
+          "url": "https://kotlinlang.org/docs/security.html",
+          "format": "reference",
+          "time": "10 min",
+          "desc": "The Kotlin team's own guidance on dependencies and releases, including the support window for each standard library release line."
+        }
+      ]
+    }
+  ]
+}
