@@ -757,6 +757,7 @@
 <article class="capability" id="module-truss" role="listitem"><div class="cap-header"><div class="cap-number c1" aria-hidden="true">✓</div><div class="cap-header-content"><div class="cap-title-row"><h3 class="cap-title"><a href="truss/">Truss Track</a></h3><span class="status-badge badge-live">Live</span></div><p class="prose" style="margin:0.15rem 0 0.2rem">Proof-carrying development: contracts, proofs, replay, and the narrower-contract lesson from the Kimi case.</p><span class="score-pills"><span class="score-chip">Totality <b>4/5</b></span><span class="score-chip">Locality <b>4/5</b></span><span class="score-chip">Testability <b>5/5</b></span><span class="score-chip">Readability <b>5/5</b></span><span class="score-chip">Blast radius <b>3/5</b></span></span><div class="status-banner">Prototype-stage language (published Nov 2026 Thanksgiving weekend, Apache 2.0). All resources are its own docs plus one independent test; volatility banner required on every page.</div></div></div></article>
 <article class="capability" id="module-python" role="listitem"><div class="cap-header"><div class="cap-number c1" aria-hidden="true">✓</div><div class="cap-header-content"><div class="cap-title-row"><h3 class="cap-title"><a href="python/">Python Track</a></h3><span class="status-badge badge-live">Live</span></div><p class="prose" style="margin:0.15rem 0 0.2rem">Gradual typing with optional enforcement: the checker (mypy or Pyright), the validator (Pydantic), and the audit (pip-audit) are the guardrails, wired by project decision. Testability 3 is the ecosystem's strength; totality 1 is the honest default.</p><span class="score-pills"><span class="score-chip">Totality <b>1/5</b></span><span class="score-chip">Locality <b>2/5</b></span><span class="score-chip">Testability <b>3/5</b></span><span class="score-chip">Readability <b>2/5</b></span><span class="score-chip">Blast radius <b>2/5</b></span></span></div></div></article>
 <article class="capability" id="module-ruby" role="listitem"><div class="cap-header"><div class="cap-number c1" aria-hidden="true">✓</div><div class="cap-header-content"><div class="cap-title-row"><h3 class="cap-title"><a href="ruby/">Ruby on Rails Track</a></h3><span class="status-badge badge-live">Live</span></div><p class="prose" style="margin:0.15rem 0 0.2rem">Ruby and Rails as one enforcement story: the interpreter checks almost nothing by default, so the framework and the toolchain do the guarding. Strong parameters, Brakeman, bundler-audit, and conventions that read as generated contracts are the guardrails, wired by project decision. Totals the rubric at totality 1, locality 2, testability 3, readability 3, blast radius 2.</p><span class="score-pills"><span class="score-chip">Totality <b>1/5</b></span><span class="score-chip">Locality <b>2/5</b></span><span class="score-chip">Testability <b>3/5</b></span><span class="score-chip">Readability <b>3/5</b></span><span class="score-chip">Blast radius <b>2/5</b></span></span></div></div></article>
+<article class="capability" id="module-cue" role="listitem"><div class="cap-header"><div class="cap-number c1" aria-hidden="true">✓</div><div class="cap-header-content"><div class="cap-title-row"><h3 class="cap-title"><a href="cue/">CUE Track</a></h3><span class="status-badge badge-live">Live</span></div><p class="prose" style="margin:0.15rem 0 0.2rem">Constraints instead of overrides: unification makes a set value final, definitions are closed by default, and cue vet checks data against a schema before anything deploys. Totals the rubric at totality 3, locality 3, testability 3, readability 4, blast radius 3.</p><span class="score-pills"><span class="score-chip">Totality <b>3/5</b></span><span class="score-chip">Locality <b>3/5</b></span><span class="score-chip">Testability <b>3/5</b></span><span class="score-chip">Readability <b>4/5</b></span><span class="score-chip">Blast radius <b>3/5</b></span></span></div></div></article>
     </section>
 
     <div id="capabilities" role="list" aria-label="Capabilities"></div>
@@ -794,6 +795,7 @@ graph TD
     TR["Truss Track"]
     PY["Python Track"]
     RB["Ruby on Rails Track"]
+    CU["CUE Track"]
 
     F --> R
     R --> A
@@ -804,6 +806,7 @@ graph TD
     R --> TR
     R --> PY
     R --> RB
+    R --> CU
     A -.-> TS
     A -.-> CS
     A -.-> RS
@@ -811,6 +814,7 @@ graph TD
     A -.-> TR
     A -.-> PY
     A -.-> RB
+    A -.-> CU
 
     classDef default fill:#eef0fa,stroke:#00049E,stroke-width:2px,color:#00049E,font-weight:700,rx:20,ry:20
     classDef planned fill:#fef3e6,stroke:#8a4500,stroke-width:2px,color:#6b3600,font-weight:700,rx:20,ry:20,stroke-dasharray:5 4
@@ -823,7 +827,7 @@ graph TD
 
     <div class="map-legend"><strong>Status key:</strong> <span class="status-badge badge-live">Live</span> module is available &middot; <span class="status-badge badge-planned">Planned</span> module is in the build order</div>
 
-    <div class="books-section"><h2>Build order</h2><p class="sidebar-note">User-set sequence: spine + rubric first, then C# track, then TS track, then the rest as suggested. Architecture module follows the spine per fractal design (it branches from the TL learning plan).</p><ul class="book-list"><li>1. <a href="#module-safe-agentic-foundations">What 'Safe' Actually Means</a></li><li>2. <a href="#module-scoring-rubric">The Scoring Rubric</a></li><li>3. <a href="#module-csharp">C# Track</a></li><li>4. <a href="#module-typescript">TypeScript Track</a></li><li>5. <a href="#module-agentic-architecture">Agentic Architecture</a></li><li>6. <a href="#module-rust">Rust Track</a></li><li>7. <a href="#module-filemaker-adk">FileMaker ADK Track</a></li><li>8. <a href="#module-truss">Truss Track</a></li><li>9. <a href="#module-python">Python Track</a></li><li>10. <a href="#module-ruby">Ruby on Rails Track</a></li></ul></div></aside>
+    <div class="books-section"><h2>Build order</h2><p class="sidebar-note">User-set sequence: spine + rubric first, then C# track, then TS track, then the rest as suggested. Architecture module follows the spine per fractal design (it branches from the TL learning plan).</p><ul class="book-list"><li>1. <a href="#module-safe-agentic-foundations">What 'Safe' Actually Means</a></li><li>2. <a href="#module-scoring-rubric">The Scoring Rubric</a></li><li>3. <a href="#module-csharp">C# Track</a></li><li>4. <a href="#module-typescript">TypeScript Track</a></li><li>5. <a href="#module-agentic-architecture">Agentic Architecture</a></li><li>6. <a href="#module-rust">Rust Track</a></li><li>7. <a href="#module-filemaker-adk">FileMaker ADK Track</a></li><li>8. <a href="#module-truss">Truss Track</a></li><li>9. <a href="#module-python">Python Track</a></li><li>10. <a href="#module-ruby">Ruby on Rails Track</a></li><li>11. <a href="#module-cue">CUE Track</a></li></ul></div></aside>
 </div>
 
 <script>
