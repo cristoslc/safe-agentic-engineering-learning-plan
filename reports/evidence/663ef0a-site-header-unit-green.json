@@ -1,0 +1,27 @@
+{
+  "command": "npm run test:uat",
+  "commit": "663ef0a",
+  "generated": "2026-12-08T14:30:01.000Z",
+  "tests": 155,
+  "passed": 155,
+  "failed": 0,
+  "new_tests": 12,
+  "covers": [
+    "site-header good fixture",
+    "site-header module link missing",
+    "site-header hidden desktop link",
+    "site-header nav outside the page header",
+    "site-header two current markers",
+    "source-link this repository",
+    "source-link sister repository",
+    "site-header-phone closed then open",
+    "site-header-phone panel open on load",
+    "site-header-phone hidden links after opening",
+    "site-header-phone sideways scroll when open",
+    "site-header-phone probe never opened the panel"
+  ],
+  "gates": {
+    "render": "242 URLs OK, 5 verified-with-throttle; docs/ byte-identical",
+    "uat": "15 pages x 2 viewports, 550/550, baselines recaptured at 663ef0a"
+  }
+}
