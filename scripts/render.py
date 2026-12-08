@@ -80,6 +80,14 @@ RAIL_PHONE_LABELS = {
     "blast-radius": "Blast",
 }
 
+# The site nav groups modules by kind: the course spine first, then the tracks.
+# Group labels are presentation, not data; the links inside come from the
+# manifest and build_order.
+NAV_GROUPS = (
+    ("Course", ("concept", "rubric", "architecture")),
+    ("Language tracks", ("language",)),
+)
+
 
 def present_tracks(course):
     """The known tracks that course.json actually declares, in TRACKS order.
@@ -100,6 +108,9 @@ def present_tracks(course):
     return [track for track in TRACKS if track[0] in declared]
 SELF_SITE = "https://cristoslc.github.io/safe-agentic-engineering-learning-plan/"
 RETIRED_SITE = "https://cristoslc.github.io/safe-agentic-engineering/"
+# The source link in the page header and the overview footer. The vendored TL
+# shell shipped its sister repo URL; this repo's URL is set here, once.
+REPO_URL = "https://github.com/cristoslc/safe-agentic-engineering-learning-plan"
 
 try:
     import jsonschema
@@ -1195,6 +1206,53 @@ def related_modules_html(course, mod):
             + " &middot; ".join(parts) + "</p>")
 
 
+def site_nav_html(course, current_id=None):
+    """One site nav for every page, built from the modules manifest.
+
+    Home and module pages share it; only the relative prefix and the current
+    marker differ. Modules are grouped by kind, so the eleven language tracks do
+    not crowd one flat row, and only live modules get a link: a planned entry
+    has no page to point at. The phone disclosure is CSS + a tiny script in the
+    shell; without JS the desktop list is always visible.
+    """
+    prefix = "../" if current_id else ""
+    manifest = {m["id"]: m for m in course["modules"]}
+    ordered = [mid for mid in course.get("build_order", []) if mid in manifest]
+    ordered += [mid for mid in manifest if mid not in ordered]
+
+    def item(href, label, current):
+        attr = ' aria-current="page"' if current else ""
+        return f'<li><a href="{href}"{attr}>{esc(label)}</a></li>'
+
+    groups = []
+    for label, kinds in NAV_GROUPS:
+        items = []
+        if "concept" in kinds:
+            # The course group opens with the overview, so every page can get
+            # home in one click without reading the strip's middle slot.
+            items.append(item(prefix or "./", "Course overview", current_id is None))
+        for mid in ordered:
+            m = manifest[mid]
+            if m.get("kind") not in kinds or m["status"] != "live":
+                continue
+            items.append(item(f"{prefix}{mid}/", m["title"], mid == current_id))
+        if not items:
+            continue
+        groups.append(
+            '<div class="site-nav-group">'
+            f'<span class="site-nav-group-label">{esc(label)}</span>'
+            f'<ul class="site-nav-list">{"".join(items)}</ul></div>')
+
+    return (
+        '<div class="site-nav-bar" data-site-nav data-open="false">'
+        f'<a class="site-nav-brand" href="{prefix or "./"}">Safe Agentic Engineering</a>'
+        '<button class="site-nav-toggle" type="button" aria-expanded="false" '
+        'aria-controls="site-nav-menu" data-site-nav-toggle>Modules'
+        '<span class="site-nav-caret" aria-hidden="true">&#9662;</span></button>'
+        '<nav class="site-nav site-nav-panel" id="site-nav-menu" aria-label="Course modules">'
+        + "".join(groups) + "</nav></div>")
+
+
 def course_strip_html(course, mod):
     """Prev / home / next from build_order: reading order, not the relates_to
     edge list. A planned neighbor links to its overview card with a badge; it
@@ -1227,18 +1285,24 @@ def render_course_overview(course, modules):
 
     shell = shell.replace("<title>TL Capability Map</title>", "<title>Safe Agentic Engineering</title>")
     shell = shell.replace("<h1>TL Capability Map", "<h1>Safe Agentic Engineering")
-    shell = shell.replace('href="https://github.com/cristoslc/tl-learning-plan"', 'href="https://github.com/cristoslc/safe-agentic-engineering"')
+    shell = shell.replace('href="https://github.com/cristoslc/tl-learning-plan"', f'href="{REPO_URL}"')
     header_old = re.search(r"<p>A capability-based program.*?</p>", shell, re.S).group(0)
     header = ('<p>' + esc(course["overview_text"]) + '</p>')
     shell = shell.replace(header_old, header, 1)
     footer_old = re.search(r"<span>TL Development Program.*?</span>", shell, re.S).group(0)
     shell = shell.replace(footer_old, '<span>Safe Agentic Engineering &mdash; December 2026 &middot; '
-                          f'<a href="https://github.com/cristoslc/safe-agentic-engineering" '
+                          f'<a href="{REPO_URL}" '
                           'style="color: var(--accent);">Source on GitHub</a></span>', 1)
     shell = shell.replace("'tl-cap-progress'", f"'{PROGRESS_KEY}'")
     key_hits = shell.count(f"'{PROGRESS_KEY}'")
     if key_hits != 2:
         sys.exit(f"FAIL: expected 2 progress-key refs, found {key_hits}")
+
+    # One site nav on every page, from the modules manifest.
+    header_tag = '<header class="page-header" id="main-content">'
+    if header_tag not in shell:
+        sys.exit("FAIL: shell has no page header for the site nav")
+    shell = shell.replace(header_tag, header_tag + "\n    " + site_nav_html(course), 1)
 
     # Course graph: node status is derived from module status, then validated.
     graph = course["graph"]["mermaid"]
@@ -1328,7 +1392,7 @@ def render_module_page(course, mod, modules):
     weaver = GlossaryWeaver(mod)
     shell = shell.replace("<title>TL Capability Map</title>", f"<title>{esc(mod['title'])} — Safe Agentic Engineering</title>")
     shell = shell.replace("<h1>TL Capability Map", f"<h1>{esc(mod['title'])}")
-    shell = shell.replace('href="https://github.com/cristoslc/tl-learning-plan"', 'href="https://github.com/cristoslc/safe-agentic-engineering"')
+    shell = shell.replace('href="https://github.com/cristoslc/tl-learning-plan"', f'href="{REPO_URL}"')
     header_old = re.search(r"<p>A capability-based program.*?</p>", shell, re.S).group(0)
     header = ('<p>' + esc(mod.get("overview") or mod["summary"]) + '</p>\n    '
               + related_modules_html(course, mod))
@@ -1339,6 +1403,13 @@ def render_module_page(course, mod, modules):
     shell = shell.replace("'tl-cap-progress'", f"'{PROGRESS_KEY}-{mod['id']}'")
     if shell.count(f"'{PROGRESS_KEY}-{mod['id']}'") != 2:
         sys.exit(f"FAIL: progress key hits wrong in {mod['id']}")
+
+    # One site nav on every page, from the modules manifest; the current page
+    # carries aria-current so the header doubles as a you-are-here marker.
+    header_tag = '<header class="page-header" id="main-content">'
+    if header_tag not in shell:
+        sys.exit(f"FAIL: {mod['id']}: shell has no page header for the site nav")
+    shell = shell.replace(header_tag, header_tag + "\n    " + site_nav_html(course, mod["id"]), 1)
 
     # A rubric page gives its space to the grid: no rail, no diagram. The rail
     # duplicated the five dimensions the columns already carry.
