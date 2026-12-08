@@ -1,0 +1,16 @@
+{
+  "command": "npm run test:uat",
+  "commit": "b136eb6",
+  "generated": "2026-12-08T14:44:17.000Z",
+  "tests": 156,
+  "passed": 155,
+  "failed": 1,
+  "failing": [
+    "no module overview opens with the verbless 'This module inside the course.' fragment"
+  ],
+  "failure": "13 module overview(s) still open with the fragment: agentic-architecture, csharp, filemaker-adk, kotlin, python, react, ruby, safe-agentic-foundations, scoring-rubric, svelte, truss, typescript, vue",
+  "offenders": 13,
+  "expects": {
+    "overview_opener": "a complete sentence stating the module's position in the course"
+  }
+}
