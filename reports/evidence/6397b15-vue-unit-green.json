@@ -1,0 +1,21 @@
+{
+  "command": "npm run test:uat",
+  "commit": "6397b15",
+  "implementation": "8c077a3",
+  "base": "a8abb58",
+  "generated": "2026-12-08T02:39:11.000Z",
+  "tests": 135,
+  "passed": 135,
+  "failed": 0,
+  "languages": {
+    "kotlin": {"schema": "pass", "renderer": "pass", "harness": "pass"},
+    "react": {"schema": "pass", "renderer": "pass", "harness": "pass"},
+    "cue": {"schema": "pass", "renderer": "pass", "harness": "pass"},
+    "svelte": {"schema": "pass", "renderer": "pass", "harness": "pass"},
+    "vue": {"schema": "pass", "renderer": "pass", "harness": "pass"}
+  },
+  "gates": {
+    "render": "195 URLs OK, 4 verified-with-throttle; docs/ byte-identical",
+    "uat": "13 pages x 2 viewports, 389/389, no baseline update"
+  }
+}
