@@ -35,9 +35,14 @@ import {
   checkRubricCompare,
   checkRubricInteractive,
   checkServesCurrentBuild,
+  checkSiteHeader,
+  checkSiteHeaderPhone,
+  checkSourceLink,
   checkUnderscoreLabels,
   literalMarkupMatches,
   rubricTrackKey,
+  SITE_NAV_ARIA_LABEL,
+  SITE_SOURCE_URL,
 } from "../../scripts/uat/assertions.mjs";
 
 test("no-literal-markup passes clean rendered text", () => {
@@ -1978,4 +1983,202 @@ test("glossary-tooltip fails a hover card without the definition", () => {
   );
   assert.equal(result.ok, false);
   assert.match(result.actual, /on hover the tooltip for "SSRF" lacks the declared definition/);
+});
+
+// --- Site header navigation -------------------------------------------------
+// Two modules are enough to pin the contract: a course page and a track page.
+
+const siteNavExpected = (currentId = null) => ({
+  pagePath: currentId ? `/${currentId}/` : "/",
+  currentId,
+  ariaLabel: SITE_NAV_ARIA_LABEL,
+  modules: [
+    { id: "safe-agentic-foundations", title: "What 'Safe' Actually Means" },
+    { id: "rust", title: "Rust Track" },
+  ],
+});
+
+const siteNavFacts = (overrides = {}) => ({
+  found: true,
+  count: 1,
+  inHeader: true,
+  ariaLabel: SITE_NAV_ARIA_LABEL,
+  groups: [
+    { label: "Course", links: 2 },
+    { label: "Language tracks", links: 1 },
+  ],
+  links: [
+    { href: "../", label: "Course overview", current: null, visible: true },
+    {
+      href: "../safe-agentic-foundations/",
+      label: "What 'Safe' Actually Means",
+      current: null,
+      visible: true,
+    },
+    { href: "../rust/", label: "Rust Track", current: "page", visible: true },
+  ],
+  toggle: { found: false, expanded: null, controls: null, visible: false, label: "" },
+  panel: { found: true, visible: true, display: "flex" },
+  sourceLink: {
+    found: true,
+    href: SITE_SOURCE_URL,
+    label: "View source on GitHub",
+  },
+  width: {
+    viewport: 1440,
+    documentScroll: 1440,
+    headerScroll: 1440,
+    headerClient: 1440,
+    navRight: 1410,
+    headerRight: 1440,
+  },
+  ...overrides,
+});
+
+test("site-header passes a grouped nav with a link to every live module", () => {
+  const result = checkSiteHeader(siteNavFacts(), siteNavExpected("rust"), {
+    requireVisible: true,
+  });
+  assert.equal(result.ok, true);
+  assert.match(result.actual, /3 nav links across 2 groups/);
+});
+
+test("site-header fails a module missing from the header", () => {
+  const facts = siteNavFacts();
+  facts.links = facts.links.filter((link) => link.href !== "../rust/");
+  const result = checkSiteHeader(facts, siteNavExpected());
+  assert.equal(result.ok, false);
+  assert.match(result.actual, /no reachable header link to: \[rust/);
+});
+
+test("site-header fails a link that is hidden on desktop", () => {
+  const facts = siteNavFacts();
+  facts.links[2] = { ...facts.links[2], visible: false };
+  const result = checkSiteHeader(facts, siteNavExpected("rust"), {
+    requireVisible: true,
+  });
+  assert.equal(result.ok, false);
+  assert.match(result.actual, /rust \(link is not visible\)/);
+});
+
+test("site-header fails a nav outside the page header", () => {
+  const result = checkSiteHeader(
+    siteNavFacts({ inHeader: false }),
+    siteNavExpected(),
+  );
+  assert.equal(result.ok, false);
+  assert.match(result.actual, /outside header\.page-header/);
+});
+
+test("site-header fails a current marker naming another page", () => {
+  const facts = siteNavFacts();
+  facts.links[1] = { ...facts.links[1], current: "page" };
+  const result = checkSiteHeader(facts, siteNavExpected("rust"));
+  assert.equal(result.ok, false);
+  assert.match(result.actual, /expected one aria-current="page" link, found 2/);
+});
+
+test("source-link passes this repository", () => {
+  const result = checkSourceLink(siteNavFacts());
+  assert.equal(result.ok, true);
+  assert.equal(result.actual, SITE_SOURCE_URL);
+});
+
+test("source-link fails the sister repository inherited from the TL shell", () => {
+  const facts = siteNavFacts({
+    sourceLink: {
+      found: true,
+      href: "https://github.com/cristoslc/safe-agentic-engineering",
+      label: "View source on GitHub",
+    },
+  });
+  const result = checkSourceLink(facts);
+  assert.equal(result.ok, false);
+  assert.match(result.actual, /expected "https:\/\/github\.com\/cristoslc\/safe-agentic-engineering-learning-plan"/);
+});
+
+const phoneNavFacts = ({
+  closedOpen = false,
+  openVisible = true,
+  openDocumentScroll = 390,
+} = {}) => {
+  const closed = siteNavFacts();
+  closed.toggle = {
+    found: true,
+    expanded: "false",
+    controls: "site-nav-menu",
+    visible: true,
+    label: "Modules",
+  };
+  closed.panel = { found: true, visible: closedOpen, display: "none" };
+  closed.width = {
+    viewport: 390,
+    documentScroll: 390,
+    headerScroll: 390,
+    headerClient: 390,
+    navRight: 388,
+    headerRight: 390,
+  };
+  const opened = siteNavFacts();
+  opened.toggle = {
+    found: true,
+    expanded: "true",
+    controls: "site-nav-menu",
+    visible: true,
+    label: "Modules",
+  };
+  opened.panel = { found: true, visible: true, display: "block" };
+  opened.links = opened.links.map((link) => ({ ...link, visible: openVisible }));
+  opened.width = {
+    viewport: 390,
+    documentScroll: openDocumentScroll,
+    headerScroll: 390,
+    headerClient: 390,
+    navRight: 388,
+    headerRight: 390,
+  };
+  return { closed, opened, probeError: null };
+};
+
+test("site-header-phone passes a closed disclosure that opens with every link visible", () => {
+  const result = checkSiteHeaderPhone(phoneNavFacts(), siteNavExpected("rust"));
+  assert.equal(result.ok, true);
+  assert.match(result.actual, /panel closed then open/);
+});
+
+test("site-header-phone fails a panel that is open on load", () => {
+  const result = checkSiteHeaderPhone(
+    phoneNavFacts({ closedOpen: true }),
+    siteNavExpected(),
+  );
+  assert.equal(result.ok, false);
+  assert.match(result.actual, /already open on load/);
+});
+
+test("site-header-phone fails hidden links after opening", () => {
+  const result = checkSiteHeaderPhone(
+    phoneNavFacts({ openVisible: false }),
+    siteNavExpected(),
+  );
+  assert.equal(result.ok, false);
+  assert.match(result.actual, /not visible with the panel open: \[safe-agentic-foundations, rust\]/);
+});
+
+test("site-header-phone fails sideways scroll once the panel is open", () => {
+  const result = checkSiteHeaderPhone(
+    phoneNavFacts({ openDocumentScroll: 430 }),
+    siteNavExpected(),
+  );
+  assert.equal(result.ok, false);
+  assert.match(result.actual, /document scrolls sideways \(430px > 390px\)/);
+});
+
+test("site-header-phone fails a probe that never opened the panel", () => {
+  const facts = phoneNavFacts();
+  facts.opened = null;
+  facts.probeError = "element is not visible";
+  const result = checkSiteHeaderPhone(facts, siteNavExpected());
+  assert.equal(result.ok, false);
+  assert.match(result.actual, /could not open the site-nav panel/);
+  assert.match(result.actual, /never opened/);
 });

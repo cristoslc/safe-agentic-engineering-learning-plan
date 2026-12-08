@@ -1799,3 +1799,243 @@ export function checkGlossaryTooltip(facts, expected = { terms: [] }) {
     details: { before, hover, focus, problems },
   };
 }
+
+// --- Site header navigation -------------------------------------------------
+// The operator's review of the live site: module pages offered only the
+// build_order strip, so reaching a sibling meant going home first. Every page
+// now carries one site nav in the page header, built from course.json's modules
+// manifest — never hardcoded. The expected set is derived by discover.mjs from
+// the same manifest, so a track added to the data must reach every page.
+
+export const SITE_NAV_ARIA_LABEL = "Course modules";
+export const SITE_SOURCE_URL =
+  "https://github.com/cristoslc/safe-agentic-engineering-learning-plan";
+
+/**
+ * The header contract on every page, at both viewports: one nav inside
+ * header.page-header, grouped, with a link to every live module and exactly one
+ * aria-current marker naming the page being read.
+ */
+export function checkSiteHeader(facts = {}, expected = null, { requireVisible = false } = {}) {
+  if (!expected) {
+    return {
+      ok: false,
+      selector: "header.page-header nav.site-nav",
+      expected: "a site nav expectation derived from course.json",
+      actual: "no expectation supplied",
+      details: null,
+    };
+  }
+
+  const problems = [];
+  const links = facts.links ?? [];
+  const groups = facts.groups ?? [];
+
+  if (!facts.found) problems.push("no header.page-header nav.site-nav on the page");
+  if (facts.count > 1) problems.push(`${facts.count} site navs found; expected one`);
+  if (facts.found && !facts.inHeader) {
+    problems.push("the site nav is outside header.page-header");
+  }
+  if (normalize(facts.ariaLabel) !== SITE_NAV_ARIA_LABEL) {
+    problems.push(
+      `site nav aria-label is ${JSON.stringify(facts.ariaLabel)}, expected ${JSON.stringify(SITE_NAV_ARIA_LABEL)}`,
+    );
+  }
+  if (groups.length < 2) {
+    problems.push(
+      `site nav has ${groups.length} group(s); the modules are grouped by kind`,
+    );
+  }
+  const emptyGroups = groups.filter((group) => group.links === 0);
+  if (emptyGroups.length > 0) {
+    problems.push(
+      `group(s) with no links: [${emptyGroups.map((group) => group.label).join(", ")}]`,
+    );
+  }
+
+  const resolved = links.map((entry) => ({
+    ...entry,
+    pathname: resolveHref(entry.href, expected.pagePath)?.pathname ?? null,
+  }));
+
+  const missing = [];
+  const mislabelled = [];
+  for (const module of expected.modules) {
+    const target = `/${module.id}/`;
+    const match = resolved.find((entry) => entry.pathname === target);
+    if (!match) {
+      missing.push(`${module.id} (${target})`);
+      continue;
+    }
+    if (normalize(match.label) !== normalize(module.title)) {
+      mislabelled.push(
+        `${module.id} reads ${JSON.stringify(match.label)}, expected ${JSON.stringify(module.title)}`,
+      );
+    }
+    if (requireVisible && !match.visible) {
+      missing.push(`${module.id} (link is not visible)`);
+    }
+  }
+  if (missing.length > 0) {
+    problems.push(`no reachable header link to: [${missing.join(", ")}]`);
+  }
+  if (mislabelled.length > 0) {
+    problems.push(...mislabelled);
+  }
+
+  const current = resolved.filter((entry) => entry.current === "page");
+  if (current.length !== 1) {
+    problems.push(`expected one aria-current="page" link, found ${current.length}`);
+  } else if (current[0].pathname !== expected.pagePath) {
+    problems.push(
+      `aria-current names ${JSON.stringify(current[0].pathname)}, expected ${JSON.stringify(expected.pagePath)}`,
+    );
+  }
+
+  const ok = problems.length === 0;
+  return {
+    ok,
+    selector: "header.page-header nav.site-nav",
+    expected: `one grouped site nav inside the page header with a link to each of ${expected.modules.length} live modules and one aria-current marker on ${expected.pagePath}`,
+    actual: ok
+      ? `${links.length} nav links across ${groups.length} groups; current = ${expected.pagePath}`
+      : problems.join("; "),
+    details: { groups, links: resolved, problems },
+  };
+}
+
+/** Both pages linked to the sister repo, inherited from the TL shell. */
+export function checkSourceLink(facts = {}) {
+  const source = facts.sourceLink ?? { found: false, href: null, label: null };
+  const problems = [];
+  if (!source.found) problems.push("no GitHub source link in the page header h1");
+  if (normalize(source.href) !== SITE_SOURCE_URL) {
+    problems.push(
+      `source link points at ${JSON.stringify(source.href)}, expected ${JSON.stringify(SITE_SOURCE_URL)}`,
+    );
+  }
+  if (!/view source/i.test(String(source.label ?? ""))) {
+    problems.push(
+      `source link label is ${JSON.stringify(source.label)}, expected it to name the source`,
+    );
+  }
+  const ok = problems.length === 0;
+  return {
+    ok,
+    selector: "header.page-header h1 a.github-link",
+    expected: `the source link targets ${SITE_SOURCE_URL}`,
+    actual: ok ? SITE_SOURCE_URL : problems.join("; "),
+    details: { source, problems },
+  };
+}
+
+/**
+ * Phone-width site nav: the panel is a disclosure. Closed on load, opened with
+ * one click, and in neither state may the header widen the document. Every live
+ * module link must be visible once the panel is open, so the whole manifest is
+ * one interaction away.
+ */
+export function checkSiteHeaderPhone(facts = {}, expected = null) {
+  const closed = facts.closed ?? {};
+  const opened = facts.opened ?? null;
+  const problems = [];
+
+  if (!expected) {
+    problems.push("no expectation supplied");
+  }
+  const closedLinks = closed.links ?? [];
+  const toggle = closed.toggle ?? { found: false };
+
+  if (!closed.found) problems.push("no header.page-header nav.site-nav on the page");
+  if (!toggle.found) {
+    problems.push("no site-nav toggle, so the panel cannot be opened at phone width");
+  } else {
+    if (!toggle.visible) problems.push("the site-nav toggle is not visible at phone width");
+    if (toggle.expanded !== "false") {
+      problems.push(
+        `the site-nav toggle starts aria-expanded=${JSON.stringify(toggle.expanded)}, expected "false"`,
+      );
+    }
+  }
+  if (closed.panel?.visible) {
+    problems.push("the site-nav panel is already open on load at phone width");
+  }
+  if (facts.probeError) {
+    problems.push(`could not open the site-nav panel: ${facts.probeError}`);
+  }
+
+  const overflow = (state, width = {}) => {
+    const viewport = width.viewport ?? null;
+    if (viewport === null) {
+      return [`${state}: no viewport width collected`];
+    }
+    const issues = [];
+    if (width.documentScroll > viewport + 1) {
+      issues.push(
+        `${state}: document scrolls sideways (${width.documentScroll}px > ${viewport}px)`,
+      );
+    }
+    if (
+      width.headerScroll !== null &&
+      width.headerClient !== null &&
+      width.headerScroll > width.headerClient + 1
+    ) {
+      issues.push(
+        `${state}: header overflows (scrollWidth ${width.headerScroll}px > clientWidth ${width.headerClient}px)`,
+      );
+    }
+    if (width.navRight !== null && width.navRight > viewport + 1) {
+      issues.push(
+        `${state}: nav runs past the viewport edge (right ${width.navRight}px > ${viewport}px)`,
+      );
+    }
+    return issues;
+  };
+  problems.push(...overflow("closed", closed.width ?? {}));
+
+  if (!opened) {
+    problems.push("the panel was never opened, so the links were not verified");
+  } else {
+    const openToggle = opened.toggle ?? {};
+    if (openToggle.expanded !== "true") {
+      problems.push(
+        `after the click the toggle reads aria-expanded=${JSON.stringify(openToggle.expanded)}, expected "true"`,
+      );
+    }
+    if (!opened.panel?.visible) {
+      problems.push("the panel is still not visible after clicking the toggle");
+    }
+    problems.push(...overflow("open", opened.width ?? {}));
+
+    if (expected) {
+      const openLinks = opened.links ?? [];
+      const resolved = openLinks.map((entry) => ({
+        ...entry,
+        pathname: resolveHref(entry.href, expected.pagePath)?.pathname ?? null,
+      }));
+      const hidden = expected.modules
+        .filter((module) => {
+          const match = resolved.find((entry) => entry.pathname === `/${module.id}/`);
+          return !match || !match.visible;
+        })
+        .map((module) => module.id);
+      if (hidden.length > 0) {
+        problems.push(
+          `link(s) not visible with the panel open: [${hidden.join(", ")}]`,
+        );
+      }
+    }
+  }
+
+  const ok = problems.length === 0;
+  return {
+    ok,
+    selector: "header.page-header nav.site-nav [data-site-nav-toggle]",
+    expected:
+      "at phone width the site nav is a closed disclosure that opens on one click with every live module link visible and no horizontal overflow",
+    actual: ok
+      ? `panel closed then open; ${closedLinks.length} links; no sideways scroll`
+      : problems.join("; "),
+    details: { closed, opened, problems },
+  };
+}

@@ -27,7 +27,7 @@ import { PNG } from "pngjs";
 
 import { startStaticServer } from "./server.mjs";
 import { discoverSite } from "./discover.mjs";
-import { collectFacts, collectGlossary, collectRubric, readGlossaryTip, readRubricPersisted } from "./collect.mjs";
+import { collectFacts, collectGlossary, collectRubric, collectSiteNav, readGlossaryTip, readRubricPersisted } from "./collect.mjs";
 import { gitShortSha } from "./git.mjs";
 import { renderMarkdown, truncate } from "./report.mjs";
 import {
@@ -53,6 +53,9 @@ import {
   checkRetiredSiteLinks,
   checkRubricCompare,
   checkRubricInteractive,
+  checkSiteHeader,
+  checkSiteHeaderPhone,
+  checkSourceLink,
   checkUnderscoreLabels,
 } from "./assertions.mjs";
 
@@ -214,6 +217,7 @@ async function main() {
           if (diagramError !== null) {
             facts.diagram = { rendered: false, nodeCount: 0, error: diagramError };
           }
+          const siteNavFacts = await page.evaluate(collectSiteNav);
 
           const shotPath = join(runDir, viewport.name, `${pageDef.slug}.png`);
           await mkdir(dirname(shotPath), { recursive: true });
@@ -222,6 +226,28 @@ async function main() {
             fullPage: true,
             animations: "disabled",
           });
+
+          // Phone-only: open the site nav disclosure with one click and prove
+          // the whole manifest is visible without sideways scroll. Runs after
+          // the screenshot so the interaction cannot move the pixels.
+          if (viewport.name === "phone") {
+            let opened = null;
+            let probeError = null;
+            try {
+              await page.locator("[data-site-nav-toggle]").click({ timeout: 3_000 });
+              await page.waitForTimeout(60);
+              opened = await page.evaluate(collectSiteNav);
+            } catch (error) {
+              probeError = shortError(error);
+            }
+            await addResult(
+              "site-header-phone",
+              checkSiteHeaderPhone(
+                { closed: siteNavFacts, opened, probeError },
+                pageDef.siteNavExpectation,
+              ),
+            );
+          }
 
           // Issue #36: the rubric interactions are exercised after the
           // screenshot, so clicking a rung or toggling compare cannot move the
@@ -283,6 +309,15 @@ async function main() {
             "course-strip",
             checkCourseStrip(facts, pageDef.courseStripExpectation),
           );
+          // Site header: one grouped nav built from the manifest, and a source
+          // link that names this repository rather than the TL shell's.
+          await addResult(
+            "site-header",
+            checkSiteHeader(siteNavFacts, pageDef.siteNavExpectation, {
+              requireVisible: viewport.name === "desktop",
+            }),
+          );
+          await addResult("source-link", checkSourceLink(siteNavFacts));
           // Issue #56: only pages carrying the per-language chart declare it.
           if (pageDef.chartExpectation) {
             await addResult(
