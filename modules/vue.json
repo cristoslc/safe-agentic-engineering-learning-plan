@@ -14,7 +14,7 @@
   },
   "title": "Vue Track",
   "summary": "Vue 3 as a TypeScript track with a thin run time. The framework checks almost nothing while the app runs, so vue-tsc, eslint-plugin-vue and a schema at the boundary are the guardrails, wired by project decision. Type-based props and emits read as the component contract, and outside data still needs a schema where it enters. Totals the rubric at totality 2, locality 3, testability 2, readability 3, blast radius 2.",
-  "overview": "This module inside the course. The foundations module fixed the definition of safe, and the rubric turned it into five dimensions scored 0-5. This track applies the rubric to Vue 3, a framework whose run time checks almost nothing and leaves the guarding to the TypeScript type check and the linters around it. The course overview states the track's five scores as claims. Each capability on this page shows the mechanism behind one claim, names the escape hatch that weakens it, and ends with the instrument that turns the claim into a measurement on a real repository.",
+  "overview": "This module follows the foundations and rubric modules and applies the rubric to Vue. The foundations module fixed the definition of safe, and the rubric turned it into five dimensions scored 0-5. This track applies the rubric to Vue 3, a framework whose run time checks almost nothing and leaves the guarding to the TypeScript type check and the linters around it. The course overview states the track's five scores as claims. Each capability on this page shows the mechanism behind one claim, names the escape hatch that weakens it, and ends with the instrument that turns the claim into a measurement on a real repository.",
   "glossary": [
     {
       "term": "vue-tsc",
