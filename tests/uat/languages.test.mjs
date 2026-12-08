@@ -58,8 +58,7 @@ const rendererRegistry = () => {
 };
 
 for (const { key, label } of LANGUAGES) {
-  test(`module schema declares ${key} as a per-dimension language key`, async () => {
-    const schema = await readJson("module.schema.json");
+  test(`module schema declares ${key} as a per-dimension language key`, async () => {    const schema = await readJson("module.schema.json");
     // Both dimension copies are closed objects, so a language the schema does
     // not name is rejected data, not a silently ignored field.
     const places = {
@@ -95,3 +94,54 @@ for (const { key, label } of LANGUAGES) {
     assert.equal(rubricTrackKey(label), key);
   });
 }
+
+// The CUE track was removed from main (4999a13). Its schema key has to go the
+// way it came: the closed dimension objects must reject a `cue` note again,
+// while the Vue key that replaced it keeps validating. This is the red-first
+// form for a removal: red on the tree that still accepts cue, green after.
+test("module schema rejects a cue dimension note and still accepts vue", () => {
+  const script = [
+    "import json",
+    "from jsonschema import Draft202012Validator",
+    "schema = json.load(open('module.schema.json'))",
+    "targets = {",
+    "  'properties.dimensions.items': schema['properties']['dimensions']['items'],",
+    "  '$defs.dimensionList.items': schema['$defs']['dimensionList']['items'],",
+    "}",
+    "notes = {",
+    "  'cue': {'name': 'Totality', 'question': 'Does it hold?', 'cue': 'A CUE note.'},",
+    "  'vue': {'name': 'Totality', 'question': 'Does it hold?', 'vue': 'A Vue note.'},",
+    "}",
+    "out = {}",
+    "for kind, note in notes.items():",
+    "    out[kind] = {}",
+    "    for where, subschema in targets.items():",
+    "        validator = Draft202012Validator(subschema)",
+    "        out[kind][where] = [error.message for error in validator.iter_errors(note)]",
+    "print(json.dumps(out))",
+  ].join("\n");
+  let result;
+  try {
+    result = JSON.parse(
+      execFileSync(PYTHON, ["-c", script], { cwd: ROOT, encoding: "utf8" }),
+    );
+  } catch (error) {
+    assert.fail(
+      `cannot validate the module schema; bootstrap the venv (README): ${error.message}`,
+    );
+  }
+  for (const where of [
+    "properties.dimensions.items",
+    "$defs.dimensionList.items",
+  ]) {
+    assert.ok(
+      result.cue[where].length > 0,
+      `${where} still accepts a cue dimension note; the CUE key must be removed`,
+    );
+    assert.equal(
+      result.vue[where].length,
+      0,
+      `${where} must keep accepting a vue dimension note: ${result.vue[where].join("; ")}`,
+    );
+  }
+});
