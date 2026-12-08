@@ -7,6 +7,8 @@
 import { readFile, readdir } from "node:fs/promises";
 import { join, relative, sep } from "node:path";
 
+import { SITE_NAV_ARIA_LABEL } from "./assertions.mjs";
+
 /** Every index.html under docs/, as a served URL path ("/", "/rust/"). */
 export async function walkIndexPages(docsDir) {
   const pages = [];
@@ -237,6 +239,27 @@ export function stripExpectation(course, module) {
   };
 }
 
+/**
+ * The site header contract: every live module must be one link away from every
+ * page. The expected set comes from course.json, ordered by build_order, so a
+ * track added to the manifest reaches the header without a harness edit.
+ */
+export function siteNavExpectation(course, currentId = null) {
+  const live = course.modules.filter((entry) => entry.status === "live");
+  const byId = new Map(live.map((entry) => [entry.id, entry]));
+  const ordered = (course.build_order ?? []).filter((id) => byId.has(id));
+  const rest = live.map((entry) => entry.id).filter((id) => !ordered.includes(id));
+  return {
+    pagePath: currentId ? `/${currentId}/` : "/",
+    currentId,
+    ariaLabel: SITE_NAV_ARIA_LABEL,
+    modules: [...ordered, ...rest].map((id) => ({
+      id,
+      title: byId.get(id).title,
+    })),
+  };
+}
+
 export async function discoverSite(root) {
   const course = JSON.parse(await readFile(join(root, "course.json"), "utf8"));
   const courseSchema = JSON.parse(await readFile(join(root, "course.schema.json"), "utf8"));
@@ -284,6 +307,7 @@ export async function discoverSite(root) {
       scoreboardExpectation: null,
       glossaryExpectation: null,
       courseStripExpectation: null,
+      siteNavExpectation: siteNavExpectation(course, null),
       expectDiagram: true,
       expectRail: true,
     },
@@ -324,6 +348,7 @@ export async function discoverSite(root) {
             : null,
         glossaryExpectation: glossaryExpectation(module),
         courseStripExpectation: stripExpectation(course, module),
+        siteNavExpectation: siteNavExpectation(course, entry.id),
         rubric: isRubric,
         rubricExpectation: scaledDimensions.map((dimension) => ({
           id: dimension.id,

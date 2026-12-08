@@ -923,3 +923,82 @@ export async function readGlossaryTip() {
       : null,
   };
 }
+
+// --- Site header navigation -------------------------------------------------
+// Every page carries one site nav in the page header, built from the manifest:
+// the course group (foundations, rubric, architecture) and the language tracks.
+// At phone width the panel is a disclosure, so the harness reads it closed
+// (after load) and open (after clicking the toggle) and compares the two.
+export async function collectSiteNav() {
+  const normalize = (value) => String(value ?? "").replace(/\s+/g, " ").trim();
+  const isVisible = (el) => {
+    if (!el) return false;
+    const style = getComputedStyle(el);
+    return (
+      style.display !== "none" &&
+      style.visibility !== "hidden" &&
+      el.getClientRects().length > 0
+    );
+  };
+
+  const headerEl = document.querySelector("header.page-header");
+  const navEls = [...document.querySelectorAll("header.page-header nav.site-nav")];
+  const navEl = navEls[0] ?? null;
+  const bar = navEl?.closest("[data-site-nav]") ?? navEl;
+  const toggle = bar?.querySelector("[data-site-nav-toggle]") ?? null;
+  const panel = toggle
+    ? document.getElementById(toggle.getAttribute("aria-controls"))
+    : null;
+
+  const links = [...(navEl?.querySelectorAll("a[href]") ?? [])].map((link) => ({
+    href: link.getAttribute("href"),
+    label: normalize(link.textContent),
+    current: link.getAttribute("aria-current"),
+    visible: isVisible(link),
+  }));
+  const groups = [...(navEl?.querySelectorAll(".site-nav-group") ?? [])].map(
+    (group) => ({
+      label: normalize(group.querySelector(".site-nav-group-label")?.textContent),
+      links: group.querySelectorAll("a[href]").length,
+    }),
+  );
+
+  const sourceLink = document.querySelector("header.page-header h1 a.github-link");
+  const navRect = navEl ? navEl.getBoundingClientRect() : null;
+  const headerRect = headerEl ? headerEl.getBoundingClientRect() : null;
+  const viewportWidth = document.documentElement.clientWidth;
+
+  return {
+    found: navEls.length > 0,
+    count: navEls.length,
+    inHeader: Boolean(navEl && headerEl && headerEl.contains(navEl)),
+    ariaLabel: navEl?.getAttribute("aria-label") ?? null,
+    groups,
+    links,
+    toggle: {
+      found: Boolean(toggle),
+      expanded: toggle?.getAttribute("aria-expanded") ?? null,
+      controls: toggle?.getAttribute("aria-controls") ?? null,
+      visible: isVisible(toggle),
+      label: normalize(toggle?.textContent),
+    },
+    panel: {
+      found: Boolean(panel),
+      visible: isVisible(panel),
+      display: panel ? getComputedStyle(panel).display : null,
+    },
+    sourceLink: {
+      found: Boolean(sourceLink),
+      href: sourceLink?.getAttribute("href") ?? null,
+      label: sourceLink?.getAttribute("aria-label") ?? null,
+    },
+    width: {
+      viewport: viewportWidth,
+      documentScroll: document.documentElement.scrollWidth,
+      headerScroll: headerEl?.scrollWidth ?? null,
+      headerClient: headerEl?.clientWidth ?? null,
+      navRight: navRect ? Math.round(navRect.right) : null,
+      headerRight: headerRect ? Math.round(headerRect.right) : null,
+    },
+  };
+}
