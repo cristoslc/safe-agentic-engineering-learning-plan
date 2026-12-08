@@ -94,6 +94,7 @@ export const TRACK_ORDER = [
   "react",
   "cue",
   "svelte",
+  "vue",
 ];
 export const CHART_LANGUAGE_LABELS = {
   rust: "Rust",
@@ -107,6 +108,7 @@ export const CHART_LANGUAGE_LABELS = {
   react: "React",
   cue: "CUE",
   svelte: "Svelte",
+  vue: "Vue",
 };
 const SCORE_KEYS = ["totality", "locality", "testability", "readability", "blast_radius"];
 
