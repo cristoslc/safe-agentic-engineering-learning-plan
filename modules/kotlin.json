@@ -14,7 +14,7 @@
   },
   "title": "Kotlin Track",
   "summary": "Kotlin's guardrails are part of the language, so they are on in every project: null safety and exhaustive when fail the compile at error level by default, and the reader adds warnings as errors and explicit API mode with one build setting. The track scores totality 4, locality 5, testability 3, readability 4, blast radius 2.",
-  "overview": "This module inside the course. The foundations module fixed the definition of safe, and the rubric turned it into five dimensions scored 0-5. This track instantiates the rubric for Kotlin, a language whose compiler checks null safety and sealed type coverage in every project, without a flag. The manifest states the track's five scores as claims. This page shows the mechanism behind each number, names the escape hatches where a wrong change still passes the build, and leaves the instruments that turn the claims into measurements of a real codebase.",
+  "overview": "This module follows the foundations and rubric modules and applies the rubric to Kotlin. The foundations module fixed the definition of safe, and the rubric turned it into five dimensions scored 0-5. This track instantiates the rubric for Kotlin, a language whose compiler checks null safety and sealed type coverage in every project, without a flag. The manifest states the track's five scores as claims. This page shows the mechanism behind each number, names the escape hatches where a wrong change still passes the build, and leaves the instruments that turn the claims into measurements of a real codebase.",
   "glossary": [
     {
       "term": "platform type",

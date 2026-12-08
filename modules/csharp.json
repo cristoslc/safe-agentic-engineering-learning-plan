@@ -20,7 +20,7 @@
     "readability": 4,
     "blast_radius": 2
   },
-  "overview": "This module inside the course. Safe Agentic Engineering is one course with fractal structure: this page is a module and itself a capability map. The rubric claims for C# are totality 3, locality 3, testability 3, readability 4, and blast radius 2, and every score below is backed by a capability with its own evidence and practice exercise. The later language tracks (TypeScript, Rust, FileMaker/ADK, Truss) compare against this middle band.",
+  "overview": "This module follows the foundations and rubric modules and applies the rubric to C#. Safe Agentic Engineering is one course with fractal structure: this page is a module and itself a capability map. The rubric claims for C# are totality 3, locality 3, testability 3, readability 4, and blast radius 2, and every score below is backed by a capability with its own evidence and practice exercise. The later language tracks compare against this middle band.",
   "glossary": [
     {
       "term": "nullable reference types",

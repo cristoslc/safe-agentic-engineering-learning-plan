@@ -14,7 +14,7 @@
   },
   "title": "Svelte Track",
   "summary": "Svelte 5 as a TypeScript track with a compiler attached. Runes are keywords, so the compiler rejects a misplaced one at build time. svelte-check reports compiler and TypeScript diagnostics together once a project wires it. Typed props and generated route types read as the contract, and outside data still needs a schema where it enters. Totals the rubric at totality 2, locality 3, testability 2, readability 3, blast radius 2.",
-  "overview": "This module inside the course. The foundations module fixed the definition of safe, and the rubric turned it into five dimensions scored 0-5. This track applies the rubric to Svelte 5, a framework whose compiler does part of the checking that other frameworks leave to run time. The manifest states the track's five scores as claims. Each capability on this page shows the mechanism behind one claim, names the escape hatch that weakens it, and ends with the instrument that turns the claim into a measurement on a real repository.",
+  "overview": "This module follows the foundations and rubric modules and applies the rubric to Svelte. The foundations module fixed the definition of safe, and the rubric turned it into five dimensions scored 0-5. This track applies the rubric to Svelte 5, a framework whose compiler does part of the checking that other frameworks leave to run time. The manifest states the track's five scores as claims. Each capability on this page shows the mechanism behind one claim, names the escape hatch that weakens it, and ends with the instrument that turns the claim into a measurement on a real repository.",
   "glossary": [
     {
       "term": "runes",
