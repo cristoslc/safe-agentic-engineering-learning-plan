@@ -51,7 +51,6 @@ TRACKS = [
     ("ruby", "ruby", "Ruby"),
     ("kotlin", "kotlin", "Kotlin"),
     ("react", "react", "React"),
-    ("cue", "cue", "CUE"),
     ("svelte", "svelte", "Svelte"),
     ("vue", "vue", "Vue"),
 ]
@@ -66,7 +65,6 @@ NOTES_LANGS = [
     ("ruby", "Ruby"),
     ("kotlin", "Kotlin"),
     ("react", "React"),
-    ("cue", "CUE"),
     ("svelte", "Svelte"),
     ("vue", "Vue"),
 ]

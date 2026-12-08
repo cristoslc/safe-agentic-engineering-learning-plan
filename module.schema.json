@@ -119,7 +119,6 @@
           "ruby": {"type": "string"},
           "kotlin": {"type": "string"},
           "react": {"type": "string"},
-          "cue": {"type": "string"},
           "svelte": {"type": "string"},
           "vue": {"type": "string"}
         }
@@ -172,7 +171,6 @@
           "ruby": {"type": "string"},
           "kotlin": {"type": "string"},
           "react": {"type": "string"},
-          "cue": {"type": "string"},
           "svelte": {"type": "string"},
           "vue": {"type": "string"}
         }
