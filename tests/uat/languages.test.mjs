@@ -26,7 +26,6 @@ const PYTHON = join(ROOT, ".venv", "bin", "python");
 const LANGUAGES = [
   { key: "kotlin", label: "Kotlin" },
   { key: "react", label: "React" },
-  { key: "cue", label: "CUE" },
   { key: "svelte", label: "Svelte" },
   { key: "vue", label: "Vue" },
 ];

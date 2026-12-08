@@ -651,7 +651,7 @@ export const RUBRIC_EMPTY_MARKER = "—";
 // lands before this branch merges), so the assertion is a superset check: all
 // five must be present, and any extra track is recorded and accepted.
 export const RUBRIC_TRACKS = ["rust", "csharp", "typescript", "filemaker", "truss"];
-export const RUBRIC_OPTIONAL_TRACKS = ["python", "kotlin", "react", "cue", "svelte", "vue"];
+export const RUBRIC_OPTIONAL_TRACKS = ["python", "kotlin", "react", "svelte", "vue"];
 
 const TRACK_ALIASES = {
   rust: ["rust"],
@@ -662,7 +662,6 @@ const TRACK_ALIASES = {
   python: ["python"],
   kotlin: ["kotlin", "kt"],
   react: ["react", "reactjs"],
-  cue: ["cue", "cuelang"],
   svelte: ["svelte", "sveltekit"],
   vue: ["vue", "vuejs"],
 };

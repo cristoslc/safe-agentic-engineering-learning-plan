@@ -92,7 +92,6 @@ export const TRACK_ORDER = [
   "ruby",
   "kotlin",
   "react",
-  "cue",
   "svelte",
   "vue",
 ];
@@ -106,7 +105,6 @@ export const CHART_LANGUAGE_LABELS = {
   ruby: "Ruby",
   kotlin: "Kotlin",
   react: "React",
-  cue: "CUE",
   svelte: "Svelte",
   vue: "Vue",
 };
