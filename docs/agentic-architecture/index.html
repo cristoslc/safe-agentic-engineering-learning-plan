@@ -249,6 +249,101 @@
   }
 
 
+  /* --- Site nav: one grouped header on every page, from course.json --- */
+  .site-nav-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    margin-bottom: 0.9rem;
+    padding-bottom: 0.65rem;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.8rem;
+  }
+  .site-nav-brand {
+    color: var(--accent);
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .site-nav-brand:hover { text-decoration: underline; }
+  .site-nav-toggle {
+    display: none;
+    align-items: center;
+    gap: 0.35rem;
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 0.3rem 0.7rem;
+    font-family: inherit;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .site-nav-toggle:hover { border-color: var(--accent); color: var(--accent); }
+  .site-nav-caret { font-size: 0.7rem; }
+  .site-nav-panel {
+    display: flex;
+    flex: 1 1 auto;
+    flex-wrap: wrap;
+    gap: 0.35rem 1.25rem;
+    min-width: 0;
+  }
+  .site-nav-group {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    min-width: 0;
+  }
+  .site-nav-group-label {
+    color: var(--text-secondary);
+    font-size: 0.66rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    white-space: nowrap;
+  }
+  .site-nav-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.2rem 0.8rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .site-nav-list a {
+    color: var(--accent);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .site-nav-list a:hover { text-decoration: underline; }
+  .site-nav-list a[aria-current="page"] {
+    color: var(--text);
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  @media (max-width: 640px) {
+    .site-nav-bar { gap: 0.5rem; }
+    .site-nav-brand { flex: 1 1 auto; }
+    .site-nav-toggle { display: inline-flex; }
+    .site-nav-panel {
+      display: none;
+      flex: 1 1 100%;
+      flex-direction: column;
+      gap: 0.55rem;
+      padding-top: 0.15rem;
+    }
+    .site-nav-bar[data-open="true"] .site-nav-panel { display: flex; }
+    .site-nav-group { display: block; }
+    .site-nav-group-label { display: block; margin-bottom: 0.1rem; }
+    .site-nav-list { display: block; }
+    .site-nav-list li { margin: 0.12rem 0; }
+    .site-nav-list a { display: inline-block; white-space: normal; }
+  }
+
   /* --- Filters + theme toggle row --- */
   .page-header .filters {
     margin-bottom: 0;
@@ -782,7 +877,8 @@
 
 <div class="layout">
   <header class="page-header" id="main-content">
-    <h1>Agentic Architecture <a href="https://github.com/cristoslc/safe-agentic-engineering" class="github-link" aria-label="View source on GitHub" title="View source on GitHub"><svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a></h1>
+    <div class="site-nav-bar" data-site-nav data-open="false"><a class="site-nav-brand" href="../">Safe Agentic Engineering</a><button class="site-nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav-menu" data-site-nav-toggle>Modules<span class="site-nav-caret" aria-hidden="true">&#9662;</span></button><nav class="site-nav site-nav-panel" id="site-nav-menu" aria-label="Course modules"><div class="site-nav-group"><span class="site-nav-group-label">Course</span><ul class="site-nav-list"><li><a href="../">Course overview</a></li><li><a href="../safe-agentic-foundations/">What 'Safe' Actually Means</a></li><li><a href="../scoring-rubric/">The Scoring Rubric</a></li><li><a href="../agentic-architecture/" aria-current="page">Agentic Architecture</a></li></ul></div><div class="site-nav-group"><span class="site-nav-group-label">Language tracks</span><ul class="site-nav-list"><li><a href="../csharp/">C# Track</a></li><li><a href="../typescript/">TypeScript Track</a></li><li><a href="../rust/">Rust Track</a></li><li><a href="../filemaker-adk/">FileMaker ADK Track</a></li><li><a href="../truss/">Truss Track</a></li><li><a href="../python/">Python Track</a></li><li><a href="../ruby/">Ruby on Rails Track</a></li><li><a href="../svelte/">Svelte Track</a></li><li><a href="../react/">React Track</a></li><li><a href="../kotlin/">Kotlin Track</a></li><li><a href="../vue/">Vue Track</a></li></ul></div></nav></div>
+    <h1>Agentic Architecture <a href="https://github.com/cristoslc/safe-agentic-engineering-learning-plan" class="github-link" aria-label="View source on GitHub" title="View source on GitHub"><svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a></h1>
     <p>This module inside the course. The foundations module fixes what 'safe' means, and the rubric scores language guardrails (the compiler, the type checker, the test suite) as the first enforcement layer. This module is the second layer, and its subject is not a language: it is the enforcement architecture around the AI coding agent itself, the component that opens pull requests, holds credentials, runs tools, and reaches the network. Each capability is one architectural component read against the rubric's five dimensions, and the modules to go to first are the rubric, which supplies those dimensions, and the foundations, which supplies the evidence that attention alone cannot hold this layer.</p>
     <p class="related-modules"><span class="related-label">Related modules:</span> <a href="../safe-agentic-foundations/">What 'Safe' Actually Means</a> &middot; <a href="../scoring-rubric/">The Scoring Rubric</a> &middot; <a href="../typescript/">TypeScript Track</a> &middot; <a href="../csharp/">C# Track</a> &middot; <a href="../rust/">Rust Track</a> &middot; <a href="../filemaker-adk/">FileMaker ADK Track</a> &middot; <a href="../truss/">Truss Track</a> &middot; <a href="../python/">Python Track</a></p>
     <div class="status-banner">The per-dimension readings inside each capability apply the rubric's five dimensions to architecture by argument, not by measurement: the sources evidence the risks and the reference mechanisms, while the capability-level judgments are recommended practice that the measurement-loop capability exists to replace with numbers on the reader's own repository.</div>
@@ -1317,6 +1413,35 @@ document.querySelectorAll('.filters .filter-btn').forEach(btn => {
 });
 
 render();
+
+// --- Site nav (phone disclosure) ---
+// The desktop list is plain links; at phone width CSS hides the panel and this
+// only flips the disclosure. No layout measurement, so it cannot overflow.
+(function() {
+  var nav = document.querySelector('[data-site-nav]');
+  var toggle = nav && nav.querySelector('[data-site-nav-toggle]');
+  if (!nav || !toggle) return;
+  var panel = document.getElementById(toggle.getAttribute('aria-controls'));
+  if (!panel) return;
+
+  function setOpen(open) {
+    nav.setAttribute('data-open', open ? 'true' : 'false');
+    toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+
+  setOpen(nav.getAttribute('data-open') === 'true');
+
+  toggle.addEventListener('click', function() {
+    setOpen(nav.getAttribute('data-open') !== 'true');
+  });
+
+  document.addEventListener('keydown', function(event) {
+    if (event.key === 'Escape' && nav.getAttribute('data-open') === 'true') {
+      setOpen(false);
+      toggle.focus();
+    }
+  });
+})();
 
 // --- Theme toggle ---
 (function() {
