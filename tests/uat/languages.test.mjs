@@ -28,6 +28,7 @@ const LANGUAGES = [
   { key: "react", label: "React" },
   { key: "cue", label: "CUE" },
   { key: "svelte", label: "Svelte" },
+  { key: "vue", label: "Vue" },
 ];
 
 const readJson = async (name) =>
