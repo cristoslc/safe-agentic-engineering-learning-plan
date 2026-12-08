@@ -1,0 +1,31 @@
+{
+  "command": "npm run test:uat",
+  "commit": "e46fc8b",
+  "base": "1bd2899",
+  "generated": "2026-12-08T03:18:54.000Z",
+  "tests": 143,
+  "passed": 143,
+  "failed": 0,
+  "checks": {
+    "README language-track list names every live track": "pass (11 tracks)",
+    "README build order names every live track in course order": "pass (11 tracks in build_order)",
+    "README and AGENTS per-language key lists match the schema": "pass (already green on red)"
+  },
+  "live_tracks": [
+    "csharp",
+    "typescript",
+    "rust",
+    "filemaker-adk",
+    "truss",
+    "python",
+    "ruby",
+    "svelte",
+    "react",
+    "kotlin",
+    "vue"
+  ],
+  "gates": {
+    "render": "243 URLs OK, 4 verified-with-throttle; docs/ byte-identical",
+    "uat": "15 pages x 2 viewports, 475/475, no baseline move"
+  }
+}
