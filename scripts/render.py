@@ -53,6 +53,7 @@ TRACKS = [
     ("react", "react", "React"),
     ("cue", "cue", "CUE"),
     ("svelte", "svelte", "Svelte"),
+    ("vue", "vue", "Vue"),
 ]
 # Language display names for the per-language note tables (foundations).
 NOTES_LANGS = [
@@ -67,6 +68,7 @@ NOTES_LANGS = [
     ("react", "React"),
     ("cue", "CUE"),
     ("svelte", "Svelte"),
+    ("vue", "Vue"),
 ]
 
 

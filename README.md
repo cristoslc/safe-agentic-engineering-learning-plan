@@ -32,7 +32,7 @@ emits pages from one vendored shell. **No module gets its own hand-written page.
 
 The language keys a track may use are fixed by `module.schema.json`
 `$defs/dimensionList`: rust, csharp, typescript, filemaker, truss, python, ruby,
-kotlin, react, cue, svelte. The renderer's `TRACKS`/`NOTES_LANGS` and the
+kotlin, react, cue, svelte, vue. The renderer's `TRACKS`/`NOTES_LANGS` and the
 harness's `TRACK_ORDER` mirror that set; a key with no `course.json` module
 entry renders nothing.
 
