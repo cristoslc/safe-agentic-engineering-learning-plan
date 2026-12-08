@@ -1,7 +1,9 @@
 {
   "command": "npm run test:uat",
-  "commit": "1579365",
-  "generated": "2026-12-08T03:01:35.000Z",
+  "commit": "d31a886",
+  "removal": "1cd3b37",
+  "base": "316e119",
+  "generated": "2026-12-08T03:04:26.000Z",
   "tests": 140,
   "passed": 140,
   "failed": 0,
@@ -10,7 +12,7 @@
     "vue": {"properties.dimensions.items": "accepted", "$defs.dimensionList.items": "accepted"}
   },
   "gates": {
-    "render": "198 URLs OK, 4 verified-with-throttle; docs/ byte-identical",
-    "uat": "13 pages x 2 viewports, 411/411, no baseline move"
+    "render": "227 URLs OK, 3 verified-with-throttle; docs/ byte-identical",
+    "uat": "14 pages x 2 viewports, 443/443, no baseline move"
   }
 }
