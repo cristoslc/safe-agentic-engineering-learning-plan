@@ -196,6 +196,52 @@ export async function collectFacts({ moduleIds = [], sitePrefix = "" } = {}) {
     rows: scoreRows,
   };
 
+  // --- Phone layout: rail header band and wide dimension tables -------------
+  // Two defects reported from a phone screenshot: the rail scoreboard's
+  // six-column header crowds at the right edge, and a capability's transposed
+  // scorecard scrolls sideways. The facts below let assertions pin the phone
+  // contract without touching desktop, where the same markup is correct.
+  const railHeadEl = aside?.querySelector(".rail-scores-head") ?? null;
+  const railHeadStyle = railHeadEl ? window.getComputedStyle(railHeadEl) : null;
+  const railHead = {
+    found: Boolean(railHeadEl),
+    visible: Boolean(
+      railHeadEl &&
+        railHeadStyle.display !== "none" &&
+        railHeadStyle.visibility !== "hidden" &&
+        railHeadEl.getClientRects().length > 0,
+    ),
+    cells: [...(railHeadEl?.children ?? [])].map((cell) => ({
+      text: normalize(cell.textContent),
+      width: Math.round(cell.getBoundingClientRect().width),
+      scrollWidth: cell.scrollWidth,
+    })),
+  };
+  const railValues = [...(aside?.querySelectorAll(".rail-score-value") ?? [])].map(
+    (value) => ({
+      label: value.getAttribute("data-label"),
+      text: normalize(value.textContent),
+    }),
+  );
+  const viewportWidth = document.documentElement.clientWidth;
+  const transposedTables = [
+    ...document.querySelectorAll("table.dim-table.dim-transposed"),
+  ].map((table) => {
+    const wrapper = table.parentElement;
+    const rect = table.getBoundingClientRect();
+    return {
+      className: typeof table.className === "string" ? table.className : "",
+      inMain: Boolean(main && main.contains(table)),
+      scrollWidth: table.scrollWidth,
+      clientWidth: table.clientWidth,
+      wrapperScrollWidth: wrapper?.scrollWidth ?? null,
+      wrapperClientWidth: wrapper?.clientWidth ?? null,
+      right: Math.round(rect.right),
+      viewportWidth,
+    };
+  });
+  const phoneLayout = { viewportWidth, railHead, railValues, transposedTables };
+
   // --- Rail labels: graph nodes and any declared legend titles --------------
   // A legend's "Status key:" heading is prose, not a rail entity, so it is not
   // collected. `.cap-title` entries are, because a leaked module rail renders
@@ -452,6 +498,7 @@ export async function collectFacts({ moduleIds = [], sitePrefix = "" } = {}) {
     diagram,
     chart,
     scoreboard,
+    phoneLayout,
     strip,
     graphNodes,
     anchors,

@@ -71,6 +71,17 @@ NOTES_LANGS = [
     ("vue", "Vue"),
 ]
 
+# Phone-width rail labels. The five dimension names wrap into three ragged
+# lines when squeezed into 390px; each score value shows one of these instead
+# while the full name stays in the header band (desktop) and aria-label.
+RAIL_PHONE_LABELS = {
+    "totality": "Totality",
+    "locality": "Locality",
+    "testability": "Testability",
+    "readability": "Readability",
+    "blast-radius": "Blast",
+}
+
 
 def present_tracks(course):
     """The known tracks that course.json actually declares, in TRACKS order.
@@ -533,7 +544,9 @@ def rail_scoreboard_html(course, modules, mod):
     for module_id, lang, label in entries:
         m = manifest[module_id]
         values = "".join(
-            f'<span class="rail-score-value">{scores[lang][d["id"]]}</span>' for d in dims)
+            f'<span class="rail-score-value" '
+            f'data-label="{esc(RAIL_PHONE_LABELS.get(d["id"], d["name"]))}">'
+            f'{scores[lang][d["id"]]}</span>' for d in dims)
         aria = ", ".join(f"{d['name']} {scores[lang][d['id']]}" for d in dims)
         name = f'<span class="rail-score-name">{esc(label)}</span>'
         if m["status"] == "live":
@@ -635,7 +648,9 @@ def dimension_table(dims):
         for d in dims)
     rows = "".join(
         f'<tr><th scope="row">{esc(label)}</th>'
-        + "".join(f'<td>{esc(d.get(key, "—"))}</td>' for d in dims)
+        + "".join(
+            f'<td data-label="{esc(d["name"])}">{esc(d.get(key, "—"))}</td>'
+            for d in dims)
         + "</tr>"
         for key, label in langs)
     return ('<div style="overflow-x:auto;margin:0.6rem 0;">'
@@ -807,6 +822,35 @@ DIM_TABLE_CSS = """
   .rail-score-value { text-align: center; font-variant-numeric: tabular-nums; }
   .rail-score.planned { color: var(--text-secondary); }
   .rail-scores .planned-badge { background: var(--c7-light); color: var(--c7-on-light); font-size: 0.58rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; padding: 0.08rem 0.35rem; border-radius: 999px; white-space: nowrap; }
+
+  /* Phone width: the six-column rail header has no room for five dimension
+     names, so hide it and label each value. Desktop keeps the header band. */
+  @media (max-width: 640px) {
+    .rail-scores-head { display: none; }
+    .rail-score { grid-template-columns: repeat(5, minmax(0, 1fr)); row-gap: 0.2rem; }
+    .rail-score-name { grid-column: 1 / -1; }
+    .rail-score-value { display: flex; flex-direction: column; align-items: center; font-size: 0.92rem; line-height: 1.1; }
+    .rail-score-value::before { content: attr(data-label); margin-bottom: 0.12rem; font-size: 0.52rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.02em; color: var(--text-secondary); text-align: center; }
+  }
+
+  /* Phone width: a transposed scorecard is 880px wide by design, so stack it
+     as one card per language instead of asking the reader to scroll sideways. */
+  @media (max-width: 640px) {
+    .dim-table.dim-transposed { min-width: 0; table-layout: auto; }
+    .dim-table.dim-transposed thead { display: none; }
+    .dim-table.dim-transposed tbody,
+    .dim-table.dim-transposed tr,
+    .dim-table.dim-transposed th,
+    .dim-table.dim-transposed td { display: block; width: auto; }
+    .dim-table.dim-transposed tr { margin: 0 0 0.7rem; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+    .dim-table.dim-transposed tr:last-child { margin-bottom: 0; }
+    .dim-table.dim-transposed th,
+    .dim-table.dim-transposed td { border: 0; border-bottom: 1px solid var(--border); padding: 0.4rem 0.55rem; }
+    .dim-table.dim-transposed th:first-child { width: auto; }
+    .dim-table.dim-transposed tr > *:last-child { border-bottom: 0; }
+    .dim-table.dim-transposed th[scope="row"] { background: var(--accent-light); color: var(--accent-on-light); }
+    .dim-table.dim-transposed td::before { content: attr(data-label); display: block; margin-bottom: 0.15rem; font-size: 0.62rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-secondary); }
+  }
 """
 
 

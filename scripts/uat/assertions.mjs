@@ -1187,6 +1187,114 @@ export function checkRailScoreboard(facts, expected = {}) {
   };
 }
 
+/**
+ * Phone-width rail scoreboard: the six-column header band cannot fit 390px.
+ * At that width the renderer hides the band and labels every score value with
+ * its dimension name (`data-label`); this pins that contract so the crowded
+ * header cannot come back.
+ */
+export function checkRailScoreboardPhone(facts) {
+  const layout = facts.phoneLayout ?? {};
+  const head = layout.railHead ?? { found: false, visible: false, cells: [] };
+  const values = layout.railValues ?? [];
+  const problems = [];
+
+  if (!head.found) {
+    problems.push("no .rail-scores-head in the rail scoreboard");
+  } else if (head.visible) {
+    problems.push(
+      "the six-column header band is still visible at phone width; its dimension labels crowd the right edge",
+    );
+  }
+
+  if (values.length === 0) {
+    problems.push("no .rail-score-value in the rail scoreboard");
+  }
+  const unlabeled = values.filter((value) => !String(value.label ?? "").trim());
+  if (unlabeled.length > 0) {
+    problems.push(
+      `${unlabeled.length} score value(s) carry no data-label, so each value has no dimension name once the header band is hidden`,
+    );
+  }
+  const labels = [
+    ...new Set(values.map((value) => String(value.label ?? "").trim()).filter(Boolean)),
+  ];
+  if (values.length > 0 && labels.length !== 5) {
+    problems.push(
+      `expected five distinct dimension labels on the score values, found ${labels.length}: [${labels.join(", ")}]`,
+    );
+  }
+
+  const ok = problems.length === 0;
+  return {
+    ok,
+    selector: "aside.map-pane .rail-scores-head, aside.map-pane .rail-score-value",
+    expected:
+      "at phone width the six-column header band is hidden and every score value carries its dimension name in data-label",
+    actual: ok
+      ? `header hidden; ${values.length} score values labelled [${labels.join(", ")}]`
+      : problems.join("; "),
+    details: { head, values, labels, problems },
+  };
+}
+
+/**
+ * Phone-width dimension tables: a transposed scorecard declares min-width
+ * 880px, so at 390px it used to require a sideways scroll inside its wrapper.
+ * At phone width every transposed table must fit its column and its viewport.
+ */
+export function checkDimensionTablesPhone(facts) {
+  const layout = facts.phoneLayout ?? {};
+  const tables = layout.transposedTables ?? [];
+  const problems = [];
+
+  tables.forEach((table, index) => {
+    const where = `transposed table ${index + 1} (.${table.className || "dim-table"})`;
+    if (!table.inMain) problems.push(`${where} is outside main.content-pane`);
+    if (table.scrollWidth > table.clientWidth + 1) {
+      problems.push(
+        `${where} scrolls sideways: scrollWidth ${table.scrollWidth}px > clientWidth ${table.clientWidth}px`,
+      );
+    }
+    if (table.clientWidth > table.viewportWidth + 1) {
+      problems.push(
+        `${where} is ${table.clientWidth}px wide inside a ${table.viewportWidth}px viewport`,
+      );
+    }
+    if (
+      table.wrapperScrollWidth !== null &&
+      table.wrapperScrollWidth !== undefined &&
+      table.wrapperScrollWidth > table.wrapperClientWidth + 1
+    ) {
+      problems.push(
+        `${where} overflows its wrapper: scrollWidth ${table.wrapperScrollWidth}px > clientWidth ${table.wrapperClientWidth}px`,
+      );
+    }
+    if (table.right > table.viewportWidth + 1) {
+      problems.push(
+        `${where} runs past the viewport edge: right ${table.right}px > ${table.viewportWidth}px`,
+      );
+    }
+  });
+
+  const ok = problems.length === 0;
+  return {
+    ok,
+    selector: "main.content-pane table.dim-table.dim-transposed",
+    expected:
+      "at phone width every transposed dimension table fits its column and the viewport, with no horizontal scroll",
+    actual:
+      tables.length === 0
+        ? "no transposed dimension table on this page"
+        : ok
+          ? `${tables.length} transposed table(s) fit: ${tables
+              .map((table) => `${table.clientWidth}/${table.viewportWidth}px`)
+              .join(", ")}`
+          : problems.join("; "),
+    details: { tables, problems },
+  };
+}
+
 function resolveHref(href, pagePath) {  if (!href) return null;
   try {
     const url = new URL(href, `https://uat.invalid${pagePath}`);
