@@ -1,0 +1,14 @@
+{
+  "command": "npm run test:uat",
+  "commit": "8fa7b7d",
+  "generated": "2026-12-08T02:58:53.000Z",
+  "tests": 143,
+  "passed": 142,
+  "failed": 1,
+  "failing": ["module schema rejects a cue dimension note and still accepts vue"],
+  "failure": "properties.dimensions.items still accepts a cue dimension note; the CUE key must be removed",
+  "expects": {
+    "cue": "rejected on both closed dimension objects",
+    "vue": "still accepted on both closed dimension objects"
+  }
+}
