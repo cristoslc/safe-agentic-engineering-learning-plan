@@ -1,0 +1,15 @@
+{
+  "command": "npm run test:uat",
+  "commit": "08b7ca1",
+  "generated": "2026-12-08T02:33:54.000Z",
+  "tests": 135,
+  "passed": 132,
+  "failed": 3,
+  "languages": ["kotlin", "react", "cue", "svelte", "vue"],
+  "failing": ["vue"],
+  "failures": [
+    {"language": "vue", "layer": "schema", "error": "properties.dimensions.items does not declare \"vue\""},
+    {"language": "vue", "layer": "renderer", "error": "TRACKS has no [\"vue\", \"vue\", \"Vue\"] entry"},
+    {"language": "vue", "layer": "harness", "error": "TRACK_ORDER does not include \"vue\""}
+  ]
+}
