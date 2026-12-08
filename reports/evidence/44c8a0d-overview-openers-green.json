@@ -1,0 +1,12 @@
+{
+  "command": "npm run test:uat",
+  "commit": "44c8a0d",
+  "generated": "2026-12-08T14:48:51.000Z",
+  "tests": 156,
+  "passed": 156,
+  "failed": 0,
+  "failing": [],
+  "assertion": "no module overview opens with the verbless 'This module inside the course.' fragment",
+  "offenders_before": 13,
+  "offenders_after": 0
+}
