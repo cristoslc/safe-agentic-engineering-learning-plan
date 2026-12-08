@@ -1,0 +1,470 @@
+{
+  "$schema": "./module.schema.json",
+  "id": "vue",
+  "version": "0.1.0",
+  "updated": "2026-12-07",
+  "kind": "language",
+  "status": {
+    "maturity": "stable",
+    "caveats": [
+      "Scores are claims, not measurements: totality 2, locality 3, testability 2, readability 3, blast radius 2, per the rubric. Re-score after running this module's Practice exercises on a real codebase.",
+      "Tooling moves: vue-tsc, the Vue Compiler Options of Vue Language Tools (strictTemplates and the checkUnknown options), the eslint-plugin-vue rule priorities, run-time prop validation, the Vue testing guide, the Vue Testing Library and the StrykerJS VueJS guide were verified against the current official documentation in Dec 2026. The strict template options default to off and are documented on the language-tools wiki rather than in the Vue guide, so re-verify them after a language-tools release.",
+      "The scores match the TypeScript and Svelte tracks on purpose: Vue's type layer is TypeScript, and the framework adds template syntax checks on top of it. The wired tools decide where a failure lands, and no score is charity."
+    ]
+  },
+  "title": "Vue Track",
+  "summary": "Vue 3 as a TypeScript track with a thin run time. The framework checks almost nothing while the app runs, so vue-tsc, eslint-plugin-vue and a schema at the boundary are the guardrails, wired by project decision. Type-based props and emits read as the component contract, and outside data still needs a schema where it enters. Totals the rubric at totality 2, locality 3, testability 2, readability 3, blast radius 2.",
+  "overview": "This module inside the course. The foundations module fixed the definition of safe, and the rubric turned it into five dimensions scored 0-5. This track applies the rubric to Vue 3, a framework whose run time checks almost nothing and leaves the guarding to the TypeScript type check and the linters around it. The course overview states the track's five scores as claims. Each capability on this page shows the mechanism behind one claim, names the escape hatch that weakens it, and ends with the instrument that turns the claim into a measurement on a real repository.",
+  "glossary": [
+    {
+      "term": "vue-tsc",
+      "definition": "The command-line type checker for Vue single-file components. It wraps TypeScript's own compiler so templates and script blocks are checked together, and it runs only where a project runs it."
+    },
+    {
+      "term": "defineProps",
+      "definition": "The compiler macro that declares a component's props. With a type argument it states the component's contract at check time, and the compiler converts it into a run-time declaration."
+    },
+    {
+      "term": "v-html",
+      "definition": "The directive that inserts a string as raw HTML. The docs allow it on trusted content only, because unsanitized markup can run script in every visitor's browser."
+    },
+    {
+      "term": "hollow test",
+      "definition": "A test that passes whether or not the code under it is correct, so a green run proves nothing about intent."
+    }
+  ],
+  "role_in_course": {
+    "relates_to": [
+      "safe-agentic-foundations",
+      "scoring-rubric",
+      "agentic-architecture",
+      "typescript",
+      "svelte"
+    ],
+    "relationship_text": "This module reports totality 2, locality 3, testability 2, readability 3, blast radius 2 against the rubric, the same totals as the TypeScript and Svelte tracks, because Vue's type layer is TypeScript and the framework adds only template syntax checks on top. The architecture module holds the review gates that no compiler supplies."
+  },
+  "graph": {
+    "steps": [
+      {"kind": "capability", "id": "compiler-floor", "tone": "blue"},
+      {"kind": "capability", "id": "check-gate", "tone": "teal"},
+      {"kind": "capability", "id": "suite-bite", "tone": "green"},
+      {"kind": "capability", "id": "typed-contract", "tone": "indigo"},
+      {"kind": "capability", "id": "escape-hatches", "tone": "amber"},
+      {"kind": "capability", "id": "scorecard", "tone": "plum"}
+    ]
+  },
+  "bridge": {
+    "label": "Why Vue scores like TypeScript with a thin run time",
+    "lead": "Vue checks almost nothing while the app runs, so the type check and the linters a project wires are the guardrails between an agent's edit and the customer.",
+    "text": "In Vue, the template compiler rejects malformed markup and a few named misuses, and past that floor the framework warns in a development console and stays silent in production. Type checking is TypeScript, delivered by vue-tsc once a project wires it, so the same short escapes remain: any, a comment that suppresses an error, a script block without the lang=ts attribute, and data that arrives from outside with a type nobody checked. That is why totality stays at 2 and locality at 3. Type-based props and emits make the contract readable at 3. Vitest with StrykerJS can prove that a suite bites, and it does nothing until someone runs it, so testability sits at 2. The npm channel keeps blast radius at 2. Each capability below ends with the instrument that turns its claim into a number."
+  },
+  "scores": {
+    "totality": 2,
+    "locality": 3,
+    "testability": 2,
+    "readability": 3,
+    "blast_radius": 2
+  },
+  "capabilities": [
+    {
+      "id": "compiler-floor",
+      "cls": "c1",
+      "short_label": "What Vue Itself Rejects",
+      "title": "Know What Vue Rejects and What It Only Warns About",
+      "situation": "Ask an agent for a Vue component and it can deliver one that builds, renders, and breaks a contract only a customer notices: a prop passed with the wrong shape, a child that reassigns a prop, a listener wired to an event the child never emits. Vue's own refusals cover a narrower class. The template compiler stops on malformed markup and on a set of template misuses, and the official error reference lists them by number, from 0 to 64: an element missing its end tag, a v-if with no expression, a v-model bound to a prop because local prop bindings are not writable, or v-if branches that share a key. Each is a compile error, and the build stops there. One guard is on by default while the app runs: text interpolation and attribute bindings are escaped, so a string typed into a template renders as text. Past those two, the run time only warns. A prop declared with a run-time type, a required flag, or a validator is checked before the component instance is created, and a failed check produces a console warning in the development build only. Reassigning a prop inside a child also logs a warning. The production build ships the same component with those warnings stripped, so a wrong prop reaches the customer without a message. This is the mechanism behind totality 2, most of the class with easy escapes: the template compiler rejects syntax and a few named misuses, the wider class of wrong values is left to tools a project must wire, and a script block without the lang=ts attribute switches the type layer off from inside the file.",
+      "changes": "The refusals become a named list with levels. A compile error stops the build and cannot be ignored from inside the file. A run-time warning appears in the development console and vanishes in production, so it reaches an agent only when the agent runs the app and reads the console. The escapes at this level are short and all live in the source. A prop typed as any accepts every value at check time and at run time. A comment that suppresses the next line's type error does the same for one line. skipLibCheck in the tsconfig stops checking inside every dependency's type declarations, which is where a third-party component without types hides. The boundary of the claim is visible as well. A type-based prop declaration is compiled into a run-time declaration by a best-effort conversion, which the docs describe as the compiler trying its best to infer equivalent run-time options. That conversion reads the shape of a type and not its meaning, so the compiler does not support a conditional type for the whole props object, while a single prop may use one.",
+      "ready": "The readiness test is a spoken split of four failures into where each one lands. A malformed template fails at compile time. A prop with the wrong shape fails where a project runs vue-tsc. The same prop fails with a console warning in a development build when no type check ran. Nothing fails in a production build. It also includes the sentence that draws the floor: Vue's compiler rejects template syntax and a few named misuses, and a wrong value that reaches a component at run time is outside its job.",
+      "practice": "Score totality on a Vue repository that uses TypeScript. In a scratch branch, write four components. The first drops an end tag from its template. The second passes a number to a prop typed as a string. The third declares the same prop with the any type and passes a number. The fourth removes the lang attribute from a script block. Run the project's build command and its type-check command, and record which of the four each command stops, with the message it prints. Expect the first at compile time and the second at the type check. Expect no message for the last two, and put them on your list of escapes to count. Then run the development build and read the console for a warning on the second component. The build or the type check stopped the first two: the totality 2 claim holds for your project. A wrong value that reached a typed component with no message anywhere is the evidence for a lower score, and an any count in the dozens says where to start.",
+      "agentic": "An agent working in Vue gets the compiler as a reviewer for template syntax and little else for free. Every other refusal depends on a command the project runs, and an agent that can edit the source can also turn each one off with a short edit: an any, a suppressing comment, or a dropped lang attribute. This is why the track sits at totality 2 rather than 3. The rubric scores C#'s nullable annotations at 3 because their escapes are explicit and declared, while Vue's type layer is TypeScript with its escapes one keystroke long.",
+      "dimensions": [
+        {
+          "id": "totality",
+          "name": "Totality",
+          "question": "Does the enforcement system reject the whole class of bug, or only some instances?",
+          "vue": "2 claimed. Most of class, easy escapes: the template compiler rejects syntax errors and a few named misuses at build time, and TypeScript checks the rest through vue-tsc, while any, a suppressing comment and a script block without lang=ts leak through. Instrument: four components, one build, one type check."
+        }
+      ],
+      "startResources": [
+        {
+          "title": "Using Vue with TypeScript",
+          "author": "Vue docs (official)",
+          "url": "https://vuejs.org/guide/typescript/overview.html",
+          "format": "guide",
+          "time": "25 min",
+          "desc": "The lang=ts attribute, why the Vite dev server and bundler do not type-check, and vue-tsc as the command-line check for single-file components."
+        },
+        {
+          "title": "Production Error Code Reference",
+          "author": "Vue docs (official)",
+          "url": "https://vuejs.org/error-reference/",
+          "format": "reference",
+          "time": "20 min",
+          "desc": "The compiler errors Vue raises, numbered 0 to 64, and the run-time error codes that production builds report in place of full messages."
+        },
+        {
+          "title": "Props",
+          "author": "Vue docs (official)",
+          "url": "https://vuejs.org/guide/components/props.html",
+          "format": "guide",
+          "time": "30 min",
+          "desc": "Prop validation, the development-only console warning when a check fails, and the one-way data flow that makes a prop read-only."
+        }
+      ],
+      "deeperResources": [
+        {
+          "title": "TypeScript compiler options",
+          "author": "TypeScript docs (official)",
+          "url": "https://www.typescriptlang.org/tsconfig",
+          "format": "reference",
+          "time": "30 min",
+          "desc": "The tsconfig reference that defines strict and skipLibCheck, two settings that decide how much of the type layer a project actually runs."
+        },
+        {
+          "title": "Security",
+          "author": "Vue docs (official)",
+          "url": "https://vuejs.org/guide/best-practices/security.html",
+          "format": "guide",
+          "time": "20 min",
+          "desc": "What Vue escapes by default, where that escaping stops, and the rule to never use non-trusted content as a component template."
+        }
+      ]
+    },
+    {
+      "id": "check-gate",
+      "cls": "c2",
+      "short_label": "Wire the Check Into the Loop",
+      "title": "Make vue-tsc and the Linter Build Gates",
+      "situation": "A compile error always stops a Vue build, because every component is compiled on the way to the browser. A type error does not. In a Vite project the dev server and the bundler transpile TypeScript and erase the types, so a wrong prop shape passes the build and surfaces later. The tool that reports it is vue-tsc, a wrapper around tsc, TypeScript's own command line interface, that also supports single-file components. The official guide recommends it for command line type checking, run in watch mode beside the dev server or through a Vite plugin that runs the check in a worker thread. Nothing in Vue runs it on its own. eslint-plugin-vue sits in the same position for usage rules. Its priority A rules report a child that mutates its props, a computed property with side effects, a component registered but never used, and a list loop with no key, and they fire only in a project that installs the plugin and runs ESLint. That is the whole of locality 3, fails at build or CI if wired. The compiler part fails always, and the type and lint parts fail exactly where someone wired the commands.",
+      "changes": "Two checkers with no schedule become gates with one schedule each, and a project decides where each one sits. Placed inside the agent's loop, vue-tsc reports a broken prop at the edit, and the agent repairs it before opening a pull request. Left to CI, the same error first appears as a failed run that a person must read. Left out, it appears as a wrong value on a screen. The escapes are as short as in any TypeScript project. any turns a type off, a comment that suppresses the next line's error hides one line, and skipLibCheck stops checking inside every dependency's declaration files, which is where a third-party component without types hides. Two settings tighten the gate without touching the source. strict in the tsconfig turns on the family of checks that catch implicit any values and null paths. The language tools' own strictTemplates option, set under vueCompilerOptions, makes the type check report props, events, directives, and components that a template uses without a declaration. Both are opt-in settings rather than defaults of the tools, so a project that never opened the tsconfig runs the looser check.",
+      "ready": "The gate can be described in one sentence with a yes or no answer: a change that breaks a prop elsewhere in the project turns a run red before a person looks at it. The sentence names the two commands, where each runs, and the two settings that make the type check stricter.",
+      "practice": "Score locality on a real Vue project. Rename one prop of a component that at least three other components use, without updating them, and run the project's build command. Record whether the build stopped. Then run vue-tsc on the whole project and record the error count and the files it names. Next add to one parent component a listener for an event the child does not declare, turn on strictTemplates under vueCompilerOptions in the tsconfig, and run vue-tsc again to see whether the undeclared listener is now reported. Finally note where the prop rename first turned red in your agent's own loop: before the pull request was opened, only in CI, or never. The check ran inside the loop: locality holds at 3. Red only in CI, or a build that passed with the broken prop, is the evidence for a lower score until the check is wired.",
+      "agentic": "The agent inherits the repository's gate, and the gate decides where a type error dies. With vue-tsc in the loop, the agent repairs each broken prop usage while it is still iterating. Without it, the Vite build passes, because Vite transpiles without checking, and the first report of the error is a review comment or a wrong value in production. That gap is the failure the DryRun study describes, in which 87 percent of agent pull requests shipped vulnerabilities. It closes with two lines in a package script rather than with attention.",
+      "dimensions": [
+        {
+          "id": "locality",
+          "name": "Locality of failure",
+          "question": "When the agent gets it wrong, does the build fail at the edit, or does the customer find it?",
+          "vue": "3 claimed. Fails at build or CI, if wired: compile errors fail every build, and type errors fail only where vue-tsc runs, because Vite transpiles without checking. Instrument: one prop rename, one whole-project type check, one timed loop."
+        }
+      ],
+      "startResources": [
+        {
+          "title": "vue-tsc",
+          "author": "Vue Language Tools (official)",
+          "url": "https://github.com/vuejs/language-tools/tree/master/packages/tsc",
+          "format": "reference",
+          "time": "15 min",
+          "desc": "The command-line type checker for single-file components: what it wraps, and how to run it against a whole project."
+        },
+        {
+          "title": "eslint-plugin-vue",
+          "author": "Vue.js team (official)",
+          "url": "https://eslint.vuejs.org/",
+          "format": "reference",
+          "time": "30 min",
+          "desc": "The official lint plugin and its rule priorities: which usage rules are priority A, and which presets turn them on."
+        },
+        {
+          "title": "TypeScript strict mode",
+          "author": "TypeScript docs (official)",
+          "url": "https://www.typescriptlang.org/tsconfig/strict.html",
+          "format": "reference",
+          "time": "10 min",
+          "desc": "The family of flags behind the strict setting, which is the strictness vue-tsc applies when it reads the tsconfig."
+        }
+      ],
+      "deeperResources": [
+        {
+          "title": "Vue Compiler Options",
+          "author": "Vue Language Tools wiki (official)",
+          "url": "https://github.com/vuejs/language-tools/wiki/Vue-Compiler-Options",
+          "format": "reference",
+          "time": "30 min",
+          "desc": "The vueCompilerOptions that vue-tsc reads: strictTemplates and the checkUnknown family, each with its default."
+        },
+        {
+          "title": "TypeScript compiler options",
+          "author": "TypeScript docs (official)",
+          "url": "https://www.typescriptlang.org/tsconfig",
+          "format": "reference",
+          "time": "30 min",
+          "desc": "Repeated on purpose: skipLibCheck is the switch that stops vue-tsc from checking inside every dependency's declaration files.",
+          "via": "repeated by design, as the foundations module repeats its AISVS anchor"
+        }
+      ]
+    },
+    {
+      "id": "suite-bite",
+      "cls": "c3",
+      "short_label": "Prove the Suite Bites",
+      "title": "Measure the Component Suite With Mutants",
+      "situation": "The canonical agent failure is the hollow test: the suite is green, and it would have stayed green against a broken component. Vue's testing guide recommends Vitest for unit and component tests in a Vite project, and it recommends one spec file per component. For component tests it names two mounting libraries: Vue Test Utils, the official low-level library that gives access to Vue's own component APIs, and Vue Testing Library, which is built on Vue Test Utils and replaces its internals with queries that find elements the way a user would. The guide's rule for what to assert is the one that matters here: a test should assert what a component does rather than how it does it. That tooling is why testability reaches 2 and the reason it stops there. A green run says the tests pass and nothing about whether they could fail. StrykerJS supplies the missing measurement. Its VueJS guide states that it mutates JavaScript and TypeScript files and the script blocks of .vue files, running the existing suite against each mutant through the Vitest runner. The result is a mutation score, the fraction of deliberate defects the suite killed, and a list of survivors. Each survivor names a behaviour that a change would have left unnoticed.",
+      "changes": "A number replaces an impression. The mutation score says whether the suite distinguishes right code from near-miss code. Each surviving mutant is either a test that is missing or a change that makes no observable difference, and the two get sorted by hand. The parts of the toolchain separate cleanly: Vitest runs, the mounting library queries, StrykerJS mutates and scores. A mutation run is slower than a test run by roughly the number of mutants, so it suits a scheduled or pull-request gate better than a save-time check. The limit is part of the claim. The VueJS guide names the script blocks of a component as the mutated surface and does not name the template, so a binding error that lives only in the template is outside what the score measures.",
+      "ready": "The readiness test is a score with a date and a decision for every surviving mutant: a test was added, or the mutant was recorded as equivalent with a reason. The explanation also covers why the track sits at 2 rather than 3: the instruments exist and are standard, and a project that has never run them has unit tests, unmeasured, which is the rubric's own wording for the rung.",
+      "practice": "Score testability on one Vue project. Install StrykerJS with its Vitest runner following the VueJS guide, point the mutate setting at the component and logic files that have tests, and run it. Record the mutation score and the run date. Take three surviving mutants: for each, either write the test that kills it and re-run, or write one sentence on why the mutant changes nothing observable. Then send one wrong prop to a component through the mounting library your suite uses and confirm that the suite reports the failure. A first score now exists, so your project sits at 2 with evidence and can be compared with itself over time. A gate on that score in CI is the change that argues for the next rung.",
+      "agentic": "Author and verifier are the same system when an agent writes the component and its tests, which is the setup hollow tests exploit. A mutation score survives that setup, because a tool produces it and neither side wrote the tool. Each surviving mutant is a requirement the agent's tests never stated, and the list is the review that no person had time to give.",
+      "dimensions": [
+        {
+          "id": "testability",
+          "name": "Testability of intent",
+          "question": "Can a test distinguish 'implements what I asked' from 'passes the tests'?",
+          "vue": "2 claimed. Unit tests, unmeasured: Vitest with Vue Test Utils is the recommended suite, and StrykerJS mutates script blocks through its Vitest runner, but no score exists until someone runs it. Instrument: one StrykerJS run with a recorded score and date."
+        }
+      ],
+      "startResources": [
+        {
+          "title": "Testing",
+          "author": "Vue docs (official)",
+          "url": "https://vuejs.org/guide/scaling-up/testing.html",
+          "format": "guide",
+          "time": "30 min",
+          "desc": "The official testing page: Vitest as the recommended runner, the two mounting libraries, and the rule to assert what a component does rather than how."
+        },
+        {
+          "title": "VueJS guide",
+          "author": "StrykerJS docs",
+          "url": "https://stryker-mutator.io/docs/stryker-js/guides/vuejs/",
+          "format": "guide",
+          "time": "15 min",
+          "desc": "StrykerJS on Vue projects: it mutates script blocks in .vue files and runs the suite through the Vitest runner."
+        },
+        {
+          "title": "Intro",
+          "author": "Vue Testing Library",
+          "url": "https://testing-library.com/docs/vue-testing-library/intro",
+          "format": "guide",
+          "time": "20 min",
+          "desc": "Vue Testing Library as a layer on Vue Test Utils: render a component and query the DOM the way a user would find it."
+        }
+      ],
+      "deeperResources": [
+        {
+          "title": "Vitest Runner",
+          "author": "StrykerJS docs",
+          "url": "https://stryker-mutator.io/docs/stryker-js/vitest-runner/",
+          "format": "reference",
+          "time": "15 min",
+          "desc": "The plugin that runs an existing Vitest suite against each mutant, and the options that select its config file."
+        },
+        {
+          "title": "Vue Test Utils",
+          "author": "Vue.js team (official)",
+          "url": "https://github.com/vuejs/test-utils",
+          "format": "reference",
+          "time": "25 min",
+          "desc": "The official low-level component testing library, with the mount API and the wrappers that trigger events and read emitted events."
+        }
+      ]
+    },
+    {
+      "id": "typed-contract",
+      "cls": "c4",
+      "short_label": "Props and Emits Are the Contract",
+      "title": "Read the Typed Contract and Check It at the Edge",
+      "situation": "A Vue component written with script setup and the lang=ts attribute states what it accepts in one place. defineProps takes a type argument, so the required and optional properties, their shapes, and the callbacks a component takes are written where the reader looks first, and since Vue 3.3 that type may be an interface imported from another file. defineEmits takes the same kind of argument, and since Vue 3.3 an event may be written as a named tuple that states its payload, so the type of a change event is a number by declaration and not by reading the emit call. defineSlots states the props a slot receives, and the generic attribute on script setup declares a component whose prop type depends on a type parameter. This is contract readability 3, signatures are the contract: a promise can be checked in under a minute without running anything. Two limits are stated in the official docs. A type describes a value without inspecting one, and it is erased before the code runs. And the language tools are lenient about templates unless told otherwise: by default a template may pass a prop a component never declared, listen to an event it never declared, or use a directive or component that was never registered, and the type check reports nothing. The strictTemplates option turns on the four checks that report exactly those cases.",
+      "changes": "The contract splits into two halves with two enforcement times. The check-time half is the set of types in defineProps, defineEmits and defineSlots, and vue-tsc enforces it. The run-time half has one framework check. When a component is used from untyped code, where no type check reads the call site, a run-time prop declaration still validates each value before the instance is created and warns in a development build. A type-based declaration is compiled into such a run-time declaration where the conversion can follow the shape of the type, so a number passed to a required string prop is caught in the console even when the caller is plain JavaScript. A custom validator is the only way to catch a value of the right type outside the allowed set. Both are warnings in development only, so they serve the untyped caller during development and stop at the production build. For everything that enters the application from outside, such as form input, route params, and an API response, the ruled shape is a schema at the entry point: a schema library parses the raw value once, rejects what does not match, and continues with values known to have the declared shape. A type assertion supplies the same shape without the check.",
+      "ready": "Given a component, the promise can be written down in under a minute from its defineProps and defineEmits types, without running the project. Then one entry point can be named where data enters without a schema, and one template line can be named that strictTemplates would report and the default check lets through.",
+      "practice": "Score readability on a Vue project. Pick three components and, without running anything, write down what each one requires from its props and emits types. Time each reading and note any prop typed as any or declared with no type at all. Turn on strictTemplates under vueCompilerOptions and run vue-tsc, then count the new reports, which are template lines that passed a prop, an event, a directive, or a component that was never declared. Next list every entry point where outside data enters: form input, route params, and API responses. For each, record whether a schema library such as Valibot parses the value before it is used, or whether a type assertion supplies the type. Every promise read in under a minute supports 3. Each unvalidated entry point is a place where a wrong value arrives with a valid-looking type, so pick one and add a parse that rejects bad input.",
+      "agentic": "The narrower-contract finding from the rubric applies directly. An agent can satisfy a props type exactly and still deliver less than was asked, because the type checks code against the declared shape and only a person checks that the declared shape says what was meant. The reverse failure sits at the boundary: an agent types an API response to match the code it wrote, and the assertion makes the type check agree. Reading the types takes a minute, and checking one entry point for a real parse takes another.",
+      "dimensions": [
+        {
+          "id": "readability",
+          "name": "Contract readability",
+          "question": "Can you verify the promise in under a minute, without executing anything?",
+          "vue": "3 claimed. Signatures are the contract: type-based defineProps, defineEmits and defineSlots state what crosses each component boundary, and strictTemplates makes the template answer to them. A type describes outside data without inspecting it. Instrument: three timed readings, one strict run, one inventory of entry points."
+        }
+      ],
+      "startResources": [
+        {
+          "title": "TypeScript with Composition API",
+          "author": "Vue docs (official)",
+          "url": "https://vuejs.org/guide/typescript/composition-api.html",
+          "format": "guide",
+          "time": "30 min",
+          "desc": "The type-based prop and emit declarations, how the compiler converts a type into a run-time declaration, and the syntax limits on that conversion."
+        },
+        {
+          "title": "Vue Compiler Options",
+          "author": "Vue Language Tools wiki (official)",
+          "url": "https://github.com/vuejs/language-tools/wiki/Vue-Compiler-Options",
+          "format": "reference",
+          "time": "30 min",
+          "desc": "Repeated on purpose: strictTemplates and the checkUnknown family are the settings that make a template answer to its component's declared contract.",
+          "via": "repeated by design, as the foundations module repeats its AISVS anchor"
+        },
+        {
+          "title": "Valibot introduction",
+          "author": "Valibot docs",
+          "url": "https://valibot.dev/guides/introduction/",
+          "format": "guide",
+          "time": "20 min",
+          "desc": "A schema library for parsing incoming data into typed values, and the instrument for the run-time half of the contract."
+        }
+      ],
+      "deeperResources": [
+        {
+          "title": "Props",
+          "author": "Vue docs (official)",
+          "url": "https://vuejs.org/guide/components/props.html",
+          "format": "guide",
+          "time": "30 min",
+          "desc": "Repeated on purpose: prop validation is the run-time half of this contract, the check that still works when the caller is untyped.",
+          "via": "repeated by design, as the foundations module repeats its AISVS anchor"
+        },
+        {
+          "title": "script setup",
+          "author": "Vue API reference (official)",
+          "url": "https://vuejs.org/api/sfc-script-setup.html",
+          "format": "reference",
+          "time": "20 min",
+          "desc": "The compiler macros this capability reads, defineProps, defineEmits, defineSlots and the generic attribute, in the API reference."
+        }
+      ]
+    },
+    {
+      "id": "escape-hatches",
+      "cls": "c5",
+      "short_label": "Audit the Escape Hatches",
+      "title": "Audit the Escape Hatches and the Package Channel",
+      "situation": "Blast radius 2, sandbox gaps exist, is the rung the rubric assigns to TypeScript and Node, and Vue sits there for the same reasons. Within a component the widest hatch is v-html, which injects a string as markup. The docs' security warning says to use it on trusted content only and never on user-provided content, and the template compiler checks nothing about where the value came from. A single unsanitized value there is script running in every visitor's browser. The linter's answer sits one level up from the minimum: the plugin's rule against raw HTML reports every use of the directive to reduce the risk of cross-site scripting, and it is a priority C rule, so a project running only the priority A rules never sees it. Next to it sit the smaller switches: a comment that disables a lint rule on one line, any and a type-suppressing comment in the script, a dynamic component, which the docs name as a case where a template ref's type cannot be inferred automatically, and a third-party component registered globally and never declared in the global component types, so the type check reads its props as unconstrained. Outside the component is the package channel. vue-tsc, eslint-plugin-vue, StrykerJS and every UI library are npm packages, an agent that can add one can run its install scripts, and the rubric's dependency finding measured agent picks going net negative where human picks went positive.",
+      "changes": "Every hatch becomes a count. A search for v-html gives the places where markup is injected, and each one needs a trusted source or a sanitizer in front of it. A search for comments that disable a lint rule gives the lint surface switched off. A search for any and for type-suppressing comments gives the type surface switched off, and a search for app.component gives the globally registered components that need a type declaration. For the package channel the count is the lockfile: how many packages it holds and which were added since the last review. The audit does not make the radius smaller by itself. It produces the list that a review policy applies to: which hatch needs sign-off, and who may add a dependency.",
+      "ready": "The score can be defended out loud in both directions: what would raise it one rung, a sandbox under the build and install steps plus provenance on packages, and what would lower it, a v-html binding fed from a request. The four searches can be run and their counts stated.",
+      "practice": "Score blast radius on a Vue project. Run four searches over your source and record the counts: v-html, comments that disable a lint rule, any, and comments that suppress type errors. Turn on the recommended preset of eslint-plugin-vue and record how many raw HTML reports it adds. For each raw HTML site, trace the value back to its source and mark it trusted or sanitized; a site fed by request data is a fix to make before scoring. Then run npm audit against the lockfile and record what it reports, and count the dependencies added since the last release. Finish by writing the two-sentence policy for agent changes in your repository: which of the four hatches requires sign-off, and who may add a package. Zero unsanitized raw HTML sites and a written policy keep your project at 2 with evidence.",
+      "agentic": "AISVS frames agents as supply-chain actors, and a Vue project gives that actor two surfaces at once: the markup a component renders and the packages the project installs. Both are one edit away for an agent, and neither is visible to the compiler. The four searches are cheap enough to run on every pull request, and a count that changes is the review trigger. The policy is the deliverable: a hatch that everyone can use and nobody has ruled on is open by default.",
+      "dimensions": [
+        {
+          "id": "blast-radius",
+          "name": "Blast radius",
+          "question": "How much damage can one agent action do before a human reviews it?",
+          "vue": "2 claimed. Sandbox gaps exist: v-html injects unescaped markup, disabling comments switch lint and type checks off, and the npm channel runs install code with the developer's privileges. Instrument: four searches, one lockfile audit, one written policy."
+        }
+      ],
+      "startResources": [
+        {
+          "title": "Template Syntax",
+          "author": "Vue docs (official)",
+          "url": "https://vuejs.org/guide/essentials/template-syntax.html",
+          "format": "reference",
+          "time": "10 min",
+          "desc": "The raw HTML directive in the language's own words, with the security warning to use trusted content only and never user-provided content."
+        },
+        {
+          "title": "vue/no-v-html",
+          "author": "eslint-plugin-vue (official)",
+          "url": "https://eslint.vuejs.org/rules/no-v-html.html",
+          "format": "reference",
+          "time": "10 min",
+          "desc": "The lint rule that reports every use of raw HTML, its priority C placement, and the preset that turns it on."
+        },
+        {
+          "title": "npm audit",
+          "author": "npm docs",
+          "url": "https://docs.npmjs.com/cli/commands/npm-audit/",
+          "format": "reference",
+          "time": "10 min",
+          "desc": "npm's own command for checking the resolved dependency tree for known security problems, and the limits of what it can know."
+        }
+      ],
+      "deeperResources": [
+        {
+          "title": "Security",
+          "author": "Vue docs (official)",
+          "url": "https://vuejs.org/guide/best-practices/security.html",
+          "format": "guide",
+          "time": "20 min",
+          "desc": "The guide's list of what Vue escapes by default and what it leaves to the team, with the rule against non-trusted templates.",
+          "via": "repeated by design, as the foundations module repeats its AISVS anchor"
+        },
+        {
+          "title": "Towards a Benchmark for Dependency Decision-Making (DepDec-Bench)",
+          "author": "arXiv 2601.00205",
+          "url": "https://arxiv.org/abs/2601.00205",
+          "format": "research",
+          "time": "45 min",
+          "desc": "The agent-dependency evidence the rubric cites: agent picks net-negative against human picks across a large sample of dependency changes. The npm channel inherits the risk class."
+        }
+      ]
+    },
+    {
+      "id": "scorecard",
+      "cls": "c6",
+      "short_label": "Score a Vue Project",
+      "title": "Turn the Five Claims into Five Measurements",
+      "situation": "Everything above is a claim about the framework and its toolchain, checked against the official documentation in December 2026 and still unmeasured on any project that has not run the instruments. Vue is cheap to measure, because each dimension has a short command behind it: one build with four components, one whole-project vue-tsc run after a prop rename, a StrykerJS run, three timed readings of a props type, and four searches over the source. The table below restates the five claims with the instrument that tests each, in the format the rubric uses, so that a re-scoring has something to sit beside.",
+      "changes": "A Vue codebase can be scored with one line of evidence per dimension: a refused build for totality, a timed red check for locality, a mutation score for testability, a timed contract reading for readability, and a hatch count for blast radius. The delta between the project's numbers and the track's claims is then a short list, and each line of it names one change.",
+      "ready": "Handing the five evidence lines to a colleague gets roughly the same five numbers back for the same project. A gap of more than one point on any dimension means the evidence for it was read differently, and that difference is worth the conversation it starts.",
+      "practice": "Pick one Vue project. Produce five evidence lines: the build and type-check results for four components, the vue-tsc error count for one prop rename with the time it took to surface, one StrykerJS score with its date, three timed readings of a props type with a count of unvalidated entry points, and the four hatch counts with the policy written. Write each number beside the track's claim for that dimension. Where your project sits below the claim, write the single change that raises it a point, such as wiring vue-tsc into the agent's loop or adding a schema to one API call, and decide whether that change lands this month.",
+      "agentic": "Re-scoring keeps this module current against a framework and a model family that both move. The claims were verified in December 2026, and a new Vue minor, a language-tools release, or a new model's Vue output is a reason to run the five instruments again and move the numbers with evidence. The project's own measurements are the entry that counts.",
+      "dimensions": [
+        {
+          "id": "totality",
+          "name": "Totality",
+          "question": "Does the enforcement system reject the whole class of bug, or only some instances?",
+          "vue": "2 claimed. Most of class, easy escapes: the template compiler rejects syntax errors and a few named misuses at build time, and TypeScript checks the rest through vue-tsc, while any, a suppressing comment and a script block without lang=ts leak through. Instrument: four components, one build, one type check."
+        },
+        {
+          "id": "locality",
+          "name": "Locality of failure",
+          "question": "When the agent gets it wrong, does the build fail at the edit, or does the customer find it?",
+          "vue": "3 claimed. Fails at build or CI, if wired: compile errors fail every build, and type errors fail only where vue-tsc runs. Instrument: one prop rename, one whole-project type check."
+        },
+        {
+          "id": "testability",
+          "name": "Testability of intent",
+          "question": "Can a test distinguish 'implements what I asked' from 'passes the tests'?",
+          "vue": "2 claimed. Unit tests, unmeasured: Vitest, Vue Test Utils and StrykerJS exist, and no score exists until a run. Instrument: one StrykerJS run."
+        },
+        {
+          "id": "readability",
+          "name": "Contract readability",
+          "question": "Can you verify the promise in under a minute, without executing anything?",
+          "vue": "3 claimed. Signatures are the contract: type-based props and emits state each promise, and a schema at the entry point makes it true at run time. Instrument: three timed readings, one entry-point inventory."
+        },
+        {
+          "id": "blast-radius",
+          "name": "Blast radius",
+          "question": "How much damage can one agent action do before a human reviews it?",
+          "vue": "2 claimed. Sandbox gaps exist: raw HTML injection, disabling comments and the npm channel are one edit away. Instrument: four searches, one lockfile audit, one written policy."
+        }
+      ],
+      "startResources": [
+        {
+          "title": "The Scoring Rubric: dimensions and claims",
+          "author": "This course, rubric module",
+          "url": "https://cristoslc.github.io/safe-agentic-engineering-learning-plan/#module-scoring-rubric",
+          "format": "reference",
+          "time": "10 min",
+          "desc": "The five scales this scorecard re-derives on a real project. Score against the scale's rungs."
+        },
+        {
+          "title": "Vue Playground",
+          "author": "Vue (official)",
+          "url": "https://play.vuejs.org/",
+          "format": "exercise",
+          "time": "30 min",
+          "desc": "The zero-setup scratch environment: write the four components from the first capability there and read the compiler's message before touching a repository."
+        }
+      ],
+      "deeperResources": [
+        {
+          "title": "VueJS guide",
+          "author": "StrykerJS docs",
+          "url": "https://stryker-mutator.io/docs/stryker-js/guides/vuejs/",
+          "format": "guide",
+          "time": "15 min",
+          "desc": "Repeated on purpose: it is the instrument this scorecard's testability line runs, and the number it produces is the one the rubric claims a 2 against.",
+          "via": "repeated by design, as the foundations module repeats its AISVS anchor"
+        },
+        {
+          "title": "Vue Compiler Options",
+          "author": "Vue Language Tools wiki (official)",
+          "url": "https://github.com/vuejs/language-tools/wiki/Vue-Compiler-Options",
+          "format": "reference",
+          "time": "30 min",
+          "desc": "Repeated on purpose: the locality and readability lines depend on strictTemplates, which is one line in the tsconfig and off by default.",
+          "via": "repeated by design, as the foundations module repeats its AISVS anchor"
+        }
+      ]
+    }
+  ]
+}
