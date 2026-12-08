@@ -15,6 +15,7 @@ import {
   checkCourseStrip,
   checkDiagram,
   checkDimensionChart,
+  checkDimensionTablesPhone,
   checkFilters,
   checkGlossary,
   checkGlossarySection,
@@ -29,6 +30,7 @@ import {
   checkPages,
   checkRailLabels,
   checkRailScoreboard,
+  checkRailScoreboardPhone,
   checkRetiredSiteLinks,
   checkRubricCompare,
   checkRubricInteractive,
@@ -1310,6 +1312,91 @@ test("rail-scoreboard fails when the scoreboard is absent", () => {
   const result = checkRailScoreboard({ scoreboard: { found: false, rows: [] } }, scoreboardExpected);
   assert.equal(result.ok, false);
   assert.match(result.actual, /no rail scoreboard/);
+});
+
+// --- Phone layout (rail header band and transposed tables) ------------------
+
+const PHONE_DIMENSION_LABELS = [
+  "Totality",
+  "Locality of failure",
+  "Testability of intent",
+  "Contract readability",
+  "Blast radius",
+];
+
+const phoneRailFacts = ({ visible = false, labels = PHONE_DIMENSION_LABELS } = {}) => ({
+  phoneLayout: {
+    railHead: { found: true, visible, cells: [] },
+    railValues: labels.map((label, index) => ({
+      label,
+      text: String((index % 5) + 1),
+    })),
+  },
+});
+
+test("rail-scoreboard-phone passes when the header band is hidden and values carry labels", () => {
+  const result = checkRailScoreboardPhone(phoneRailFacts());
+  assert.equal(result.ok, true);
+  assert.match(result.actual, /5 score values labelled/);
+});
+
+test("rail-scoreboard-phone fails a visible six-column header band at phone width", () => {
+  const result = checkRailScoreboardPhone(phoneRailFacts({ visible: true }));
+  assert.equal(result.ok, false);
+  assert.match(result.actual, /header band is still visible at phone width/);
+});
+
+test("rail-scoreboard-phone fails values with no dimension label", () => {
+  const result = checkRailScoreboardPhone(
+    phoneRailFacts({ labels: PHONE_DIMENSION_LABELS.map(() => null) }),
+  );
+  assert.equal(result.ok, false);
+  assert.match(result.actual, /carry no data-label/);
+});
+
+const phoneTableFacts = (overrides = {}) => ({
+  phoneLayout: {
+    transposedTables: [
+      {
+        className: "dim-table dim-transposed",
+        inMain: true,
+        scrollWidth: 344,
+        clientWidth: 344,
+        wrapperScrollWidth: 344,
+        wrapperClientWidth: 344,
+        right: 370,
+        viewportWidth: 390,
+        ...overrides,
+      },
+    ],
+  },
+});
+
+test("dimension-tables-phone passes a transposed table that fits 390px", () => {
+  const result = checkDimensionTablesPhone(phoneTableFacts());
+  assert.equal(result.ok, true);
+  assert.match(result.actual, /1 transposed table\(s\) fit/);
+});
+
+test("dimension-tables-phone fails a transposed table that scrolls sideways", () => {
+  const result = checkDimensionTablesPhone(
+    phoneTableFacts({ scrollWidth: 880, clientWidth: 880, wrapperScrollWidth: 880 }),
+  );
+  assert.equal(result.ok, false);
+  assert.match(result.actual, /is 880px wide inside a 390px viewport/);
+  assert.match(result.actual, /overflows its wrapper/);
+});
+
+test("dimension-tables-phone fails a transposed table past the viewport edge", () => {
+  const result = checkDimensionTablesPhone(phoneTableFacts({ right: 906 }));
+  assert.equal(result.ok, false);
+  assert.match(result.actual, /runs past the viewport edge/);
+});
+
+test("dimension-tables-phone passes a page with no transposed table", () => {
+  const result = checkDimensionTablesPhone({ phoneLayout: { transposedTables: [] } });
+  assert.equal(result.ok, true);
+  assert.match(result.actual, /no transposed dimension table/);
 });
 
 // --- Course strip (issue #53) ----------------------------------------------

@@ -35,6 +35,7 @@ import {
   checkCourseStrip,
   checkDiagram,
   checkDimensionChart,
+  checkDimensionTablesPhone,
   checkFilters,
   checkGlossary,
   checkGlossarySection,
@@ -48,6 +49,7 @@ import {
   checkPages,
   checkRailLabels,
   checkRailScoreboard,
+  checkRailScoreboardPhone,
   checkRetiredSiteLinks,
   checkRubricCompare,
   checkRubricInteractive,
@@ -294,6 +296,21 @@ async function main() {
               "rail-scoreboard",
               checkRailScoreboard(facts, pageDef.scoreboardExpectation),
             );
+          }
+
+          // Phone-only layout contract: the rail header band and transposed
+          // scorecard are correct on desktop and overflow at 390px.
+          if (viewport.name === "phone") {
+            await addResult(
+              "dimension-tables-phone",
+              checkDimensionTablesPhone(facts),
+            );
+            if (pageDef.scoreboardExpectation) {
+              await addResult(
+                "rail-scoreboard-phone",
+                checkRailScoreboardPhone(facts),
+              );
+            }
           }
 
           // Glossary: the term wrapping is a static fact; the tooltip is probed
