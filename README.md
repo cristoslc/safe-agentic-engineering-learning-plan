@@ -19,8 +19,9 @@ its own graph, capabilities, and role in the whole. Nothing is a flat page:
   definition. Gateway module.
 - **The Scoring Rubric** — five dimensions, 0–5 per language, each anchored to the
   research finding it responds to.
-- **Language tracks** — TypeScript, C#, Rust, FileMaker/ADK, Truss — each scores against
-  the rubric with per-language justification.
+- **Language tracks** — TypeScript, C#, Rust, FileMaker/ADK, Truss, Python, Ruby,
+  Svelte, React, Kotlin, Vue — each scores against the rubric with per-language
+  justification.
 - **Agentic Architecture** — the tl-learning-plan branch: review gates that don't depend
   on attention, trust boundaries, provenance.
 
@@ -133,9 +134,10 @@ standard) doesn't score:
 ## Build order
 
 Per the course author: spine (foundations + rubric) → C# → TypeScript → architecture →
-Rust → FileMaker/ADK → Truss. Planned modules render as dimmed cards with status notes;
-each module's volatility caveats (ADK's macOS-only early access and Feb-2027 preview
-expiry; Truss's prototype status) live in `course.json` as **data**, not prose.
+Rust → FileMaker/ADK → Truss → Python → Ruby → Svelte → React → Kotlin → Vue.
+Planned modules render as dimmed cards with status notes; each module's volatility
+caveats (ADK's macOS-only early access and Feb-2027 preview expiry; Truss's prototype
+status) live in `course.json` as **data**, not prose.
 
 ## Deploy
 
